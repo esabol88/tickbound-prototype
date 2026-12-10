@@ -45,12 +45,28 @@ return {
 
   -- Companies (bible: Recruits and companies). Health = men x health_per_man, set at load by src/data.lua.
   -- move_speed 0: a company holds its slot; the siege mode moves it between walls.
-  infantry_company = actor { name = "spear company", sprite = "player", ramp = "sea", faction = "ally",
+  infantry_company = actor { name = "spear company", sprite = "soldier", ramp = "sea", faction = "ally",
     brain = "brain_hold", men = 100, might = 10, dodge = 0, phys_def = 10, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
-  archer_company = actor { name = "archer company", sprite = "bearer", ramp = "moss", faction = "ally",
+  archer_company = actor { name = "archer company", sprite = "bowman", ramp = "moss", faction = "ally",
     brain = "brain_hold", men = 60, might = 8, dodge = 0, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
+  militia_company = actor { name = "militia", sprite = "soldier", ramp = "bone", faction = "ally",
+    brain = "brain_hold", men = 80, might = 6, dodge = 0, sight = 8, hearing = 8, move_speed = 0,
+    melee = "company_spears", flags = { always_process = true } },
+  guard_company = actor { name = "keep guard", sprite = "soldier", ramp = "gold", faction = "ally",
+    brain = "brain_hold", men = 40, might = 14, dodge = 0.1, phys_def = 20, sight = 8, hearing = 8, move_speed = 0,
+    melee = "company_spears", flags = { always_process = true } },
+  -- The host (bible: Defense mode > Waves): companies of soldiers, now and then war beasts.
+  host_spearman = actor { name = "clan spearman", sprite = "soldier", ramp = "blood",
+    health = 10, might = 7, dodge = 0.05, phys_def = 6, melee = "host_spear", xp = 6 },
+  host_axeman = actor { name = "clan axeman", sprite = "axeman", ramp = "ember",
+    health = 12, might = 10, dodge = 0.05, phys_def = 2, melee = "host_axe", xp = 8 },
+  host_bowman = actor { name = "clan bowman", sprite = "bowman", ramp = "ember", brain = "brain_hold",
+    health = 8, might = 6, dodge = 0.1, melee = "fists", ranged = "host_bow", xp = 6 },
+  war_hound = actor { name = "war hound", sprite = "hound", ramp = "blood",
+    health = 18, might = 9, dodge = 0.15, move_speed = 1.5, smell = 10, melee = "bite", xp = 10 },
+
   -- The keep: the core of a siege. If it falls, the run is lost.
   keep = actor { name = "keep", sprite = "shrine", ramp = "gold", faction = "ally", brain = "none",
     health = 300, phys_def = 20, mag_def = 20, dodge = 0, sight = 0, hearing = 0, move_speed = 0,

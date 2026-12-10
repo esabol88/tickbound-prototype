@@ -100,7 +100,16 @@ return {
   siege_waves            = 3,      -- waves in one siege (the slice)
   siege_wave_threat      = 60,     -- threat budget of the first wave
   siege_wave_growth      = 1.5,    -- each wave's budget = the last one's x this
-  siege_lull_ticks       = 160,    -- pause between waves (4 s of game time)
+  siege_lull_ticks       = 160,
+  -- War board (bible: Defense mode)
+  board_strength_health  = 20,     -- a unit strikes as hard as (health / this) single fighters
+  board_order_points     = 3,      -- order points each round
+  board_move_cost        = 1,      -- moving one company during a wave (free before a wave)
+  board_wave_threat      = 450,    -- threat budget of the board's first wave (grows by siege_wave_growth)
+  board_climb_chance     = 0.5,    -- chance a band at the foot of a held wall wins a foothold each round
+  board_wall_cover       = 0.5,    -- damage to a company on a wall from enemies below it
+  board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
+  board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
 
   -- Movement visuals (never affect logic)

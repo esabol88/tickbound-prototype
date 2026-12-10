@@ -7,6 +7,7 @@ local ui = { overlay = "title", aim = nil }
 local acc = 0
 local buffered = nil -- the last command pressed while the player could not act
 local modeId = "dungeon"
+local Board, board -- the war board (defense mode); nil while a tile game is on screen
 
 local DIRKEYS = {
   up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
@@ -22,10 +23,96 @@ local function runTests()
 end
 
 local function newGame(mode)
+  board = nil
   modeId = mode or modeId
   game = Game.new({ mode = modeId, seed = os.time() })
   if render then render:setGame(game) else render = Render.new(game) end
   ui.overlay, ui.aim, buffered = nil, nil, nil
+end
+
+local function newBoard()
+  board = Board.new({ seed = os.time() })
+  render:setBoard(board)
+  ui.overlay, ui.held, ui.bw, ui.bs, ui.bf, ui.drag, ui.lastFront = nil, nil, 1, 1, false, nil, nil
+end
+
+-- Select the slot a company stands in.
+local function selectUnit(u)
+  if u and u.wall then ui.bw, ui.bs, ui.bf = u.wall, u.slot, u.field end
+end
+
+-- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
+local function boardAction(action)
+  local b = board
+  if render:boardBusy() then -- a round is still playing: Space and the button show the rest at once
+    if action == "go" or action == "skip" then render:skipBeats() end
+    return
+  end
+  if action == "go" then
+    ui.held = nil
+    if b.phase == "deploy" then b:startWave() elseif b.phase == "orders" then b:endRound() end
+  elseif action == "ability" then
+    local here = b:unitAt(ui.bw, ui.bs, ui.bf)
+    if here then
+      local ok, why = b:useAbility(here)
+      if not ok then b:msg("No ability used: " .. why .. ".") end
+    end
+  elseif action == "fitting" and not ui.bf then
+    local ok, why = b:useFitting(ui.bw)
+    if not ok then b:msg("Nothing used: " .. why .. ".") end
+  elseif action:match("^choice") and b.phase == "event" then
+    b:choose(tonumber(action:sub(7)))
+  end
+end
+
+local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[ui.bw].size) end
+
+function love.mousepressed(x, y, button)
+  if not (board and not ui.overlay and render) then return end
+  local cx, cy = render:toCanvas(x, y)
+  local p = render:boardPick(board, cx, cy)
+  if not p then return end
+  local busy = render:boardBusy()
+  if p.kind == "button" then boardAction(p.action)
+  elseif p.kind == "map" then ui.bw = p.wall; clampSlot()
+  elseif p.kind == "card" then
+    selectUnit(p.unit)
+    if p.unit.health > 0 and not busy then ui.drag = { kind = "unit", unit = p.unit, sx = cx, sy = cy } end
+  elseif p.kind == "slot" then
+    ui.bw, ui.bs, ui.bf = p.wall, p.slot, p.field
+    local u = board:unitAt(p.wall, p.slot, p.field)
+    if u and not busy then ui.drag = { kind = "unit", unit = u, sx = cx, sy = cy } end
+  elseif p.kind == "fitting" then
+    ui.bw = p.wall; clampSlot()
+    if board.phase == "deploy" then ui.drag = { kind = "fitting", wall = p.wall, sx = cx, sy = cy } end
+  elseif p.kind == "wall" then ui.bw = p.wall; clampSlot() end
+  ui.mx, ui.my = cx, cy
+end
+
+function love.mousemoved(x, y)
+  if board and render then ui.mx, ui.my = render:toCanvas(x, y) end
+end
+
+function love.mousereleased(x, y, button)
+  if not (board and ui.drag and render) then return end
+  local cx, cy = render:toCanvas(x, y)
+  local d = ui.drag
+  ui.drag = nil
+  if math.abs(cx - d.sx) + math.abs(cy - d.sy) < 4 then return end -- a click, not a drag
+  local p = render:boardPick(board, cx, cy)
+  if not p or not p.wall then render.lastFocus = ui.bw; return end
+  if d.kind == "unit" and p.kind == "slot" then
+    local ok, why = board:move(d.unit, p.wall, p.slot, p.field)
+    if ok then selectUnit(d.unit) elseif why ~= "already there" then board:msg("Cannot move there: " .. why .. ".") end
+  elseif d.kind == "fitting" and p.wall ~= d.wall then
+    local ok, why = board:moveFitting(d.wall, p.wall)
+    if not ok then board:msg(why .. ".") end
+  end
+  render.lastFocus = ui.bw -- after a drag, keep looking where it ended
+end
+
+function love.wheelmoved(dx, dy)
+  if board and not ui.overlay and render then render:scrollBoard(board, -(dy + dx) * 40) end
 end
 
 function love.load(args)
@@ -40,6 +127,7 @@ function love.load(args)
   Render = require("src.render")
   Sound = require("src.sound")
   R = require("src.rules")
+  Board = require("src.board")
   love.keyboard.setKeyRepeat(false)
   game = Game.new({ mode = "dungeon", seed = os.time() })
   render = Render.new(game)
@@ -90,6 +178,24 @@ end
 ---------------------------------------------------------------------------
 function love.update(dt)
   if not game or not render then return end
+  if board and not ui.overlay then
+    acc = math.min(acc + dt, 0.25)
+    while acc >= 1 / game.G.tick_rate do
+      acc = acc - 1 / game.G.tick_rate
+      -- When the fighting reaches a new wall, select it so the view follows.
+      local f = board:frontWall()
+      if f ~= ui.lastFront and not render:boardBusy() then
+        ui.lastFront = f
+        if f then ui.bw, ui.bs, ui.bf = math.min(f, #board.walls), 1, false end
+      end
+      -- Dragging near the edge of the view looks along the pass.
+      if ui.drag and ui.mx and ui.my and ui.my > 40 then
+        if ui.mx < 24 then render:scrollBoard(board, -6) elseif ui.mx > 432 and ui.mx < 456 then render:scrollBoard(board, 6) end
+      end
+      render:tickBoard(board, ui)
+    end
+    return
+  end
   acc = math.min(acc + dt, 0.25)
   local step = 1 / game.G.tick_rate
   while acc >= step do
@@ -118,6 +224,7 @@ function love.update(dt)
 end
 
 function love.draw()
+  if board and not ui.overlay then render:drawBoard(board, ui); return end
   if render then render:draw(ui) end
 end
 
@@ -133,9 +240,43 @@ function love.keypressed(key)
     return
   end
 
+  if board and not ui.overlay then
+    -- War board keys (bible: Defense mode > Controls). Left goes toward the keep, right toward the enemy.
+    local b = board
+    if key == "left" or key == "right" then
+      -- Step along every place on the pass (walkways and killing grounds) toward the keep or the enemy.
+      local places = b:places()
+      local i = 1
+      for k, p in ipairs(places) do if p.wall == ui.bw and p.slot == ui.bs and p.field == ui.bf then i = k end end
+      local p = places[U.clamp(i + (key == "left" and 1 or -1), 1, #places)]
+      ui.bw, ui.bs, ui.bf = p.wall, p.slot, p.field
+    elseif key == "up" or key == "down" then
+      ui.bw = U.clamp(ui.bw + (key == "up" and 1 or -1), 1, #b.walls); clampSlot()
+    elseif key == "return" or key == "kpenter" then
+      local here = b:unitAt(ui.bw, ui.bs, ui.bf)
+      if render:boardBusy() then
+      elseif ui.held then
+        if ui.held ~= here then
+          local ok, why = b:move(ui.held, ui.bw, ui.bs, ui.bf)
+          if not ok then b:msg("Cannot move there: " .. why .. ".") end
+        end
+        ui.held = nil
+      elseif here then ui.held = here end
+    elseif key == "f" and not render:boardBusy() then
+      local ok, why = b:cycleFitting(ui.bw)
+      if not ok then b:msg(why .. ".") end
+    elseif key == "o" then boardAction("fitting")
+    elseif key == "a" then boardAction("ability")
+    elseif key == "space" then boardAction("go")
+    elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)
+    elseif key == "r" then newBoard()
+    elseif key == "escape" then board = nil; ui.overlay = "title" end
+    return
+  end
   if ui.overlay == "title" then
     if key == "1" then newGame("dungeon") elseif key == "2" then newGame("arena")
     elseif key == "3" then newGame("siege")
+    elseif key == "4" then newBoard()
     elseif key == "escape" then love.event.quit() end
     return
   end

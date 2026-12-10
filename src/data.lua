@@ -15,6 +15,11 @@ local REQUIRED = {
   items = { "name", "kind", "sprite", "ramp", "value", "weight", "stack" },
   statuses = { "name", "decay", "icon", "ramp" },
   encounters = { "members", "level", "terrain", "weight" },
+  war_host = { "members", "level", "weight" },
+  recruits = { "name", "title", "company" },
+  abilities = { "name", "cost", "effect", "text" },
+  war_events = { "after_wave", "title", "text", "choices" },
+  fittings = { "name", "text" },
 }
 
 local WEAPON_FIELDS = { "phys", "mag", "variance", "time", "crit", "statuses", "wide", "reach", "verb" }
@@ -30,7 +35,8 @@ end
 function Data.load()
   local D = {}
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
-                       "statuses", "sprites", "sounds" }) do
+                       "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
+                       "war_host", "champions" }) do
     D[n] = require("data." .. n)
   end
 
@@ -99,6 +105,37 @@ function Data.load()
   end
 
   for id, s in pairs(D.statuses) do checkRamp("status " .. id, s.ramp) end
+
+  for id, r in pairs(D.recruits) do
+    local c = D.actors[r.company]
+    if not c or not c.men then fail("recruit %s leads unknown company '%s'", id, tostring(r.company)) end
+    if r.ability and not D.abilities[r.ability] then fail("recruit %s has unknown ability '%s'", id, r.ability) end
+    if r.portrait then checkSprite("recruit " .. id, r.portrait) end
+    if r.crest and not ({ bar = true, pale = true, chevron = true, cross = true })[r.crest] then
+      fail("recruit %s has unknown crest '%s'", id, r.crest)
+    end
+  end
+  for id, g in pairs(D.war_host) do
+    for _, m in ipairs(g.members) do
+      if not D.actors[m[1]] then fail("war host group %s uses unknown actor '%s'", id, m[1]) end
+    end
+  end
+  if #D.champions == 0 then fail("data/champions.lua needs at least one name") end
+  local EFFECTS = { msg = true, chance = true, weaken_next_wave = true, unit_loss = true }
+  local function checkEffects(where, list)
+    for _, e in ipairs(list) do
+      if not EFFECTS[e[1]] then fail("%s uses unknown effect '%s'", where, tostring(e[1])) end
+      if e[1] == "chance" then checkEffects(where, e[3]); checkEffects(where, e[4]) end
+      if e[1] == "unit_loss" and not D.recruits[e[2]] then fail("%s names unknown recruit '%s'", where, e[2]) end
+    end
+  end
+  for id, f in pairs(D.fittings) do
+    if f.effect and not ({ pour_oil = true })[f.effect] then fail("fitting %s has unknown effect '%s'", id, f.effect) end
+    if f.effect and (not f.cost or not f.charges) then fail("fitting %s has an effect but no cost or charges", id) end
+  end
+  for id, ev in pairs(D.war_events) do
+    for i, ch in ipairs(ev.choices) do checkEffects(("war event %s choice %d"):format(id, i), ch.effects) end
+  end
 
   return D
 end

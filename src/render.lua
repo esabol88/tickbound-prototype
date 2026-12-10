@@ -226,13 +226,14 @@ function Render:sendFixed()
   sh:send("m1", P.ramp.stone[1]); sh:send("m2", P.ramp.stone[2])
 end
 
-function Render:sprite(name, sx, sy, ramp, shift, memory, flip, flash, alpha)
+function Render:sprite(name, sx, sy, ramp, shift, memory, flip, flash, alpha, scale)
   local img = self.sprites[name]
   if not img then return end
+  local sc = scale or SC
   self:setRamp(ramp, shift, memory, flash)
   love.graphics.setColor(1, 1, 1, alpha or 1)
-  if flip then love.graphics.draw(img, sx + T, sy, 0, -SC, SC)
-  else love.graphics.draw(img, sx, sy, 0, SC, SC) end
+  if flip then love.graphics.draw(img, sx + TS * sc, sy, 0, -sc, sc)
+  else love.graphics.draw(img, sx, sy, 0, sc, sc) end
 end
 
 local function lightShift(l) return l >= 0.5 and 0 or 1 end
@@ -565,7 +566,8 @@ function Render:drawOverlay(ui)
     self:lines({ "A prototype of the tick-budget loop and poise combat.", "",
       "{c1}1{white}  The Crypt: explore, find the key, clear the crypt",
       "{c1}2{white}  Arena: survive waves of rising threat",
-      "{c1}3{white}  Siege: hold two walls and a keep against three waves", "",
+      "{c1}3{white}  Siege: hold two walls and a keep against three waves",
+      "{c1}4{white}  War board: command your companies along six walls", "",
       "{quiet}F1 help in game. Esc quits." }, 170, 150, 300)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
@@ -610,6 +612,823 @@ function Render:drawOverlay(ui)
     self:box(120, 130, 216, 70)
     self:lines({ o == "won" and "{c1}Victory" or "{warn}You have fallen", "",
       ("Score %d   Press R"):format(g.score) }, 132, 140, 200)
+  end
+end
+
+---------------------------------------------------------------------------
+-- The war board (bible: Defense mode > The picture). The pass seen from the side, from the keep (left)
+-- to the plain (right); the enemy comes from the right. The ground rises toward the keep, so each wall is
+-- tall facing the enemy and a step high inside. A strip across the top shows the whole pass; the main
+-- view follows the fighting; the roster along the bottom shows every recruit.
+-- A round is played back one beat at a time (a volley, a clash, oil, the keep struck, everyone moving),
+-- and health shown in the picture only drops when the blow lands. The picture never changes the rules.
+---------------------------------------------------------------------------
+local MAP_H, ROSTER_H = 40, 48         -- the overview strip at the top, the roster at the bottom
+local VIEW_BOT = CH - ROSTER_H
+local BOARD_VIEW_H = VIEW_BOT - MAP_H
+local SLOT_W, SLOT_H, WALL_PAD = 56, 44, 8
+local KG_W, PLAIN_W, KEEP_W, YARD_W = 230, 260, 80, 80
+local FIELD_X = 60                     -- killing-ground slots start this far in front of the wall
+local RISE, STEP_UP = 56, 12           -- ground rise from one zone to the next; the inner step of a wall
+local BASE_Y = 420                     -- world y of the plain
+local CARD_W = 110
+local BEAT = { volley = { dur = 46, land = 24 }, clash = { dur = 44, land = 14 }, oil = { dur = 40, land = 14 },
+               keep = { dur = 40, land = 14 }, move = { dur = 30, land = 0 } }
+
+function Render:frameName(n) return self.sprites[n .. "_1"] and n .. "_1" or n end
+
+-- Where everything is along the pass, in world pixels. Zone k is the ground in front of wall k + 1
+-- (zone 0 is the plain; zone n is the yard before the keep).
+function Render:passLayout(b)
+  if self.pass and self.pass.board == b then return self.pass end
+  local n = #b.walls
+  local L = { board = b, walls = {}, zone = {}, n = n }
+  local x = 10
+  L.keep = { x0 = x, x1 = x + KEEP_W }
+  x = x + KEEP_W + YARD_W
+  for i = n, 1, -1 do
+    local w = b.walls[i].size * SLOT_W + 2 * WALL_PAD
+    L.walls[i] = { x0 = x, x1 = x + w }
+    x = x + w + (i > 1 and KG_W or 0)
+  end
+  L.width = x + PLAIN_W
+  function L.ground(k) return BASE_Y - k * RISE end
+  for i = 1, n do L.walls[i].top = L.ground(i) - STEP_UP end
+  L.zone[0] = { L.walls[1].x1, L.width }
+  for k = 1, n - 1 do L.zone[k] = { L.walls[k + 1].x1, L.walls[k].x0 } end
+  L.zone[n] = { L.keep.x1, L.walls[n].x0 }
+  self.pass = L
+  return L
+end
+
+-- World to canvas.
+function Render:V(wx, wy) return wx - self.camX, wy - self.camY + MAP_H end
+
+-- A slot's centre and floor in world pixels: on the walkway (slot 1 at the outer end), or on the killing
+-- ground in front of the wall (slot 1 nearest the enemy).
+function Render:slotXY(b, wi, s, field)
+  local L = self:passLayout(b)
+  local w = L.walls[wi]
+  if field then
+    local fs = b.walls[wi].field.size
+    return w.x1 + FIELD_X + (fs - s + 0.5) * SLOT_W, L.ground(wi - 1)
+  end
+  return w.x1 - WALL_PAD - (s - 0.5) * SLOT_W, w.top
+end
+
+-- Where each living unit should stand, in world pixels: { x = centre, y = feet }.
+function Render:boardTargets(b)
+  local L, t = self:passLayout(b), {}
+  for _, u in ipairs(b.units) do
+    local x, y = self:slotXY(b, u.wall, u.slot, u.field)
+    t[u] = { x = x, y = y }
+  end
+  for wi = 1, #b.walls + 1 do
+    local nG, nF, nT = 0, 0, 0
+    for _, e in ipairs(b:enemiesAt(wi)) do
+      if wi > #b.walls then
+        t[e] = { x = L.keep.x1 + 30 + nG * 12, y = L.ground(#b.walls) - nG * 6 }; nG = nG + 1
+      else
+        local w, gy = L.walls[wi], L.ground(wi - 1)
+        -- Several bands at one place stand in depth: each further back is higher up and a little aside.
+        if e.stage == "wall" then t[e] = { x = w.x1 + 16 + nT * 10, y = w.top - nT * 4 }; nT = nT + 1 -- over the parapet
+        elseif e.stage == "foot" then t[e] = { x = w.x1 + 24 + nF * 12, y = gy - nF * 6 }; nF = nF + 1
+        else
+          local f = b.walls[wi].field
+          local x = (f and #b:unitsIn(wi) > 0) and (w.x1 + FIELD_X + f.size * SLOT_W + 26) or (w.x1 + 170)
+          t[e] = { x = x + nG * 14, y = gy - nG * 6 }; nG = nG + 1
+        end
+      end
+    end
+  end
+  return t
+end
+
+-- Point the camera at a wall and the ground in front of it (wi > #walls: the keep).
+function Render:focusX(b, wx)
+  local L = self:passLayout(b)
+  self.camGoalX = U.clamp(wx - PANEL_X / 2, 0, L.width - PANEL_X)
+end
+function Render:focusWall(b, wi)
+  local L = self:passLayout(b)
+  local cx, gy
+  if wi > #b.walls then cx, gy = L.keep.x1 + 120, L.ground(#b.walls)
+  else cx, gy = L.walls[wi].x1 + 10, L.ground(wi - 1) end
+  self:focusX(b, cx)
+  self.camGoalY = gy - BOARD_VIEW_H + 40
+end
+
+function Render:scrollBoard(b, dx)
+  local L = self:passLayout(b)
+  self.camGoalX = U.clamp((self.camGoalX or 0) + dx, 0, L.width - PANEL_X)
+end
+
+function Render:setBoard(b)
+  self.board, self.pass = b, nil
+  self.boardFloaters, self.boardFlash, self.boardPos, self.boardLunge, self.boardArrows = {}, {}, {}, {}, {}
+  self.boardShown, self.boardFade, self.beatQueue, self.beat, self.boardOil = {}, {}, {}, nil, nil
+  self.boardFrame, self.lastFocus, self.buttons, self.cards = 0, nil, {}, {}
+  self:focusWall(b, 1)
+  self.camX, self.camY = self.camGoalX, self.camGoalY
+  for u, p in pairs(self:boardTargets(b)) do self.boardPos[u] = { x = p.x, y = p.y }; self.boardShown[u] = u.health end
+end
+
+function Render:boardBusy() return self.beat ~= nil or #(self.beatQueue or {}) > 0 end
+
+-- The health the picture shows; it drops when a blow lands, not when the rules resolve it.
+function Render:shown(u)
+  local h = self.boardShown[u]
+  if h == nil then h = u.health; self.boardShown[u] = h end
+  return h
+end
+
+-- A beat lands: every unit it hit shows its loss at once, with one number for the beat.
+function Render:landBeat(bt)
+  local sums, order = {}, {}
+  for _, e in ipairs(bt.events) do
+    if e.kind == "hit" then
+      if not sums[e.unit] then sums[e.unit] = 0; order[#order + 1] = e.unit end
+      sums[e.unit] = sums[e.unit] + e.amount
+    elseif e.kind == "keep" then
+      self.keepShown = math.max(0, (self.keepShown or self.board.keep.max) - e.amount)
+      bt.keepHit = (bt.keepHit or 0) + e.amount
+    end
+  end
+  for _, u in ipairs(order) do
+    self.boardShown[u] = math.max(0, self:shown(u) - sums[u])
+    if self.boardShown[u] <= 0.5 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
+    self.boardFlash[u] = 10
+    local p = self.boardPos[u]
+    if p and sums[u] > 0 then
+      self.boardFloaters[#self.boardFloaters + 1] = { x = p.x, y = p.y - 44, amount = sums[u], age = 0,
+        ally = u.side == "ally" }
+    end
+  end
+  if bt.keepHit then
+    local L = self:passLayout(self.board)
+    self.boardFloaters[#self.boardFloaters + 1] = { x = L.keep.x1 - 30, y = L.ground(L.n) - 120, amount = bt.keepHit,
+      age = 0, ally = true }
+  end
+end
+
+function Render:startBeat(b, bt)
+  local kind = "clash"
+  local ranged, melee = 0, 0
+  for _, e in ipairs(bt.events) do
+    if e.kind == "move" then kind = "move" elseif e.kind == "oil" then kind = "oil" elseif e.kind == "keep" then kind = "keep"
+    elseif e.kind == "strike" then if e.ranged then ranged = ranged + 1 else melee = melee + 1 end end
+  end
+  if kind == "clash" and ranged > 0 and melee == 0 then kind = "volley" end
+  bt.type, bt.age = kind, 0
+  local T = BEAT[kind]
+  bt.dur, bt.land = T.dur, T.land
+  -- Show the place where it happens.
+  local focus
+  for _, e in ipairs(bt.events) do
+    if e.kind == "strike" then
+      local p = self.boardPos[e.to]
+      if p then focus = p.x end
+      if e.ranged then
+        for k = 0, 4 do
+          self.boardArrows[#self.boardArrows + 1] = { from = e.from, to = e.to, delay = k * 2, age = 0,
+            life = T.land - 8, k = k, ally = e.from.side == "ally" }
+        end
+      else
+        self.boardLunge[e.from] = { to = e.to, t = 0, life = T.land * 2 }
+      end
+    elseif e.kind == "keep" then
+      self.boardLunge[e.from] = { keep = true, t = 0, life = T.land * 2 }
+      focus = self:passLayout(b).keep.x1 + 60
+    elseif e.kind == "oil" then
+      self.boardOil = { wall = e.wall, to = e.to, age = 0, life = T.dur }
+      focus = self:passLayout(b).walls[e.wall].x1 + 40
+    end
+  end
+  if focus and (focus < self.camX + 70 or focus > self.camX + PANEL_X - 70) then self:focusX(b, focus) end
+  self.beat = bt
+end
+
+-- Space while a round plays: show the rest at once.
+function Render:skipBeats()
+  self.beat, self.beatQueue = nil, {}
+  self.boardArrows, self.boardLunge, self.boardOil = {}, {}, nil
+end
+
+function Render:tickBoard(b, ui)
+  if self.board ~= b then self:setBoard(b) end
+  self.boardFrame = self.boardFrame + 1
+  -- Gather the board's events into beats.
+  for _, e in ipairs(b.events) do
+    local last = self.beatQueue[#self.beatQueue]
+    if not last or last.id ~= e.beat then last = { id = e.beat, events = {} }; self.beatQueue[#self.beatQueue + 1] = last end
+    last.events[#last.events + 1] = e
+  end
+  b.events = {}
+  if not self.beat and #self.beatQueue > 0 then self:startBeat(b, table.remove(self.beatQueue, 1)) end
+  local bt = self.beat
+  if bt then
+    bt.age = bt.age + 1
+    if bt.age == math.max(1, bt.land) then self:landBeat(bt) end
+    if bt.age >= bt.dur then self.beat = nil end
+  end
+  local busy = self:boardBusy()
+  if not busy then
+    -- Between rounds the picture agrees with the rules exactly.
+    for u in pairs(self.boardShown) do
+      if u.health > 0 then self.boardShown[u] = u.health elseif self.boardShown[u] > 0 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
+    end
+    self.keepShown = b.keep.health
+    -- A new selection moves the view to it, but not in the middle of a drag.
+    if ui and not ui.drag and ui.bw ~= self.lastFocus then self.lastFocus = ui.bw; self:focusWall(b, ui.bw) end
+  end
+  self.camX = U.lerp(self.camX, self.camGoalX, 0.08)
+  self.camY = U.lerp(self.camY, self.camGoalY, 0.08)
+  -- Units walk to where they stand only between beats or in the round's last beat (moves, climbs, crossings).
+  local walk = not busy or (bt and bt.type == "move")
+  for u, p in pairs(self:boardTargets(b)) do
+    local d = self.boardPos[u]
+    if not d then d = { x = p.x + (u.side == "enemy" and 160 or 0), y = p.y }; self.boardPos[u] = d end
+    if walk or not self.boardShown[u] then d.x, d.y = U.lerp(d.x, p.x, 0.07), U.lerp(d.y, p.y, 0.07) end
+  end
+  for k = #self.boardArrows, 1, -1 do
+    local a = self.boardArrows[k]
+    if a.delay > 0 then a.delay = a.delay - 1 else a.age = a.age + 1 end
+    if a.age > a.life then table.remove(self.boardArrows, k) end
+  end
+  for u, l in pairs(self.boardLunge) do l.t = l.t + 1; if l.t >= l.life then self.boardLunge[u] = nil end end
+  if self.boardOil then self.boardOil.age = self.boardOil.age + 1; if self.boardOil.age > self.boardOil.life then self.boardOil = nil end end
+  for u, t in pairs(self.boardFlash) do self.boardFlash[u] = t > 1 and t - 1 or nil end
+  for u, t in pairs(self.boardFade) do self.boardFade[u] = t > 1 and t - 1 or nil end
+  for k = #self.boardFloaters, 1, -1 do
+    local f = self.boardFloaters[k]
+    f.age = f.age + 1
+    if f.age > 60 then table.remove(self.boardFloaters, k) end
+  end
+end
+
+local function bar(self, x, y, w, frac, ramp)
+  rgb(self.P.ramp[ramp][1]); love.graphics.rectangle("fill", x, y, w, 2)
+  rgb(self.P.ramp[ramp][3]); love.graphics.rectangle("fill", x, y, w * U.clamp(frac, 0, 1), 2)
+end
+
+local function anim(self, name)
+  local f = name .. "_" .. (math.floor(self.boardFrame / 24) % 2 + 1)
+  return self.sprites[f] and f or self:frameName(name)
+end
+
+-- How far a unit leans into its blow: out toward the target until the blow lands, then back.
+function Render:lungeOffset(u)
+  local l = self.boardLunge[u]
+  if not l then return 0 end
+  local p0 = self.boardPos[u]
+  local dir
+  if l.keep then dir = -1
+  else
+    local p1 = self.boardPos[l.to]
+    if not p0 or not p1 then return 0 end
+    dir = U.sign(p1.x - p0.x)
+  end
+  return dir * math.sin(math.min(1, l.t / l.life) * math.pi) * 14
+end
+
+-- A company: a crowd of its men, one figure per 25 (up to 4), under its recruit's crest. A band: a crowd
+-- of its fighters, one figure per fighter (up to 12), facing the defenders, any champion at their head.
+-- (x, y) = canvas position of the feet, centred on the slot.
+function Render:crowd(b, u, x, y, alpha)
+  alpha = alpha or 1
+  x = x + self:lungeOffset(u)
+  local shown = self:shown(u)
+  if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
+  local hitT = self.boardFlash[u]
+  local ally = u.side == "ally"
+  local n = ally and U.clamp(math.ceil(shown / 25), shown > 0 and 1 or 0, 4)
+                 or U.clamp(math.ceil(shown / u.def.health), shown > 0 and 1 or 0, 12)
+  local lead = (not ally and u.champion) and 1 or 0 -- a champion takes the front place
+  local total = n + lead
+  local perRow = math.min(total, 4)
+  local spacing = ally and 10 or 9
+  for i = total, 1, -1 do
+    local row = math.floor((i - 1) / perRow) -- 0 = front row; rows behind stand higher and dimmer
+    local col = (i - 1) % perRow
+    if not ally then col = perRow - 1 - col end -- a band's front is on the left, toward the defenders
+    local fx = x - (perRow - 1) * spacing / 2 + col * spacing + row * 4
+    local fy = y - 24 - row * 5
+    local champ = lead == 1 and i == 1
+    local name = champ and "champion" or u.def.sprite
+    local frame = name .. "_" .. ((math.floor(self.boardFrame / 24) + i) % 2 + 1)
+    if not self.sprites[frame] then frame = self:frameName(name) end
+    local hit = hitT ~= nil and (i + hitT) % 3 == 0 -- a hit flashes a few figures
+    self:sprite(frame, math.floor(fx - 12), math.floor(fy), champ and "blood" or u.def.ramp, champ and 0 or math.min(row, 1),
+      false, not ally, hit, alpha, 2)
+  end
+  if ally and u.recruit.crest then self:crest(u, x, y - 44, alpha) end
+end
+
+-- A recruit's crest: a small shield in the company's colours with its device.
+function Render:crest(u, x, y, alpha)
+  local r = self.P.ramp[u.def.ramp]
+  local sx, sy = math.floor(x - 5), math.floor(y)
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  rgb(self.P.rgb.black, alpha)
+  love.graphics.rectangle("fill", sx - 1, sy - 1, 12, 11)
+  love.graphics.rectangle("fill", sx + 1, sy + 10, 8, 2)
+  love.graphics.rectangle("fill", sx + 3, sy + 12, 4, 1)
+  rgb(r[2], alpha)
+  love.graphics.rectangle("fill", sx, sy, 10, 10)
+  love.graphics.rectangle("fill", sx + 2, sy + 10, 6, 1)
+  rgb(r[3], alpha)
+  local d = u.recruit.crest
+  if d == "bar" then love.graphics.rectangle("fill", sx, sy + 4, 10, 3)
+  elseif d == "pale" then love.graphics.rectangle("fill", sx + 4, sy, 2, 11)
+  elseif d == "cross" then love.graphics.rectangle("fill", sx + 4, sy, 2, 11); love.graphics.rectangle("fill", sx, sy + 4, 10, 2)
+  elseif d == "chevron" then
+    for k = 0, 4 do
+      love.graphics.rectangle("fill", sx + k, sy + 7 - k, 2, 2)
+      love.graphics.rectangle("fill", sx + 8 - k, sy + 7 - k, 2, 2)
+    end
+  end
+  love.graphics.setShader(shader)
+end
+
+-- Canvas position to a thing on the board: a panel or event button, a roster card, the overview strip,
+-- a slot (on a walkway or a killing ground), a wall's fitting, or a wall.
+function Render:toCanvas(x, y) return (x - self.ox) / self.scale, (y - self.oy) / self.scale end
+
+function Render:boardPick(b, cx, cy)
+  for _, bt in ipairs(self.buttons or {}) do
+    if cx >= bt.x and cx <= bt.x + bt.w and cy >= bt.y and cy <= bt.y + bt.h then return { kind = "button", action = bt.action } end
+  end
+  if cx < 0 or cx >= PANEL_X or cy < 0 or cy > CH then return nil end
+  if cy < MAP_H then return { kind = "map", wall = self:mapWall(b, cx) } end
+  if cy >= VIEW_BOT then
+    for _, c in ipairs(self.cards or {}) do
+      if cx >= c.x and cx <= c.x + c.w then return { kind = "card", unit = c.unit } end
+    end
+    return nil
+  end
+  local wx, wy = cx + self.camX, cy - MAP_H + self.camY
+  local L = self:passLayout(b)
+  for wi = 1, #b.walls do
+    local w = L.walls[wi]
+    if b.walls[wi].fitting and wx >= w.x0 + 2 and wx <= w.x0 + 30 and wy >= w.top + 4 and wy <= w.top + 22 then
+      return { kind = "fitting", wall = wi }
+    end
+    for _, field in ipairs({ false, true }) do
+      local h = b:holder(wi, field)
+      for s = 1, h and h.size or 0 do
+        local sx, sy = self:slotXY(b, wi, s, field)
+        if math.abs(wx - sx) <= SLOT_W / 2 and wy >= sy - SLOT_H and wy <= sy + 4 then
+          return { kind = "slot", wall = wi, slot = s, field = field }
+        end
+      end
+    end
+    if wx >= w.x0 and wx <= w.x1 and wy >= w.top - SLOT_H then return { kind = "wall", wall = wi } end
+  end
+end
+
+-- The overview strip: world x to strip x, and a strip x to the nearest wall.
+local function mapX(L, wx) return 4 + wx / L.width * (PANEL_X - 8) end
+function Render:mapWall(b, cx)
+  local L = self:passLayout(b)
+  local best, bd
+  for wi = 1, #b.walls do
+    local w = L.walls[wi]
+    local d = math.abs(mapX(L, (w.x0 + w.x1) / 2 + 40) - cx)
+    if not bd or d < bd then best, bd = wi, d end
+  end
+  return best
+end
+
+-- Slots the selected or dragged company may move to now: any before a wave; during one, a free slot
+-- next to it, if it has not moved this round.
+function Render:legalSlots(b, u)
+  local ok = {}
+  if not u or u.side ~= "ally" or (b.phase ~= "deploy" and b.phase ~= "orders") then return ok end
+  local places = b:places(u)
+  for i, p in ipairs(places) do
+    if b.phase == "deploy" then ok[#ok + 1] = p
+    elseif not u.moved and b.points >= b.G.board_move_cost and not b:unitAt(p.wall, p.slot, p.field) then
+      local prev, nxt = places[i - 1], places[i + 1]
+      local function isU(q) return q and q.wall == u.wall and q.slot == u.slot and q.field == u.field end
+      if isU(prev) or isU(nxt) then ok[#ok + 1] = p end
+    end
+  end
+  return ok
+end
+
+function Render:drawPass(b, ui)
+  local P, L = self.P, self:passLayout(b)
+  local bottom = VIEW_BOT
+  love.graphics.setScissor(0, MAP_H * 1, PANEL_X, BOARD_VIEW_H) -- scissor in canvas pixels
+  -- Sky, and the mountains either side of the pass (they drift slower than the pass).
+  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", 0, MAP_H, PANEL_X, BOARD_VIEW_H)
+  rgb(P.ramp.slate[2], 0.6)
+  local PEAKS = { 60, 110, 40, 90, 130, 70, 100, 50, 120, 80 }
+  local base = MAP_H + 150
+  for i = 0, 12 do
+    local h = PEAKS[(i + math.floor(self.camX * 0.3 / 48)) % #PEAKS + 1]
+    local x = i * 48 - (self.camX * 0.3) % 48
+    love.graphics.rectangle("fill", x, base - h, 48, bottom - base + h)
+  end
+  -- Ground, one zone at a time, rising toward the keep; range stakes on the killing grounds.
+  for k = 0, L.n do
+    local z = L.zone[k]
+    local x0 = self:V(z[1], 0)
+    local x1, gy = self:V(z[2], L.ground(k))
+    if k == L.n then x0 = self:V(0, 0) end
+    rgb(P.ramp.moss[1]); love.graphics.rectangle("fill", x0, gy, x1 - x0, bottom - gy)
+    rgb(P.ramp.moss[2]); love.graphics.rectangle("fill", x0, gy, x1 - x0, 2)
+    if k > 0 and k < L.n then
+      rgb(P.ramp.bone[1])
+      for sx = z[2] - 20, z[1] + 30, -40 do
+        local px, py = self:V(sx, L.ground(k))
+        love.graphics.rectangle("fill", px, py - 6, 2, 6)
+      end
+    end
+  end
+  -- The keep.
+  do
+    local x0, top = self:V(L.keep.x0, L.ground(L.n) - 110)
+    local x1 = self:V(L.keep.x1, 0)
+    rgb(P.ramp.stone[1]); love.graphics.rectangle("fill", x0, top, x1 - x0, bottom - top)
+    rgb(P.ramp.stone[2])
+    for x = x0, x1 - 8, 14 do love.graphics.rectangle("fill", x, top - 8, 8, 8) end
+    love.graphics.rectangle("fill", x0 + 34, top + 30, 10, 16)
+    bar(self, x0, top - 14, x1 - x0, (self.keepShown or b.keep.health) / b.keep.max, "gold")
+  end
+  -- Walls: a solid block from the walkway down, a parapet on the outer edge, courses of stone.
+  for wi = 1, L.n do
+    local w = L.walls[wi]
+    local x0, top = self:V(w.x0, w.top)
+    local x1 = self:V(w.x1, 0)
+    rgb(P.ramp.stone[1]); love.graphics.rectangle("fill", x0, top, x1 - x0, bottom - top)
+    rgb(P.ramp.stone[2])
+    for y = top + 8, bottom, 10 do
+      for x = x0 + ((y / 10) % 2) * 9, x1 - 10, 18 do love.graphics.rectangle("fill", x + 2, y, 10, 3) end
+    end
+    rgb(P.ramp.stone[3]); love.graphics.rectangle("fill", x0, top, x1 - x0, 2)
+    rgb(P.ramp.stone[2]); love.graphics.rectangle("fill", x1 - 6, top - 10, 6, 10)
+    love.graphics.rectangle("fill", x0, top - 4, 4, 4)
+    -- Ladders under bands at the foot or on the wall.
+    rgb(P.ramp.bone[2])
+    for _, e in ipairs(b:enemiesAt(wi)) do
+      local p = self.boardPos[e]
+      if p and e.stage ~= "ground" then
+        local gx, gy = self:V(math.min(p.x + 4, w.x1 + 34), L.ground(wi - 1))
+        love.graphics.line(gx, gy, x1 + 1, top - 4)
+        love.graphics.line(gx + 5, gy, x1 + 5, top - 4)
+      end
+    end
+  end
+  -- Slots. Empty ones are faint outlines; the selected one pulses; where the selected or dragged company
+  -- may go now is outlined in blue; the drop target is bright.
+  local drop = ui.drag and ui.mx and self:boardPick(b, ui.mx, ui.my)
+  local mover = (ui.drag and ui.drag.kind == "unit" and ui.drag.unit) or b:unitAt(ui.bw, ui.bs, ui.bf)
+  local legal = {}
+  if not self:boardBusy() and (b.phase == "orders" or (ui.drag and ui.drag.kind == "unit")) then
+    for _, p in ipairs(self:legalSlots(b, mover)) do legal[p.wall .. ":" .. p.slot .. ":" .. tostring(p.field)] = true end
+  end
+  for wi = 1, L.n do
+    for _, field in ipairs({ false, true }) do
+      local h = b:holder(wi, field)
+      for s = 1, h and h.size or 0 do
+        local sx, sy = self:slotXY(b, wi, s, field)
+        local x, y = self:V(sx - SLOT_W / 2 + 2, sy - SLOT_H)
+        local here = h.slots[s]
+        local key = wi .. ":" .. s .. ":" .. tostring(field)
+        if drop and drop.kind == "slot" and drop.wall == wi and drop.slot == s and drop.field == field then
+          rgb(P.uiRGB.white); love.graphics.rectangle("line", x + 0.5, y + 0.5, SLOT_W - 5, SLOT_H - 1)
+        elseif ui.bw == wi and ui.bs == s and (ui.bf or false) == field then
+          rgb(P.uiRGB.c1, 0.55 + 0.3 * math.sin(self.boardFrame / 6))
+          love.graphics.rectangle("line", x + 0.5, y + 0.5, SLOT_W - 5, SLOT_H - 1)
+        elseif legal[key] and not here and mover then
+          rgb(P.uiRGB.c2, 0.8); love.graphics.rectangle("line", x + 2.5, y + 4.5, SLOT_W - 9, SLOT_H - 7)
+        elseif not here then
+          rgb(P.ramp.stone[2], field and 0.35 or 0.5); love.graphics.rectangle("line", x + 4.5, y + 12.5, SLOT_W - 13, SLOT_H - 15)
+        end
+      end
+    end
+    if drop and ui.drag and ui.drag.kind == "fitting" and drop.wall == wi and not drop.field then
+      local w = L.walls[wi]
+      local x0, top = self:V(w.x0, w.top)
+      rgb(P.uiRGB.c2); love.graphics.rectangle("line", x0 + 0.5, top + 0.5, w.x1 - w.x0 - 1, 26)
+    end
+  end
+  -- Oil pouring down the outer face.
+  local oil = self.boardOil
+  if oil then
+    local w = L.walls[oil.wall]
+    local x1, top = self:V(w.x1, w.top)
+    local _, gy = self:V(0, L.ground(oil.wall - 1))
+    local fade = 1 - oil.age / oil.life
+    rgb(P.ramp.gold[3], fade)
+    love.graphics.rectangle("fill", x1 + 2, top - 4, 4, (gy - top) * math.min(1, oil.age / 12))
+    local p = self.boardPos[oil.to]
+    if p and oil.age > 10 then
+      local px = self:V(p.x, 0)
+      rgb(P.ramp.blood[3], fade)
+      love.graphics.rectangle("fill", px - 18, gy - 8 - (oil.age % 4), 50, 6)
+    end
+  end
+  -- Units and fittings.
+  love.graphics.setShader(self.shader)
+  self:sendFixed()
+  do
+    local kx, ky = self:V(L.keep.x0 + 28, L.ground(L.n) - 60)
+    self:sprite("shrine", kx, ky, "gold", 0)
+  end
+  -- Draw from the back (left, higher) to the front so nearer crowds overlap farther ones.
+  local order = {}
+  for u, p in pairs(self.boardPos) do
+    if self:shown(u) > 0 or self.boardFade[u] then order[#order + 1] = u end
+  end
+  table.sort(order, function(a, c)
+    local pa, pc = self.boardPos[a], self.boardPos[c]
+    if pa.y ~= pc.y then return pa.y < pc.y end
+    return pa.x > pc.x
+  end)
+  for _, u in ipairs(order) do
+    local p = self.boardPos[u]
+    local dragged = ui.drag and ui.drag.kind == "unit" and ui.drag.unit == u
+    local x, y = self:V(p.x, p.y)
+    if x > -80 and x < PANEL_X + 80 then self:crowd(b, u, x, y, dragged and 0.35 or 1) end
+  end
+  for wi = 1, L.n do
+    local f = b.walls[wi].fitting
+    if f then
+      local x0, top = self:V(L.walls[wi].x0, L.walls[wi].top)
+      local alpha = (ui.drag and ui.drag.kind == "fitting" and ui.drag.wall == wi) and 0.35 or 1
+      if f.def.effect then
+        for k = 1, f.def.charges do
+          self:sprite("potion", x0 + 2 + (k - 1) * 13, top + 6, k <= f.charges and "gold" or "stone", 0, false, false, false, alpha, 1)
+        end
+      else
+        self:sprite("i_blade", x0 + 4, top + 6, "bone", 0, false, false, false, alpha, 1)
+      end
+    end
+  end
+  love.graphics.setShader()
+  for _, u in ipairs(order) do
+    local p = self.boardPos[u]
+    local x, y = self:V(p.x + self:lungeOffset(u), p.y)
+    if self:shown(u) > 0 then bar(self, x - 20, y + 2, 40, self:shown(u) / u.max, u.side == "ally" and "sea" or "blood") end
+  end
+  -- Arrows in flight: a handful of shafts on an arc, each pointing along it.
+  love.graphics.setLineWidth(2)
+  for _, a in ipairs(self.boardArrows) do
+    local p0, p1 = self.boardPos[a.from], self.boardPos[a.to]
+    if p0 and p1 and a.delay <= 0 then
+      rgb(a.ally and P.ramp.bone[3] or P.ramp.ember[3])
+      local f = a.age / a.life
+      local function at(g)
+        return self:V(U.lerp(p0.x + (a.k - 2) * 3, p1.x + (a.k - 2) * 6, g),
+                      U.lerp(p0.y - 30, p1.y - 14 + (a.k % 2) * 4, g) - math.sin(g * math.pi) * 40)
+      end
+      local x1, y1 = at(f)
+      local x0, y0 = at(math.max(0, f - 0.06))
+      local dx, dy = x1 - x0, y1 - y0
+      local len = math.max(0.01, math.sqrt(dx * dx + dy * dy))
+      love.graphics.line(x1 - dx / len * 8, y1 - dy / len * 8, x1, y1)
+    end
+  end
+  love.graphics.setLineWidth(1)
+  -- What is being dragged follows the pointer.
+  if ui.drag and ui.mx then
+    love.graphics.setShader(self.shader)
+    if ui.drag.kind == "unit" then self:crowd(b, ui.drag.unit, ui.mx, ui.my + 20, 0.85)
+    else
+      local f = b.walls[ui.drag.wall].fitting
+      if f then self:sprite(f.def.effect and "potion" or "i_blade", ui.mx - 6, ui.my - 6, f.def.effect and "gold" or "bone", 0, false, false, false, 0.85, 1) end
+    end
+    love.graphics.setShader()
+  end
+  love.graphics.setScissor()
+end
+
+-- The overview strip: the whole pass in miniature. Walls, the keep, companies (blue), bands (red),
+-- and the part the main view shows.
+function Render:drawStrip(b)
+  local P, L = self.P, self:passLayout(b)
+  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", 0, 0, PANEL_X, MAP_H)
+  local top = L.ground(L.n) - 110
+  local function my(wy) return 6 + (wy - top) / (BASE_Y + 10 - top) * (MAP_H - 10) end
+  for k = 0, L.n do
+    local z = L.zone[k]
+    local x0 = k == L.n and 4 or mapX(L, z[1])
+    rgb(P.ramp.moss[2]); love.graphics.rectangle("fill", x0, my(L.ground(k)), mapX(L, z[2]) - x0, MAP_H - 4 - my(L.ground(k)))
+  end
+  rgb(P.ramp.stone[3])
+  love.graphics.rectangle("fill", mapX(L, L.keep.x0), my(top), mapX(L, L.keep.x1) - mapX(L, L.keep.x0), MAP_H - 4 - my(top))
+  for wi = 1, L.n do
+    local w = L.walls[wi]
+    rgb(P.ramp.stone[#b:unitsOn(wi) > 0 and 3 or 2])
+    love.graphics.rectangle("fill", mapX(L, w.x0), my(w.top), math.max(2, mapX(L, w.x1) - mapX(L, w.x0)), MAP_H - 4 - my(w.top))
+  end
+  for u, p in pairs(self.boardPos) do
+    if self:shown(u) > 0 then
+      rgb(u.side == "ally" and P.ramp.sea[3] or P.ramp.blood[3])
+      love.graphics.rectangle("fill", mapX(L, p.x) - 1, my(p.y) - 4, 3, 3)
+    end
+  end
+  rgb(P.uiRGB.white, 0.7)
+  love.graphics.rectangle("line", mapX(L, self.camX) + 0.5, 1.5, mapX(L, self.camX + PANEL_X) - mapX(L, self.camX) - 1, MAP_H - 3)
+end
+
+-- The roster: one card per recruit, in the order their companies stand along the pass, left to right as
+-- on screen (the keep's end first); the fallen at the end. Cards slide when companies change places.
+function Render:rosterOrder(b)
+  local rank = {}
+  for i, p in ipairs(b:places()) do rank[p.wall .. ":" .. p.slot .. ":" .. tostring(p.field)] = i end
+  local order = {}
+  for i, u in ipairs(b.roster) do order[i] = u end
+  local function key(u)
+    if u.health <= 0 or not u.wall then return -1 end
+    return rank[u.wall .. ":" .. u.slot .. ":" .. tostring(u.field)] or 0
+  end
+  table.sort(order, function(a, c)
+    local ka, kc = key(a), key(c)
+    if ka ~= kc then return ka > kc end
+    return a.rid < c.rid
+  end)
+  return order
+end
+
+function Render:drawRoster(b, ui)
+  local P = self.P
+  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, ROSTER_H)
+  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, 1)
+  self.cards = {}
+  self.cardX = self.cardX or {}
+  local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
+  for i, u in ipairs(self:rosterOrder(b)) do
+    local goal = 4 + (i - 1) * (CARD_W + 4)
+    self.cardX[u] = self.cardX[u] and U.lerp(self.cardX[u], goal, 0.2) or goal
+    if math.abs(self.cardX[u] - goal) < 0.5 then self.cardX[u] = goal end
+    local c = { x = math.floor(self.cardX[u] + 0.5), y = VIEW_BOT + 3, w = CARD_W, h = ROSTER_H - 6, unit = u }
+    self.cards[#self.cards + 1] = c
+    rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", c.x, c.y, c.w, c.h)
+    local edge = (sel == u or (ui.drag and ui.drag.unit == u)) and P.uiRGB.c1 or P.ramp.slate[3]
+    rgb(edge); love.graphics.rectangle("line", c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1)
+    local alive = u.health > 0
+    love.graphics.setShader(self.shader)
+    self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), c.x + 3, c.y + 3, u.def.ramp, 0, false,
+      false, self.boardFlash[u] ~= nil, alive and 1 or 0.3, 3)
+    if alive and u.recruit.crest then self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
+    love.graphics.setShader()
+    if alive then bar(self, c.x + 42, c.y + c.h - 6, c.w - 48, self:shown(u) / u.max, "sea") end
+  end
+end
+
+function Render:drawBoard(b, ui)
+  if self.board ~= b then self:setBoard(b) end
+  local P = self.P
+  love.graphics.setCanvas(self.canvas)
+  love.graphics.clear(0, 0, 0, 1)
+  self:drawPass(b, ui)
+  self:drawStrip(b)
+  self:drawRoster(b, ui)
+  -- Side panel and its buttons.
+  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", PANEL_X, 0, PANEL_W, CH)
+  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", PANEL_X, 0, 1, CH)
+  for i = 1, b.G.board_order_points do
+    rgb(P.ramp.gold[i <= b.points and 3 or 1])
+    love.graphics.rectangle("fill", PANEL_X + 60 + (i - 1) * 12, 26, 8, 8)
+  end
+  self.buttons = {}
+  local function button(label, action, y)
+    local bt = { x = PANEL_X + 8, y = y, w = PANEL_W - 16, h = 14, label = label, action = action }
+    self.buttons[#self.buttons + 1] = bt
+    rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", bt.x, bt.y, bt.w, bt.h)
+    rgb(P.ramp.slate[3]); love.graphics.rectangle("line", bt.x + 0.5, bt.y + 0.5, bt.w - 1, bt.h - 1)
+  end
+  local busy = self:boardBusy()
+  if busy then button("Skip to the end  (Space)", "skip", 150)
+  elseif b.phase == "deploy" then button("Start the wave  (Space)", "go", 150)
+  elseif b.phase == "orders" then button("End the round  (Space)", "go", 150) end
+  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
+  local wall = b.walls[ui.bw]
+  if not busy and b.phase == "orders" and u and u.recruit.ability then button("Leader ability  (A)", "ability", 168) end
+  if not busy and b.phase == "orders" and wall and not ui.bf and wall.fitting and wall.fitting.def.effect then
+    button("Use the fitting  (O)", "fitting", 186)
+  end
+  if not busy and b.phase == "event" and b.event then
+    for i, ch in ipairs(b.event.choices) do
+      local bt = { x = 80, y = 186 + (i - 1) * 18, w = 296, h = 15, label = ("%d  %s"):format(i, ch.label), action = "choice" .. i }
+      self.buttons[#self.buttons + 1] = bt
+    end
+  end
+  love.graphics.setCanvas()
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(self.canvas, self.ox, self.oy, 0, self.scale, self.scale)
+  self:drawBoardText(b, ui)
+end
+
+function Render:drawBoardText(b, ui)
+  local P, s, L = self.P, self.scale, self:passLayout(b)
+  local function say(text, x, y, w)
+    love.graphics.setFont(self.smallFont)
+    love.graphics.setColor(1, 1, 1, 1)
+    if w then love.graphics.printf(self:coloured(text), self:wx(x), self:wy(y), w * s)
+    else love.graphics.print(self:coloured(text), self:wx(x), self:wy(y)) end
+  end
+  -- In the scene: only the names of the walls and the keep, and champions over their bands.
+  for wi = 1, L.n do
+    local x, y = self:V(L.walls[wi].x0, L.walls[wi].top + 30)
+    if x > -40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name, x + 4, y) end
+  end
+  for _, e in ipairs(b.enemies) do
+    local p = self.boardPos[e]
+    if e.champion and p and self:shown(e) > 0 then
+      local x, y = self:V(p.x - 30, p.y - 44)
+      if x > 0 and x < PANEL_X - 60 and y > MAP_H then say("{warn}" .. e.champion, x, y) end
+    end
+  end
+  do
+    local x, y = self:V(L.keep.x0, L.ground(L.n) - 136)
+    if x > -40 and x < PANEL_X - 30 and y > MAP_H then
+      say(("{quiet}Keep %d"):format(math.floor((self.keepShown or b.keep.health) + 0.5)), x, y)
+    end
+  end
+  -- Roster cards.
+  for _, c in ipairs(self.cards or {}) do
+    local u = c.unit
+    local ab = u.recruit.ability and b.D.abilities[u.recruit.ability]
+    local lines = { "{c1}" .. u.name }
+    if u.health > 0 then
+      lines[#lines + 1] = ("%d men"):format(math.ceil(self:shown(u) / b.G.health_per_man))
+      lines[#lines + 1] = ab and ("{c2}" .. ab.name) or "{quiet}" .. u.def.name
+    else
+      lines[#lines + 1] = "{warn}Fallen"
+    end
+    say(table.concat(lines, "\n"), c.x + 42, c.y + 2, c.w - 44)
+  end
+  local X = PANEL_X + 8
+  local phase = { deploy = "Deploy", orders = "Orders", event = "War event", won = "Victory", lost = "Defeat" }
+  say(("{c1}Wave %d/%d{white}   %s"):format(math.max(1, b.wave + (b.phase == "deploy" and 1 or 0)), b.def.waves,
+    phase[b.phase]), X, 8)
+  say("Orders", X, 25)
+  local info = {}
+  local wall = b.walls[ui.bw]
+  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
+  if wall then
+    info[#info + 1] = "{quiet}" .. (ui.bf and ("Killing ground before the " .. wall.name:lower()) or wall.name)
+  end
+  if u then
+    info[#info + 1] = ("{c1}%s{white}, %s"):format(u.name, u.recruit.title)
+    info[#info + 1] = ("%s: %d of %d men"):format(u.def.name, b:size(u), math.ceil(u.max / b.G.health_per_man))
+    local ab = u.recruit.ability and b.D.abilities[u.recruit.ability]
+    if ab then info[#info + 1] = ("{c2}%s{white} (%d order%s)%s"):format(ab.name, ab.cost, ab.cost > 1 and "s" or "", u.used and ", used" or "") end
+    if b.phase == "orders" and u.moved then info[#info + 1] = "{quiet}Has moved this round" end
+  elseif wall then
+    info[#info + 1] = "{quiet}Empty slot"
+  end
+  local f = wall and not ui.bf and wall.fitting
+  if f then
+    info[#info + 1] = f.def.effect and ("{c2}%s{white} %d/%d"):format(f.def.name, f.charges, f.def.charges) or ("{c2}" .. f.def.name)
+  end
+  if wall then
+    for _, e in ipairs(b:enemiesAt(ui.bw)) do
+      local where = e.stage == "wall" and "on the wall" or (e.stage == "foot" and "at the foot" or "crossing")
+      info[#info + 1] = ("{warn}%s{white} %s"):format(b:bandName(e), where)
+    end
+  end
+  say(table.concat(info, "\n"), X, 42, PANEL_W - 16)
+  for _, bt in ipairs(self.buttons) do
+    if bt.x >= PANEL_X then say(bt.label, bt.x + 4, bt.y + 2) end
+  end
+  say(table.concat({
+    b.phase == "deploy" and "{quiet}Drag companies anywhere, and fittings onto walls." or
+      "{quiet}A company may step to a free slot next to it once a round (1 order).",
+    "{quiet}R restart   Esc title" }, "\n"), X, 206, PANEL_W - 16)
+  -- Log.
+  local lh = self.smallFont:getHeight()
+  local y = CH - 6
+  for i = #b.log, math.max(1, #b.log - 10), -1 do
+    local _, wrapped = self.smallFont:getWrap((b.log[i]:gsub("{%w+}", "")), (PANEL_W - 16) * s)
+    y = y - #wrapped * lh / s
+    if y < 246 then break end
+    say(b.log[i], X, y, PANEL_W - 16)
+  end
+  -- Damage numbers: one per unit per beat, rising and fading.
+  love.graphics.setFont(self.font)
+  for _, f in ipairs(self.boardFloaters) do
+    local x, y2 = self:V(f.x, f.y - f.age * 0.3)
+    if x > 0 and x < PANEL_X - 20 and y2 > MAP_H and y2 < VIEW_BOT then
+      rgb(P.ramp[f.ally and "blood" or "gold"][3], math.min(1, 2 - f.age / 30))
+      love.graphics.print("-" .. f.amount, self:wx(x - 8), self:wy(y2))
+    end
+  end
+  if b.phase == "event" and b.event and not self:boardBusy() then
+    self:box(70, 90, 316, 150)
+    self:lines({ "{c1}" .. b.event.title, "", b.event.text }, 82, 100, 292)
+    for _, bt in ipairs(self.buttons) do
+      if bt.x < PANEL_X then say("{c1}" .. bt.label:sub(1, 1) .. "{white}" .. bt.label:sub(2), bt.x, bt.y) end
+    end
+  elseif (b.phase == "won" or b.phase == "lost") and not self:boardBusy() then
+    self:box(120, 150, 216, 50)
+    self:lines({ b.phase == "won" and "{c1}The keep stands" or "{warn}The keep has fallen", "R  play again   Esc  title" },
+      132, 158, 200)
   end
 end
 

@@ -10,7 +10,7 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
 - Tests: `lovec . --test` (exit code 0 = all pass). Without LÖVE, run `luajit tests/check.lua` from this
   folder (any LuaJIT or Lua 5.1); it also exits with 0 when every test passes and 1 when any fails.
 
-Title screen: **1** The Crypt (explore, find the iron key, clear every enemy), **2** Arena (waves; death ends the run) or **3** Siege (hold two walls and a keep against three waves; **T** falls back between waves).
+Title screen: **1** The Crypt (explore, find the iron key, clear every enemy), **2** Arena (waves; death ends the run) **3** Siege (hold two walls and a keep against three waves; **T** falls back between waves) or **4** War board (the pass seen from the side, six walls from the keep on the left to the plain on the right, with a killing ground in front of each wall after the first. Each company is drawn as a crowd of its men under its recruit's crest; the roster along the bottom shows each recruit's portrait, in the order their companies stand. Before a wave, drag a company or its card anywhere, and drag fittings between walls. During a wave, a company may step once a round to the slot next to it (outlined in blue), or swap with the company there, for 1 order. A round plays back one exchange at a time; Space shows the rest at once. Keys: arrows choose, Enter picks up and places, A uses a leader's ability, F cycles a wall's fitting, O uses it, Space starts the wave or ends the round).
 In game, press **F1** for the controls.
 
 ## Where each rule lives
@@ -29,7 +29,7 @@ In game, press **F1** for the controls.
 | AI brains | `src/brains.lua`, `src/path.lua` | `brain` field in `data/actors.lua` |
 | Data schemas | `src/data.lua` (load-time validation) | all of `data/` |
 | Content recipes | `src/rules.lua` (`threat`, `spellBudget`, `itemValue`) | `data/encounters.lua` |
-| Game modes | `modes/dungeon.lua`, `modes/arena.lua`, `modes/siege.lua` | |
+| Game modes | `modes/dungeon.lua`, `modes/arena.lua`, `modes/siege.lua`; war board: `src/board.lua`, `maps/war_slice.lua`, `data/recruits.lua`, `data/abilities.lua`, `data/war_events.lua`, `data/fittings.lua`, `data/war_host.lua`, `data/champions.lua` | |
 | Art direction | `src/render.lua` (tone-key shader, light step, memory, effects) | `data/sprites.lua`, `data/palette.lua` |
 | Audio direction | `src/sound.lua` | `data/sounds.lua` |
 

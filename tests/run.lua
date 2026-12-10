@@ -329,6 +329,225 @@ test("the siege is deterministic: same seed, same waits, same state", function()
   eq(run(11), run(11))
 end)
 
+---------------------------------------------------------------------------
+-- War board (bible: Defense mode)
+---------------------------------------------------------------------------
+local Board = require("src.board")
+local function board(def, seed) return Board.new({ data = D, def = def, seed = seed or 3 }) end
+local TWO = { name = "Test pass", walls = { { name = "Low wall", slots = 2 }, { name = "High wall", slots = 2 } },
+              keep_health = 100, waves = 1, garrison = { { "mirel", 2, 1 } } }
+
+test("board: moves are free before a wave and cost orders during one", function()
+  local b = board()
+  local aldo = b.units[1]
+  truthy(b:move(aldo, 3, 1)); eq(b.points, 0, "free in deploy")
+  truthy(b:moveFitting(1, 2) == false, "no fitting on wall 1 to move")
+  b:cycleFitting(1); truthy(b:moveFitting(1, 2)); truthy(b.walls[2].fitting and not b.walls[1].fitting, "fitting moved")
+  b:startWave()
+  truthy(not b:moveFitting(2, 1), "fittings stay put during a wave")
+  eq(b.points, D.globals.board_order_points)
+  truthy(b:move(aldo, 3, 2)); eq(b.points, D.globals.board_order_points - D.globals.board_move_cost)
+  b.points = 0
+  truthy(not b:move(aldo, 3, 1), "no orders left")
+end)
+
+test("board: archers shoot only at their own wall; a taken wall is crossed toward the next", function()
+  local b = board(TWO)
+  b.phase = "orders"; b.points = 3
+  local band = b:newBand("bog_hound", 3, 1)
+  eq(band.stage, "ground", "new bands arrive crossing the ground")
+  b:endRound()
+  near(band.health, band.max, 1e-9, "archers on the second wall do not shoot past it")
+  eq(band.wall, 2, "nobody held the first wall, so the band crossed it")
+  eq(band.stage, "ground", "it now crosses the killing ground toward the second wall")
+  b:endRound()
+  truthy(band.health < band.max, "the second wall's archers shoot it on the killing ground")
+  eq(band.stage, "foot", "after crossing it reaches the foot of the held wall")
+end)
+
+test("board: shield wall halves the damage a company takes", function()
+  local b1, b2 = board(nil, 9), board(nil, 9)
+  local e1, e2 = b1:newBand("bog_hound", 3, 1), b2:newBand("bog_hound", 3, 1)
+  b2.shielded = { [1] = true }
+  local w = R.weapon(b1, e1)
+  near(b2:strikeDamage(e2, b2.units[1], w), b1:strikeDamage(e1, b1.units[1], w) * 0.5, 1e-9)
+end)
+
+test("board: a unit strikes in proportion to its health", function()
+  local b1, b2 = board(nil, 4), board(nil, 4)
+  local u1, u2 = b1.units[1], b2.units[1]
+  u2.health = u2.health / 2
+  local e1, e2 = b1:newBand("bog_hound", 3, 1), b2:newBand("bog_hound", 3, 1)
+  near(b2:strikeDamage(u2, e2, R.weapon(b2, u2)), b1:strikeDamage(u1, e1, R.weapon(b1, u1)) / 2, 1e-9)
+end)
+
+test("board: the run is lost when the keep falls", function()
+  local b = board(TWO)
+  b.phase = "orders"; b.points = 3
+  b.keep.health = 0.5
+  b:newBand("bog_hound", 3, 3)
+  b:endRound()
+  eq(b.phase, "lost")
+end)
+
+test("board: a war event follows wave 1 and its choice runs its effects", function()
+  local b = board()
+  b:startWave()
+  b.enemies = {}
+  truthy(b:checkWaveOver())
+  eq(b.phase, "event")
+  local tam
+  for _, u in ipairs(b.units) do if u.rid == "tam" then tam = u end end
+  b:runEffects({ { "unit_loss", "tam", 0.5 } })
+  near(tam.health, tam.max * 0.5, 1e-9)
+  truthy(b:choose(2)); eq(b.phase, "deploy")
+end)
+
+test("board: same seed and orders, same result", function()
+  local function run(seed)
+    local b = board(nil, seed)
+    for _ = 1, 300 do
+      if b.phase == "deploy" then b:startWave()
+      elseif b.phase == "event" then b:choose(1)
+      elseif b.phase == "orders" then
+        for _, u in ipairs(b.units) do if u.recruit.ability then b:useAbility(u) end end
+        if b.phase == "orders" then b:endRound() end
+      else break end
+    end
+    return b:stateHash() .. b.phase
+  end
+  eq(run(21), run(21))
+  truthy(run(21) ~= run(22), "different seeds should differ")
+end)
+
+local ONE = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
+              keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 } }, fittings = { "oil_vats", "ladder_poles" } }
+
+test("board: bands arrive at the foot, where spearmen cannot reach them and they cannot strike", function()
+  local b = board(ONE)
+  b.G.board_climb_chance = 0
+  b.phase = "orders"; b.points = 3
+  local band = b:newBand("bog_hound", 3, 1)
+  band.stage = "foot"
+  b:endRound()
+  near(band.health, band.max, 1e-9, "the band at the foot was not hit")
+  near(b.units[1].health, b.units[1].max, 1e-9, "the spearmen were not hit")
+  b.G.board_climb_chance = 1
+  b:endRound()
+  eq(band.stage, "wall", "with a certain climb the band wins a foothold")
+end)
+
+test("board: ladder poles halve the climb chance; fittings come from stock, only before a wave", function()
+  local b = board(ONE)
+  local base = b:climbChance(1)
+  truthy(b:cycleFitting(1)); eq(b.walls[1].fitting.id, "ladder_poles")
+  near(b:climbChance(1), base * D.fittings.ladder_poles.climb_mult, 1e-9)
+  truthy(b:cycleFitting(2)); eq(b.walls[2].fitting.id, "oil_vats", "the only poles are on wall 1")
+  truthy(b:cycleFitting(2)); eq(b.walls[2].fitting, nil, "nothing else in stock")
+  b:startWave()
+  truthy(not b:cycleFitting(1), "fittings are fixed during a wave")
+end)
+
+test("board: oil burns the front band at the foot, costs an order and a charge", function()
+  local b = board(ONE)
+  b:cycleFitting(1); b:cycleFitting(1)
+  eq(b.walls[1].fitting.id, "oil_vats")
+  b:startWave()
+  b.enemies = {}
+  local band = b:newBand("bog_hound", 5, 1)
+  truthy(not b:useFitting(1), "oil cannot reach a band still crossing the ground")
+  band.stage = "foot"
+  local pts = b.points
+  truthy(b:useFitting(1))
+  near(band.health, band.max - D.fittings.oil_vats.damage, 1e-9)
+  eq(b.points, pts - D.fittings.oil_vats.cost)
+  eq(b.walls[1].fitting.charges, D.fittings.oil_vats.charges - 1)
+  band.stage = "wall"
+  truthy(not b:useFitting(1), "oil cannot reach a band already on the wall")
+end)
+
+local FIELD = { name = "Test field", walls = { { name = "Low wall", slots = 2 }, { name = "High wall", slots = 2, field = 2 } },
+                keep_health = 100, waves = 1, garrison = { { "mirel", 2, 1 }, { "aldo", 2, 1, "field" }, { "tam", 1, 2 } } }
+
+test("board: during a wave a company steps to the slot next to it, or swaps with the company there, once a round", function()
+  local b = board(FIELD)
+  local mirel, aldo, tam = b.units[1], b.units[2], b.units[3]
+  truthy(not b:move(mirel, 2, 2, true), "archers cannot stand on open ground")
+  truthy(b:move(tam, 2, 1), "before a wave: anywhere, swapping")
+  eq(mirel.wall, 1); eq(mirel.slot, 2)
+  truthy(b:move(tam, 1, 2), "and back"); eq(mirel.wall, 2)
+  b:startWave()
+  b.enemies = {}; b:newBand("host_spearman", 3, 1)
+  truthy(not b:move(tam, 2, 2), "not two places along the pass")
+  truthy(not b:move(tam, 2, 1), "not a swap two places along either")
+  truthy(b:move(tam, 1, 1), "a free slot next to it")
+  eq(b.points, D.globals.board_order_points - D.globals.board_move_cost)
+  truthy(not b:move(tam, 1, 2), "only once a round")
+  -- For archers the killing ground is not a place: the next slot along is the wall in front.
+  truthy(b:move(mirel, 1, 2), "an archer steps from wall 2 to wall 1's inner slot")
+  b:beginRound()
+  truthy(b:move(tam, 1, 2), "a swap with the company next to it")
+  eq(tam.slot, 2); eq(mirel.slot, 1); eq(mirel.wall, 1)
+  truthy(mirel.moved, "the other company has moved too")
+  truthy(not b:move(mirel, 2, 1), "so it cannot move again this round")
+  b:beginRound()
+  truthy(b:move(tam, 1, 1)); eq(mirel.slot, 2, "swapped back: the archers are next to the killing ground")
+  b:beginRound()
+  local ok, why = b:move(aldo, 1, 2)
+  truthy(not ok and why:match("open ground"), "a swap cannot put archers on open ground")
+end)
+
+test("board: companies on the killing ground hold crossing bands; the archers behind them hold their fire", function()
+  local b = board(FIELD)
+  local mirel, aldo = b.units[1], b.units[2]
+  b.phase = "orders"; b.points = 3
+  local band = b:newBand("host_spearman", 6, 2)
+  b:endRound()
+  eq(band.stage, "ground", "the band is held on the killing ground")
+  truthy(band.health < band.max, "the company in the field fights it")
+  truthy(aldo.health < aldo.max, "and takes its blows")
+  for _, e in ipairs(b.events) do
+    truthy(not (e.kind == "strike" and e.from == mirel), "the archers did not shoot into their own men")
+  end
+  b.events = {}
+  b:hurt(aldo, aldo.health + 1)
+  b:endRound()
+  eq(band.stage, "foot", "with the field cleared, the band reaches the foot")
+end)
+
+test("board: the wall covers its defenders from below; a champion strikes harder", function()
+  local b1, b2 = board(FIELD, 5), board(FIELD, 5)
+  local e1, e2 = b1:newBand("host_spearman", 5, 2), b2:newBand("host_spearman", 5, 2)
+  local w = R.weapon(b1, e1)
+  local onWall = b1:strikeDamage(e1, b1.units[1], w)
+  local inField = b2:strikeDamage(e2, { side = "ally", field = true, wall = 2, def = b2.units[1].def, status = {}, buffs = {} }, w)
+  near(onWall, inField * D.globals.board_wall_cover, 1e-9, "the same blow, with and without the wall")
+  local b3, b4 = board(FIELD, 6), board(FIELD, 6)
+  local plain, led = b3:newBand("host_axeman", 4, 2), b4:newBand("host_axeman", 4, 2)
+  led.champion = "Test"
+  near(b4:strikeDamage(led, nil, R.weapon(b4, led)), b3:strikeDamage(plain, nil, R.weapon(b3, plain)) * (1 + D.globals.board_champion_bonus), 1e-9)
+end)
+
+test("board: waves come from the host, and from wave 2 a champion may lead the strongest band", function()
+  local b = board()
+  b.G.board_champion_chance = 1
+  b:startWave()
+  for _, e in ipairs(b.enemies) do
+    local listed = false
+    for _, g in pairs(D.war_host) do for _, m in ipairs(g.members) do if m[1] == e.kind then listed = true end end end
+    truthy(listed, e.kind .. " is not in the host")
+    truthy(not e.champion, "no champion in the first wave")
+  end
+  b.enemies = {}; b.phase = "deploy"
+  b:startWave()
+  local led, biggest = nil, nil
+  for _, e in ipairs(b.enemies) do
+    if e.champion then led = e end
+    if not biggest or e.max > biggest.max then biggest = e end
+  end
+  truthy(led == biggest, "the champion leads the strongest band")
+end)
+
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()
   for _, mode in ipairs({ "dungeon", "arena", "siege" }) do
     local g = Game.new({ data = D, mode = mode, seed = 7 })
