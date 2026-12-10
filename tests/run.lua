@@ -248,8 +248,89 @@ test("modes may only change tunable globals", function()
   truthy(not ok, "a mode changed tick_rate")
 end)
 
-test("smoke: 300 random player actions in the crypt, then the arena", function()
-  for _, mode in ipairs({ "dungeon", "arena" }) do
+---------------------------------------------------------------------------
+-- Siege slice (bible: Recruits and companies, Fortress and sieges)
+---------------------------------------------------------------------------
+local Siege = require("modes.siege")
+local function siegeGame(seed) return Game.new({ data = D, mode = "siege", seed = seed or 5 }) end
+local function companies(g)
+  local t = {}
+  for _, a in ipairs(g.world.actors) do if a.def.men and not a.dead then t[a.kind] = a end end
+  return t
+end
+-- Wait until the first wave is on the field.
+local function toAssault(g)
+  for _ = 1, 400 do
+    if g.modeState.phase == "assault" then return end
+    settle(g); g:playerWait()
+  end
+  error("the first wave never came")
+end
+
+test("a company's health is its men x health_per_man; its damage falls with its men", function()
+  local G = D.globals
+  eq(D.actors.infantry_company.health, D.actors.infantry_company.men * G.health_per_man)
+  local g = siegeGame()
+  local inf = companies(g).infantry_company
+  near(R.companyStrength(g, inf), 1)
+  inf.health = R.maxHealth(g, inf) / 2
+  near(R.companyStrength(g, inf), G.company_min_strength + (1 - G.company_min_strength) * 0.5)
+  near(R.companyStrength(g, g.player), 1, 1e-9, "the player is not a company")
+end)
+
+test("siege wave budgets grow by siege_wave_growth", function()
+  local G = D.globals
+  near(Siege.waveBudget(G, 1), G.siege_wave_threat)
+  near(Siege.waveBudget(G, 3), G.siege_wave_threat * G.siege_wave_growth ^ 2)
+end)
+
+test("falling back between waves moves the companies whole; during a wave it is refused", function()
+  local g = siegeGame()
+  local c = companies(g)
+  truthy(g:modeCommand("fall_back"), "fall back in the lull")
+  eq(g.modeState.wall, 2)
+  local wall2 = g.world.def.walls[2]
+  eq(c.infantry_company.x, wall2.slots[1][1]); eq(c.infantry_company.y, wall2.slots[1][2])
+  eq(c.archer_company.x, wall2.posts[1][1]); eq(c.archer_company.y, wall2.posts[1][2])
+  near(c.infantry_company.health, R.maxHealth(g, c.infantry_company), 1e-9, "no men lost")
+  truthy(not g:modeCommand("fall_back"), "no wall behind the last one")
+  local g2 = siegeGame()
+  toAssault(g2)
+  truthy(not g2:modeCommand("fall_back"), "no planned retreat during a wave")
+  eq(g2.modeState.wall, 1)
+end)
+
+test("an attacker behind the wall overruns it: companies rout to the next wall and lose men", function()
+  local g = siegeGame()
+  toAssault(g)
+  local arch = companies(g).archer_company
+  local before = arch.health
+  g:spawn("marsh_rat", 3, g.world.def.walls[1].row + 2, { awake = true }).brain = "brain_assault"
+  g.modeState.phase = "assault"
+  require("modes.siege").on_tick(g)
+  eq(g.modeState.wall, 2)
+  eq(arch.wall, 2)
+  near(arch.health, before * (1 - D.globals.rout_loss), 1e-6)
+  truthy(arch.y > g.world.def.walls[2].row, "the archers are behind wall 2")
+end)
+
+test("the run is lost when the keep falls", function()
+  local g = siegeGame()
+  C.kill(g, g.modeState.keep, nil)
+  eq(g.state, "dead")
+end)
+
+test("the siege is deterministic: same seed, same waits, same state", function()
+  local function run(seed)
+    local g = siegeGame(seed)
+    for _ = 1, 150 do settle(g, 4000); if g.state ~= "play" then break end; g:playerWait() end
+    return g:stateHash() .. g.state
+  end
+  eq(run(11), run(11))
+end)
+
+test("smoke: 300 random player actions in the crypt, the arena and the siege", function()
+  for _, mode in ipairs({ "dungeon", "arena", "siege" }) do
     local g = Game.new({ data = D, mode = mode, seed = 7 })
     local rng = require("src.rng").new(99)
     for _ = 1, 300 do

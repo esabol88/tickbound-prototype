@@ -19,6 +19,9 @@ return {
     flammable = 0.2, breakable = true, door = "open" },
   door_locked = tile { name = "locked door", sprite = "door_locked", ramp = "gold", burns_into = "door_locked",
     walkable = false, flyable = false, blocks_sight = true, door = "locked" },
+  -- Siege walls: a parapet stops movement but not sight or arrows. Gaps in it are the slots companies hold.
+  parapet = tile { name = "parapet", sprite = "wall", ramp = "bone", burns_into = "parapet",
+    walkable = false, flyable = true, blocks_sight = false },
   water = tile { name = "shallow water", sprite = "water", ramp = "sea", burns_into = "water",
     move_mult = 0.5, noise_mult = 1.5, on_enter = { { "set", "wet", 1 }, { "set", "aflame", 0 } } },
   grass = tile { name = "tall grass", sprite = "grass", ramp = "moss", burns_into = "ash",

@@ -10,7 +10,7 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
 - Tests: `lovec . --test` (exit code 0 = all pass). Without LÖVE, run `luajit tests/check.lua` from this
   folder (any LuaJIT or Lua 5.1); it also exits with 0 when every test passes and 1 when any fails.
 
-Title screen: **1** The Crypt (explore, find the iron key, clear every enemy) or **2** Arena (waves; death ends the run).
+Title screen: **1** The Crypt (explore, find the iron key, clear every enemy), **2** Arena (waves; death ends the run) or **3** Siege (hold two walls and a keep against three waves; **T** falls back between waves).
 In game, press **F1** for the controls.
 
 ## Where each rule lives
@@ -29,7 +29,7 @@ In game, press **F1** for the controls.
 | AI brains | `src/brains.lua`, `src/path.lua` | `brain` field in `data/actors.lua` |
 | Data schemas | `src/data.lua` (load-time validation) | all of `data/` |
 | Content recipes | `src/rules.lua` (`threat`, `spellBudget`, `itemValue`) | `data/encounters.lua` |
-| Game modes | `modes/dungeon.lua`, `modes/arena.lua` | |
+| Game modes | `modes/dungeon.lua`, `modes/arena.lua`, `modes/siege.lua` | |
 | Art direction | `src/render.lua` (tone-key shader, light step, memory, effects) | `data/sprites.lua`, `data/palette.lua` |
 | Audio direction | `src/sound.lua` | `data/sounds.lua` |
 

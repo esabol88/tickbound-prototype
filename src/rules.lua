@@ -73,6 +73,15 @@ function R.maxPoise(game, a)
   return a.def.poise or 0
 end
 
+-- Bible: Recruits and companies. A company hits as hard as the men it has left:
+-- 1 at full strength, company_min_strength with one man left. Anything else: 1.
+function R.companyStrength(game, a)
+  if not a.def.men then return 1 end
+  local G = game.G
+  local f = U.clamp(a.health / R.maxHealth(game, a), 0, 1)
+  return G.company_min_strength + (1 - G.company_min_strength) * f
+end
+
 function R.maxEnergy(game, a)
   local G = game.G
   if a.attr then return G.energy_base + G.energy_per_wits * a.attr.wits end

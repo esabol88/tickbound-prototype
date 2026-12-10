@@ -289,6 +289,13 @@ end
 
 function Game:playerWait() return self:playerAction("wait") end
 
+-- A mode's own command (for example the siege's "fall back"). Free: it takes no time.
+function Game:modeCommand(name)
+  local fn = self.mode.commands and self.mode.commands[name]
+  if not fn or self.state ~= "play" then return false end
+  return fn(self)
+end
+
 function Game:useItem(id)
   local p = self.player
   if not self:canAct() or Actor.countItem(p, id) == 0 then return false end

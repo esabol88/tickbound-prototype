@@ -135,6 +135,7 @@ function love.keypressed(key)
 
   if ui.overlay == "title" then
     if key == "1" then newGame("dungeon") elseif key == "2" then newGame("arena")
+    elseif key == "3" then newGame("siege")
     elseif key == "escape" then love.event.quit() end
     return
   end
@@ -198,6 +199,7 @@ function love.keypressed(key)
   elseif key == "x" then
     game.player.sneaking = not game.player.sneaking
     game:msg(game.player.sneaking and "You move quietly (half speed, quarter noise)." or "You stop sneaking.")
+  elseif key == "t" then game:modeCommand("fall_back")
   elseif key == "tab" then cycleTarget()
   elseif key == "i" then ui.overlay = "inventory"
   elseif key == "c" then ui.overlay = "character"

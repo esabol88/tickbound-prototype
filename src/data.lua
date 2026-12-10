@@ -34,6 +34,11 @@ function Data.load()
     D[n] = require("data." .. n)
   end
 
+  -- Companies: health comes from their men.
+  for _, row in pairs(D.actors) do
+    if row.men then row.health = row.men * D.globals.health_per_man end
+  end
+
   -- Required fields; every row learns its own id.
   for tname, fields in pairs(REQUIRED) do
     for id, row in pairs(D[tname]) do

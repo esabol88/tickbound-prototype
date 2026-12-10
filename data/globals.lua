@@ -94,6 +94,15 @@ return {
   fire_burnout           = 0.008,
   summon_budget          = -6,
 
+  -- Sieges (bible: Run structure, Recruits and companies, Fortress and sieges)
+  health_per_man         = 1,      -- a company's health per man
+  company_min_strength   = 0.5,    -- damage multiplier of a company with one man left (1 at full strength)
+  siege_waves            = 3,      -- waves in one siege (the slice)
+  siege_wave_threat      = 60,     -- threat budget of the first wave
+  siege_wave_growth      = 1.5,    -- each wave's budget = the last one's x this
+  siege_lull_ticks       = 160,    -- pause between waves (4 s of game time)
+  rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
+
   -- Movement visuals (never affect logic)
   bump_nudge             = 0.2,
   attack_lean            = 0.25,
@@ -104,6 +113,7 @@ return {
   tunable = {
     food_drain_ticks = true, health_regen = true, poise_regen = true,
     xp_base = true, xp_growth = true, sleep_chance = true,
-    wake_chance_per_noise = true, fire_spread = true,
+    wake_chance_per_noise = true, fire_spread = true, player_sight = true,
+    think_radius = true,
   },
 }

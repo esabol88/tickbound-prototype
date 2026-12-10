@@ -155,12 +155,64 @@ function B.brain_follower(game, a)
   return false
 end
 
+-- The nearest hostile that a can see within range, in actor order (deterministic).
+local function nearestHostile(game, a, range, needLos)
+  local best, bestD
+  for _, o in ipairs(game.world.actors) do
+    if not o.dead and R.hostile(a, o) then
+      local d = U.dist(a.x, a.y, o.x, o.y)
+      if d <= range and (not bestD or d < bestD) and P.canSee(game, a, o)
+         and (not needLos or game.world:los(a.x, a.y, o.x, o.y)) then
+        best, bestD = o, d
+      end
+    end
+  end
+  return best
+end
+
+local function adjacentHostile(game, a)
+  for _, d in ipairs(U.DIRS) do
+    local o = game.world:actorAt(a.x + d[1], a.y + d[2])
+    if o and R.hostile(a, o) then return o end
+  end
+end
+
+-- Siege company: holds its tile. Fights what is next to it, else shoots the nearest enemy in range.
+function B.brain_hold(game, a)
+  local t = adjacentHostile(game, a)
+  if t then return melee(game, a, t) end
+  local rw = R.rangedWeapon(game, a)
+  if rw then
+    t = nearestHostile(game, a, rw.reach, true)
+    if t then return act(game, a, "shoot", { target = t }) end
+  end
+  return false
+end
+
+-- Siege attacker: fights what is next to it, shoots if it can, else marches on the goal the mode
+-- set (game.siege_goal). Bumping a defender on the way attacks it (bible: bump table).
+function B.brain_assault(game, a)
+  local t = adjacentHostile(game, a)
+  if t then return melee(game, a, t) end
+  local seen = nearestHostile(game, a, P.sight(a), false)
+  if seen and tryPowers(game, a, seen) then return true end
+  local rw = R.rangedWeapon(game, a)
+  if rw then
+    t = nearestHostile(game, a, rw.reach, true)
+    if t and U.manhattan(a.x, a.y, t.x, t.y) > 1 then return act(game, a, "shoot", { target = t }) end
+  end
+  local goal = game.siege_goal
+  if goal and a.def.move_speed > 0 then return stepToward(game, a, goal.x, goal.y) end
+  return false
+end
+
 function B.none() return false end
 
 -- Called by the game loop. Enforces the contract: no action means the budget goes to 0.
 function B.think(game, a)
-  local fn = B[a.def.brain]
-  if not fn then error("Unknown brain '" .. tostring(a.def.brain) .. "' on " .. a.kind, 0) end
+  local id = a.brain or a.def.brain -- a mode may give an actor another brain when it spawns it
+  local fn = B[id]
+  if not fn then error("Unknown brain '" .. tostring(id) .. "' on " .. a.kind, 0) end
   local before = a.budget
   local acted = fn(game, a)
   if not acted or a.budget == before then a.budget = 0 end

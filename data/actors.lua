@@ -42,4 +42,17 @@ return {
     brain = "brain_follower", health = 30, might = 6, dodge = 0.1, sight = 8, hearing = 8, melee = "lantern_club",
     light = 3, xp = 0,
     talk = "Stay close. The lamp only reaches so far." },
+
+  -- Companies (bible: Recruits and companies). Health = men x health_per_man, set at load by src/data.lua.
+  -- move_speed 0: a company holds its slot; the siege mode moves it between walls.
+  infantry_company = actor { name = "spear company", sprite = "player", ramp = "sea", faction = "ally",
+    brain = "brain_hold", men = 100, might = 10, dodge = 0, phys_def = 10, sight = 8, hearing = 8, move_speed = 0,
+    melee = "company_spears", flags = { always_process = true } },
+  archer_company = actor { name = "archer company", sprite = "bearer", ramp = "moss", faction = "ally",
+    brain = "brain_hold", men = 60, might = 8, dodge = 0, sight = 10, hearing = 8, move_speed = 0,
+    melee = "fists", ranged = "company_bows", flags = { always_process = true } },
+  -- The keep: the core of a siege. If it falls, the run is lost.
+  keep = actor { name = "keep", sprite = "shrine", ramp = "gold", faction = "ally", brain = "none",
+    health = 300, phys_def = 20, mag_def = 20, dodge = 0, sight = 0, hearing = 0, move_speed = 0,
+    flags = { always_process = true }, corpse = "rubble" },
 }

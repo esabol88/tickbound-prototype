@@ -153,6 +153,10 @@ end
 
 function World:computeLight()
   self.light = {}
+  local amb = self.def.ambient_light or 0 -- outdoor maps: daylight on every tile
+  if amb > 0 then
+    for i = 1, self.w * self.h do self.light[i] = amb end
+  end
   local blocks = function(x, y) return self:blocksSight(x, y) end
   for _, s in ipairs(self:lightSources()) do
     local sx, sy, r = s[1], s[2], s[3]

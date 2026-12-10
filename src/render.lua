@@ -481,7 +481,8 @@ function Render:drawText(ui)
   end
   -- Level, gold, statuses.
   rgb(P.uiRGB.white)
-  love.graphics.print(("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
+  local hud = g.mode.hud and g.mode.hud(g) -- a mode may replace this line with its own status
+  love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
     self:wx(PANEL_X + 8), self:wy(140))
   local st = {}
   for _, name in ipairs(g.statusOrder) do
@@ -563,7 +564,8 @@ function Render:drawOverlay(ui)
     love.graphics.printf("SCYLD", self:wx(0), self:wy(90), CW * self.scale, "center")
     self:lines({ "A prototype of the tick-budget loop and poise combat.", "",
       "{c1}1{white}  The Crypt: explore, find the key, clear the crypt",
-      "{c1}2{white}  Arena: survive waves of rising threat", "",
+      "{c1}2{white}  Arena: survive waves of rising threat",
+      "{c1}3{white}  Siege: hold two walls and a keep against three waves", "",
       "{quiet}F1 help in game. Esc quits." }, 170, 150, 300)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
@@ -571,7 +573,7 @@ function Render:drawOverlay(ui)
       "Space / .  wait   X  sneak   Tab  cycle target",
       "F + direction  {c2}Fire bolt{white} (Tab target with F then F)", "M  {c2}Mend{white}   V + direction  {c2}Shove{white}",
       "Q  drink a draught   E  eat a ration",
-      "I  inventory   C  character   R  restart", "F2 scanlines   F3 calm mode (no shake or flashes)", "",
+      "I  inventory   C  character   R  restart   T  fall back (siege)", "F2 scanlines   F3 calm mode (no shake or flashes)", "",
       "{c1}The rules", "Time moves only when you act. Each action costs ticks;",
       "every creature gets the same ticks to spend.",
       "{c2}Poise{white} soaks whole hits. It regrows only when no enemy",

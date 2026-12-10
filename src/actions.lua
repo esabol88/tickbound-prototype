@@ -389,6 +389,7 @@ prim.summon = function(e, eff, t)
           s.faction = a.faction
           s.awareness = "alert"
           s.target = a.target
+          s.brain = a.brain -- a summon follows its summoner's orders (for example a siege brain)
           placed = placed + 1
         end
       end

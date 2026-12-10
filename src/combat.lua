@@ -141,6 +141,10 @@ function C.hit(game, attacker, target, w, opts)
       m = m * R.curve(G, R.stat(attacker, "magic"))
     end
   end
+  if attacker then
+    local s = R.companyStrength(game, attacker)
+    p, m = p * s, m * s
+  end
   p, m = p * (opts.frac or 1), m * (opts.frac or 1)
   local attemptedP, attemptedM = p, m
 
