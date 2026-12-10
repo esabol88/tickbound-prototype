@@ -272,8 +272,10 @@ end
 ---------------------------------------------------------------------------
 -- Player commands (called by input when canAct() is true)
 ---------------------------------------------------------------------------
-function Game:playerMove(dx, dy)
+-- held: the move comes from a held key, not a fresh press (see A.repeatsWhenHeld).
+function Game:playerMove(dx, dy, held)
   if not self:canAct() then return false end
+  if held and not A.repeatsWhenHeld(self, self.player, dx, dy) then return false end
   return A.tryMove(self, self.player, dx, dy)
 end
 

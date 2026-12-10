@@ -326,7 +326,7 @@ function love.update(dt)
           execute(cmd)
         elseif not ui.aim and not ui.overlay then
           local d = heldDirection() -- hold a direction to keep walking
-          if d and game.player.held_ticks and game.player.held_ticks > 6 then game:playerMove(d[1], d[2]) end
+          if d and game.player.held_ticks and game.player.held_ticks > 6 then game:playerMove(d[1], d[2], true) end
         end
       end
       game.player.held_ticks = heldDirection() and (game.player.held_ticks or 0) + 1 or 0

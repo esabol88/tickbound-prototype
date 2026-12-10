@@ -958,6 +958,25 @@ test("fortress: ground the host crossed is scarred, and rooms on it are wrecked 
   eq(r:history()[1].room, "watchtower", "repairing keeps its place in the history")
 end)
 
+test("holding a direction repeats walking and fighting, never other bumps", function()
+  local g = newGame()
+  g.world:setTerrain(3, 2, "door_locked")
+  local log = #g.log
+  truthy(not g:playerMove(1, 0, true), "a held key does not bump the locked door")
+  eq(#g.log, log, "and says nothing")
+  truthy(g:playerMove(1, 0), "a fresh press does")
+  eq(g.log[#g.log], "The door is locked.")
+  settle(g)
+  truthy(not g:playerMove(-1, -1, true), "nor bumps the brazier")
+  truthy(g:playerMove(0, 1, true), "but walks on open ground"); settle(g)
+  eq(g.player.y, 3)
+  g.world:setTerrain(2, 4, "door_closed")
+  truthy(g:playerMove(0, 1, true), "and opens a closed door once"); settle(g)
+  eq(g.world:terrainId(2, 4), "door_open")
+  local h = g:spawn("bog_hound", 3, 3, { awake = true })
+  truthy(g:playerMove(1, 0, true), "and keeps fighting")
+end)
+
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()
   for _, mode in ipairs({ "dungeon", "arena", "siege" }) do
     local g = Game.new({ data = D, mode = mode, seed = 7 })

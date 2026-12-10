@@ -442,6 +442,19 @@ end
 ---------------------------------------------------------------------------
 -- The bump table (bible: Movement > Bump to act). The player and creatures share it.
 ---------------------------------------------------------------------------
+-- Holding a direction repeats a move only when the move is walking or fighting: a step onto open ground,
+-- opening a closed door (once; then you walk through), or an attack on something hostile. Bumping anything
+-- else (a locked door, a wall, a person, the things a mode handles) needs a fresh key press, so a held key
+-- does not repeat it.
+function A.repeatsWhenHeld(game, a, dx, dy)
+  local tx, ty = a.x + dx, a.y + dy
+  local world = game.world
+  local other = world:actorAt(tx, ty)
+  if other then return R.hostile(a, other) end
+  if world:terrain(tx, ty).door == "closed" then return true end
+  return world:canEnter(a, tx, ty)
+end
+
 function A.tryMove(game, a, dx, dy)
   local L = S.level(a, "stunned")
   if L > 0 and game.rng:chance(L) then
