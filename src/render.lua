@@ -575,10 +575,34 @@ function Render:drawOverlay(ui)
       "{c1}2{white}  Arena: survive waves of rising threat",
       "{c1}3{white}  Siege: hold two walls and a keep against three waves",
       "{c1}4{white}  War board: command your companies along six walls",
-      "{c1}5{white}  Campaign: hold the fortress through three sieges", "",
+      "{c1}5{white}  Campaign: hold the fortress through three sieges",
+      "{c1}6{white}  The chronicle of fortresses held and lost", "",
       "{quiet}F1 help in game. Esc quits." }, 170, 150, 300)
   elseif o == "prompt" then
     self:drawPrompt(ui)
+  elseif o == "chronicle" then
+    -- Every fortress held or lost, newest first (main.lua keeps them in chronicle.lua in the save folder).
+    self:box(30, 16, 396, 328)
+    local lines = { "{c1}The chronicle of fortresses", "" }
+    local list = ui.chronicle or {}
+    if #list == 0 then lines[#lines + 1] = "{quiet}No fortress has been held or lost yet." end
+    for k = #list, math.max(1, #list - 4), -1 do
+      local e = list[k]
+      lines[#lines + 1] = (e.held and "{c2}Held{white}" or "{warn}Fell{white}")
+        .. (" in siege %d of %d, on day %d"):format(e.siege or 0, e.sieges or 0, e.days or 0)
+        .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
+      local built = {}
+      for _, b in ipairs(e.built or {}) do built[#built + 1] = ("%s (%s, day %d)"):format(b.room:gsub("^The ", ""), b.by, b.day) end
+      lines[#lines + 1] = "{quiet}Built:{white} " .. (#built > 0 and table.concat(built, "; ") or "nothing")
+      local fallen = {}
+      for _, f in ipairs(e.fallen or {}) do fallen[#fallen + 1] = f.name end
+      lines[#lines + 1] = "{quiet}Fallen:{white} " .. (#fallen > 0 and table.concat(fallen, ", ") or "no one")
+      lines[#lines + 1] = ""
+    end
+    lines[#lines + 1] = "{quiet}Esc back"
+    love.graphics.setFont(self.smallFont)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.printf(self:coloured(table.concat(lines, "\n")), self:wx(42), self:wy(26), 372 * self.scale)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
     self:lines({ "{c1}Controls", "Arrows / WASD  step, or bump to attack, open, talk",
@@ -1457,8 +1481,10 @@ end
 ---------------------------------------------------------------------------
 function Render:drawPrompt(ui)
   local p, s, P = ui.prompt.p, self.scale, self.P
-  love.graphics.setColor(0, 0, 0, 0.45)
-  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  if not p.low then
+    love.graphics.setColor(0, 0, 0, 0.45)
+    love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  end
   love.graphics.setFont(self.smallFont)
   local lh = self.smallFont:getHeight() / s
   local x, w = 40, 376
@@ -1468,7 +1494,7 @@ function Render:drawPrompt(ui)
   local headH = math.max(p.portrait and 46 or 0, 14 + #wrapped * lh + 6)
   local rowH = math.ceil(lh * 2 + 4)
   local h = 10 + headH + #p.options * rowH + 6
-  local y = math.max(4, math.floor((CH - h) / 2))
+  local y = p.low and (CH - h - 8) or math.max(4, math.floor((CH - h) / 2)) -- low: keep the map in view
   self:box(x, y, w, h)
   if p.portrait then
     love.graphics.setShader(self.shader)

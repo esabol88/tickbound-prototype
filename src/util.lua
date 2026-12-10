@@ -75,6 +75,24 @@ function U.hexToRGB(hex)
   return { r, g, b }
 end
 
+-- Lua source for a plain table of strings, numbers, booleans and tables (for saving: main.lua).
+function U.serialize(v, indent)
+  indent = indent or ""
+  local t = type(v)
+  if t == "string" then return ("%q"):format(v)
+  elseif t == "number" or t == "boolean" then return tostring(v)
+  elseif t ~= "table" then return "nil" end
+  local inner = indent .. "  "
+  local parts = {}
+  for i = 1, #v do parts[#parts + 1] = inner .. U.serialize(v[i], inner) end
+  local keys = {}
+  for k in pairs(v) do if type(k) == "string" then keys[#keys + 1] = k end end
+  table.sort(keys)
+  for _, k in ipairs(keys) do parts[#parts + 1] = ("%s[%q] = %s"):format(inner, k, U.serialize(v[k], inner)) end
+  if #parts == 0 then return "{}" end
+  return "{\n" .. table.concat(parts, ",\n") .. "\n" .. indent .. "}"
+end
+
 function U.capitalise(s) return (s:gsub("^%l", string.upper)) end
 
 return U

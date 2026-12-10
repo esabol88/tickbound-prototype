@@ -44,7 +44,7 @@ function Board.new(opts)
   if opts.units then
     for _, g in ipairs(opts.units) do
       local u = b:newUnit(g.rid)
-      u.health, u.gear = g.health, g.gear
+      u.health, u.gear, u.drill = g.health, g.gear, g.drill
       b:place(u, g.wall, g.slot, g.field)
     end
   else
@@ -185,6 +185,7 @@ function Board:strikeDamage(att, tgt, w, mult)
   local dmg = (cut(p, pd) + cut(m, md)) * weight * (mult or 1)
   if att.champion then dmg = dmg * (1 + G.board_champion_bonus) end
   -- Gear forged between sieges (data/gear.lua).
+  if att.drill then dmg = dmg * (1 + G.run_drill_bonus * att.drill) end -- days of drill (the drill yard)
   if att.gear and att.gear.weapon then dmg = dmg * (1 + (self.D.gear[att.gear.weapon].strike or 0)) end
   if tgt and tgt.gear and tgt.gear.armour then dmg = dmg * (1 - (self.D.gear[tgt.gear.armour].guard or 0)) end
   if tgt then dmg = dmg * (1 - R.dodge(self, tgt)) end

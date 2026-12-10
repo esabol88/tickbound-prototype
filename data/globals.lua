@@ -118,6 +118,10 @@ return {
   run_gap_max            = 10,     -- and at most (the day is random within the window)
   run_warning_days       = 2,      -- sentries see the host this many days before it arrives
   run_rest_heal          = 0.15,   -- share of its full strength a company in the fortress regains each day
+  run_barracks_rest      = 2,      -- rest x this once the barracks is restored
+  run_infirmary_save     = 1 / 3,  -- share of the men lost in a siege the infirmary saves
+  run_drill_bonus        = 0.04,   -- extra damage per day of drill (drill yard)
+  run_drill_max          = 5,      -- days of drill a company can bank
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
 
   -- Movement visuals (never affect logic)

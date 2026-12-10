@@ -75,12 +75,9 @@ return {
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
 
   -- The fortress between sieges (modes/fortress.lua): people to talk to, not to fight.
-  -- A recruit in the hall is a "hero" drawn with their company's sprite and colours.
+  -- Recruits and folk in the fortress are "hero" actors drawn with their own sprite and colours.
   hero = actor { name = "recruit", sprite = "soldier", ramp = "sea", faction = "neutral", brain = "none",
     health = 50, move_speed = 0, dodge = 0, sight = 0, hearing = 0, flags = { always_process = false } },
-  smith = actor { name = "smith", sprite = "axeman", ramp = "ember", faction = "neutral", brain = "none",
-    health = 50, move_speed = 0, dodge = 0, sight = 0, hearing = 0, flags = {},
-    talk = "Bring me iron and wood, and I'll make you something worth carrying." },
 
   -- The keep: the core of a siege. If it falls, the run is lost.
   keep = actor { name = "keep", sprite = "shrine", ramp = "gold", faction = "ally", brain = "none",

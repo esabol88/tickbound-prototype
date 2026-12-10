@@ -610,20 +610,79 @@ test("run: a task can find a recruit once; the warning calls everyone home with 
   truthy(not r:assign("aldo", "timber"), "no task that would not be back in time")
 end)
 
-test("run: crafting spends resources and makes fittings, gear, repairs and buildings", function()
+test("run: rooms start as ruins; restoring one needs its folk and resources, and is remembered", function()
   local r = newRun()
-  truthy(not r:craft("oil_vats"), "nothing to make it with")
+  r.arrival = 50
   r.res = { wood = 100, stone = 100, iron = 100, pitch = 100 }
+  truthy(not r:craft("oil_vats"), "the workshop is a ruin")
+  truthy(r:restore("workshop")); eq(r.res.wood, 100 - D.rooms.workshop.cost.wood)
+  truthy(not r:restore("workshop"), "once")
   local n = #r.stock
-  truthy(r:craft("oil_vats")); eq(#r.stock, n + 1); eq(r.res.pitch, 100 - D.recipes.oil_vats.cost.pitch)
+  truthy(r:craft("oil_vats")); eq(#r.stock, n + 1)
+  local ok, why = r:canRestore("forge")
+  truthy(not ok and why:find("smith"), "the forge needs a smith")
+  -- The old mine finds Hild the first time.
+  truthy(r:assign("aldo", "mine")); for _ = 1, D.tasks.mine.days do r:endDay() end
+  truthy(r:hasFolk("hild")); eq(r:finds("mine"), nil, "only once")
+  truthy(r:restore("forge"))
   truthy(not r:craft("war_bows", "aldo"), "bows are for archers")
   truthy(r:craft("iron_spears", "aldo")); eq(r:recruitById("aldo").gear.weapon, "iron_spears")
-  truthy(r:craft("mail", "mirel")); eq(r:recruitById("mirel").gear.armour, "mail")
   r.keep.health = 200
   truthy(r:craft("repair_keep")); eq(r.keep.health, 250)
   local before = r:warningDays()
-  truthy(r:craft("watchtower")); eq(r:warningDays(), before + 1)
-  truthy(not r:craft("watchtower"), "built once")
+  truthy(r:restore("watchtower")); eq(r:warningDays(), before + 1)
+  local h = r:history()
+  eq(h[1].room, "workshop"); eq(h[1].by, "You"); eq(h[2].room, "forge"); eq(h[2].by, "Hild Ambry")
+end)
+
+test("run: the barracks doubles rest, the drill yard banks drill, the infirmary saves wounded", function()
+  local r = newRun(2)
+  r.arrival = 50
+  r.res = { wood = 100, stone = 100, iron = 100, pitch = 100 }
+  r.folk = { "wenna", "corran" }
+  local tam = r:recruitById("tam")
+  tam.health = 20
+  local slow = r:restOf(tam)
+  truthy(r:restore("barracks")); near(r:restOf(tam), slow * 2, 1e-9)
+  truthy(r:restore("drill_yard"))
+  for _ = 1, 7 do r:endDay() end
+  eq(tam.drill, D.globals.run_drill_max, "drill is banked up to the maximum")
+  truthy(r:restore("infirmary"))
+  r.phase = "siege"
+  local b = Board.new(r:boardOptions())
+  local u
+  for _, x in ipairs(b.units) do if x.rid == "aldo" then u = x end end
+  eq(u.drill, D.globals.run_drill_max)
+  local e = b:newBand("host_spearman", 5, 1)
+  local plain = Board.new(r:boardOptions()); for _, x in ipairs(plain.units) do x.drill = nil end
+  local u2; for _, x in ipairs(plain.units) do if x.rid == "aldo" then u2 = x end end
+  local e2 = plain:newBand("host_spearman", 5, 1)
+  near(b:strikeDamage(u, e, R.weapon(b, u)),
+       plain:strikeDamage(u2, e2, R.weapon(plain, u2)) * (1 + D.globals.run_drill_bonus * D.globals.run_drill_max), 1e-9)
+  local start = u.health
+  u.health = start - 60
+  b.phase = "won"
+  r:afterSiege(b)
+  near(r:recruitById("aldo").health, start - 60 + 60 * D.globals.run_infirmary_save, 1e-9)
+  eq(r:recruitById("aldo").drill, nil, "drill is spent")
+end)
+
+test("run: the dead are remembered, and a lost fortress leaves a chronicle entry", function()
+  local r = newRun(9)
+  r.res = { wood = 100, stone = 100, iron = 0, pitch = 0 }
+  truthy(r:restore("workshop")); truthy(r:restore("chapel"))
+  while r.phase == "camp" do r:endDay() end
+  local b = Board.new(r:boardOptions())
+  local tam; for _, u in ipairs(b.units) do if u.rid == "tam" then tam = u end end
+  b:hurt(tam, tam.health + 1)
+  b.phase = "lost"
+  r:afterSiege(b)
+  eq(r.phase, "lost")
+  eq(r.fallen[1].name, "Tam Brennick")
+  local c = r.chronicle
+  truthy(c and not c.held); eq(#c.built, 2); eq(c.built[1].room, "The workshop"); eq(c.fallen[1].name, "Tam Brennick")
+  local back = load("return " .. U.serialize(c))()
+  eq(back.built[2].room, "The hall of the fallen"); eq(back.siege, c.siege)
 end)
 
 test("run: gear changes how hard a company strikes and how much it takes on the board", function()
@@ -675,11 +734,12 @@ test("run: same seed and choices, same run", function()
   eq(play(11), play(11))
 end)
 
-test("fortress: bump a recruit for tasks, the smith for the forge, the bed to end the day", function()
+test("fortress: ruins until restored; bump recruits for tasks, heaps to restore, the bed to end the day", function()
   local Game = require("src.game")
   local r = newRun(6)
   r.arrival = 50
   local g = Game.new({ data = D, mode = "fortress", seed = 6, run = r })
+  local rooms = g.world.def.rooms
   local function heroes()
     local n, aldo = 0, nil
     for _, a in ipairs(g.world.actors) do if a.rid then n = n + 1; if a.rid == "aldo" then aldo = a end end end
@@ -688,31 +748,50 @@ test("fortress: bump a recruit for tasks, the smith for the forge, the bed to en
   local n, aldo = heroes()
   eq(n, #r.recruits, "everyone waits in the hall")
   eq(aldo.def.sprite, D.actors.infantry_company.sprite)
+  local ws = rooms.workshop.site
+  eq(g.world:terrainId(ws[1], ws[2]), "heap", "the storehouse is a ruin")
   -- Bump Aldo: a popup of tasks.
-  local P = g.player
-  g.world:moveActor(P, aldo.x, aldo.y + 1)
   truthy(g.mode.on_bump(g, aldo, aldo.x, aldo.y))
-  local p = g.prompt
-  truthy(p and p.title:find("Aldo"), "the popup is Aldo's")
   local timber
-  for _, o in ipairs(p.options) do if o.label == D.tasks.timber.name then timber = o end end
+  for _, o in ipairs(g.prompt.options) do if o.label == D.tasks.timber.name then timber = o end end
   truthy(timber and timber.fade and not timber.disabled)
   timber.act()
   local n2, gone = heroes()
   eq(n2, n - 1); eq(gone, nil, "Aldo has left the hall")
-  -- The smith: an option for every recipe, greyed out without the resources.
-  local smith
-  for _, a in ipairs(g.world.actors) do if a.kind == "smith" then smith = a end end
-  truthy(g.mode.on_bump(g, smith, smith.x, smith.y))
-  eq(#g.prompt.options, #U.keys(D.recipes) + 1)
-  truthy(g.prompt.options[1].disabled)
-  -- The bed: sleeping ends the day; two nights later Aldo is back in the hall.
+  -- The heap: restore the workshop once there is wood.
+  truthy(g.mode.on_bump(g, nil, ws[1], ws[2]))
+  truthy(g.prompt.options[1].disabled, "no wood yet")
+  r.res.wood = 20
+  g.mode.on_bump(g, nil, ws[1], ws[2])
+  g.prompt.options[1].act()
+  eq(g.world:terrainId(ws[1], ws[2]), "workbench", "the workshop is back")
+  truthy(g.mode.on_bump(g, nil, ws[1], ws[2])); eq(g.prompt.title, D.rooms.workshop.name)
+  -- The bed: two nights, and Aldo is back with wood and Wenna the herbwoman, who waits in the hall.
   local bx, by
   for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do if g.world:terrainId(x, y) == "bed" then bx, by = x, y end end end
-  truthy(g.mode.on_bump(g, nil, bx, by))
-  g.prompt.options[1].act(); eq(r.day, 2)
-  g.mode.on_bump(g, nil, bx, by); g.prompt.options[1].act()
-  eq(select(1, heroes()), n); truthy(r.res.wood > 0)
+  for _ = 1, 2 do truthy(g.mode.on_bump(g, nil, bx, by)); g.prompt.options[1].act() end
+  eq(r.day, 3); eq(select(1, heroes()), n); truthy(r:hasFolk("wenna"))
+  local wenna; for _, a in ipairs(g.world.actors) do if a.folk == "wenna" then wenna = a end end
+  truthy(wenna, "Wenna is in the fortress")
+  truthy(g.mode.on_bump(g, wenna, wenna.x, wenna.y)); truthy(g.prompt.text:find("cellar"))
+end)
+
+test("fortress: when the fortress falls, you walk through the rooms you built while they burn", function()
+  local Game = require("src.game")
+  local r = newRun(7)
+  r.res = { wood = 100, stone = 100, iron = 0, pitch = 0 }
+  local g = Game.new({ data = D, mode = "fortress", seed = 7, run = r })
+  r:restore("workshop"); r:restore("barracks")
+  g.mode.applyRooms(g)
+  r.phase = "lost"
+  local p = g.mode.fall(g)
+  eq(p.title, D.rooms.workshop.name)
+  local fires = 0
+  for _ in pairs(g.world.fire) do fires = fires + 1 end
+  truthy(fires > 0, "the workshop burns")
+  p = p.options[1].act(); eq(p.title, D.rooms.barracks.name)
+  p = p.options[1].act(); eq(p.title, "The fortress has fallen")
+  eq(p.options[1].act(), "newrun")
 end)
 
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()

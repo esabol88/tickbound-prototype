@@ -18,6 +18,8 @@ local REQUIRED = {
   war_host = { "members", "level", "weight" },
   resources = { "name", "ramp", "order", "text" },
   tasks = { "name", "order", "days", "text" },
+  rooms = { "name", "order", "ruin", "cost", "site", "built", "text" },
+  folk = { "name", "title", "sprite", "ramp", "portrait", "room", "waiting", "working" },
   gear = { "name", "slot", "text" },
   recipes = { "name", "order", "cost", "makes" },
   recruits = { "name", "title", "company" },
@@ -40,7 +42,7 @@ function Data.load()
   local D = {}
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
-                       "war_host", "champions", "resources", "tasks", "gear", "recipes" }) do
+                       "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk" }) do
     D[n] = require("data." .. n)
   end
 
@@ -137,6 +139,7 @@ function Data.load()
     if t.gives then checkResources("task " .. id, t.gives) end
     if not (t.resource or t.gives) then fail("task %s brings back nothing", id) end
     if t.recruit and not D.recruits[t.recruit] then fail("task %s brings unknown recruit '%s'", id, t.recruit) end
+    if t.folk and not D.folk[t.folk] then fail("task %s brings unknown folk '%s'", id, t.folk) end
   end
   for id, g in pairs(D.gear) do
     if g.slot ~= "weapon" and g.slot ~= "armour" then fail("gear %s has unknown slot '%s'", id, tostring(g.slot)) end
@@ -146,7 +149,18 @@ function Data.load()
     local m = r.makes
     if m.fitting and not D.fittings[m.fitting] then fail("recipe %s makes unknown fitting '%s'", id, m.fitting) end
     if m.gear and not D.gear[m.gear] then fail("recipe %s makes unknown gear '%s'", id, m.gear) end
-    if not (m.fitting or m.gear or m.repair_keep or m.build) then fail("recipe %s makes nothing", id) end
+    if not (m.fitting or m.gear or m.repair_keep) then fail("recipe %s makes nothing", id) end
+    if r.room and not D.rooms[r.room] then fail("recipe %s is made in unknown room '%s'", id, r.room) end
+  end
+  for id, rm in pairs(D.rooms) do
+    checkResources("room " .. id, rm.cost)
+    if rm.folk and not D.folk[rm.folk] then fail("room %s needs unknown folk '%s'", id, rm.folk) end
+    for _, t in ipairs({ rm.site, rm.ruin_site }) do
+      if not D.terrain[t] then fail("room %s uses unknown terrain '%s'", id, t) end
+    end
+  end
+  for id, f in pairs(D.folk) do
+    if not D.rooms[f.room] then fail("folk %s works in unknown room '%s'", id, f.room) end
   end
   local EFFECTS = { msg = true, chance = true, weaken_next_wave = true, unit_loss = true }
   local function checkEffects(where, list)

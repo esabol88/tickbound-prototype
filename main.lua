@@ -78,9 +78,31 @@ local function choose(i)
   else handleResult(o.act and o.act()) end
 end
 
+-- The chronicle: every fortress you held or lost, kept between games in the save folder (chronicle.lua).
+local CHRONICLE = "chronicle.lua"
+local function loadChronicle()
+  if not love.filesystem.getInfo(CHRONICLE) then return {} end
+  local ok, chunk = pcall(love.filesystem.load, CHRONICLE)
+  if not ok or not chunk then return {} end
+  local ok2, list = pcall(chunk)
+  return (ok2 and type(list) == "table") and list or {}
+end
+local function saveToChronicle(entry)
+  local list = loadChronicle()
+  entry.when = os.date("%Y-%m-%d")
+  list[#list + 1] = entry
+  love.filesystem.write(CHRONICLE, "return " .. U.serialize(list) .. "\n")
+end
+
 local function endSiege()
   run:afterSiege(board)
   board = nil
+  if run.chronicle then saveToChronicle(run.chronicle) end
+  if run.phase == "lost" then
+    -- One last walk through the fortress while it burns (modes/fortress.lua).
+    ui.fade = { t = 0, act = function() return game.mode.fall(game) end }
+    return
+  end
   if run.phase == "camp" then
     game.mode.refresh(game)
     showPrompt({ title = "The host falls back", text = ("The host draws off to lick its wounds. Scouts say it will "
@@ -88,7 +110,7 @@ local function endSiege()
   else
     local won = run.phase == "won"
     showPrompt({ title = won and "The fortress holds" or "The fortress has fallen",
-      text = won and ("The host breaks and does not come back. You held for %d days."):format(run.day)
+      text = won and ("The host breaks and does not come back. You held for %d days, and rebuilt %d rooms. It is written in the chronicle (6 on the title screen)."):format(run.day, #run:history())
         or ("It fell in siege %d of %d, on day %d."):format(run.siege, run.G.run_sieges, run.day),
       options = { { label = "A new campaign", act = function() return "newrun" end },
                   { label = "Back to the title", act = function() return "title" end } } })
@@ -391,11 +413,16 @@ function love.keypressed(key)
     elseif key == "3" then newGame("siege")
     elseif key == "4" then newBoard()
     elseif key == "5" then newRun()
+    elseif key == "6" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
     elseif key == "escape" then love.event.quit() end
     return
   end
   if ui.overlay == "dead" or ui.overlay == "won" then
     if key == "r" then newGame() elseif key == "escape" then ui.overlay = "title" end
+    return
+  end
+  if ui.overlay == "chronicle" then
+    if key == "escape" or key == "6" or key == "return" or key == "space" then ui.overlay = "title" end
     return
   end
   if ui.overlay == "help" then
