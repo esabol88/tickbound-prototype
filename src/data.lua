@@ -20,6 +20,7 @@ local REQUIRED = {
   tasks = { "name", "order", "days", "text" },
   rooms = { "name", "order", "ruin", "cost", "site", "built", "text" },
   folk = { "name", "title", "sprite", "ramp", "portrait", "room", "waiting", "working" },
+  finds = { "name", "order", "text", "gives" },
   gear = { "name", "slot", "text" },
   recipes = { "name", "order", "cost", "makes" },
   recruits = { "name", "title", "company" },
@@ -42,7 +43,8 @@ function Data.load()
   local D = {}
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
-                       "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk" }) do
+                       "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk",
+                       "finds" }) do
     D[n] = require("data." .. n)
   end
 
@@ -162,6 +164,13 @@ function Data.load()
   for id, f in pairs(D.folk) do
     if not D.rooms[f.room] then fail("folk %s works in unknown room '%s'", id, f.room) end
   end
+  local keys, vaults = 0, 0
+  for id, f in pairs(D.finds) do
+    checkResources("find " .. id, f.gives)
+    if f.key then keys = keys + 1 end
+    if f.vault then vaults = vaults + 1 end
+  end
+  if keys ~= 1 or vaults ~= 1 then fail("data/finds.lua needs exactly one key and one vault find") end
   local EFFECTS = { msg = true, chance = true, weaken_next_wave = true, unit_loss = true }
   local function checkEffects(where, list)
     for _, e in ipairs(list) do

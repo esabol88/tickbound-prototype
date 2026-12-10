@@ -286,6 +286,11 @@ function love.update(dt)
     render:tick()
     return
   end
+  if game.fade and not board then -- a fade with no popup (the fortress's stairs)
+    ui.fade = { t = 0, act = game.fade }
+    game.fade = nil
+    return
+  end
   if game.prompt and not board then
     local p = game.prompt
     game.prompt = nil

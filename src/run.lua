@@ -29,6 +29,9 @@ function Run.new(opts)
   r.rooms = {}    -- restored rooms (data/rooms.lua): id = { day, by }
   r.folk = {}     -- people with a trade who have joined, in the order they came (data/folk.lua)
   r.fallen = {}   -- everyone who died defending the fortress: { name, title, siege, day }
+  r.found = {}    -- what the leader has found in the fortress's hiding places (data/finds.lua), in order
+  r.secrets = nil -- the hiding places this run chose (modes/fortress.lua deals them out on first sight)
+  r.reached = 1   -- the deepest wall the host reached in the last siege (src/board.lua deepest)
   r.log = {}
   r.phase = "camp" -- camp | siege | won | lost
   r:setWindow()
@@ -82,7 +85,7 @@ end
 -- When the host comes (bible: Run structure > Time between sieges)
 ---------------------------------------------------------------------------
 function Run:warningDays()
-  return self.G.run_warning_days + (self.rooms.watchtower and 1 or 0)
+  return self.G.run_warning_days + (self:working("watchtower") and 1 or 0)
 end
 
 function Run:setWindow()
@@ -100,7 +103,7 @@ function Run:men(r) return math.ceil(r.health / self.G.health_per_man) end
 
 -- What a day in the fortress does for an idle company: it regains run_rest_heal of its full strength.
 function Run:restOf(r)
-  local rate = self.G.run_rest_heal * (self.rooms.barracks and self.G.run_barracks_rest or 1)
+  local rate = self.G.run_rest_heal * (self:working("barracks") and self.G.run_barracks_rest or 1)
   return math.min(r.max - r.health, r.max * rate)
 end
 
@@ -135,25 +138,49 @@ end
 ---------------------------------------------------------------------------
 -- The fortress grows (bible: Run structure > The fortress grows)
 ---------------------------------------------------------------------------
--- Can this ruin be restored now? Needs its folk (if any) and its resources.
+-- Is this room restored and standing (not wrecked by the host)?
+function Run:working(roomId)
+  local h = self.rooms[roomId]
+  return h ~= nil and not h.sacked
+end
+
+-- What restoring this room costs now: a wrecked room costs half (rounded up) to repair.
+function Run:restoreCost(roomId)
+  local rm = self.D.rooms[roomId]
+  if not (self.rooms[roomId] and self.rooms[roomId].sacked) then return rm.cost end
+  local cost = {}
+  for res, n in pairs(rm.cost) do cost[res] = math.ceil(n / 2) end
+  return cost
+end
+
+-- Can this ruin be restored now? Needs its folk (if any) and its resources. A wrecked room only needs
+-- resources: the folk already know it.
 function Run:canRestore(roomId)
   local rm = self.D.rooms[roomId]
   if not rm then return false, "no such room" end
-  if self.rooms[roomId] then return false, "already restored" end
+  if self:working(roomId) then return false, "already restored" end
   if self.phase ~= "camp" then return false, "not now" end
-  if rm.folk and not self:hasFolk(rm.folk) then
+  local repair = self.rooms[roomId] ~= nil
+  if not repair and rm.folk and not self:hasFolk(rm.folk) then
     return false, ("it needs someone who knows the work: %s"):format(self.D.folk[rm.folk].title)
   end
-  if not self:canAfford(rm.cost) then return false, "not enough resources" end
+  if not self:canAfford(self:restoreCost(roomId)) then return false, "not enough resources" end
   return true
 end
 
--- Restore a room. Who did it is remembered: their name goes into the fortress's history.
+-- Restore a room. Who did it is remembered: their name goes into the fortress's history. Repairing a
+-- wrecked room keeps its place in the history.
 function Run:restore(roomId)
   local ok, why = self:canRestore(roomId)
   if not ok then return false, why end
   local rm = self.D.rooms[roomId]
-  for res, n in pairs(rm.cost) do self.res[res] = self.res[res] - n end
+  for res, n in pairs(self:restoreCost(roomId)) do self.res[res] = self.res[res] - n end
+  if self.rooms[roomId] then
+    self.rooms[roomId].sacked = nil
+    self:msg(("{c1}%s{white} is repaired. %s"):format(rm.name, rm.text))
+    if roomId == "watchtower" and not self.warned and self:daysLeft() <= self:warningDays() then self:warn() end
+    return true
+  end
   local by = rm.folk and self.D.folk[rm.folk].name or "You"
   self.rooms[roomId] = { day = self.day, by = by }
   self:msg(("{c1}%s %s.{white} %s"):format(by, rm.built, rm.text))
@@ -232,7 +259,7 @@ function Run:craft(recipeId, rid)
   if self.phase ~= "camp" then return false, "not now" end
   local rc = self.D.recipes[recipeId]
   if not rc then return false, "no such recipe" end
-  if rc.room and not self.rooms[rc.room] then return false, "the " .. rc.room:gsub("_", " ") .. " is still a ruin" end
+  if rc.room and not self:working(rc.room) then return false, "the " .. rc.room:gsub("_", " ") .. " is still a ruin" end
   if not self:canAfford(rc.cost) then return false, "not enough resources" end
   local m = rc.makes
   local who
@@ -280,7 +307,7 @@ function Run:endDay()
       r.task.left = r.task.left - 1
     else
       r.health = r.health + self:restOf(r)
-      if self.rooms.drill_yard then r.drill = math.min(self.G.run_drill_max, (r.drill or 0) + 1) end
+      if self:working("drill_yard") then r.drill = math.min(self.G.run_drill_max, (r.drill or 0) + 1) end
     end
   end
   local found = {}
@@ -328,6 +355,18 @@ function Run:resourceIds()
 end
 
 ---------------------------------------------------------------------------
+-- Hiding places (bible: Run structure > Secrets of the fortress)
+---------------------------------------------------------------------------
+-- Take what a hiding place holds: its resources go into the stores; the find is remembered.
+function Run:takeFind(id)
+  local f = self.D.finds[id]
+  for res, n in pairs(f.gives) do self.res[res] = self.res[res] + n end
+  self.found[#self.found + 1] = id
+  if f.key then self.hasKey = true end
+  return f
+end
+
+---------------------------------------------------------------------------
 -- Sieges
 ---------------------------------------------------------------------------
 -- What the war board needs: the fortress as it stands now.
@@ -357,7 +396,7 @@ function Run:afterSiege(b)
       r.drill = nil -- drill is spent in the siege
       -- The infirmary saves a share of the men lost: they were only wounded.
       local start = self.siegeStart and self.siegeStart[r.rid] or r.health
-      if self.rooms.infirmary and start > r.health then
+      if self:working("infirmary") and start > r.health then
         local saved = (start - r.health) * self.G.run_infirmary_save
         r.health = r.health + saved
         if saved >= self.G.health_per_man then
@@ -372,6 +411,16 @@ function Run:afterSiege(b)
   end
   self.recruits = alive
   self.keep.health = b.keep.health
+  -- The ground the host crossed: rooms standing on it are wrecked (data/rooms.lua zone).
+  self.reached = b.deepest or 1
+  for _, h in ipairs(self:history()) do
+    local rm = self.D.rooms[h.room]
+    if rm.zone and rm.zone < self.reached and not self.rooms[h.room].sacked then
+      self.rooms[h.room].sacked = true
+      self:msg(("{warn}The host crossed the ground behind the %s wall.{white} %s is wrecked."):format(
+        ({ "first", "second", "third", "fourth", "fifth" })[rm.zone], rm.name))
+    end
+  end
   if b.phase == "lost" or #alive == 0 then
     self.phase = "lost"
     self:msg(("{warn}The fortress falls{white} in siege %d, on day %d."):format(self.siege, self.day))
@@ -403,7 +452,7 @@ function Run:chronicleEntry()
   local survivors = {}
   for _, r in ipairs(self.recruits) do survivors[#survivors + 1] = r.recruit.name end
   return { held = self.phase == "won", days = self.day, siege = self.siege, sieges = self.G.run_sieges,
-           built = built, fallen = fallen, survivors = survivors, seed = self.seed }
+           built = built, fallen = fallen, survivors = survivors, seed = self.seed, secrets = #self.found }
 end
 
 return Run

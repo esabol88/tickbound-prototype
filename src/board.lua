@@ -34,6 +34,7 @@ function Board.new(opts)
   b.units, b.enemies, b.roster = {}, {}, {}
   b.log, b.events = {}, {}
   b.wave, b.round, b.beat = 0, 0, 0
+  b.deepest = 1 -- the deepest wall the host has reached: it crossed the ground behind every wall before it
   b.points = 0
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
@@ -470,6 +471,7 @@ function Board:endRound()
   local told = {}
   for _, e in ipairs(advancing) do
     e.wall, e.stage = e.wall + 1, "ground"
+    self.deepest = math.max(self.deepest, e.wall)
     if not told[e.wall] then -- one message per wall taken
       told[e.wall] = true
       if e.wall > #self.walls then

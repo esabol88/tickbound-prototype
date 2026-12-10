@@ -2,6 +2,8 @@
 -- costs resources, and some rooms need someone who knows the trade (data/folk.lua). Bump the ruin's heap to
 -- restore it. Where each room lies is in maps/fortress.lua (rooms); what it does is in src/run.lua.
 -- site: the terrain at the room's heart once restored (the ruin shows a heap or a cold hearth there).
+-- zone: a room between the walls stands on the ground behind wall `zone`. If the host crosses that ground in a
+-- siege, the room is wrecked and must be repaired. Rooms with no zone stand behind all six walls.
 return {
   workshop   = { name = "The workshop", order = 1, ruin = "A roofless storehouse", cost = { wood = 8 },
                  site = "workbench", built = "raised the workshop",
@@ -16,10 +18,10 @@ return {
                  folk = "wenna", site = "cot", built = "dried out the cellar and opened the infirmary",
                  text = "After each siege, a third of the men a company lost are saved: they were only wounded." },
   drill_yard = { name = "The drill yard", order = 5, ruin = "A weed-choked yard", cost = { wood = 4 },
-                 folk = "corran", site = "practice_post", built = "cleared the drill yard",
+                 folk = "corran", zone = 5, site = "practice_post", built = "cleared the drill yard",
                  text = "Each day at home, companies drill: up to +20% damage in the next siege." },
   watchtower = { name = "The watchtower", order = 6, ruin = "A broken tower", cost = { stone = 12, wood = 6 },
-                 site = "signal_fire", built = "rebuilt the watchtower",
+                 zone = 1, site = "signal_fire", built = "rebuilt the watchtower",
                  text = "Sentries see the host a day sooner: one more day of warning." },
   chapel     = { name = "The hall of the fallen", order = 7, ruin = "A shattered chapel", cost = { stone = 8 },
                  site = "memorial", built = "raised the hall of the fallen",

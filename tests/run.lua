@@ -794,6 +794,170 @@ test("fortress: when the fortress falls, you walk through the rooms you built wh
   eq(p.options[1].act(), "newrun")
 end)
 
+-- The fortress in its pass: which tiles the leader can reach from their quarters. Closed doors open on a bump,
+-- and the keep's stair leads to the cellar.
+local function reachable(g)
+  local w, def = g.world, g.world.def
+  local seen, queue = {}, { { def.start[1], def.start[2] } }
+  local function passable(x, y)
+    local id = w:terrainId(x, y)
+    return w:canEnter(g.player, x, y) or id == "door_closed"
+  end
+  seen[w:idx(def.start[1], def.start[2])] = true
+  local head = 1
+  while queue[head] do
+    local x, y = queue[head][1], queue[head][2]; head = head + 1
+    local nexts = {}
+    for dy = -1, 1 do for dx = -1, 1 do nexts[#nexts + 1] = { x + dx, y + dy } end end
+    for _, s in ipairs({ { def.stairs.down, def.stairs.down_to }, { def.stairs.up, def.stairs.up_to } }) do
+      if math.max(math.abs(s[1][1] - x), math.abs(s[1][2] - y)) == 1 then nexts[#nexts + 1] = s[2] end
+    end
+    for _, n in ipairs(nexts) do
+      local i = w:idx(n[1], n[2])
+      if w:inBounds(n[1], n[2]) and not seen[i] and passable(n[1], n[2]) then seen[i] = true; queue[#queue + 1] = n end
+    end
+  end
+  -- A tile is in reach if the leader can stand on it or next to it (to bump it).
+  return function(x, y)
+    for dy = -1, 1 do for dx = -1, 1 do if seen[w:idx(x + dx, y + dy)] and w:inBounds(x + dx, y + dy) then return true end end end
+    return false
+  end
+end
+
+local function fortressGame(seed, every)
+  local Game = require("src.game")
+  local r = newRun(seed)
+  r.arrival = 50
+  local g = Game.new({ data = D, mode = "fortress", seed = seed, run = r })
+  if every then -- make every hiding place real, to test them all
+    r.secrets = {}
+    local i = 0
+    for cid in pairs(g.world.def.secrets) do i = i + 1; r.secrets[cid] = { find = i == 1 and "eye_key" or "tally_slate" } end
+    g.mode.applyRooms(g)
+  end
+  return g, r
+end
+
+test("fortress map: rooms, hall, bed and stairs in reach; every hiding place sealed until it is opened", function()
+  local g, r = fortressGame(8, true)
+  local def = g.world.def
+  local near = reachable(g)
+  for id, place in pairs(def.rooms) do
+    truthy(near(place.site[1], place.site[2]), "room " .. id .. " in reach")
+    if place.worker then truthy(near(place.worker[1], place.worker[2]), "worker spot of " .. id) end
+    local zone = D.rooms[id].zone
+    if zone then
+      local z = def.zones[zone + 1]
+      truthy(place.rect[2] >= z[2] and place.rect[4] <= z[3], ("room %s lies behind wall %d"):format(id, zone))
+    end
+  end
+  for _, s in ipairs(def.hall) do truthy(near(s[1], s[2]), "hall spot") end
+  truthy(near(def.crack[1], def.crack[2]), "the crack in the cellar")
+  truthy(near(def.vault.door[1], def.vault.door[2]), "the black iron door")
+  truthy(not near(def.vault.cache[1], def.vault.cache[2]), "the vault is shut")
+  for cid, sd in pairs(def.secrets) do
+    truthy(near(sd.tell[1], sd.tell[2]), cid .. ": its tell is in reach")
+    truthy(not near(sd.cache[1], sd.cache[2]), cid .. ": sealed until opened")
+  end
+  for _, st in pairs(r.secrets) do st.opened = true end
+  r.vault.opened = true
+  g.mode.applyRooms(g)
+  near = reachable(g)
+  for cid, sd in pairs(def.secrets) do truthy(near(sd.cache[1], sd.cache[2]), cid .. ": open once opened") end
+  truthy(near(def.vault.cache[1], def.vault.cache[2]), "the vault, once opened")
+end)
+
+test("fortress: each run deals out its hiding places the same way for the same seed, the key always among them", function()
+  local function deal(seed)
+    local _, r = fortressGame(seed)
+    local ids, key = U.keys(r.secrets), nil
+    table.sort(ids)
+    for cid, st in pairs(r.secrets) do if st.find == "eye_key" then key = cid end end
+    return table.concat(ids, ","), key, #ids
+  end
+  local a, ka, n = deal(3)
+  eq(n, 5); truthy(ka, "the key is hidden somewhere")
+  eq(select(1, deal(3)), a)
+  local differ = false
+  for seed = 4, 9 do if deal(seed) ~= a then differ = true end end
+  truthy(differ, "other runs hide things elsewhere")
+end)
+
+test("fortress: open hiding places, take what they hold, unlock the vault, and take the stairs", function()
+  local g, r = fortressGame(9, true)
+  local def = g.world.def
+  -- Loose stones: free.
+  local loose = def.secrets.old_sally
+  eq(g.world:terrainId(loose.tell[1], loose.tell[2]), "loose_stone")
+  truthy(g.mode.on_bump(g, nil, loose.tell[1], loose.tell[2]))
+  g.prompt.options[1].act()
+  eq(r.day, 1); eq(g.world:terrainId(loose.tell[1], loose.tell[2]), "rubble")
+  -- A bricked-up door: the rest of the day.
+  local brick = def.secrets.house_cellar
+  g.mode.on_bump(g, nil, brick.tell[1], brick.tell[2])
+  eq(g.prompt.options[1].detail, "The rest of the day goes on it.")
+  g.prompt.options[1].act()
+  eq(r.day, 2); eq(g.world:terrainId(brick.tell[1], brick.tell[2]), "door_open")
+  eq(g.world:terrainId(brick.opens[1][1], brick.opens[1][2]), "floor")
+  -- The false bookcase looks like the others until you pull at it.
+  local book = def.secrets.library_stair
+  eq(D.terrain.false_bookcase.name, D.terrain.bookcase.name)
+  g.mode.on_bump(g, nil, book.tell[1], book.tell[2]); g.prompt.options[1].act()
+  eq(g.world:terrainId(book.tell[1], book.tell[2]), "floor")
+  -- Take what a hiding place holds: the key, and stone.
+  local keyAt, stoneAt
+  for cid, st in pairs(r.secrets) do if st.find == "eye_key" then keyAt = def.secrets[cid] else stoneAt = stoneAt or def.secrets[cid] end end
+  g.prompt = nil
+  truthy(g.mode.on_bump(g, nil, def.vault.door[1], def.vault.door[2])); truthy(not g.prompt, "locked without the key")
+  g.mode.on_bump(g, nil, keyAt.cache[1], keyAt.cache[2]); eq(g.prompt.title, D.finds.eye_key.name)
+  truthy(r.hasKey); eq(g.world:terrainId(keyAt.cache[1], keyAt.cache[2]), "floor")
+  local stone = r.res.stone
+  g.mode.on_bump(g, nil, stoneAt.cache[1], stoneAt.cache[2])
+  eq(r.res.stone, stone + D.finds.tally_slate.gives.stone)
+  -- The vault.
+  g.prompt = nil
+  truthy(g.mode.on_bump(g, nil, def.vault.door[1], def.vault.door[2])); g.prompt.options[1].act()
+  eq(g.world:terrainId(def.vault.door[1], def.vault.door[2]), "door_open")
+  g.mode.on_bump(g, nil, def.vault.cache[1], def.vault.cache[2]); eq(g.prompt.title, D.finds.vault.name)
+  eq(#r.found, 3); eq(r:chronicleEntry().secrets, 3)
+  -- The stairs: a fade, then the cellar.
+  g.mode.on_bump(g, nil, def.stairs.down[1], def.stairs.down[2])
+  truthy(g.fade); g.fade(); g.fade = nil
+  eq(g.player.x, def.stairs.down_to[1]); eq(g.mode.where(g, g.player.x, g.player.y), "The cellar")
+end)
+
+test("fortress: ground the host crossed is scarred, and rooms on it are wrecked until repaired at half the cost", function()
+  local g, r = fortressGame(10)
+  r.res = { wood = 100, stone = 100, iron = 0, pitch = 0 }
+  truthy(r:restore("watchtower"))
+  r:restore("chapel")
+  local Board = require("src.board")
+  local b = Board.new(r:boardOptions())
+  b.deepest = 3 -- the host crossed the ground behind the first and second walls
+  r:afterSiege(b)
+  eq(r.phase, "camp")
+  truthy(r.rooms.watchtower.sacked and not r:working("watchtower"), "the watchtower is wrecked")
+  truthy(r:working("chapel"), "the hall of the fallen stands behind all six walls")
+  eq(r:warningDays(), D.globals.run_warning_days)
+  g.mode.applyRooms(g)
+  local site = g.world.def.rooms.watchtower.site
+  eq(g.world:terrainId(site[1], site[2]), "heap")
+  local ash = 0
+  local z = g.world.def.zones[2]
+  for y = z[2], z[3] do for x = 0, g.world.w - 1 do if g.world:terrainId(x, y) == "ash" then ash = ash + 1 end end end
+  truthy(ash > 0, "ash on the ground behind the first wall")
+  local zk = g.world.def.zones[7]
+  for y = zk[2], zk[3] do for x = 0, g.world.w - 1 do
+    if g.world:terrainId(x, y) == "ash" then error("no scars behind the sixth wall") end
+  end end
+  eq(r:restoreCost("watchtower").stone, 6)
+  g.mode.on_bump(g, nil, site[1], site[2]); truthy(g.prompt.title:find("wrecked"))
+  local stone = r.res.stone
+  g.prompt.options[1].act()
+  truthy(r:working("watchtower")); eq(r.res.stone, stone - 6)
+  eq(r:history()[1].room, "watchtower", "repairing keeps its place in the history")
+end)
+
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()
   for _, mode in ipairs({ "dungeon", "arena", "siege" }) do
     local g = Game.new({ data = D, mode = mode, seed = 7 })

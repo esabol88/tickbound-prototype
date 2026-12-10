@@ -1,14 +1,18 @@
--- The fortress between sieges (bible: Run structure > The days between sieges, The fortress grows). The
--- leader walks the fortress on the tile engine. It starts as ruins; recruits and resources bring rooms back.
--- Bump a recruit in the great hall to send them on a task, a ruin's heap to restore it, the workbench or the
--- forge to make things, the memorial stone to read the names of the dead, your bed to end the day. If the
--- fortress falls, you walk through it one last time while it burns. The rules live in src/run.lua; this
--- mode only shows them and asks. It sets game.prompt (a popup) and main.lua shows it: no LOVE calls here.
+-- The fortress between sieges (bible: Run structure > The days between sieges, The fortress grows, Secrets of
+-- the fortress). The leader walks the whole pass on the tile engine, from the keep to the first wall. It
+-- starts as ruins; recruits and resources bring rooms back. Bump a recruit in the great hall to send them on
+-- a task, a ruin's heap to restore it, the workbench or the forge to make things, the memorial stone to read
+-- the names of the dead, your bed to end the day. The fortress hides things: loose stones, bricked-up doors,
+-- choked passages, a false bookcase. Each run chooses which hiding places are real. Ground the host crossed in
+-- the last siege is scarred, and rooms on it are wrecked. If the fortress falls, you walk through it one last
+-- time while it burns. The rules live in src/run.lua; this mode only shows them and asks. It sets
+-- game.prompt (a popup) or game.fade (a fade with no popup); main.lua shows them: no LOVE calls here.
 --
 -- A prompt: { title, text, portrait = { sprite, ramp }, options = { { label, detail, disabled, fade, act } } }.
 -- Choosing an option calls act(); with fade, the screen fades out first and act() runs while it is dark.
 -- act() may return another prompt to show next, or "siege", "newrun" or "title".
 local U = require("src.util")
+local RNG = require("src.rng")
 
 local Fortress = {
   id = "fortress",
@@ -16,6 +20,7 @@ local Fortress = {
   map = "fortress",
   globals = { food_drain_ticks = 1e9, think_radius = 0, player_sight = 30 },
   intro = "Arrows move; bump into people and things to use them.",
+  hiding_places = 5, -- how many of the map's hiding places are real in one run
 }
 
 local function cap(s) return (s:gsub("^%l", string.upper)) end
@@ -32,27 +37,100 @@ end
 local RUINED = { floor = "rubble", grass = "weeds", gravel = "weeds", brazier = "cold_brazier", bunk = "rubble",
                  cot = "rubble", practice_post = "weeds" }
 
--- Show every room as the run has it: restored rooms as the map draws them, the rest as ruins.
+-- Deal out the hiding places for this run: which of the map's secrets are real, and what each holds. The
+-- key always goes into one of them; the vault behind the black iron door always holds the vault find.
+function Fortress.dealSecrets(game)
+  local run, def = game.run, game.world.def
+  local rng = RNG.new(run.seed * 31 + 5)
+  local ids = U.keys(def.secrets); table.sort(ids)
+  local finds, keyId = {}, nil
+  for id, f in pairs(run.D.finds) do
+    if f.key then keyId = id elseif not f.vault then finds[#finds + 1] = id end
+  end
+  table.sort(finds)
+  for i = #ids, 2, -1 do local j = rng:int(1, i); ids[i], ids[j] = ids[j], ids[i] end
+  for i = #finds, 2, -1 do local j = rng:int(1, i); finds[i], finds[j] = finds[j], finds[i] end
+  table.insert(finds, 1, keyId)
+  run.secrets = {}
+  for i = 1, math.min(Fortress.hiding_places, #ids) do run.secrets[ids[i]] = { find = finds[i] } end
+  run.vault = {}
+end
+
+-- A hiding place's tell until it is opened, and what it becomes once it is.
+local TELL = { loose = "loose_stone", bricked = "bricked_door", choked = "choked", bookcase = "false_bookcase" }
+local OPENED = { loose = "rubble", bricked = "door_open", choked = "rubble", bookcase = "floor" }
+local SCAR_ON = { gravel = true, grass = true, weeds = true, floor = true }
+
+-- Show the fortress as the run has it: the map as drawn, then the scars of the last siege, the rooms
+-- (restored rooms as drawn, the rest as ruins), and the hiding places.
 function Fortress.applyRooms(game)
   local run, world = game.run, game.world
-  for id, place in pairs(world.def.rooms) do
-    local rm = run.D.rooms[id]
-    local x0, y0, x1, y1 = U.unpack(place.rect)
-    for y = y0, y1 do
-      for x = x0, x1 do
-        local orig = game.fortOrig[world:idx(x, y)]
-        local want = orig
-        if not run.rooms[id] then
-          if x == place.site[1] and y == place.site[2] then want = rm.ruin_site or "heap"
-          else
-            want = RUINED[orig] or orig
-            if want == "rubble" and (x * 7 + y * 3) % 5 == 0 then want = "debris" end -- fallen stone, here and there
-          end
+  local def = world.def
+  local want = {}
+  for i, id in ipairs(game.fortOrig) do want[i] = id end
+  local function set(x, y, id) want[world:idx(x, y)] = id end
+  local function orig(x, y) return game.fortOrig[world:idx(x, y)] end
+  -- Scars: ash and fallen stone on the ground the host crossed (zone k lies behind wall k: def.zones[k + 1]).
+  local scar = RNG.new(run.seed * 17 + run.siege) -- the same scars every time you look, until the next siege
+  for k = 1, (run.reached or 1) - 1 do
+    local z = def.zones[k + 1]
+    for y = z[2], z[3] do
+      for x = 0, world.w - 1 do
+        if SCAR_ON[orig(x, y)] then
+          local roll = scar:float()
+          if roll < 0.10 then set(x, y, "ash") elseif roll < 0.14 then set(x, y, "debris") end
         end
-        if world:terrainId(x, y) ~= want then world:setTerrain(x, y, want) end
       end
     end
   end
+  -- Rooms not working (never restored, or wrecked) show as ruins.
+  for id, place in pairs(def.rooms) do
+    local rm = run.D.rooms[id]
+    if not run:working(id) then
+      local x0, y0, x1, y1 = U.unpack(place.rect)
+      for y = y0, y1 do
+        for x = x0, x1 do
+          local o = orig(x, y)
+          local w = RUINED[o] or o
+          if x == place.site[1] and y == place.site[2] then w = rm.ruin_site or "heap"
+          elseif w == "rubble" and (x * 7 + y * 3) % 5 == 0 then w = "debris" end -- fallen stone, here and there
+          set(x, y, w)
+        end
+      end
+    end
+  end
+  -- Hiding places: the real ones show their tell until opened; what they hold, until taken.
+  for cid, st in pairs(run.secrets or {}) do
+    local sd = def.secrets[cid]
+    if st.opened then
+      set(sd.tell[1], sd.tell[2], OPENED[sd.kind])
+      for _, p in ipairs(sd.opens) do set(p[1], p[2], "floor") end
+    else
+      set(sd.tell[1], sd.tell[2], TELL[sd.kind])
+    end
+    if not st.taken then set(sd.cache[1], sd.cache[2], "cache") end
+  end
+  if def.vault and run.vault then
+    if run.vault.opened then set(def.vault.door[1], def.vault.door[2], "door_open") end
+    if not run.vault.taken then set(def.vault.cache[1], def.vault.cache[2], "cache") end
+  end
+  for y = 0, world.h - 1 do
+    for x = 0, world.w - 1 do
+      local i = world:idx(x, y)
+      if world.t[i] ~= want[i] then world:setTerrain(x, y, want[i]) end
+    end
+  end
+end
+
+-- Where the player is: the zone's name, or the cellar.
+function Fortress.where(game, x, y)
+  local def = game.world.def
+  local c = def.cellar
+  if c and x >= c[1] and x <= c[3] and y >= c[2] and y <= c[4] then return "The cellar" end
+  for _, z in ipairs(def.zones or {}) do
+    if y >= z[2] and y <= z[3] then return z[1] end
+  end
+  return "On the walls"
 end
 
 -- Which room's heart is at this tile, if any.
@@ -96,7 +174,7 @@ function Fortress.refresh(game)
   for _, fid in ipairs(run.folk) do
     local f = run.D.folk[fid]
     local w = world.def.rooms[f.room].worker
-    local s = (run.rooms[f.room] and w and world:isFree(game.player, w[1], w[2])) and w or nextHallSpot()
+    local s = (run:working(f.room) and w and world:isFree(game.player, w[1], w[2])) and w or nextHallSpot()
     if s then place("hero", s[1], s[2], f.sprite, f.ramp, f.name).folk = fid end
   end
   world:refresh(game.player)
@@ -169,7 +247,7 @@ local function heroPrompt(game, a)
   local rest = run:restOf(r)
   p.options[#p.options + 1] = { label = "Stay in the fortress",
     detail = (rest > 0 and ("Rest: about %d men back on their feet each day"):format(math.ceil(rest / run.G.health_per_man))
-      or "The company is at full strength") .. (run.rooms.drill_yard and ", and drill." or ".") }
+      or "The company is at full strength") .. (run:working("drill_yard") and ", and drill." or ".") }
   return p
 end
 
@@ -178,13 +256,18 @@ local function restorePrompt(game, roomId)
   local rm = run.D.rooms[roomId]
   local ok, why = run:canRestore(roomId)
   local who = rm.folk and run.D.folk[rm.folk]
-  local text = ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, rm.cost),
-    who and (" and someone who knows the work: " .. who.title) or "", rm.text)
+  local cost = run:restoreCost(roomId)
+  local wrecked = run.rooms[roomId] ~= nil
+  local text = wrecked and ("The host came through here. %s is wrecked. Repairing it takes %s. %s"):format(rm.name,
+      costText(run, cost), rm.text)
+    or ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, cost),
+      who and (" and someone who knows the work: " .. who.title) or "", rm.text)
   return {
-    title = rm.ruin, text = text,
+    title = wrecked and rm.name .. ", wrecked" or rm.ruin, text = text,
     portrait = who and run:hasFolk(rm.folk) and { who.portrait, who.ramp } or nil,
     options = {
-      { label = ("Restore %s"):format(rm.name:lower()), detail = ok and costText(run, rm.cost) or (cap(why) .. "."),
+      { label = (wrecked and "Repair %s" or "Restore %s"):format(rm.name:lower()),
+        detail = ok and costText(run, cost) or (cap(why) .. "."),
         disabled = not ok, fade = true, act = function()
           run:restore(roomId)
           Fortress.applyRooms(game)
@@ -260,8 +343,8 @@ end
 local function folkPrompt(game, a)
   local run = game.run
   local f = run.D.folk[a.folk]
-  if run.rooms[f.room] and (f.room == "forge") then return craftPrompt(game, "forge") end
-  return { title = ("%s, %s"):format(f.name, f.title), text = run.rooms[f.room] and f.working or f.waiting,
+  if run:working(f.room) and (f.room == "forge") then return craftPrompt(game, "forge") end
+  return { title = ("%s, %s"):format(f.name, f.title), text = run:working(f.room) and f.working or f.waiting,
     portrait = { f.portrait, f.ramp }, options = { { label = "Go on" } } }
 end
 
@@ -323,16 +406,86 @@ function Fortress.fall(game)
 end
 
 ---------------------------------------------------------------------------
+-- Hiding places
+---------------------------------------------------------------------------
+local function secretAt(game, x, y, field)
+  for cid, st in pairs(game.run.secrets or {}) do
+    local sd = game.world.def.secrets[cid]
+    if sd[field][1] == x and sd[field][2] == y then return st, sd end
+  end
+end
+
+-- Work that takes the rest of the day: the day ends, the work is done, the morning comes.
+local function dayWork(game, act)
+  local run = game.run
+  run:endDay()
+  act()
+  Fortress.applyRooms(game)
+  game:msg(("{c1}Day %d.{white}"):format(run.day))
+  return morning(game)
+end
+
+local function opener(game, st, title, text, label, takesDay, done)
+  local run = game.run
+  local act = function()
+    st.opened = true
+    Fortress.applyRooms(game)
+    game:msg(done)
+  end
+  return { title = title, text = text, options = {
+    { label = label, detail = takesDay and "The rest of the day goes on it." or nil,
+      disabled = takesDay and run.phase ~= "camp", fade = true,
+      act = takesDay and function() return dayWork(game, act) end or act },
+    { label = "Leave it" } } }
+end
+
+local OPEN_TEXT = {
+  loose = { "Fitted stones", "Someone fitted these stones in by hand, and the mortar has gone soft. Air moves "
+    .. "between them.", "Pull them out", false, "You pull the stones out. There is a space behind them." },
+  bricked = { "A bricked-up doorway", "Someone bricked this doorway up long ago, and in a hurry: the courses do "
+    .. "not line up. Breaking through will take the rest of the day.", "Break through", true,
+    "By evening the bricks are down. A doorway, and darkness behind it." },
+  choked = { "A choked passage", "Rubble fills a passage here, packed in from the other side. Clearing it will "
+    .. "take the rest of the day.", "Clear it", true, "By evening the passage is clear." },
+  bookcase = { "A bookcase", "The ledgers on one shelf are glued together. When you pull at them, the whole case "
+    .. "shifts, and cold air breathes out from behind it.", "Swing it open", false,
+    "The bookcase swings open on a hinge of black iron." },
+}
+
+local function cachePrompt(game, st)
+  local run = game.run
+  st.taken = true
+  local f = run:takeFind(st.find)
+  Fortress.applyRooms(game)
+  local got = {}
+  for _, res in ipairs(run:resourceIds()) do
+    if (f.gives[res] or 0) > 0 then got[#got + 1] = ("%d %s"):format(f.gives[res], res) end
+  end
+  if #got > 0 then game:msg(("You take %s to the stores."):format(table.concat(got, ", "))) end
+  return { title = f.name, text = f.text .. (#got > 0 and ("\n\nInto the stores: %s."):format(table.concat(got, ", ")) or ""),
+    options = { { label = "Go on" } } }
+end
+
+local FLAVOUR = {
+  bookcase = { "Ledgers of grain and arrows, swollen with damp.", "Muster rolls. Most of the names are crossed out.",
+    "Prayers, in a hand that grows shakier page by page.", "Accounts of a siege long ago. The last pages are blank." },
+  well = { "The water is far down, and very cold." },
+  barrels = { "Salt meat, and wine gone to vinegar." },
+}
+
+---------------------------------------------------------------------------
 -- Hooks
 ---------------------------------------------------------------------------
 function Fortress.on_start(game)
   local run = game.run
   run.sink = function(text) game:msg(text) end
   game.fortOrig = U.copy(game.world.t)
+  if not run.secrets then Fortress.dealSecrets(game) end
   Fortress.applyRooms(game)
   Fortress.refresh(game)
-  game:msg("The fortress is a ruin. Your captains wait in the great hall: bump one to give them a task. Bump the "
-    .. "heaps of stone in the ruined rooms to see what they could be. Sleep in your bed, in your quarters, to end the day.")
+  game:msg("The fortress is a ruin. You wake in the keep. Your captains wait in the great hall: bump one to give "
+    .. "them a task. The pass runs north from here through six walls; walk it, and bump the heaps of stone in the "
+    .. "ruins to see what they could be. Sleep in your bed to end the day.")
 end
 
 function Fortress.on_bump(game, other, tx, ty)
@@ -340,9 +493,10 @@ function Fortress.on_bump(game, other, tx, ty)
   if not run then return false end
   if other and other.rid then game.prompt = heroPrompt(game, other); return true end
   if other and other.folk then game.prompt = folkPrompt(game, other); return true end
-  local id = game.world:terrainId(tx, ty)
+  local world, def = game.world, game.world.def
+  local id = world:terrainId(tx, ty)
   local room = roomAt(game, tx, ty)
-  if room and not run.rooms[room] then game.prompt = restorePrompt(game, room); return true end
+  if room and not run:working(room) then game.prompt = restorePrompt(game, room); return true end
   if room == "workshop" or room == "forge" then game.prompt = craftPrompt(game, room); return true end
   if room == "chapel" then
     game.prompt = { title = "The hall of the fallen", text = namesOfTheFallen(run), options = { { label = "Go on" } } }
@@ -350,14 +504,63 @@ function Fortress.on_bump(game, other, tx, ty)
   end
   if room then game:msg(("{c1}%s{white}. %s"):format(run.D.rooms[room].name, run.D.rooms[room].text)); return true end
   if id == "bed" then game.prompt = bedPrompt(game); return true end
+  -- Hiding places and what they hold.
+  local st, sd = secretAt(game, tx, ty, "tell")
+  if st and not st.opened then
+    local o = OPEN_TEXT[sd.kind]
+    game.prompt = opener(game, st, o[1], o[2], o[3], o[4], o[5])
+    return true
+  end
+  if id == "cache" then
+    st = secretAt(game, tx, ty, "cache")
+    if not st and def.vault and def.vault.cache[1] == tx and def.vault.cache[2] == ty then
+      st = run.vault
+      for fid, f in pairs(run.D.finds) do if f.vault then st.find = fid end end
+    end
+    if st then game.prompt = cachePrompt(game, st); return true end
+  end
+  if id == "sealed_door" then
+    if run.hasKey then
+      game.prompt = opener(game, run.vault, "The black iron door", "The iron key fits. It turns as if the lock "
+        .. "were oiled yesterday.", "Open the door", false, "The door swings inward without a sound.")
+    else
+      game:msg("A door of black iron, with no handle. Its keyhole is shaped like a closed eye.")
+    end
+    return true
+  end
+  if id == "crack" then
+    run.heardCrack = true
+    game.prompt = { title = "A crack in the rock", text = "A crack in the cellar wall, too narrow for a hand. Cold "
+      .. "air breathes out of it, slow and steady, like something asleep. Far below, water drips. Or something knocks.",
+      options = { { label = "Go on" } } }
+    return true
+  end
+  if id == "stairs_down" or id == "stairs_up" then
+    local s = def.stairs
+    local to = id == "stairs_down" and s.down_to or s.up_to
+    game.fade = function()
+      world:moveActor(game.player, to[1], to[2])
+      game.player.dx, game.player.dy = to[1], to[2]
+      world:refresh(game.player)
+      game:msg(id == "stairs_down" and "You go down into the cellar. It is cold, and smells of salt and old stone."
+        or "You climb back up into the keep.")
+    end
+    return true
+  end
+  if FLAVOUR[id] then
+    local list = FLAVOUR[id]
+    game:msg(list[(tx * 3 + ty) % #list + 1])
+    return true
+  end
   if id == "gate" then
-    game:msg("The gate to the walls stays barred. Send your recruits out from the hall; they know the way.")
+    game:msg(ty < world.h / 2 and "The gate in the first wall is barred. Beyond it is the road north, where the host will come."
+      or "The south gate opens on the road down to the lowlands. Not while the fortress stands.")
     return true
   end
   return false
 end
 
--- The side panel: the day, the host, the stores, the rooms, who is away.
+-- The side panel: the day, the host, where you are, the stores, the rooms, who is away.
 function Fortress.panel(game)
   local run = game.run
   local when
@@ -369,10 +572,13 @@ function Fortress.panel(game)
   for _, r in ipairs(run.recruits) do
     if r.task then away[#away + 1] = ("%s %dd"):format(r.recruit.short or r.recruit.name:match("^%S+"), r.task.left) end
   end
+  local working = 0
+  for id in pairs(run.rooms) do if run:working(id) then working = working + 1 end end
   return {
     ("{c1}Day %d{white}  Siege %d of %d  Rooms %d/%d"):format(run.day, run.siege, run.G.run_sieges,
-      #U.keys(run.rooms), #U.keys(run.D.rooms)),
+      working, #U.keys(run.D.rooms)),
     when,
+    "{quiet}" .. Fortress.where(game, game.player.x, game.player.y),
     table.concat(stock, "  "),
     #away > 0 and ("{quiet}Away: " .. table.concat(away, ", ")) or "{quiet}Everyone is home.",
   }
