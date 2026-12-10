@@ -34,6 +34,7 @@ return {
   spit         = weapon { name = "spit", natural = true, category = "ranged", phys = 2, time = 12, crit = 0,
     statuses = { poisoned = 0.3 }, reach = 6, verb = "spit at" },
   company_spears = weapon { name = "spears", natural = true, phys = 8, time = 12, verb = "stab" },
+  company_axes   = weapon { name = "axes", natural = true, phys = 10, time = 14, verb = "hack" },
   company_bows   = weapon { name = "bows", natural = true, category = "ranged", phys = 5, time = 12, reach = 7,
                             crit = 0, verb = "shoot" },
   host_spear   = weapon { name = "spear", natural = true, phys = 7, time = 12, verb = "stab" },

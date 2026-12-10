@@ -36,5 +36,11 @@ return {
     light = 2, on_enter = { { "add", "aflame", 0.2 } } },
   ash = tile { name = "ash", sprite = "ash", ramp = "stone", burns_into = "ash", noise_mult = 0.7 },
   shrine = tile { name = "shrine", sprite = "shrine", ramp = "arcane", burns_into = "shrine", light = 2 },
+  -- The fortress between sieges (maps/fortress.lua).
+  gate = tile { name = "the gate", sprite = "door_locked", ramp = "stone", burns_into = "gate",
+    walkable = false, flyable = false, blocks_sight = true },
+  bed = tile { name = "your bed", sprite = "bed", ramp = "blood", burns_into = "ash", walkable = false, flammable = 0.2 },
+  forge_fire = tile { name = "the forge", sprite = "brazier", ramp = "ember", burns_into = "forge_fire",
+    walkable = false, flyable = false, light = 4 },
   gravel = tile { name = "gravel", sprite = "gravel", ramp = "stone", burns_into = "gravel", noise_mult = 1.5 },
 }

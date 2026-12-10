@@ -16,6 +16,10 @@ local REQUIRED = {
   statuses = { "name", "decay", "icon", "ramp" },
   encounters = { "members", "level", "terrain", "weight" },
   war_host = { "members", "level", "weight" },
+  resources = { "name", "ramp", "order", "text" },
+  tasks = { "name", "order", "days", "text" },
+  gear = { "name", "slot", "text" },
+  recipes = { "name", "order", "cost", "makes" },
   recruits = { "name", "title", "company" },
   abilities = { "name", "cost", "effect", "text" },
   war_events = { "after_wave", "title", "text", "choices" },
@@ -36,7 +40,7 @@ function Data.load()
   local D = {}
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
-                       "war_host", "champions" }) do
+                       "war_host", "champions", "resources", "tasks", "gear", "recipes" }) do
     D[n] = require("data." .. n)
   end
 
@@ -111,7 +115,7 @@ function Data.load()
     if not c or not c.men then fail("recruit %s leads unknown company '%s'", id, tostring(r.company)) end
     if r.ability and not D.abilities[r.ability] then fail("recruit %s has unknown ability '%s'", id, r.ability) end
     if r.portrait then checkSprite("recruit " .. id, r.portrait) end
-    if r.crest and not ({ bar = true, pale = true, chevron = true, cross = true })[r.crest] then
+    if r.crest and not ({ bar = true, pale = true, chevron = true, cross = true, chief = true, saltire = true })[r.crest] then
       fail("recruit %s has unknown crest '%s'", id, r.crest)
     end
   end
@@ -121,6 +125,29 @@ function Data.load()
     end
   end
   if #D.champions == 0 then fail("data/champions.lua needs at least one name") end
+  -- The days between sieges.
+  local function checkResources(where, t)
+    for r, n in pairs(t) do
+      if not D.resources[r] then fail("%s uses unknown resource '%s'", where, r) end
+      if type(n) ~= "number" or n < 0 then fail("%s has a bad amount of %s", where, r) end
+    end
+  end
+  for id, t in pairs(D.tasks) do
+    if t.resource and (not D.resources[t.resource] or not t.per_men) then fail("task %s needs a known resource and per_men", id) end
+    if t.gives then checkResources("task " .. id, t.gives) end
+    if not (t.resource or t.gives) then fail("task %s brings back nothing", id) end
+    if t.recruit and not D.recruits[t.recruit] then fail("task %s brings unknown recruit '%s'", id, t.recruit) end
+  end
+  for id, g in pairs(D.gear) do
+    if g.slot ~= "weapon" and g.slot ~= "armour" then fail("gear %s has unknown slot '%s'", id, tostring(g.slot)) end
+  end
+  for id, r in pairs(D.recipes) do
+    checkResources("recipe " .. id, r.cost)
+    local m = r.makes
+    if m.fitting and not D.fittings[m.fitting] then fail("recipe %s makes unknown fitting '%s'", id, m.fitting) end
+    if m.gear and not D.gear[m.gear] then fail("recipe %s makes unknown gear '%s'", id, m.gear) end
+    if not (m.fitting or m.gear or m.repair_keep or m.build) then fail("recipe %s makes nothing", id) end
+  end
   local EFFECTS = { msg = true, chance = true, weaken_next_wave = true, unit_loss = true }
   local function checkEffects(where, list)
     for _, e in ipairs(list) do

@@ -548,6 +548,173 @@ test("board: waves come from the host, and from wave 2 a champion may lead the s
   truthy(led == biggest, "the champion leads the strongest band")
 end)
 
+---------------------------------------------------------------------------
+-- A run: the days between sieges (bible: Run structure)
+---------------------------------------------------------------------------
+local Run = require("src.run")
+local function newRun(seed) return Run.new({ data = D, seed = seed or 5 }) end
+
+test("run: a recruit on a task is away for its days and comes home with its haul; companies at home rest", function()
+  local r = newRun()
+  r.arrival = 50
+  local aldo, tam = r:recruitById("aldo"), r:recruitById("tam")
+  tam.health = 40
+  truthy(r:assign("aldo", "timber"))
+  truthy(not r:assign("aldo", "quarry"), "already away")
+  eq(#r:present(), #r.recruits - 1)
+  local perDay = math.ceil(r:men(aldo) / D.tasks.timber.per_men)
+  r:endDay()
+  truthy(aldo.task, "still away after one of two days"); eq(r.res.wood, 0, "the haul comes home with them")
+  near(tam.health, 40 + tam.max * D.globals.run_rest_heal, 1e-9)
+  r:endDay()
+  eq(aldo.task, nil); eq(r.res.wood, perDay * D.tasks.timber.days)
+  eq(#r:present(), #r.recruits)
+end)
+
+test("run: the host comes on a day inside the window, seen run_warning_days before", function()
+  for seed = 1, 12 do
+    local r = newRun(seed)
+    truthy(r.arrival >= r.window[1] and r.arrival <= r.window[2])
+    local warnedOn
+    while r.phase == "camp" do
+      r:endDay()
+      if r.warned and not warnedOn then warnedOn = r.day end
+    end
+    eq(r.arrival - warnedOn, D.globals.run_warning_days, "the warning comes exactly two days out")
+    eq(r.day, r.arrival)
+  end
+end)
+
+test("run: a task can find a recruit once; the warning calls everyone home with what they have so far", function()
+  local r = newRun(3)
+  r.arrival = 50
+  truthy(r:assign("tam", "farms"))
+  r:endDay(); r:endDay()
+  truthy(r:recruitById("bram"), "Bram came back with Tam")
+  eq(r.res.stone, D.tasks.farms.gives.stone)
+  local _, finds = r:taskHaul(r:recruitById("tam"), "farms")
+  eq(finds, nil, "the farms have no one else to give")
+  r:assign("tam", "farms"); r:endDay(); r:endDay()
+  local n = 0
+  for _, x in ipairs(r.recruits) do if x.rid == "bram" then n = n + 1 end end
+  eq(n, 1, "a recruit joins only once")
+  -- Away on a three-day task when the sentries see the host: home that morning, with one day's iron.
+  r.arrival = r.day + 1 + D.globals.run_warning_days
+  local aldo = r:recruitById("aldo")
+  local iron = r.res.iron
+  truthy(r:assign("aldo", "mine")); truthy(r:assign("hesk", "watchpost"))
+  r:endDay()
+  truthy(r.warned); eq(aldo.task, nil, "riders called Aldo home")
+  eq(r.res.iron, iron + math.ceil(r:men(aldo) / D.tasks.mine.per_men), "one day's ore, nothing from the watchpost")
+  truthy(not r:recruitById("sella"), "the watchpost search was cut short")
+  truthy(not r:assign("aldo", "timber"), "no task that would not be back in time")
+end)
+
+test("run: crafting spends resources and makes fittings, gear, repairs and buildings", function()
+  local r = newRun()
+  truthy(not r:craft("oil_vats"), "nothing to make it with")
+  r.res = { wood = 100, stone = 100, iron = 100, pitch = 100 }
+  local n = #r.stock
+  truthy(r:craft("oil_vats")); eq(#r.stock, n + 1); eq(r.res.pitch, 100 - D.recipes.oil_vats.cost.pitch)
+  truthy(not r:craft("war_bows", "aldo"), "bows are for archers")
+  truthy(r:craft("iron_spears", "aldo")); eq(r:recruitById("aldo").gear.weapon, "iron_spears")
+  truthy(r:craft("mail", "mirel")); eq(r:recruitById("mirel").gear.armour, "mail")
+  r.keep.health = 200
+  truthy(r:craft("repair_keep")); eq(r.keep.health, 250)
+  local before = r:warningDays()
+  truthy(r:craft("watchtower")); eq(r:warningDays(), before + 1)
+  truthy(not r:craft("watchtower"), "built once")
+end)
+
+test("run: gear changes how hard a company strikes and how much it takes on the board", function()
+  local r = newRun(8)
+  r.phase = "siege"
+  local plain = Board.new(r:boardOptions())
+  r:recruitById("aldo").gear = { weapon = "iron_spears", armour = "mail" }
+  local geared = Board.new(r:boardOptions())
+  local u1, u2 = plain.units[1], geared.units[1]
+  local e1, e2 = plain:newBand("host_spearman", 5, 1), geared:newBand("host_spearman", 5, 1)
+  near(geared:strikeDamage(u2, e2, R.weapon(geared, u2)), plain:strikeDamage(u1, e1, R.weapon(plain, u1)) * 1.25, 1e-9)
+  e1.stage, e2.stage = "wall", "wall"
+  near(geared:strikeDamage(e2, u2, R.weapon(geared, e2)), plain:strikeDamage(e1, u1, R.weapon(plain, e1)) * 0.8, 1e-9)
+end)
+
+test("run: a siege's losses carry over; the next siege is fiercer; three sieges win the run", function()
+  local r = newRun(4)
+  while r.phase == "camp" do r:endDay() end
+  local b = Board.new(r:boardOptions())
+  local first = b:waveBudget(1)
+  b.units[1].health = 30
+  local tam
+  for _, u in ipairs(b.units) do if u.rid == "tam" then tam = u end end
+  b:hurt(tam, tam.health + 1)
+  b.keep.health = 120
+  b.phase = "won"
+  r:afterSiege(b)
+  eq(r.phase, "camp"); eq(r.siege, 2)
+  eq(r:recruitById("aldo").health, 30); eq(r:recruitById("tam"), nil, "Tam fell")
+  eq(r.keep.health, 120)
+  truthy(r.arrival >= r.window[1] and r.window[1] > r.day - 1)
+  while r.phase == "camp" do r:endDay() end
+  local b2 = Board.new(r:boardOptions())
+  near(b2:waveBudget(1), first * D.globals.run_siege_growth, 1e-9)
+  b2.phase = "won"; r:afterSiege(b2)
+  while r.phase == "camp" do r:endDay() end
+  local b3 = Board.new(r:boardOptions())
+  b3.phase = "won"; r:afterSiege(b3)
+  eq(r.phase, "won")
+end)
+
+test("run: same seed and choices, same run", function()
+  local function play(seed)
+    local r = newRun(seed)
+    r:assign("aldo", "timber"); r:assign("mirel", "pitch"); r:assign("tam", "mine")
+    while r.phase == "camp" do r:endDay() end
+    return ("%d|%d|%d|%d|%d"):format(r.day, r.res.wood, r.res.pitch, r.res.iron, r.arrival)
+  end
+  eq(play(11), play(11))
+end)
+
+test("fortress: bump a recruit for tasks, the smith for the forge, the bed to end the day", function()
+  local Game = require("src.game")
+  local r = newRun(6)
+  r.arrival = 50
+  local g = Game.new({ data = D, mode = "fortress", seed = 6, run = r })
+  local function heroes()
+    local n, aldo = 0, nil
+    for _, a in ipairs(g.world.actors) do if a.rid then n = n + 1; if a.rid == "aldo" then aldo = a end end end
+    return n, aldo
+  end
+  local n, aldo = heroes()
+  eq(n, #r.recruits, "everyone waits in the hall")
+  eq(aldo.def.sprite, D.actors.infantry_company.sprite)
+  -- Bump Aldo: a popup of tasks.
+  local P = g.player
+  g.world:moveActor(P, aldo.x, aldo.y + 1)
+  truthy(g.mode.on_bump(g, aldo, aldo.x, aldo.y))
+  local p = g.prompt
+  truthy(p and p.title:find("Aldo"), "the popup is Aldo's")
+  local timber
+  for _, o in ipairs(p.options) do if o.label == D.tasks.timber.name then timber = o end end
+  truthy(timber and timber.fade and not timber.disabled)
+  timber.act()
+  local n2, gone = heroes()
+  eq(n2, n - 1); eq(gone, nil, "Aldo has left the hall")
+  -- The smith: an option for every recipe, greyed out without the resources.
+  local smith
+  for _, a in ipairs(g.world.actors) do if a.kind == "smith" then smith = a end end
+  truthy(g.mode.on_bump(g, smith, smith.x, smith.y))
+  eq(#g.prompt.options, #U.keys(D.recipes) + 1)
+  truthy(g.prompt.options[1].disabled)
+  -- The bed: sleeping ends the day; two nights later Aldo is back in the hall.
+  local bx, by
+  for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do if g.world:terrainId(x, y) == "bed" then bx, by = x, y end end end
+  truthy(g.mode.on_bump(g, nil, bx, by))
+  g.prompt.options[1].act(); eq(r.day, 2)
+  g.mode.on_bump(g, nil, bx, by); g.prompt.options[1].act()
+  eq(select(1, heroes()), n); truthy(r.res.wood > 0)
+end)
+
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()
   for _, mode in ipairs({ "dungeon", "arena", "siege" }) do
     local g = Game.new({ data = D, mode = mode, seed = 7 })

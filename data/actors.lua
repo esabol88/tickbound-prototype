@@ -67,6 +67,21 @@ return {
   war_hound = actor { name = "war hound", sprite = "hound", ramp = "blood",
     health = 18, might = 9, dodge = 0.15, move_speed = 1.5, smell = 10, melee = "bite", xp = 10 },
 
+  axe_company = actor { name = "axe company", sprite = "axeman", ramp = "moss", faction = "ally",
+    brain = "brain_hold", men = 60, might = 12, dodge = 0, phys_def = 4, sight = 8, hearing = 8, move_speed = 0,
+    melee = "company_axes", flags = { always_process = true } },
+  hunter_company = actor { name = "hunters", sprite = "bowman", ramp = "bone", faction = "ally",
+    brain = "brain_hold", men = 40, might = 9, dodge = 0.15, sight = 10, hearing = 8, move_speed = 0,
+    melee = "fists", ranged = "company_bows", flags = { always_process = true } },
+
+  -- The fortress between sieges (modes/fortress.lua): people to talk to, not to fight.
+  -- A recruit in the hall is a "hero" drawn with their company's sprite and colours.
+  hero = actor { name = "recruit", sprite = "soldier", ramp = "sea", faction = "neutral", brain = "none",
+    health = 50, move_speed = 0, dodge = 0, sight = 0, hearing = 0, flags = { always_process = false } },
+  smith = actor { name = "smith", sprite = "axeman", ramp = "ember", faction = "neutral", brain = "none",
+    health = 50, move_speed = 0, dodge = 0, sight = 0, hearing = 0, flags = {},
+    talk = "Bring me iron and wood, and I'll make you something worth carrying." },
+
   -- The keep: the core of a siege. If it falls, the run is lost.
   keep = actor { name = "keep", sprite = "shrine", ramp = "gold", faction = "ally", brain = "none",
     health = 300, phys_def = 20, mag_def = 20, dodge = 0, sight = 0, hearing = 0, move_speed = 0,

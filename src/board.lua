@@ -25,19 +25,33 @@ function Board.new(opts)
                    field = (i > 1 and (w.field or 0) > 0) and { size = w.field, slots = {} } or nil }
   end
   b.keep = { health = b.def.keep_health, max = b.def.keep_health }
+  -- In a run (src/run.lua) the fortress comes as the run left it: its keep, stores, companies and gear,
+  -- and the host grows fiercer with each siege.
+  if opts.keep then b.keep = { health = opts.keep.health, max = opts.keep.max } end
+  b.threat_mult = opts.threat_mult or 1
+  b.events_seen = opts.events_seen -- war events already seen this run (each happens once)
+  b.label = opts.label
   b.units, b.enemies, b.roster = {}, {}, {}
   b.log, b.events = {}, {}
   b.wave, b.round, b.beat = 0, 0, 0
   b.points = 0
   b.next_wave_mult = 1
-  b.stock = b.def.fittings or {}
+  b.stock = opts.fittings or b.def.fittings or {}
   for _, id in ipairs(b.stock) do
     if not b.D.fittings[id] then error(("Board %s: unknown fitting '%s'"):format(b.def.name, id), 0) end
   end
   b.phase = "deploy" -- deploy | orders | event | won | lost
-  for _, g in ipairs(b.def.garrison) do
-    local u = b:newUnit(g[1])
-    b:place(u, g[2], g[3], g[4] == "field")
+  if opts.units then
+    for _, g in ipairs(opts.units) do
+      local u = b:newUnit(g.rid)
+      u.health, u.gear = g.health, g.gear
+      b:place(u, g.wall, g.slot, g.field)
+    end
+  else
+    for _, g in ipairs(b.def.garrison) do
+      local u = b:newUnit(g[1])
+      b:place(u, g[2], g[3], g[4] == "field")
+    end
   end
   b:msg("Deploy your companies and place your fittings, then start the first wave.")
   return b
@@ -170,6 +184,9 @@ function Board:strikeDamage(att, tgt, w, mult)
   end
   local dmg = (cut(p, pd) + cut(m, md)) * weight * (mult or 1)
   if att.champion then dmg = dmg * (1 + G.board_champion_bonus) end
+  -- Gear forged between sieges (data/gear.lua).
+  if att.gear and att.gear.weapon then dmg = dmg * (1 + (self.D.gear[att.gear.weapon].strike or 0)) end
+  if tgt and tgt.gear and tgt.gear.armour then dmg = dmg * (1 - (self.D.gear[tgt.gear.armour].guard or 0)) end
   if tgt then dmg = dmg * (1 - R.dodge(self, tgt)) end
   if tgt and tgt.side == "ally" and not tgt.field then
     if self.shielded and self.shielded[tgt.wall] then dmg = dmg * 0.5 end
@@ -226,7 +243,7 @@ end
 -- from the second wave, sometimes a champion at the head of a band.
 ---------------------------------------------------------------------------
 function Board:waveBudget(n)
-  return self.G.board_wave_threat * self.G.siege_wave_growth ^ (n - 1)
+  return self.G.board_wave_threat * self.G.siege_wave_growth ^ (n - 1) * self.threat_mult
 end
 
 function Board:startWave()
@@ -540,13 +557,14 @@ function Board:checkWaveOver()
   self.enemies = {}
   if self.wave >= self.def.waves then
     self.phase = "won"
-    self:msg("{c2}The last wave breaks.{white} The keep stands. Press R to play again.")
+    self:msg("{c2}The last wave breaks.{white} The keep stands.")
     return true
   end
   self:msg(("Wave %d is broken."):format(self.wave))
   for _, id in ipairs(U.keys(self.D.war_events)) do
     local ev = self.D.war_events[id]
-    if ev.after_wave == self.wave then
+    if ev.after_wave == self.wave and not (self.events_seen and self.events_seen[id]) then
+      if self.events_seen then self.events_seen[id] = true end
       self.event = ev
       self.phase = "event"
       return true

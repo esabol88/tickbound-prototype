@@ -8,6 +8,7 @@ local acc = 0
 local buffered = nil -- the last command pressed while the player could not act
 local modeId = "dungeon"
 local Board, board -- the war board (defense mode); nil while a tile game is on screen
+local Run, run     -- a campaign: sieges and the days between them (src/run.lua); nil outside one
 
 local DIRKEYS = {
   up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
@@ -23,17 +24,75 @@ local function runTests()
 end
 
 local function newGame(mode)
-  board = nil
+  board, run = nil, nil
   modeId = mode or modeId
   game = Game.new({ mode = modeId, seed = os.time() })
   if render then render:setGame(game) else render = Render.new(game) end
   ui.overlay, ui.aim, buffered = nil, nil, nil
 end
 
-local function newBoard()
-  board = Board.new({ seed = os.time() })
+local function newBoard(opts)
+  if not opts then run = nil end
+  board = Board.new(opts or { seed = os.time() })
+  board.inRun = opts ~= nil
   render:setBoard(board)
   ui.overlay, ui.held, ui.bw, ui.bs, ui.bf, ui.drag, ui.lastFront = nil, nil, 1, 1, false, nil, nil
+end
+
+-- A campaign (bible: Run structure): the fortress between sieges is a tile game (modes/fortress.lua) that
+-- belongs to the run; a siege is a war board built from the run.
+local function newRun()
+  board = nil
+  run = Run.new({ seed = os.time() })
+  game = Game.new({ mode = "fortress", seed = os.time(), run = run })
+  modeId = "dungeon" -- R and the title's restart go back to the crypt, never to a half-built fortress
+  render:setGame(game)
+  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
+end
+local function startSiege() newBoard(run:boardOptions()) end
+
+-- Popups from the fortress (game.prompt) and what their choices return.
+local function firstEnabled(p, from, step)
+  local n = #p.options
+  for k = 0, n - 1 do
+    local i = ((from - 1 + k * step) % n) + 1
+    if not p.options[i].disabled then return i end
+  end
+  return from
+end
+local function showPrompt(p)
+  ui.prompt = { p = p, sel = firstEnabled(p, 1, 1) }
+  ui.overlay = "prompt"
+end
+local function handleResult(result)
+  if type(result) == "table" then showPrompt(result)
+  elseif result == "siege" then startSiege()
+  elseif result == "newrun" then newRun()
+  elseif result == "title" then board, run = nil, nil; ui.overlay = "title" end
+end
+local function choose(i)
+  local o = ui.prompt and ui.prompt.p.options[i]
+  if not o or o.disabled then return end
+  ui.prompt, ui.overlay = nil, nil
+  if o.fade then ui.fade = { t = 0, act = o.act } -- fade out, act while dark, fade back in
+  else handleResult(o.act and o.act()) end
+end
+
+local function endSiege()
+  run:afterSiege(board)
+  board = nil
+  if run.phase == "camp" then
+    game.mode.refresh(game)
+    showPrompt({ title = "The host falls back", text = ("The host draws off to lick its wounds. Scouts say it will "
+      .. "return between day %d and day %d."):format(run.window[1], run.window[2]), options = { { label = "Rebuild" } } })
+  else
+    local won = run.phase == "won"
+    showPrompt({ title = won and "The fortress holds" or "The fortress has fallen",
+      text = won and ("The host breaks and does not come back. You held for %d days."):format(run.day)
+        or ("It fell in siege %d of %d, on day %d."):format(run.siege, run.G.run_sieges, run.day),
+      options = { { label = "A new campaign", act = function() return "newrun" end },
+                  { label = "Back to the title", act = function() return "title" end } } })
+  end
 end
 
 -- Select the slot a company stands in.
@@ -68,6 +127,13 @@ end
 local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[ui.bw].size) end
 
 function love.mousepressed(x, y, button)
+  if ui.overlay == "prompt" and render and not ui.fade then
+    local cx, cy = render:toCanvas(x, y)
+    for i, r in ipairs(render.promptRects or {}) do
+      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then choose(i) end
+    end
+    return
+  end
   if not (board and not ui.overlay and render) then return end
   local cx, cy = render:toCanvas(x, y)
   local p = render:boardPick(board, cx, cy)
@@ -90,7 +156,14 @@ function love.mousepressed(x, y, button)
 end
 
 function love.mousemoved(x, y)
-  if board and render then ui.mx, ui.my = render:toCanvas(x, y) end
+  if (board or run) and render then ui.mx, ui.my = render:toCanvas(x, y) end
+  if ui.overlay == "prompt" and render then
+    for i, r in ipairs(render.promptRects or {}) do
+      if ui.mx >= r.x and ui.mx <= r.x + r.w and ui.my >= r.y and ui.my <= r.y + r.h and not ui.prompt.p.options[i].disabled then
+        ui.prompt.sel = i
+      end
+    end
+  end
 end
 
 function love.mousereleased(x, y, button)
@@ -128,6 +201,7 @@ function love.load(args)
   Sound = require("src.sound")
   R = require("src.rules")
   Board = require("src.board")
+  Run = require("src.run")
   love.keyboard.setKeyRepeat(false)
   game = Game.new({ mode = "dungeon", seed = os.time() })
   render = Render.new(game)
@@ -178,6 +252,23 @@ end
 ---------------------------------------------------------------------------
 function love.update(dt)
   if not game or not render then return end
+  -- A fade: out, then the chosen act runs while the screen is dark, then back in.
+  if ui.fade then
+    local f = ui.fade
+    f.t = f.t + dt
+    if f.t >= 0.4 and not f.done then
+      f.done = true
+      f.result = f.act and f.act()
+    end
+    if f.t >= 0.8 then ui.fade = nil; handleResult(f.result) end
+    render:tick()
+    return
+  end
+  if game.prompt and not board then
+    local p = game.prompt
+    game.prompt = nil
+    showPrompt(p)
+  end
   if board and not ui.overlay then
     acc = math.min(acc + dt, 0.25)
     while acc >= 1 / game.G.tick_rate do
@@ -226,6 +317,7 @@ end
 function love.draw()
   if board and not ui.overlay then render:drawBoard(board, ui); return end
   if render then render:draw(ui) end
+  if ui.fade and render then render:drawFade(ui.fade.t < 0.4 and ui.fade.t / 0.4 or math.max(0, (0.8 - ui.fade.t) / 0.4)) end
 end
 
 ---------------------------------------------------------------------------
@@ -237,6 +329,27 @@ function love.keypressed(key)
   if key == "f3" then
     render.calm = not render.calm
     game:msg(render.calm and "Calm mode on: no shake or flashes." or "Calm mode off.")
+    return
+  end
+
+  if ui.fade then return end
+  if ui.overlay == "prompt" then
+    -- A popup: up and down choose, Enter or Space picks, 1-9 pick directly, Esc closes it.
+    local p, n = ui.prompt.p, #ui.prompt.p.options
+    if key == "up" or key == "w" then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
+    elseif key == "down" or key == "s" then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
+    elseif key == "return" or key == "kpenter" or key == "space" then choose(ui.prompt.sel)
+    elseif tonumber(key) then choose(tonumber(key))
+    elseif key == "escape" then
+      -- Closing is the last option, unless that option does something (the end of a campaign).
+      local last = p.options[n]
+      if not last.act and not last.fade then ui.prompt, ui.overlay = nil, nil end
+    end
+    return
+  end
+  if board and board.inRun and not ui.overlay and (board.phase == "won" or board.phase == "lost")
+     and not render:boardBusy() and key == "space" then
+    endSiege()
     return
   end
 
@@ -269,14 +382,15 @@ function love.keypressed(key)
     elseif key == "a" then boardAction("ability")
     elseif key == "space" then boardAction("go")
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)
-    elseif key == "r" then newBoard()
-    elseif key == "escape" then board = nil; ui.overlay = "title" end
+    elseif key == "r" then if not board.inRun then newBoard() end
+    elseif key == "escape" then board, run = nil, nil; ui.overlay = "title" end
     return
   end
   if ui.overlay == "title" then
     if key == "1" then newGame("dungeon") elseif key == "2" then newGame("arena")
     elseif key == "3" then newGame("siege")
     elseif key == "4" then newBoard()
+    elseif key == "5" then newRun()
     elseif key == "escape" then love.event.quit() end
     return
   end
@@ -345,6 +459,6 @@ function love.keypressed(key)
   elseif key == "i" then ui.overlay = "inventory"
   elseif key == "c" then ui.overlay = "character"
   elseif key == "f1" then ui.overlay = "help"
-  elseif key == "r" then newGame()
+  elseif key == "r" then if not run then newGame() end
   elseif key == "escape" then ui.overlay = "title" end
 end

@@ -482,9 +482,16 @@ function Render:drawText(ui)
   end
   -- Level, gold, statuses.
   rgb(P.uiRGB.white)
+  local panel = g.mode.panel and g.mode.panel(g) -- a mode may fill this part of the panel with its own lines
+  if panel then
+    love.graphics.setFont(self.smallFont)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.printf(self:coloured(table.concat(panel, "\n")), self:wx(PANEL_X + 8), self:wy(136), (PANEL_W - 16) * s)
+    love.graphics.setFont(self.font)
+  end
   local hud = g.mode.hud and g.mode.hud(g) -- a mode may replace this line with its own status
-  love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
-    self:wx(PANEL_X + 8), self:wy(140))
+  if not panel then love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
+    self:wx(PANEL_X + 8), self:wy(140)) end
   local st = {}
   for _, name in ipairs(g.statusOrder) do
     if (p.status[name] or 0) > 0 then
@@ -567,8 +574,11 @@ function Render:drawOverlay(ui)
       "{c1}1{white}  The Crypt: explore, find the key, clear the crypt",
       "{c1}2{white}  Arena: survive waves of rising threat",
       "{c1}3{white}  Siege: hold two walls and a keep against three waves",
-      "{c1}4{white}  War board: command your companies along six walls", "",
+      "{c1}4{white}  War board: command your companies along six walls",
+      "{c1}5{white}  Campaign: hold the fortress through three sieges", "",
       "{quiet}F1 help in game. Esc quits." }, 170, 150, 300)
+  elseif o == "prompt" then
+    self:drawPrompt(ui)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
     self:lines({ "{c1}Controls", "Arrows / WASD  step, or bump to attack, open, talk",
@@ -1261,11 +1271,15 @@ function Render:drawRoster(b, ui)
   self.cards = {}
   self.cardX = self.cardX or {}
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
-  for i, u in ipairs(self:rosterOrder(b)) do
-    local goal = 4 + (i - 1) * (CARD_W + 4)
+  local order = self:rosterOrder(b)
+  -- Cards narrow to fit every company; narrow cards show less (see drawBoard's card text).
+  local cw = math.min(CARD_W, math.floor((PANEL_X - 4) / math.max(1, #order)) - 4)
+  for i, u in ipairs(order) do
+    local goal = 4 + (i - 1) * (cw + 4)
     self.cardX[u] = self.cardX[u] and U.lerp(self.cardX[u], goal, 0.2) or goal
     if math.abs(self.cardX[u] - goal) < 0.5 then self.cardX[u] = goal end
-    local c = { x = math.floor(self.cardX[u] + 0.5), y = VIEW_BOT + 3, w = CARD_W, h = ROSTER_H - 6, unit = u }
+    local c = { x = math.floor(self.cardX[u] + 0.5), y = VIEW_BOT + 3, w = cw, h = ROSTER_H - 6, unit = u,
+                compact = cw < CARD_W }
     self.cards[#self.cards + 1] = c
     rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", c.x, c.y, c.w, c.h)
     local edge = (sel == u or (ui.drag and ui.drag.unit == u)) and P.uiRGB.c1 or P.ramp.slate[3]
@@ -1274,7 +1288,9 @@ function Render:drawRoster(b, ui)
     love.graphics.setShader(self.shader)
     self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), c.x + 3, c.y + 3, u.def.ramp, 0, false,
       false, self.boardFlash[u] ~= nil, alive and 1 or 0.3, 3)
-    if alive and u.recruit.crest then self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
+    if alive and u.recruit.crest then
+      if c.compact then self:crest(u, c.x + 34, c.y + 28, 1) else self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
+    end
     love.graphics.setShader()
     if alive then bar(self, c.x + 42, c.y + c.h - 6, c.w - 48, self:shown(u) / u.max, "sea") end
   end
@@ -1354,8 +1370,10 @@ function Render:drawBoardText(b, ui)
   for _, c in ipairs(self.cards or {}) do
     local u = c.unit
     local ab = u.recruit.ability and b.D.abilities[u.recruit.ability]
-    local lines = { "{c1}" .. u.name }
-    if u.health > 0 then
+    local lines = { "{c1}" .. (c.compact and (u.recruit.short or u.name:match("^%S+")) or u.name) }
+    if c.compact then
+      lines[#lines + 1] = u.health > 0 and ("%d men"):format(math.ceil(self:shown(u) / b.G.health_per_man)) or "{warn}Fallen"
+    elseif u.health > 0 then
       lines[#lines + 1] = ("%d men"):format(math.ceil(self:shown(u) / b.G.health_per_man))
       lines[#lines + 1] = ab and ("{c2}" .. ab.name) or "{quiet}" .. u.def.name
     else
@@ -1365,8 +1383,8 @@ function Render:drawBoardText(b, ui)
   end
   local X = PANEL_X + 8
   local phase = { deploy = "Deploy", orders = "Orders", event = "War event", won = "Victory", lost = "Defeat" }
-  say(("{c1}Wave %d/%d{white}   %s"):format(math.max(1, b.wave + (b.phase == "deploy" and 1 or 0)), b.def.waves,
-    phase[b.phase]), X, 8)
+  say(("%s{c1}Wave %d/%d{white}   %s"):format(b.label and ("{quiet}" .. b.label .. "  ") or "",
+    math.max(1, b.wave + (b.phase == "deploy" and 1 or 0)), b.def.waves, phase[b.phase]), X, 8, PANEL_W - 16)
   say("Orders", X, 25)
   local info = {}
   local wall = b.walls[ui.bw]
@@ -1400,7 +1418,7 @@ function Render:drawBoardText(b, ui)
   say(table.concat({
     b.phase == "deploy" and "{quiet}Drag companies anywhere, and fittings onto walls." or
       "{quiet}A company may step to a free slot next to it once a round (1 order).",
-    "{quiet}R restart   Esc title" }, "\n"), X, 206, PANEL_W - 16)
+    b.inRun and "{quiet}Esc title (the campaign is lost)" or "{quiet}R restart   Esc title" }, "\n"), X, 206, PANEL_W - 16)
   -- Log.
   local lh = self.smallFont:getHeight()
   local y = CH - 6
@@ -1427,9 +1445,59 @@ function Render:drawBoardText(b, ui)
     end
   elseif (b.phase == "won" or b.phase == "lost") and not self:boardBusy() then
     self:box(120, 150, 216, 50)
-    self:lines({ b.phase == "won" and "{c1}The keep stands" or "{warn}The keep has fallen", "R  play again   Esc  title" },
+    self:lines({ b.phase == "won" and "{c1}The keep stands" or "{warn}The keep has fallen",
+                 b.inRun and "Space  back to the fortress" or "R  play again   Esc  title" },
       132, 158, 200)
   end
+end
+
+---------------------------------------------------------------------------
+-- Popups (the fortress: recruits, the smith, the bed) and the fade between days. Drawn on the screen over
+-- the game; option rows are kept in canvas pixels for the mouse (promptRects).
+---------------------------------------------------------------------------
+function Render:drawPrompt(ui)
+  local p, s, P = ui.prompt.p, self.scale, self.P
+  love.graphics.setColor(0, 0, 0, 0.45)
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  love.graphics.setFont(self.smallFont)
+  local lh = self.smallFont:getHeight() / s
+  local x, w = 40, 376
+  local textX = p.portrait and x + 54 or x + 12
+  local textW = x + w - 12 - textX
+  local _, wrapped = self.smallFont:getWrap(p.text or "", textW * s)
+  local headH = math.max(p.portrait and 46 or 0, 14 + #wrapped * lh + 6)
+  local rowH = math.ceil(lh * 2 + 4)
+  local h = 10 + headH + #p.options * rowH + 6
+  local y = math.max(4, math.floor((CH - h) / 2))
+  self:box(x, y, w, h)
+  if p.portrait then
+    love.graphics.setShader(self.shader)
+    self:sprite(p.portrait[1], self:wx(x + 10), self:wy(y + 10), p.portrait[2], 0, false, false, false, 1, 3 * s)
+    love.graphics.setShader()
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.printf(self:coloured("{c1}" .. p.title), self:wx(textX), self:wy(y + 8), textW * s)
+  love.graphics.printf(self:coloured(p.text or ""), self:wx(textX), self:wy(y + 8 + lh + 4), textW * s)
+  self.promptRects = {}
+  for i, o in ipairs(p.options) do
+    local r = { x = x + 8, y = y + 10 + headH + (i - 1) * rowH, w = w - 16, h = rowH - 2 }
+    self.promptRects[i] = r
+    local c = i == ui.prompt.sel and P.ramp.slate[3] or P.ramp.slate[2]
+    love.graphics.setColor(c[1], c[2], c[3], o.disabled and 0.5 or 1)
+    love.graphics.rectangle("fill", self:wx(r.x), self:wy(r.y), r.w * s, r.h * s)
+    love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
+    local label = ("%s%d{white}  %s"):format(o.disabled and "{quiet}" or "{c2}", i, o.disabled and ("{quiet}" .. o.label) or o.label)
+    love.graphics.printf(self:coloured(label), self:wx(r.x + 4), self:wy(r.y + 1), (r.w - 8) * s)
+    if o.detail and o.detail ~= "" then
+      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 14), self:wy(r.y + 1 + lh), (r.w - 18) * s)
+    end
+  end
+end
+
+function Render:drawFade(alpha)
+  love.graphics.setColor(0, 0, 0, U.clamp(alpha, 0, 1))
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T

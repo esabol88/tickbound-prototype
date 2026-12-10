@@ -37,9 +37,10 @@ function Game.new(opts)
   g.score = 0
   g.tutorials = {}
   g.player = Actor.newPlayer(g)
+  g.run = opts.run -- the campaign this game belongs to (modes/fortress.lua), if any
   g:loadMap(g.mode.map)
   if g.mode.on_start then g.mode.on_start(g) end
-  g:msg("{c1}" .. g.world.def.name .. "{white}. Arrows move, bump to attack. F1 for help.")
+  g:msg("{c1}" .. g.world.def.name .. "{white}. " .. (g.mode.intro or "Arrows move, bump to attack. F1 for help."))
   return g
 end
 

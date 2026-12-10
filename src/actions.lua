@@ -452,6 +452,8 @@ function A.tryMove(game, a, dx, dy)
   local world = game.world
   local ctx = { tx = tx, ty = ty, dir = { dx, dy } }
   local other = world:actorAt(tx, ty)
+  -- A mode may handle the player's bumps itself (the fortress: talking to recruits, the smith, the bed).
+  if a.is_player and game.mode.on_bump and game.mode.on_bump(game, other, tx, ty) then return true end
   if other then
     if R.hostile(a, other) then return A.perform(game, a, "attack", ctx) end
     if other.is_player then return false end -- a creature never swaps with the player

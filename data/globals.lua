@@ -110,6 +110,14 @@ return {
   board_wall_cover       = 0.5,    -- damage to a company on a wall from enemies below it
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
   board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
+  -- A run (bible: Run structure)
+  run_sieges             = 3,      -- sieges in a run; survive them all to win
+  run_first_threat       = 0.85,   -- the first siege's waves x this (later sieges grow by run_siege_growth)
+  run_siege_growth       = 1.3,
+  run_gap_min            = 6,      -- days until the host returns, at least
+  run_gap_max            = 10,     -- and at most (the day is random within the window)
+  run_warning_days       = 2,      -- sentries see the host this many days before it arrives
+  run_rest_heal          = 0.15,   -- share of its full strength a company in the fortress regains each day
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
 
   -- Movement visuals (never affect logic)
