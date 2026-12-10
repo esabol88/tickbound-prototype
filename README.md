@@ -7,8 +7,8 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
 ## Run
 
 - Play: `love .` from this folder (LÖVE 11.4 or 11.5).
-- Tests: `lovec . --test` (exit code 0 = all pass). Without LÖVE, any LuaJIT or Lua 5.1 can run them
-  from this folder: `luajit tests/run.lua`.
+- Tests: `lovec . --test` (exit code 0 = all pass). Without LÖVE, run `luajit tests/check.lua` from this
+  folder (any LuaJIT or Lua 5.1); it also exits with 0 when every test passes and 1 when any fails.
 
 Title screen: **1** The Crypt (explore, find the iron key, clear every enemy) or **2** Arena (waves; death ends the run).
 In game, press **F1** for the controls.
