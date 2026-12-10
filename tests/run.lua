@@ -956,16 +956,20 @@ test("lost walls stay lost: the rooms behind them go with them, and the next sie
   for _, e in ipairs(b2.enemies) do eq(e.wall, 3, "the host starts at the first wall still held") end
 end)
 
-test("holding a direction repeats walking and fighting, never other bumps", function()
+test("holding a direction repeats walking and fighting; other bumps happen once", function()
   local g = newGame()
   g.world:setTerrain(3, 2, "door_locked")
-  local log = #g.log
-  truthy(not g:playerMove(1, 0, true), "a held key does not bump the locked door")
-  eq(#g.log, log, "and says nothing")
-  truthy(g:playerMove(1, 0), "a fresh press does")
+  truthy(g:playerMove(1, 0, true), "walking into the locked door with the key held bumps it")
   eq(g.log[#g.log], "The door is locked.")
   settle(g)
-  truthy(not g:playerMove(-1, -1, true), "nor bumps the brazier")
+  local log = #g.log
+  truthy(not g:playerMove(1, 0, true), "holding on against it does not bump it again")
+  eq(#g.log, log, "and says nothing")
+  truthy(g:playerMove(1, 0), "a fresh press does")
+  settle(g)
+  g.world:setTerrain(2, 1, "wall")
+  truthy(g:playerMove(0, -1, true), "the wall is something new: one bump"); settle(g)
+  truthy(not g:playerMove(0, -1, true), "and no more while held")
   truthy(g:playerMove(0, 1, true), "but walks on open ground"); settle(g)
   eq(g.player.y, 3)
   g.world:setTerrain(2, 4, "door_closed")

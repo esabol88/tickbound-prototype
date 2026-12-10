@@ -272,11 +272,20 @@ end
 ---------------------------------------------------------------------------
 -- Player commands (called by input when canAct() is true)
 ---------------------------------------------------------------------------
--- held: the move comes from a held key, not a fresh press (see A.repeatsWhenHeld).
+-- held: the move comes from a held key, not a fresh press. Walking and fighting repeat while the key is
+-- held (A.repeatsWhenHeld). Any other bump (a door, a person, a wall) happens once: walking into it with
+-- the key held acts on it, and holding on against the same thing does nothing more.
 function Game:playerMove(dx, dy, held)
   if not self:canAct() then return false end
-  if held and not A.repeatsWhenHeld(self, self.player, dx, dy) then return false end
-  return A.tryMove(self, self.player, dx, dy)
+  local p = self.player
+  if A.repeatsWhenHeld(self, p, dx, dy) then
+    self.heldBump = nil
+  else
+    local key = (p.x + dx) .. ":" .. (p.y + dy)
+    if held and self.heldBump == key then return false end
+    self.heldBump = key
+  end
+  return A.tryMove(self, p, dx, dy)
 end
 
 function Game:playerAction(id, ctx)
