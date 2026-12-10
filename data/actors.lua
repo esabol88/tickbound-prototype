@@ -1,0 +1,45 @@
+-- The player template, creatures and allies. Every row fills every required field (src/data.lua).
+-- Levels come from the threat budget (src/rules.lua R.threat); tests print them.
+local function actor(t)
+  local base = {
+    health = 10, might = 5, magic = 0, luck = 0, dodge = 0.1, phys_def = 0, mag_def = 0, move_speed = 1,
+    sight = 7, hearing = 7, smell = 0, faction = "enemy", brain = "brain_normal", flee_at = 0, back_off = 0,
+    powers = {}, power_delay = { 0, 0 }, flags = {}, corpse = "corpse", xp = 0, resist = {},
+  }
+  for k, v in pairs(t) do base[k] = v end
+  return base
+end
+
+return {
+  -- The player's row is a template: health, poise and energy come from attributes (src/rules.lua).
+  player = actor { name = "you", sprite = "player", ramp = "bone", faction = "player", brain = "none",
+    melee = "fists", corpse = "corpse", sight = 12, hearing = 12 },
+
+  bog_hound = actor { name = "bog hound", sprite = "hound", ramp = "ember",
+    health = 22, might = 8, magic = 0, luck = 2, dodge = 0.15, move_speed = 1.5,
+    sight = 7, hearing = 8, smell = 10, flee_at = 0.2, melee = "bite",
+    flags = { sleeps = true }, xp = 12 },
+
+  marsh_rat = actor { name = "marsh rat", sprite = "rat", ramp = "ember", brain = "brain_stupid",
+    health = 6, might = 2, dodge = 0.2, sight = 5, hearing = 6, melee = "rat_teeth",
+    flags = { sleeps = true }, xp = 3 },
+
+  marsh_spitter = actor { name = "marsh spitter", sprite = "spitter", ramp = "blood",
+    health = 14, might = 6, dodge = 0.1, sight = 7, hearing = 6, flee_at = 0.3, back_off = 3,
+    melee = "fists", ranged = "spit", resist = { poisoned = 1 }, xp = 8 },
+
+  cultist = actor { name = "ash cultist", sprite = "cultist", ramp = "blood",
+    health = 26, might = 6, magic = 10, luck = 4, dodge = 0.1, phys_def = 4, mag_def = 10, energy = 60,
+    sight = 8, hearing = 8, melee = "staff", powers = { "fire_bolt", "summon_rats" }, power_delay = { 40, 90 },
+    resist = { aflame = 0.5 }, xp = 20 },
+
+  stone_sentry = actor { name = "stone sentry", sprite = "sentry", ramp = "stone",
+    health = 40, might = 14, dodge = 0, phys_def = 50, mag_def = 0, move_speed = 0.5, poise = 20, energy = 60,
+    sight = 6, hearing = 5, melee = "stone_fist", powers = { "slam" }, power_delay = { 60, 120 },
+    resist = { bleeding = 1, poisoned = 1 }, flags = { boss = true }, corpse = "rubble", xp = 40 },
+
+  lantern_bearer = actor { name = "lantern bearer", sprite = "bearer", ramp = "sea", faction = "ally",
+    brain = "brain_follower", health = 30, might = 6, dodge = 0.1, sight = 8, hearing = 8, melee = "lantern_club",
+    light = 3, xp = 0,
+    talk = "Stay close. The lamp only reaches so far." },
+}

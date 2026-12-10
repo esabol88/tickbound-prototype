@@ -1,0 +1,11 @@
+# Built game archives and LÖVE binaries
+*.love
+*.exe
+*.dll
+# Editor and OS clutter
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

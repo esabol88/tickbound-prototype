@@ -1,0 +1,109 @@
+-- Every tuning number in the game. See the design bible, "Data schemas > Core globals".
+-- Content code must read numbers from here, never hard-code them.
+return {
+  -- Time model
+  tick_rate              = 40,     -- fixed ticks per real second
+  step_units             = 8,      -- ticks for one step at speed 1
+  overworld_tick_mult    = 10,     -- per-tick systems run this many times per overworld tick
+  think_radius           = 10,     -- creatures farther than this from the player do not think
+  safety_valve_ticks     = 15,     -- extra ticks allowed with no input before budgets are cut to -1
+  inventory_close_extra  = 24,     -- added to the next action after changing gear
+
+  -- Stats
+  stat_soft_cap          = 35,
+  stat_over_divisor      = 128,
+  attribute_start        = 8,
+  xp_base                = 100,
+  xp_growth              = 1.5,
+  points_per_level       = 2,
+
+  -- Resources
+  health_base            = 50,
+  health_per_endurance   = 10,
+  energy_base            = 50,
+  energy_per_wits        = 5,
+  poise_base             = 40,
+  poise_delay            = 36,
+  poise_regen            = 0.0125,
+  health_delay           = 48,
+  health_regen           = 0.001,
+  health_regen_food_cost = 0.05,
+  creature_energy_regen  = 0.00025,
+  food_max               = 100,
+  food_drain_ticks       = 432,
+  burden_free            = 5,
+  burden_min_mult        = 0.8,
+  capacity_base          = 40,
+  capacity_endurance     = 75,
+  low_health_fraction    = 0.2,
+  low_health_every       = 40,     -- player actions between warnings
+  starving_every         = 20,
+
+  -- Combat
+  dodge_base             = 0.10,
+  dodge_finesse          = 0.15,
+  finesse_dodge_cut      = 0.25,
+  crit_luck              = 0.10,
+  crit_mult              = 2,
+  asleep_mult            = 2,
+  unaware_mult           = 1.5,
+  vulnerable_mult        = 1.25,
+  armour_max_def         = 40,
+  armour_max_cut         = 0.6,
+  energy_from_damage     = 0.25,
+  energy_hit_cap         = 10,
+  push_might_range       = 30,
+  push_extra_time        = 6,
+  shield_energy_per_damage = 0.4,
+
+  -- Status effects
+  status_res_armour_cap  = 0.8,
+  status_res_endurance   = 0.3,
+  status_res_cap         = 0.9,
+  boss_decay_mult        = 4,
+  bleed_per_tick         = 0.0005,
+  poison_per_tick        = 0.001,
+  aflame_per_tick        = 0.0032,
+  aflame_ignite_tile     = 0.01,
+  rot_max_health_cut     = 0.5,
+
+  -- Perception
+  player_sight           = 12,
+  lamp_radius            = 5,
+  dark_light_level       = 0.1,
+  sleep_chance           = 0.6,
+  sleep_min              = 600,
+  sleep_max              = 20000,
+  sleep_wake_per_wait    = 0.006,
+  wake_chance_per_noise  = 0.05,
+  sneak_speed            = 0.5,
+  sneak_noise            = 0.25,
+  hurt_memory_ticks      = 120,
+  search_ticks           = 120,
+
+  -- AI
+  flee_scream_chance     = 0.2,
+  flee_recover_margin    = 0.2,
+  occupied_path_cost     = 8,
+  path_recompute_every   = 4,
+  path_retry_ticks       = 16,
+  path_max_nodes         = 1500,
+
+  -- World
+  fire_spread            = 0.02,
+  fire_burnout           = 0.008,
+  summon_budget          = -6,
+
+  -- Movement visuals (never affect logic)
+  bump_nudge             = 0.2,
+  attack_lean            = 0.25,
+  offset_decay           = 0.8,
+  recoil_ticks           = 12,
+
+  -- Keys a game mode may override (see "Content recipes > New game mode").
+  tunable = {
+    food_drain_ticks = true, health_regen = true, poise_regen = true,
+    xp_base = true, xp_growth = true, sleep_chance = true,
+    wake_chance_per_noise = true, fire_spread = true,
+  },
+}
