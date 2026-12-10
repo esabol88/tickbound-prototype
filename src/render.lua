@@ -560,7 +560,7 @@ function Render:drawOverlay(ui)
     love.graphics.setFont(self.bigFont)
     local c = self.P.uiRGB.c1
     love.graphics.setColor(c[1], c[2], c[3], 1)
-    love.graphics.printf("TICKBOUND", self:wx(0), self:wy(90), CW * self.scale, "center")
+    love.graphics.printf("SCYLD", self:wx(0), self:wy(90), CW * self.scale, "center")
     self:lines({ "A prototype of the tick-budget loop and poise combat.", "",
       "{c1}1{white}  The Crypt: explore, find the key, clear the crypt",
       "{c1}2{white}  Arena: survive waves of rising threat", "",

@@ -1,8 +1,8 @@
 function love.conf(t)
-  t.identity = "tickbound"
+  t.identity = "scyld"
   t.version = "11.4"
   t.console = false
-  t.window.title = "Tickbound (prototype)"
+  t.window.title = "Scyld (prototype)"
   t.window.width = 1280
   t.window.height = 720
   t.window.resizable = true

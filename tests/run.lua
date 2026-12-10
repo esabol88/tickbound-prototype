@@ -53,7 +53,7 @@ local function settle(g, limit)
   end
 end
 
-out("Tickbound engine tests")
+out("Scyld engine tests")
 
 test("stat curve matches the bible", function()
   local G = D.globals

@@ -1,4 +1,4 @@
-# Tickbound prototype
+# Scyld prototype
 
 A LÖVE 11 prototype of the tick-budget loop and poise combat from the **Game Systems Design Bible**
 (Claude Doc: https://claude.ai/artifact/WcdQHzT2HPjg6yyqsTdeMV). Every number comes from `data/`; every rule
