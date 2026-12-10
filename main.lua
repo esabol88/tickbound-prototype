@@ -36,7 +36,7 @@ local function newBoard(opts)
   board = Board.new(opts or { seed = os.time() })
   board.inRun = opts ~= nil
   render:setBoard(board)
-  ui.overlay, ui.held, ui.bw, ui.bs, ui.bf, ui.drag, ui.lastFront = nil, nil, 1, 1, false, nil, nil
+  ui.overlay, ui.held, ui.bw, ui.bs, ui.bf, ui.drag, ui.lastFront = nil, nil, board.lost + 1, 1, false, nil, nil
 end
 
 -- A campaign (bible: Run structure): the fortress between sieges is a tile game (modes/fortress.lua) that

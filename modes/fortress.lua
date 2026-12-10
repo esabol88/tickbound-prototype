@@ -72,7 +72,7 @@ function Fortress.applyRooms(game)
   local function orig(x, y) return game.fortOrig[world:idx(x, y)] end
   -- Scars: ash and fallen stone on the ground the host crossed (zone k lies behind wall k: def.zones[k + 1]).
   local scar = RNG.new(run.seed * 17 + run.siege) -- the same scars every time you look, until the next siege
-  for k = 1, (run.reached or 1) - 1 do
+  for k = 1, math.max(run.lost or 0, (run.reached or 1) - 1) do
     local z = def.zones[k + 1]
     for y = z[2], z[3] do
       for x = 0, world.w - 1 do
@@ -83,7 +83,12 @@ function Fortress.applyRooms(game)
       end
     end
   end
-  -- Rooms not working (never restored, or wrecked) show as ruins.
+  -- The host holds the ground behind every lost wall: the gate of the first wall still held is barred.
+  if (run.lost or 0) > 0 then
+    local row = def.walls[run.lost + 1]
+    for x = def.gate[1], def.gate[2] do set(x, row, "gate") end
+  end
+  -- Rooms not working (never restored, or lost with their wall) show as ruins.
   for id, place in pairs(def.rooms) do
     local rm = run.D.rooms[id]
     if not run:working(id) then
@@ -257,16 +262,13 @@ local function restorePrompt(game, roomId)
   local ok, why = run:canRestore(roomId)
   local who = rm.folk and run.D.folk[rm.folk]
   local cost = run:restoreCost(roomId)
-  local wrecked = run.rooms[roomId] ~= nil
-  local text = wrecked and ("The host came through here. %s is wrecked. Repairing it takes %s. %s"):format(rm.name,
-      costText(run, cost), rm.text)
-    or ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, cost),
+  local text = ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, cost),
       who and (" and someone who knows the work: " .. who.title) or "", rm.text)
   return {
-    title = wrecked and rm.name .. ", wrecked" or rm.ruin, text = text,
+    title = rm.ruin, text = text,
     portrait = who and run:hasFolk(rm.folk) and { who.portrait, who.ramp } or nil,
     options = {
-      { label = (wrecked and "Repair %s" or "Restore %s"):format(rm.name:lower()),
+      { label = ("Restore %s"):format(rm.name:lower()),
         detail = ok and costText(run, cost) or (cap(why) .. "."),
         disabled = not ok, fade = true, act = function()
           run:restore(roomId)
@@ -553,8 +555,15 @@ function Fortress.on_bump(game, other, tx, ty)
     return true
   end
   if id == "gate" then
-    game:msg(ty < world.h / 2 and "The gate in the first wall is barred. Beyond it is the road north, where the host will come."
-      or "The south gate opens on the road down to the lowlands. Not while the fortress stands.")
+    local run = game.run
+    if ty > world.def.walls[#world.def.walls] then
+      game:msg("The south gate opens on the road down to the lowlands. Not while the fortress stands.")
+    elseif (run.lost or 0) > 0 then
+      game:msg(("The gate in the %s is barred. Beyond it, the host's fires burn on ground that was ours."):format(
+        run.def.walls[run.lost + 1].name:lower()))
+    else
+      game:msg("The gate in the first wall is barred. Beyond it is the road north, where the host will come.")
+    end
     return true
   end
   return false

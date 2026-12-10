@@ -1104,6 +1104,17 @@ function Render:drawPass(b, ui)
     rgb(P.ramp.stone[3]); love.graphics.rectangle("fill", x0, top, x1 - x0, 2)
     rgb(P.ramp.stone[2]); love.graphics.rectangle("fill", x1 - 6, top - 10, 6, 10)
     love.graphics.rectangle("fill", x0, top - 4, 4, 4)
+    if b.walls[wi].lost then
+      -- A wall lost in an earlier siege: breached, and flying the host's banner.
+      rgb(P.ramp.slate[1])
+      for k = 0, 2 do
+        local bx = x0 + (x1 - x0) * (0.2 + 0.3 * k)
+        love.graphics.rectangle("fill", bx, top - 10, 10 + 4 * k, 14 + 6 * ((k + wi) % 2))
+      end
+      local px = x0 + (x1 - x0) * 0.5
+      rgb(P.ramp.bone[1]); love.graphics.rectangle("fill", px, top - 30, 2, 30)
+      rgb(P.ramp.blood[2]); love.graphics.rectangle("fill", px + 2, top - 30, 12, 8)
+    end
     -- Ladders under bands at the foot or on the wall.
     rgb(P.ramp.bone[2])
     for _, e in ipairs(b:enemiesAt(wi)) do
@@ -1375,7 +1386,8 @@ function Render:drawBoardText(b, ui)
   -- In the scene: only the names of the walls and the keep, and champions over their bands.
   for wi = 1, L.n do
     local x, y = self:V(L.walls[wi].x0, L.walls[wi].top + 30)
-    if x > -40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name, x + 4, y) end
+    if x > -40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name
+      .. (b.walls[wi].lost and " {warn}(lost){quiet}" or ""), x + 4, y) end
   end
   for _, e in ipairs(b.enemies) do
     local p = self.boardPos[e]

@@ -196,6 +196,10 @@ out.append("""]],
   start = { 50, 99 },
   -- The keep's stair and the cellar's: where each one puts you.
   stairs = { down = { 51, 107 }, down_to = { @CELL1@, 108 }, up = { @CELL1@, 108 }, up_to = { 50, 107 } },
+  -- The walls' outer rows, north to south, and the gate tunnel's columns (barred when the wall before
+  -- it is lost).
+  walls = { @WALLS@ },
+  gate = { @GATE@ },
   -- Zones, north to south: { name, y0, y1 }. Zone k + 1 (1-based) lies behind wall k.
   zones = {""")
 for (n, a, b) in ZONES: out.append('    { "%s", %d, %d },' % (n, a, b))
@@ -227,6 +231,7 @@ out.append("""  },
 }""")
 text = "\n".join(out) + "\n"
 for k, dx in (("@CELL0@", 0), ("@CELL1@", 1), ("@CELL5@", 5), ("@CELL11@", 11)): text = text.replace(k, str(CX0 + dx))
+text = text.replace("@WALLS@", ", ".join(str(w) for w in WALLS)).replace("@GATE@", "%d, %d" % (CX - 1, CX + 1))
 # down_to stands beside the cellar's stair, not on it.
 text = text.replace("down_to = { %d, 108 }" % (CX0 + 1), "down_to = { %d, 108 }" % (CX0 + 2))
 open(sys.argv[1], "w", newline="\n").write(text)

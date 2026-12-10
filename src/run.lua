@@ -32,6 +32,7 @@ function Run.new(opts)
   r.found = {}    -- what the leader has found in the fortress's hiding places (data/finds.lua), in order
   r.secrets = nil -- the hiding places this run chose (modes/fortress.lua deals them out on first sight)
   r.reached = 1   -- the deepest wall the host reached in the last siege (src/board.lua deepest)
+  r.lost = 0      -- walls the host has taken, from the first: they stay lost for the rest of the run
   r.log = {}
   r.phase = "camp" -- camp | siege | won | lost
   r:setWindow()
@@ -70,6 +71,7 @@ function Run:freePlace(who)
     if r ~= who and r.pos then taken[r.pos.wall .. ":" .. r.pos.slot .. ":" .. tostring(r.pos.field)] = true end
   end
   for wi, w in ipairs(self.def.walls) do
+    if wi <= self.lost then goto continue end
     for s = 1, w.slots do
       if not taken[wi .. ":" .. s .. ":false"] then return { wall = wi, slot = s, field = false } end
     end
@@ -78,6 +80,7 @@ function Run:freePlace(who)
         if not taken[wi .. ":" .. s .. ":true"] then return { wall = wi, slot = s, field = true } end
       end
     end
+    ::continue::
   end
 end
 
@@ -138,49 +141,41 @@ end
 ---------------------------------------------------------------------------
 -- The fortress grows (bible: Run structure > The fortress grows)
 ---------------------------------------------------------------------------
--- Is this room restored and standing (not wrecked by the host)?
+-- Is this room restored and still ours (not on ground the host holds)?
 function Run:working(roomId)
   local h = self.rooms[roomId]
-  return h ~= nil and not h.sacked
+  return h ~= nil and not self:heldByHost(roomId)
 end
 
--- What restoring this room costs now: a wrecked room costs half (rounded up) to repair.
-function Run:restoreCost(roomId)
-  local rm = self.D.rooms[roomId]
-  if not (self.rooms[roomId] and self.rooms[roomId].sacked) then return rm.cost end
-  local cost = {}
-  for res, n in pairs(rm.cost) do cost[res] = math.ceil(n / 2) end
-  return cost
+-- Is this room behind a wall the host has taken (data/rooms.lua zone; bible: Run structure > Lost walls)?
+function Run:heldByHost(roomId)
+  local z = self.D.rooms[roomId].zone
+  return z ~= nil and z <= self.lost
 end
 
--- Can this ruin be restored now? Needs its folk (if any) and its resources. A wrecked room only needs
--- resources: the folk already know it.
+-- What restoring this room costs.
+function Run:restoreCost(roomId) return self.D.rooms[roomId].cost end
+
+-- Can this ruin be restored now? Needs its ground, its folk (if any) and its resources.
 function Run:canRestore(roomId)
   local rm = self.D.rooms[roomId]
   if not rm then return false, "no such room" end
-  if self:working(roomId) then return false, "already restored" end
+  if self.rooms[roomId] then return false, "already restored" end
+  if self:heldByHost(roomId) then return false, "the host holds that ground" end
   if self.phase ~= "camp" then return false, "not now" end
-  local repair = self.rooms[roomId] ~= nil
-  if not repair and rm.folk and not self:hasFolk(rm.folk) then
+  if rm.folk and not self:hasFolk(rm.folk) then
     return false, ("it needs someone who knows the work: %s"):format(self.D.folk[rm.folk].title)
   end
   if not self:canAfford(self:restoreCost(roomId)) then return false, "not enough resources" end
   return true
 end
 
--- Restore a room. Who did it is remembered: their name goes into the fortress's history. Repairing a
--- wrecked room keeps its place in the history.
+-- Restore a room. Who did it is remembered: their name goes into the fortress's history.
 function Run:restore(roomId)
   local ok, why = self:canRestore(roomId)
   if not ok then return false, why end
   local rm = self.D.rooms[roomId]
   for res, n in pairs(self:restoreCost(roomId)) do self.res[res] = self.res[res] - n end
-  if self.rooms[roomId] then
-    self.rooms[roomId].sacked = nil
-    self:msg(("{c1}%s{white} is repaired. %s"):format(rm.name, rm.text))
-    if roomId == "watchtower" and not self.warned and self:daysLeft() <= self:warningDays() then self:warn() end
-    return true
-  end
   local by = rm.folk and self.D.folk[rm.folk].name or "You"
   self.rooms[roomId] = { day = self.day, by = by }
   self:msg(("{c1}%s %s.{white} %s"):format(by, rm.built, rm.text))
@@ -380,7 +375,7 @@ function Run:boardOptions()
                           wall = r.pos.wall, slot = r.pos.slot, field = r.pos.field }
   end
   return { data = self.D, def = self.def, seed = self.seed * 7 + self.siege, units = units, fittings = self.stock,
-           keep = self.keep, events_seen = self.events_seen,
+           keep = self.keep, events_seen = self.events_seen, lost = self.lost,
            threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1),
            label = ("Siege %d of %d"):format(self.siege, self.G.run_sieges) }
 end
@@ -411,16 +406,19 @@ function Run:afterSiege(b)
   end
   self.recruits = alive
   self.keep.health = b.keep.health
-  -- The ground the host crossed: rooms standing on it are wrecked (data/rooms.lua zone).
+  -- Every wall the host took stays taken: the host camps on the ground behind it, and the rooms there are
+  -- lost with it (bible: Run structure > Lost walls). The sixth wall is the last; past it is the keep.
   self.reached = b.deepest or 1
-  for _, h in ipairs(self:history()) do
-    local rm = self.D.rooms[h.room]
-    if rm.zone and rm.zone < self.reached and not self.rooms[h.room].sacked then
-      self.rooms[h.room].sacked = true
-      self:msg(("{warn}The host crossed the ground behind the %s wall.{white} %s is wrecked."):format(
-        ({ "first", "second", "third", "fourth", "fifth" })[rm.zone], rm.name))
+  local lost = math.min(math.max(self.lost, self.reached - 1), #self.def.walls - 1)
+  for k = self.lost + 1, lost do
+    local rooms = {}
+    for _, h in ipairs(self:history()) do
+      if self.D.rooms[h.room].zone == k then rooms[#rooms + 1] = self.D.rooms[h.room].name:lower() end
     end
+    self:msg(("{warn}The host holds the %s.{white} The ground behind it is lost%s."):format(
+      self.def.walls[k].name:lower(), #rooms > 0 and (", and the " .. table.concat(rooms, " and the ") .. " with it") or ""))
   end
+  self.lost = lost
   if b.phase == "lost" or #alive == 0 then
     self.phase = "lost"
     self:msg(("{warn}The fortress falls{white} in siege %d, on day %d."):format(self.siege, self.day))

@@ -926,36 +926,34 @@ test("fortress: open hiding places, take what they hold, unlock the vault, and t
   eq(g.player.x, def.stairs.down_to[1]); eq(g.mode.where(g, g.player.x, g.player.y), "The cellar")
 end)
 
-test("fortress: ground the host crossed is scarred, and rooms on it are wrecked until repaired at half the cost", function()
+test("lost walls stay lost: the rooms behind them go with them, and the next siege starts deeper", function()
   local g, r = fortressGame(10)
   r.res = { wood = 100, stone = 100, iron = 0, pitch = 0 }
   truthy(r:restore("watchtower"))
   r:restore("chapel")
   local Board = require("src.board")
   local b = Board.new(r:boardOptions())
-  b.deepest = 3 -- the host crossed the ground behind the first and second walls
+  b.deepest = 3 -- the host took the first and second walls
   r:afterSiege(b)
-  eq(r.phase, "camp")
-  truthy(r.rooms.watchtower.sacked and not r:working("watchtower"), "the watchtower is wrecked")
+  eq(r.phase, "camp"); eq(r.lost, 2)
+  truthy(not r:working("watchtower"), "the watchtower is lost with its wall")
+  truthy(not r:canRestore("watchtower"))
   truthy(r:working("chapel"), "the hall of the fallen stands behind all six walls")
-  eq(r:warningDays(), D.globals.run_warning_days)
   g.mode.applyRooms(g)
-  local site = g.world.def.rooms.watchtower.site
-  eq(g.world:terrainId(site[1], site[2]), "heap")
   local ash = 0
   local z = g.world.def.zones[2]
   for y = z[2], z[3] do for x = 0, g.world.w - 1 do if g.world:terrainId(x, y) == "ash" then ash = ash + 1 end end end
   truthy(ash > 0, "ash on the ground behind the first wall")
-  local zk = g.world.def.zones[7]
-  for y = zk[2], zk[3] do for x = 0, g.world.w - 1 do
-    if g.world:terrainId(x, y) == "ash" then error("no scars behind the sixth wall") end
-  end end
-  eq(r:restoreCost("watchtower").stone, 6)
-  g.mode.on_bump(g, nil, site[1], site[2]); truthy(g.prompt.title:find("wrecked"))
-  local stone = r.res.stone
-  g.prompt.options[1].act()
-  truthy(r:working("watchtower")); eq(r.res.stone, stone - 6)
-  eq(r:history()[1].room, "watchtower", "repairing keeps its place in the history")
+  local def = g.world.def
+  for x = def.gate[1], def.gate[2] do eq(g.world:terrainId(x, def.walls[3]), "gate", "the third wall's gate is barred") end
+  local seen = reachable(g)
+  local wt = def.rooms.watchtower.site
+  truthy(not seen(wt[1], wt[2] + 1), "the ground behind the lost walls cannot be walked")
+  local b2 = Board.new(r:boardOptions())
+  eq(b2.lost, 2); truthy(b2.walls[1].lost and b2.walls[2].lost and not b2.walls[3].lost)
+  for _, u in ipairs(b2.units) do truthy(u.wall >= 3, "no company stands on a lost wall") end
+  truthy(b2:startWave())
+  for _, e in ipairs(b2.enemies) do eq(e.wall, 3, "the host starts at the first wall still held") end
 end)
 
 test("holding a direction repeats walking and fighting, never other bumps", function()

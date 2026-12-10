@@ -137,6 +137,10 @@ return {
   start = { 50, 99 },
   -- The keep's stair and the cellar's: where each one puts you.
   stairs = { down = { 51, 107 }, down_to = { 79, 108 }, up = { 78, 108 }, up_to = { 50, 107 } },
+  -- The walls' outer rows, north to south, and the gate tunnel's columns (barred when the wall before
+  -- it is lost).
+  walls = { 6, 22, 36, 50, 62, 76 },
+  gate = { 33, 35 },
   -- Zones, north to south: { name, y0, y1 }. Zone k + 1 (1-based) lies behind wall k.
   zones = {
     { "North of the walls", 0, 5 },

@@ -24,6 +24,10 @@ function Board.new(opts)
     b.walls[i] = { name = w.name, size = w.slots, slots = {},
                    field = (i > 1 and (w.field or 0) > 0) and { size = w.field, slots = {} } or nil }
   end
+  -- Walls lost in earlier sieges of a run stay lost: no one stands on them, and the host starts at the
+  -- first wall still held (bible: Run structure > Lost walls).
+  b.lost = math.min(opts.lost or 0, #b.walls - 1)
+  for i = 1, b.lost do b.walls[i].lost = true end
   b.keep = { health = b.def.keep_health, max = b.def.keep_health }
   -- In a run (src/run.lua) the fortress comes as the run left it: its keep, stores, companies and gear,
   -- and the host grows fiercer with each siege.
@@ -34,7 +38,7 @@ function Board.new(opts)
   b.units, b.enemies, b.roster = {}, {}, {}
   b.log, b.events = {}, {}
   b.wave, b.round, b.beat = 0, 0, 0
-  b.deepest = 1 -- the deepest wall the host has reached: it crossed the ground behind every wall before it
+  b.deepest = b.lost + 1 -- the deepest wall the host has reached: it took every wall before it
   b.points = 0
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
@@ -46,7 +50,7 @@ function Board.new(opts)
     for _, g in ipairs(opts.units) do
       local u = b:newUnit(g.rid)
       u.health, u.gear, u.drill = g.health, g.gear, g.drill
-      b:place(u, g.wall, g.slot, g.field)
+      b:placeOrFirstFree(u, g.wall, g.slot, g.field)
     end
   else
     for _, g in ipairs(b.def.garrison) do
@@ -113,7 +117,7 @@ function Board:bandPlural(e) return Board.plural(e.def.name, self:size(e)) end
 -- The slots of a wall's walkway, or of the killing ground in front of it.
 function Board:holder(wall, field)
   local w = self.walls[wall]
-  if not w then return nil end
+  if not w or w.lost then return nil end
   if field then return w.field end
   return w
 end
@@ -127,6 +131,17 @@ function Board:place(u, wall, slot, field)
   if u.wall then self:holder(u.wall, u.field).slots[u.slot] = nil end
   u.wall, u.slot, u.field = wall, slot, field or false
   self:holder(wall, field).slots[slot] = u
+end
+
+-- At the start of a siege: a company whose place is gone (its wall was lost) or taken goes to the first
+-- free place along the pass.
+function Board:placeOrFirstFree(u, wall, slot, field)
+  local h = wall and self:holder(wall, field)
+  if h and slot and slot >= 1 and slot <= h.size and not h.slots[slot] then return self:place(u, wall, slot, field) end
+  for _, p in ipairs(self:places(u)) do
+    if not self:holder(p.wall, p.field).slots[p.slot] then return self:place(u, p.wall, p.slot, p.field) end
+  end
+  error("Board: no free place for " .. tostring(u.name), 0)
 end
 
 local function list(h)
@@ -154,10 +169,12 @@ function Board:places(u)
   local out = {}
   local archers = u and isRanged(self, u)
   for wi, w in ipairs(self.walls) do
+    if w.lost then goto continue end
     if w.field and not archers then
       for s = 1, w.field.size do out[#out + 1] = { wall = wi, slot = s, field = true } end
     end
     for s = 1, w.size do out[#out + 1] = { wall = wi, slot = s, field = false } end
+    ::continue::
   end
   return out
 end
@@ -274,7 +291,7 @@ function Board:startWave()
   end
   local biggest
   for _, kind in ipairs(order) do
-    local e = self:newBand(kind, counts[kind], 1)
+    local e = self:newBand(kind, counts[kind], self.lost + 1)
     if not biggest or e.max > biggest.max then biggest = e end
   end
   -- A champion leads the strongest band.
@@ -513,6 +530,7 @@ end
 function Board:cycleFitting(wi)
   if self.phase ~= "deploy" then return false, "fittings can only be moved before a wave" end
   local w = self.walls[wi]
+  if w.lost then return false, "the host holds that wall" end
   local kinds = U.keys(self.D.fittings)
   table.sort(kinds)
   local start = 0
@@ -622,6 +640,7 @@ function Board:moveFitting(from, to)
   if self.phase ~= "deploy" then return false, "fittings can only be moved before a wave" end
   local a, b = self.walls[from], self.walls[to]
   if not a or not b or from == to or not a.fitting then return false, "nothing to move" end
+  if a.lost or b.lost then return false, "the host holds that wall" end
   a.fitting, b.fitting = b.fitting, a.fitting
   return true
 end
