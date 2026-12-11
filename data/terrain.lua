@@ -63,6 +63,7 @@ return {
     walkable = false, flyable = false, light = 4 },
   forge_fire = tile { name = "the forge", sprite = "brazier", ramp = "ember", burns_into = "forge_fire",
     walkable = false, flyable = false, light = 4 },
+  road = tile { name = "cobbled street", sprite = "floor", ramp = "stone", burns_into = "road" },
   gravel = tile { name = "gravel", sprite = "gravel", ramp = "stone", burns_into = "gravel", noise_mult = 1.5 },
   -- The fortress in its pass (maps/fortress.lua): the mountain, the keep and its cellar.
   rock = tile { name = "the mountain", sprite = "rock", ramp = "stone", burns_into = "rock",

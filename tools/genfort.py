@@ -1,6 +1,6 @@
 # Generates maps/fortress.lua: the fortress in its pass, north (the enemy) at the top.
 # Usage (from the project root): python tools/genfort.py maps/fortress.lua   (or --preview to print it)
-import sys
+import sys, random
 
 W, H = 92, 116
 CX0 = 77   # the cellar's west wall: far enough east of the keep that the two never share a screen
@@ -27,12 +27,14 @@ def half(y):
 def L(y): return CX - half(y)
 def R(y): return CX + half(y)
 
-# The ground. North of the first wall: grass. Between walls: gravel and grass, a street up the middle.
+# The ground. North of the first wall: grass. Between walls: gravel with tufts of grass, a cobbled street
+# up the middle. The tufts are scattered by a fixed seed, so the map is the same every time.
+tufts = random.Random(7)
 for y in range(H):
     for x in range(L(y), R(y) + 1):
-        g[y][x] = '"' if (y < 6 or (x * 7 + y * 13) % 5 == 0) else ":"
-for y in range(8, 96): fill(CX - 1, y, CX + 1, y, ".")      # the street, gate to gate
-for y in range(111, H): fill(CX - 2, y, CX + 2, y, ".")     # the road south
+        g[y][x] = '"' if (y < 6 or tufts.random() < 0.16) else ":"
+for y in range(8, 96): fill(CX - 1, y, CX + 1, y, "=")      # the street, gate to gate
+for y in range(111, H): fill(CX - 2, y, CX + 2, y, "=")     # the road south
 
 # The six walls (rows), each two thick, with a gate tunnel in the middle and braziers on the inner face.
 WALLS = [6, 22, 36, 50, 62, 76]
@@ -40,8 +42,8 @@ for i, wy in enumerate(WALLS):
     for y in (wy, wy + 1):
         fill(L(y), y, R(y), y, "#")
     if i == 0: fill(CX - 1, wy, CX + 1, wy, "G")
-    else: fill(CX - 1, wy, CX + 1, wy, ".")
-    fill(CX - 1, wy + 1, CX + 1, wy + 1, ".")
+    else: fill(CX - 1, wy, CX + 1, wy, "=")
+    fill(CX - 1, wy + 1, CX + 1, wy + 1, "=")
     for x in range(L(wy + 2) + 4, R(wy + 2) - 2, 9):
         if abs(x - CX) > 3: put(x, wy + 2, "*")
 
@@ -93,7 +95,7 @@ box(46, 79, 58, 85, inner=".")    # workshop
 put(46, 82, "+")
 box(46, 87, 58, 94, inner=".")    # forge
 put(46, 90, "+")
-fill(24, 86, 44, 94, ".")         # the market square
+fill(24, 86, 44, 94, "=")         # the market square
 put(CX, 90, "w")
 for (x, y) in [(25, 87), (43, 87), (25, 93), (43, 93)]: put(x, y, "*")
 
@@ -188,7 +190,7 @@ out.extend(rows)
 out.append("""]],
   legend = {
     ["^"] = "rock", ["#"] = "wall", ["."] = "floor", ["+"] = "door_closed", ["*"] = "brazier", [":"] = "gravel",
-    ['"'] = "grass", [","] = "weeds", ["%"] = "rubble", ["x"] = "debris", ["G"] = "gate", ["B"] = "bed",
+    ['"'] = "grass", [","] = "weeds", ["="] = "road", ["%"] = "rubble", ["x"] = "debris", ["G"] = "gate", ["B"] = "bed",
     ["L"] = "bookcase", ["w"] = "well", [">"] = "stairs_down", ["<"] = "stairs_up", ["o"] = "barrels",
     ["D"] = "sealed_door", ["v"] = "crack", ["S"] = "signal_fire", ["P"] = "practice_post", ["b"] = "bunk",
     ["c"] = "cot", ["M"] = "memorial", ["K"] = "workbench", ["F"] = "forge_fire",

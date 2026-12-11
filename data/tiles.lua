@@ -1,0 +1,125 @@
+-- World tiles from Mini Medieval by VEXED (art/minimed: the base pack, Kingdom Interior, Cave Interior
+-- and User Interface). The world view draws them in their own colours at three times their size, so a
+-- world tile is 24 canvas pixels (ZOOM in src/render.lua). The war board still uses the tone-keyed sprites in
+-- data/sprites.lua.
+--
+-- A tile is { sheet, col, row } in 8 px cells; sheet names a key of `sheets` below. Other fields:
+--   frames = n, step = s   an animation of n frames, s cells apart (default 1) along the row
+--   vary = n               a ground tile with n variants side by side; each cell picks one
+--   on = "<tile>"          draw this ground tile first (else the ground of the nearest open neighbour)
+--   ground = true          an open floor: objects next to it stand on it
+--   wall = "room" | "castle" | "rock"
+--                          drawn by its neighbours: a border on top, and a face where open ground lies
+--                          to the south. face = { sheet, col, row } replaces the face (the hiding
+--                          places' tells).
+--   doorway = true         an open door: the ground under it, with the wall's border on each side
+--   blank = "label"        no art yet: a marked placeholder square, to draw ourselves later
+local sheets = {
+  units = "base/Units.png", monsters = "base/Monsters.png", animals = "base/Animals.png", icons = "ui/Icons.png",
+  ores = "base/Ores.png",
+  over = "base/Overworld.png", walls = "base/Walls.png", items = "base/Items.png", misc = "base/Misc.png",
+  interior = "kingdom/Interior.png", furniture = "kingdom/Furniture.png", deco = "kingdom/Decorations.png",
+  fixtures = "kingdom/Fixtures.png", court = "kingdom/Units.png", kmisc = "kingdom/Misc.png",
+  cave = "cave/Interior.png", cavemon = "cave/Monsters.png", cmisc = "cave/Misc.png",
+}
+
+-- A figure from base/Units.png: its idle loop, six frames from column 3.
+local function unit(row) return { "units", 3, row, frames = 6 } end
+-- A figure from kingdom/Units.png: two frames, 9 columns apart.
+local function court(col, row) return { "court", col, row, frames = 2, step = 9 } end
+
+return {
+  sheets = sheets,
+  -- By terrain id (data/terrain.lua).
+  terrain = {
+    floor = { "interior", 21, 10, ground = true },
+    road = { "over", 12, 38, vary = 2, ground = true },
+    gravel = { "over", 0, 0, vary = 4, ground = true },
+    grass = { "over", 0, 1, vary = 4, ground = true },
+    weeds = { "over", 0, 2, vary = 4, ground = true },
+    rubble = { "cmisc", 0, 3, on = "gravel", ground = true },
+    ash = { "cmisc", 0, 7, on = "gravel", ground = true },
+    debris = { "cmisc", 2, 3, on = "gravel", ground = true },
+    water = { "over", 3, 35, ground = true },
+    swamp = { "over", 15, 35, ground = true },
+    wall = { wall = "room" },
+    parapet = { wall = "castle" },
+    rock = { wall = "rock" },
+    loose_stone = { wall = "room", face = { "walls", 13, 53 } },
+    bricked_door = { wall = "room", face = { "interior", 28, 1 } },
+    door_closed = { "interior", 5, 48, on = "floor" },
+    door_open = { doorway = true }, -- an empty gap in the wall: the floor, framed by the wall's edge
+    door_locked = { "interior", 4, 48, on = "floor" },
+    sealed_door = { "interior", 9, 47, on = "floor" },
+    gate = { "fixtures", 10, 13, on = "road" },
+    web = { "kmisc", 0, 34 },
+    fire = { "kmisc", 0, 29, frames = 2 },
+    brazier = { "deco", 4, 58, frames = 4, above = true },
+    signal_fire = { "kmisc", 0, 29, frames = 2 },
+    cold_brazier = { blank = "cold brazier" },
+    forge_fire = { "fixtures", 7, 12, frames = 2 },
+    cold_hearth = { "fixtures", 7, 14 },
+    shrine = { blank = "shrine" },
+    memorial = { blank = "memorial" },
+    bed = { "furniture", 28, 0 },
+    bunk = { "furniture", 36, 0 },
+    cot = { "furniture", 28, 13 },
+    workbench = { "fixtures", 1, 8 },
+    practice_post = { "misc", 0, 48 },
+    bookcase = { "kmisc", 0, 21 },
+    false_bookcase = { "kmisc", 0, 21 },
+    barrels = { "kmisc", 0, 1 },
+    heap = { "cmisc", 2, 7 },
+    choked = { "cmisc", 2, 7, on = "gravel" },
+    well = { blank = "well" },
+    stairs_down = { "interior", 23, 46 },
+    stairs_up = { "interior", 23, 50 },
+    crack = { blank = "crack" },
+    cache = { "kmisc", 0, 0 },
+  },
+  -- By sprite name (data/actors.lua, data/items.lua, corpses).
+  sprites = {
+    player = unit(36),
+    soldier = unit(33),
+    axeman = unit(52),
+    bowman = unit(18),
+    champion = court(0, 4),
+    hound = { "animals", 0, 16, frames = 4 },
+    rat = { "cavemon", 0, 3, frames = 4 },
+    spitter = { "monsters", 0, 6, frames = 2, step = 2 },
+    cultist = unit(22),
+    sentry = { "monsters", 0, 2, frames = 4 },
+    bearer = { "monsters", 0, 8, frames = 2, step = 2 },
+    shrine = { blank = "shrine" },
+    corpse = { "items", 0, 42 },
+    potion = { "items", 4, 11 },
+    ration = { "items", 1, 22 },
+    key = { blank = "key" },
+    i_blade = { "items", 0, 0 },
+    i_axe = { "items", 0, 4 },
+    i_coat = { blank = "coat" },
+    i_shield = { blank = "shield" },
+  },
+  -- By recruit or folk id: each person's own figure.
+  people = {
+    aldo = unit(42),   -- captain of spears
+    mirel = unit(19),  -- master of bows
+    tam = unit(75),    -- farmer with a pike
+    hesk = unit(34),   -- keeper of the guard, an old swordsman
+    bram = unit(64),   -- woodcutter
+    sella = unit(20),  -- hunter
+    hild = unit(63),   -- smith
+    wenna = unit(24),  -- herbwoman
+    corran = unit(53), -- old sergeant
+  },
+  -- Icons in the interface: each resource, and the mark for "someone may join you".
+  icons = {
+    wood = { "over", 8, 44 }, stone = { "ores", 1, 11 }, iron = { "ores", 1, 1 }, pitch = { "kmisc", 0, 1 },
+    recruit = { "icons", 7, 16 }, pointer = { "icons", 0, 0 },
+  },
+  -- Portraits in popups: { col, row } of a 16 px face in ui/Portraits.png (8 px cells), by person.
+  portraits = {
+    aldo = { 6, 37 }, mirel = { 3, 31 }, tam = { 0, 46 }, hesk = { 21, 37 }, bram = { 3, 52 },
+    sella = { 6, 31 }, hild = { 0, 52 }, wenna = { 9, 28 }, corran = { 18, 37 },
+  },
+}

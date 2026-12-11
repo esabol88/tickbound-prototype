@@ -8,7 +8,8 @@
 -- time while it burns. The rules live in src/run.lua; this mode only shows them and asks. It sets
 -- game.prompt (a popup) or game.fade (a fade with no popup); main.lua shows them: no LOVE calls here.
 --
--- A prompt: { title, text, portrait = { sprite, ramp }, options = { { label, detail, disabled, fade, act } } }.
+-- A prompt: { title, text, portrait = { sprite, ramp, person }, options = { { label, detail, disabled, fade, act } } }.
+-- person: a recruit or folk id; the popup shows their figure from data/tiles.lua people.
 -- Choosing an option calls act(); with fade, the screen fades out first and act() runs while it is dark.
 -- act() may return another prompt to show next, or "siege", "newrun" or "title".
 local U = require("src.util")
@@ -59,7 +60,7 @@ end
 -- A hiding place's tell until it is opened, and what it becomes once it is.
 local TELL = { loose = "loose_stone", bricked = "bricked_door", choked = "choked", bookcase = "false_bookcase" }
 local OPENED = { loose = "rubble", bricked = "door_open", choked = "rubble", bookcase = "floor" }
-local SCAR_ON = { gravel = true, grass = true, weeds = true, floor = true }
+local SCAR_ON = { gravel = true, grass = true, weeds = true, floor = true, road = true }
 
 -- Show the fortress as the run has it: the map as drawn, then the scars of the last siege, the rooms
 -- (restored rooms as drawn, the rest as ruins), and the hiding places.
@@ -138,6 +139,18 @@ function Fortress.where(game, x, y)
   return "On the walls"
 end
 
+-- The room this tile lies in, if any: its name if restored, else what its ruin is called.
+function Fortress.roomHere(game, x, y)
+  local run = game.run
+  for id, place in pairs(game.world.def.rooms) do
+    local r = place.rect
+    if x >= r[1] and x <= r[3] and y >= r[2] and y <= r[4] then
+      local rm = run.D.rooms[id]
+      return run:working(id) and rm.name or rm.ruin
+    end
+  end
+end
+
 -- Which room's heart is at this tile, if any.
 local function roomAt(game, x, y)
   for id, place in pairs(game.world.def.rooms) do
@@ -162,10 +175,10 @@ function Fortress.refresh(game)
       if world:isFree(game.player, s[1], s[2]) then return s end
     end
   end
-  local function place(kind, x, y, sprite, ramp, name)
+  local function place(kind, x, y, sprite, ramp, name, tile)
     local a = game:spawn(kind, x, y)
     a.def = U.copy(a.def)
-    a.def.sprite, a.def.ramp = sprite, ramp
+    a.def.sprite, a.def.ramp, a.def.tile = sprite, ramp, tile -- tile: data/tiles.lua people
     a.name = name
     return a
   end
@@ -173,14 +186,14 @@ function Fortress.refresh(game)
     local s = nextHallSpot()
     if s then
       local company = run.D.actors[r.recruit.company]
-      place("hero", s[1], s[2], company.sprite, company.ramp, r.recruit.name).rid = r.rid
+      place("hero", s[1], s[2], company.sprite, company.ramp, r.recruit.name, r.rid).rid = r.rid
     end
   end
   for _, fid in ipairs(run.folk) do
     local f = run.D.folk[fid]
     local w = world.def.rooms[f.room].worker
     local s = (run:working(f.room) and w and world:isFree(game.player, w[1], w[2])) and w or nextHallSpot()
-    if s then place("hero", s[1], s[2], f.sprite, f.ramp, f.name).folk = fid end
+    if s then place("hero", s[1], s[2], f.sprite, f.ramp, f.name, fid).folk = fid end
   end
   world:refresh(game.player)
 end
@@ -228,11 +241,15 @@ local function heroPrompt(game, a)
   local gear = {}
   for _, slot in ipairs({ "weapon", "armour" }) do if r.gear[slot] then gear[#gear + 1] = run.D.gear[r.gear[slot]].name:lower() end end
   local p = {
+    layout = "cards", name = r.recruit.name, subtitle = cap(r.recruit.title), ask = "Where should we go?",
+    section = "Expeditions",
+    bar = { label = cap((company.short or company.name):gsub(" company", "")), cur = run:men(r),
+            max = math.ceil(r.max / run.G.health_per_man) },
     title = ("%s, %s"):format(r.recruit.name, r.recruit.title),
     text = ("%s: %d of %d men%s%s. Where should we go?"):format(cap(company.name), run:men(r),
       math.ceil(r.max / run.G.health_per_man), #gear > 0 and (", with " .. table.concat(gear, " and ")) or "",
       (r.drill or 0) > 0 and (", %d days of drill"):format(r.drill) or ""),
-    portrait = { r.recruit.portrait, company.ramp },
+    portrait = { r.recruit.portrait, company.ramp, r.rid },
     options = {},
   }
   local ids = U.keys(run.D.tasks)
@@ -244,13 +261,14 @@ local function heroPrompt(game, a)
     local detail = ("%d days. Brings back about %s"):format(t.days, costText(run, haul))
     if finds then detail = detail .. ", and someone who may join you" end
     p.options[#p.options + 1] = { label = t.name, detail = ok and detail or cap(why) .. ".", disabled = not ok, fade = true,
+      card = { name = t.short or t.name, days = t.days, haul = haul, recruit = finds, why = not ok and (cap(why) .. ".") or nil },
       act = function()
         run:assign(r.rid, id)
         Fortress.refresh(game)
       end }
   end
   local rest = run:restOf(r)
-  p.options[#p.options + 1] = { label = "Stay in the fortress",
+  p.options[#p.options + 1] = { label = "Stay in the fortress", wide = true,
     detail = (rest > 0 and ("Rest: about %d men back on their feet each day"):format(math.ceil(rest / run.G.health_per_man))
       or "The company is at full strength") .. (run:working("drill_yard") and ", and drill." or ".") }
   return p
@@ -266,7 +284,7 @@ local function restorePrompt(game, roomId)
       who and (" and someone who knows the work: " .. who.title) or "", rm.text)
   return {
     title = rm.ruin, text = text,
-    portrait = who and run:hasFolk(rm.folk) and { who.portrait, who.ramp } or nil,
+    portrait = who and run:hasFolk(rm.folk) and { who.portrait, who.ramp, rm.folk } or nil,
     options = {
       { label = ("Restore %s"):format(rm.name:lower()),
         detail = ok and costText(run, cost) or (cap(why) .. "."),
@@ -313,7 +331,7 @@ craftPrompt = function(game, roomId)
   local who = rm.folk and run.D.folk[rm.folk]
   local p = { title = rm.name, text = (who and (who.name .. ": " .. who.working .. "\n") or "")
       .. "In the stores: " .. table.concat(stock, ", ") .. ".",
-    portrait = who and { who.portrait, who.ramp } or nil, options = {} }
+    portrait = who and { who.portrait, who.ramp, rm.folk } or nil, options = {} }
   local ids = {}
   for id, rc in pairs(run.D.recipes) do if rc.room == roomId then ids[#ids + 1] = id end end
   table.sort(ids, function(x, y) return run.D.recipes[x].order < run.D.recipes[y].order end)
@@ -347,7 +365,7 @@ local function folkPrompt(game, a)
   local f = run.D.folk[a.folk]
   if run:working(f.room) and (f.room == "forge") then return craftPrompt(game, "forge") end
   return { title = ("%s, %s"):format(f.name, f.title), text = run:working(f.room) and f.working or f.waiting,
-    portrait = { f.portrait, f.ramp }, options = { { label = "Go on" } } }
+    portrait = { f.portrait, f.ramp, a.folk }, options = { { label = "Go on" } } }
 end
 
 ---------------------------------------------------------------------------
@@ -575,24 +593,78 @@ function Fortress.panel(game)
   local when
   if run.warned then when = ("{warn}The host arrives on day %d.{white}"):format(run.arrival)
   else when = ("The host: day %d to %d."):format(run.window[1], run.window[2]) end
-  local stock = {}
-  for _, res in ipairs(run:resourceIds()) do stock[#stock + 1] = ("%s %d"):format(cap(res), run.res[res]) end
+  -- Stores two to a line, in columns.
+  local stock, ids = {}, run:resourceIds()
+  for i = 1, #ids, 2 do
+    local a = ("%-6s{c2}%3d{white}"):format(cap(ids[i]), run.res[ids[i]])
+    local b = ids[i + 1] and ("     %-6s{c2}%3d"):format(cap(ids[i + 1]), run.res[ids[i + 1]]) or ""
+    stock[#stock + 1] = a .. b
+  end
   local away = {}
   for _, r in ipairs(run.recruits) do
-    if r.task then away[#away + 1] = ("%s %dd"):format(r.recruit.short or r.recruit.name:match("^%S+"), r.task.left) end
+    if r.task then away[#away + 1] = ("%s (%d days)"):format(r.recruit.short or r.recruit.name:match("^%S+"), r.task.left) end
   end
   local working = 0
   for id in pairs(run.rooms) do if run:working(id) then working = working + 1 end end
+  local px, py = game.player.x, game.player.y
+  local room = Fortress.roomHere(game, px, py)
+  local lines = {
+    ("#Day %d|{quiet}Siege %d of %d"):format(run.day, run.siege, run.G.run_sieges),
+    when, "",
+    "#Here", Fortress.where(game, px, py),
+  }
+  if room then lines[#lines + 1] = "{quiet}" .. room end
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = "#Stores"
+  for _, l in ipairs(stock) do lines[#lines + 1] = l end
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = ("#Fortress|{quiet}%d of %d rooms"):format(working, #U.keys(run.D.rooms))
+  lines[#lines + 1] = #away > 0 and ("Away: " .. table.concat(away, ", ")) or "{quiet}Everyone is home."
+  return lines
+end
+
+-- The same, as parts the renderer lays out (src/render.lua drawSidebar): the day track, store tiles,
+-- a slot for each room. Fortress.panel stays for text-only use.
+function Fortress.sidebar(game)
+  local run = game.run
+  local px, py = game.player.x, game.player.y
+  local stores = {}
+  for _, id in ipairs(run:resourceIds()) do stores[#stores + 1] = { id = id, name = cap(id), n = run.res[id] } end
+  local ids = U.keys(run.D.rooms)
+  table.sort(ids, function(a, b) return run.D.rooms[a].order < run.D.rooms[b].order end)
+  local rooms, working = {}, 0
+  for _, id in ipairs(ids) do
+    local rm = run.D.rooms[id]
+    local state = run:working(id) and "built" or (run:heldByHost(id) and "lost" or "ruin")
+    if state == "built" then working = working + 1 end
+    rooms[#rooms + 1] = { id = id, tile = rm.site, state = state }
+  end
+  local away = {}
+  for _, r in ipairs(run.recruits) do
+    if r.task then away[#away + 1] = ("%s (%d days)"):format(r.recruit.short or r.recruit.name:match("^%S+"), r.task.left) end
+  end
   return {
-    ("{c1}Day %d{white}  Siege %d of %d  Rooms %d/%d"):format(run.day, run.siege, run.G.run_sieges,
-      working, #U.keys(run.D.rooms)),
-    when,
-    "{quiet}" .. Fortress.where(game, game.player.x, game.player.y),
-    table.concat(stock, "  "),
-    #away > 0 and ("{quiet}Away: " .. table.concat(away, ", ")) or "{quiet}Everyone is home.",
+    day = run.day, siege = run.siege, sieges = run.G.run_sieges,
+    from = run.windowFrom or 1, window = run.window, arrival = run.warned and run.arrival or nil,
+    where = Fortress.where(game, px, py), room = Fortress.roomHere(game, px, py),
+    stores = stores, rooms = rooms, working = working,
+    away = #away > 0 and ("Away: " .. table.concat(away, ", ")) or "Everyone is home.",
   }
 end
 
 function Fortress.check_victory() return false end
+
+Fortress.peaceful = true -- main.lua: no combat keys here
+
+Fortress.help = {
+  "{c1}In the fortress", "",
+  "{c2}Arrows / WASD{white}  walk. Hold a direction to keep walking. {c2}Click{white} a place to walk there.",
+  "Walk into people and things to use them: talk to your captains, restore a ruin, open a door, sleep in your bed.",
+  "{c2}1-9{white} or {c2}arrows{white} and {c2}Enter{white}  choose in a popup.   {c2}Esc{white}  close it.", "",
+  "{c1}The days",
+  "Every task and every night costs a day. The panel shows when the host may come; the sentries see it a few days before, and riders call everyone home.", "",
+  "{c2}F1{white} this help   {c2}F2{white} scanlines   {c2}F3{white} calm mode",
+  "{quiet}Esc on the map leaves for the title screen, and the campaign is lost.",
+}
 
 return Fortress

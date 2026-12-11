@@ -93,6 +93,7 @@ end
 
 function Run:setWindow()
   self.window = { self.day + self.G.run_gap_min, self.day + self.G.run_gap_max }
+  self.windowFrom = self.day -- the day the wait began (the panel's day track starts here)
   self.arrival = self.rng:int(self.window[1], self.window[2])
   self.warned = false
 end

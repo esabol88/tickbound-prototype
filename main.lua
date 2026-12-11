@@ -10,6 +10,30 @@ local modeId = "dungeon"
 local Board, board -- the war board (defense mode); nil while a tile game is on screen
 local Run, run     -- a campaign: sieges and the days between them (src/run.lua); nil outside one
 
+local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu (below)
+-- The start menu: each entry's key, name, one line under it, a longer description, and what it starts.
+local TITLE_MENU = {
+  { key = "5", name = "Campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
+    text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
+             "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
+    act = "run" },
+  { key = "6", name = "The chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
+    text = { "Each campaign you finish is written down: how long you held, what you rebuilt, and who fell." },
+    act = "chronicle" },
+  { key = "1", name = "Crypt", sub = "Test: explore and fight on foot", group = "Tests of single systems", heading = "The crypt",
+    text = { "Find the iron key and clear every enemy. A test of walking, fighting, light and items." },
+    act = "dungeon" },
+  { key = "2", name = "Arena", sub = "Test: waves until you fall", heading = "The arena",
+    text = { "Wave after wave of enemies. Death ends the run." }, act = "arena" },
+  { key = "3", name = "Siege on foot", sub = "Test: hold two walls and a keep", heading = "The siege on foot",
+    text = { "Hold two walls and the keep against three waves. Between waves, T falls back to the next wall." },
+    act = "siege" },
+  { key = "4", name = "War board", sub = "Test: one siege, wall by wall", heading = "The war board",
+    text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
+    act = "board" },
+  { key = "q", name = "Quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
+}
+ui.titleMenu = TITLE_MENU
 local DIRKEYS = {
   up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
   right = { 1, 0 }, d = { 1, 0 }, kp6 = { 1, 0 },
@@ -62,7 +86,7 @@ local function firstEnabled(p, from, step)
 end
 local function showPrompt(p)
   ui.prompt = { p = p, sel = firstEnabled(p, 1, 1) }
-  ui.overlay = "prompt"
+  ui.overlay, ui.walk = "prompt", nil
 end
 local function handleResult(result)
   if type(result) == "table" then showPrompt(result)
@@ -149,10 +173,30 @@ end
 local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[ui.bw].size) end
 
 function love.mousepressed(x, y, button)
+  if ui.overlay == "title" and render and button == 1 then
+    local cx, cy = render:toCanvas(x, y)
+    for i, r in ipairs(render.titleRects or {}) do
+      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then titleChoose(i) end
+    end
+    return
+  end
+  if game and not board and not ui.overlay and not ui.fade and render and button == 1 then
+    local tx, ty = render:toTile(render:toCanvas(x, y))
+    local path = tx and walkPath(tx, ty)
+    ui.walk = path and { path = path, i = 1, enemies = enemiesInSight() } or nil
+    return
+  end
   if ui.overlay == "prompt" and render and not ui.fade then
     local cx, cy = render:toCanvas(x, y)
     for i, r in ipairs(render.promptRects or {}) do
-      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then choose(i) end
+      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then choose(i); return end
+    end
+    -- A click outside the popup closes it, as Esc does: not if its last option does something.
+    local b = render.promptBox
+    if b and not (cx >= b.x and cx <= b.x + b.w and cy >= b.y and cy <= b.y + b.h) then
+      local p = ui.prompt.p
+      local last = p.options[#p.options]
+      if not last.act and not last.fade then ui.prompt, ui.overlay = nil, nil end
     end
     return
   end
@@ -178,6 +222,12 @@ function love.mousepressed(x, y, button)
 end
 
 function love.mousemoved(x, y)
+  if ui.overlay == "title" and render then
+    local cx, cy = render:toCanvas(x, y)
+    for i, r in ipairs(render.titleRects or {}) do
+      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then ui.titleSel = i end
+    end
+  end
   if (board or run) and render then ui.mx, ui.my = render:toCanvas(x, y) end
   if ui.overlay == "prompt" and render then
     for i, r in ipairs(render.promptRects or {}) do
@@ -263,6 +313,83 @@ local function command(cmd)
   if game:canAct() then execute(cmd) else buffered = cmd end
 end
 
+---------------------------------------------------------------------------
+-- Walking by mouse: click a tile to walk there along the shortest known way (seen tiles only). Click a
+-- person, a door or a thing and you walk up to it and bump it once. Any key, a popup or a new enemy in
+-- sight stops the walk.
+---------------------------------------------------------------------------
+function walkPath(tx, ty)
+  local W, p = game.world, game.player
+  if not W:isSeen(tx, ty) or (tx == p.x and ty == p.y) then return nil end
+  local function passable(x, y)
+    if not W:isSeen(x, y) then return false end
+    local tr = W:terrain(x, y)
+    return W:canEnter(p, x, y) or tr.door == "closed"
+  end
+  local from, q, head = { [W:idx(p.x, p.y)] = false }, { { p.x, p.y } }, 1
+  while head <= #q do
+    local c = q[head]; head = head + 1
+    for _, d in ipairs({ { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }) do
+      local x, y = c[1] + d[1], c[2] + d[2]
+      local i = W:inBounds(x, y) and W:idx(x, y)
+      if i and from[i] == nil then
+        local goal = x == tx and y == ty
+        if goal or (passable(x, y) and not W:actorAt(x, y)) then
+          from[i] = c
+          if goal then
+            local path, n = {}, { x, y }
+            while n and not (n[1] == p.x and n[2] == p.y) do table.insert(path, 1, n); n = from[W:idx(n[1], n[2])] end
+            return path
+          end
+          q[#q + 1] = { x, y }
+        end
+      end
+    end
+  end
+end
+
+-- Uids of the enemies in sight now (a walk stops when one appears that was not).
+function enemiesInSight()
+  local seen = {}
+  if game.mode.peaceful then return seen end
+  for _, a in ipairs(game.world.actors) do
+    if not a.dead and not a.is_player and a.faction ~= game.player.faction and game.world:isVisible(a.x, a.y) then
+      seen[a.uid] = true
+    end
+  end
+  return seen
+end
+
+-- One step of the walk, when the hero can act.
+local function walkStep()
+  local wk, p = ui.walk, game.player
+  for uid in pairs(enemiesInSight()) do if not wk.enemies[uid] then ui.walk = nil; return end end
+  local n = wk.path[wk.i]
+  local dx, dy = n[1] - p.x, n[2] - p.y
+  if math.abs(dx) + math.abs(dy) ~= 1 then ui.walk = nil; return end
+  local last = wk.i == #wk.path
+  game:playerMove(dx, dy)
+  if p.x == n[1] and p.y == n[2] then
+    wk.i, wk.tries = wk.i + 1, 0
+    if wk.i > #wk.path then ui.walk = nil end
+  elseif last then ui.walk = nil -- bumped what was clicked
+  else
+    wk.tries = (wk.tries or 0) + 1 -- a door opens on the first bump; anything more is in the way
+    if wk.tries > 1 then ui.walk = nil end
+  end
+end
+
+function titleChoose(i)
+  local e = TITLE_MENU[i]
+  if not e then return end
+  ui.titleSel = i
+  if e.act == "run" then newRun()
+  elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
+  elseif e.act == "board" then newBoard()
+  elseif e.act == "quit" then love.event.quit()
+  else newGame(e.act) end
+end
+
 local function heldDirection()
   for key, d in pairs(DIRKEYS) do
     if love.keyboard.isDown(key) then return d end
@@ -324,6 +451,8 @@ function love.update(dt)
           local cmd = buffered
           buffered = nil
           execute(cmd)
+        elseif ui.walk and not ui.aim and not ui.overlay then
+          walkStep()
         elseif not ui.aim and not ui.overlay then
           local d = heldDirection() -- hold a direction to keep walking
           if d and game.player.held_ticks and game.player.held_ticks > 6 then game:playerMove(d[1], d[2], true) end
@@ -351,6 +480,7 @@ end
 -- Keys
 ---------------------------------------------------------------------------
 function love.keypressed(key)
+  ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
   if key == "f3" then
@@ -363,7 +493,16 @@ function love.keypressed(key)
   if ui.overlay == "prompt" then
     -- A popup: up and down choose, Enter or Space picks, 1-9 pick directly, Esc closes it.
     local p, n = ui.prompt.p, #ui.prompt.p.options
-    if key == "up" or key == "w" then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
+    local cards = p.layout == "cards" -- cards stand two to a row: up and down move a row, left and right a card
+    if cards and (key == "left" or key == "a") then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
+    elseif cards and (key == "right" or key == "d") then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
+    elseif cards and (key == "up" or key == "w") then
+      local to = ui.prompt.sel == n and n - 1 or ui.prompt.sel - 2
+      ui.prompt.sel = firstEnabled(p, to < 1 and n or to, -1)
+    elseif cards and (key == "down" or key == "s") then
+      local to = ui.prompt.sel + 2
+      ui.prompt.sel = firstEnabled(p, to > n and (ui.prompt.sel == n and 1 or n) or to, 1)
+    elseif key == "up" or key == "w" then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
     elseif key == "down" or key == "s" then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
     elseif key == "return" or key == "kpenter" or key == "space" then choose(ui.prompt.sel)
     elseif tonumber(key) then choose(tonumber(key))
@@ -414,12 +553,15 @@ function love.keypressed(key)
     return
   end
   if ui.overlay == "title" then
-    if key == "1" then newGame("dungeon") elseif key == "2" then newGame("arena")
-    elseif key == "3" then newGame("siege")
-    elseif key == "4" then newBoard()
-    elseif key == "5" then newRun()
-    elseif key == "6" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
-    elseif key == "escape" then love.event.quit() end
+    local n = #TITLE_MENU
+    ui.titleSel = ui.titleSel or 1
+    if key == "up" or key == "w" or key == "kp8" then ui.titleSel = (ui.titleSel - 2) % n + 1
+    elseif key == "down" or key == "s" or key == "kp2" then ui.titleSel = ui.titleSel % n + 1
+    elseif key == "return" or key == "kpenter" or key == "space" then titleChoose(ui.titleSel)
+    elseif key == "escape" then love.event.quit()
+    else
+      for i, e in ipairs(TITLE_MENU) do if e.key == key then titleChoose(i) end end
+    end
     return
   end
   if ui.overlay == "dead" or ui.overlay == "won" then
@@ -477,6 +619,8 @@ function love.keypressed(key)
 
   local d = DIRKEYS[key]
   if d then game.player.held_ticks = 0; command({ kind = "move", dx = d[1], dy = d[2] }); return end
+  -- A peaceful mode (the fortress) has no powers, items, sneaking or targets.
+  if game.mode.peaceful and not (key == "f1" or key == "escape" or key == "r") then return end
   if key == "space" or key == "." or key == "kp5" then command({ kind = "wait" })
   elseif key == "f" then ui.aim = "fire_bolt"; game:msg("Fire bolt: choose a direction (F again: target).")
   elseif key == "v" then ui.aim = "shove"; game:msg("Shove: choose a direction.")

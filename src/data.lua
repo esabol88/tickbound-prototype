@@ -44,7 +44,7 @@ function Data.load()
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
                        "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk",
-                       "finds" }) do
+                       "finds", "tiles" }) do
     D[n] = require("data." .. n)
   end
 
@@ -185,6 +185,25 @@ function Data.load()
   end
   for id, ev in pairs(D.war_events) do
     for i, ch in ipairs(ev.choices) do checkEffects(("war event %s choice %d"):format(id, i), ch.effects) end
+  end
+
+  -- World tiles (data/tiles.lua): every terrain, creature and item seen in the world view has one.
+  local TL = D.tiles
+  for id in pairs(D.terrain) do
+    if not TL.terrain[id] then fail("data/tiles.lua: terrain '%s' has no tile", id) end
+  end
+  for id, a in pairs(D.actors) do
+    if not a.men and not TL.sprites[a.sprite] then fail("data/tiles.lua: creature '%s' (sprite %s) has no tile", id, a.sprite) end
+  end
+  for id, it in pairs(D.items) do
+    if not TL.sprites[it.sprite] then fail("data/tiles.lua: item '%s' (sprite %s) has no tile", id, it.sprite) end
+  end
+  for _, group in pairs({ TL.terrain, TL.sprites, TL.people }) do
+    for id, t in pairs(group) do
+      if t.on and not TL.terrain[t.on] then fail("data/tiles.lua: '%s' stands on unknown tile '%s'", id, t.on) end
+      if t[1] and not TL.sheets[t[1]] then fail("data/tiles.lua: '%s' names unknown sheet '%s'", id, t[1]) end
+      if not (t[1] or t.blank or t.wall or t.doorway) then fail("data/tiles.lua: '%s' has no sheet, wall or blank", id) end
+    end
   end
 
   return D

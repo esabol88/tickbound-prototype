@@ -7,11 +7,20 @@ local Render = {}
 Render.__index = Render
 
 local CW, CH = 640, 360       -- canvas
-local TS, SC = 12, 2          -- art tile size, art scale
-local T = TS * SC             -- 24 px per tile on the canvas
-local VIEW_W, VIEW_H = 19, 15 -- world view in tiles
-local PANEL_X = VIEW_W * T    -- 456
-local PANEL_W = CW - PANEL_X  -- 184
+local TS, SC = 12, 2          -- tone-keyed sprites (war board, portraits, icons): size and scale
+local PANEL_X = 448           -- the side panel's left edge
+local PANEL_W = CW - PANEL_X  -- 192
+-- A world tile on the canvas: Mini Medieval's 8 px tiles (data/tiles.lua) at ZOOM times their size. The
+-- view is as many tiles as fit left of the panel (Render.setZoom).
+local ZOOM = 3
+local T, VIEW_W, VIEW_H, VIEW_Y
+local function setZoom(z)
+  ZOOM = z
+  T = 8 * z
+  VIEW_W, VIEW_H = PANEL_X / T, CH / T
+  VIEW_Y = 0
+end
+setZoom(ZOOM)
 
 -- One shader recolours every sprite from its tone keys (bible: Art direction > Tone keys).
 -- Texel encoding: ramp pixel = (0, tone/3, 0); black = (0, 0, 0); fixed = (1, 0, index/2).
@@ -45,6 +54,57 @@ vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
   return vec4(c, color.a);
 }
 ]]
+
+-- World tiles keep their own colours. Out of the light they dim. Remembered tiles fade into the dark the
+-- way Mini Medieval's own maps do: every other pixel (a pixel of the 8 px art is 2 canvas pixels) drops
+-- out in a checker, and the rest darken toward the night blue. A hit flashes white.
+--
+-- quiet (0-1) squeezes a tile's light and dark toward one middle value, keeping its colour: busy floors
+-- become quiet. outline > 0 draws a dark edge around a figure, one art pixel wide, inside its cell (cell:
+-- the cell's corners in texture coordinates; texel: one art pixel in texture coordinates).
+local LIT = [[
+extern float shift; extern float memory; extern float flash; extern float quiet; extern float px;
+extern float outline; extern vec4 cell; extern vec2 texel;
+float solid(Image tex, vec2 tc) {
+  if (tc.x < cell.x || tc.y < cell.y || tc.x > cell.z || tc.y > cell.w) return 0.0;
+  return step(0.5, Texel(tex, tc).a);
+}
+vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
+  vec4 p = Texel(tex, tc) * color;
+  if (p.a < 0.5) {
+    if (outline > 0.5 && memory < 0.5) {
+      float n = solid(tex, tc + vec2(texel.x, 0.0)) + solid(tex, tc - vec2(texel.x, 0.0))
+              + solid(tex, tc + vec2(0.0, texel.y)) + solid(tex, tc - vec2(0.0, texel.y));
+      if (n > 0.5) return vec4(0.05, 0.035, 0.09, 1.0);
+    }
+    discard;
+  }
+  vec3 c = p.rgb;
+  if (quiet > 0.0) {
+    float l = max(dot(p.rgb, vec3(0.3, 0.59, 0.11)), 0.001);
+    float m = 0.42 * color.r;
+    c = p.rgb * mix(1.0, m / l, quiet);
+  }
+  if (memory > 0.5) {
+    if (mod(floor(sc.x / px) + floor(sc.y / px), 2.0) < 0.5) discard;
+    c = mix(vec3(0.07, 0.055, 0.137), c, 0.55);
+  } else if (shift > 0.5) {
+    c *= 0.6;
+  }
+  if (flash > 0.5) c = vec3(1.0);
+  return vec4(c, p.a);
+}
+]]
+
+-- How the world reads (bible: Art direction). The ground sits darker than what stands on it, and every
+-- figure and item stands on a dark square, as in Mini Medieval's own maps, so they never blend into it.
+local LOOK = { ground = 0.68, face = 0.8, backing = false, flat = 0.6, outline = true }
+Render.LOOK = LOOK
+
+local NIGHT = { 18 / 255, 14 / 255, 35 / 255 }   -- Mini Medieval's dark: the void around every map
+local BORDER = { 174 / 255, 164 / 255, 126 / 255 } -- the light line on a wall's top
+local BORDER_SHADE = { 83 / 255, 70 / 255, 100 / 255 }
+local FACE = { room = { "interior", 28, 11 }, castle_top = { "walls", 2, 4 }, castle = { "walls", 2, 5 } }
 
 local function encode(rows)
   local id = love.image.newImageData(TS, TS)
@@ -87,6 +147,8 @@ function Render.new(game)
   love.graphics.setDefaultFilter("nearest", "nearest")
   self.canvas = love.graphics.newCanvas(CW, CH)
   self.shader = love.graphics.newShader(SHADER)
+  self.lit = love.graphics.newShader(LIT)
+  self.sheets, self.quads = {}, {}
   self.sprites = {}
   for name, rows in pairs(game.D.sprites) do
     self.sprites[name] = love.graphics.newImage(loadPNG(name) or encode(rows))
@@ -113,10 +175,19 @@ function Render:resize(w, h)
   if self.scale >= 1 then self.scale = math.floor(self.scale * 4) / 4 end
   self.ox = math.floor((w - CW * self.scale) / 2)
   self.oy = math.floor((h - CH * self.scale) / 2)
-  local px = math.max(8, math.floor(9 * self.scale))
-  self.font = love.graphics.newFont(px)
-  self.smallFont = love.graphics.newFont(math.max(7, math.floor(7.5 * self.scale)))
-  self.bigFont = love.graphics.newFont(math.floor(20 * self.scale))
+  -- Pixel fonts from DawnLike (art/fonts; credits in the README), sized to a whole multiple of their pixel
+  -- grid where the scale allows, so their pixels stay square.
+  local function pixelFont(file, px, mult)
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(px, math.floor(px * mult * self.scale + 0.5)), "mono")
+    f:setFilter("nearest", "nearest")
+    return f
+  end
+  self.font = pixelFont("SDS_8x8.ttf", 8, 0.75)
+  self.font:setLineHeight(1.25)
+  self.smallFont = pixelFont("SDS_8x8.ttf", 8, 0.75)
+  self.smallFont:setLineHeight(1.25)
+  self.headFont = pixelFont("SDS_8x8.ttf", 8, 1)
+  self.bigFont = pixelFont("SDS_8x8.ttf", 8, 3)
 end
 
 ---------------------------------------------------------------------------
@@ -143,7 +214,7 @@ function Render:consume(sound)
         self.projectiles[#self.projectiles + 1] = { from = e.from, path = e.path, ramp = e.ramp, t = 0 }
       end
     elseif e.kind == "ring" then
-      self.rings[#self.rings + 1] = { x = e.x, y = e.y, radius = e.radius, age = 0 }
+      -- Noise still carries in the rules (who hears what), but the world no longer draws it.
     elseif e.kind == "burst" then
       self:burst(e.x, e.y, self.P.ramp[e.particle] and e.particle or "arcane", 12)
     end
@@ -242,7 +313,224 @@ local function lightShift(l) return l >= 0.5 and 0 or 1 end
 function Render:toScreen(x, y)
   local cx = self.camx - (VIEW_W - 1) / 2
   local cy = self.camy - (VIEW_H - 1) / 2
-  return math.floor((x - cx) * T + 0.5) + self.sx, math.floor((y - cy) * T + 0.5) + self.sy
+  return math.floor((x - cx) * T + 0.5) + self.sx, math.floor((y - cy) * T + 0.5) + self.sy + VIEW_Y
+end
+
+---------------------------------------------------------------------------
+-- World tiles (data/tiles.lua)
+---------------------------------------------------------------------------
+-- A Mini Medieval sheet, with its night-blue background made clear (the sheets paint it in; the world's
+-- own dark shows through instead).
+function Render:loadSheet(path)
+  local id = love.image.newImageData(path)
+  id:mapPixel(function(_, _, r, g, b, a)
+    if a > 0 and math.abs(r - NIGHT[1]) < 0.01 and math.abs(g - NIGHT[2]) < 0.01 and math.abs(b - NIGHT[3]) < 0.01 then
+      return r, g, b, 0
+    end
+    return r, g, b, a
+  end)
+  return love.graphics.newImage(id)
+end
+
+-- The image and quad for one 8 px cell of a tile: animation frame `frame`, offset by (dc, dr) cells.
+function Render:tileQuad(t, frame, dc, dr)
+  local TL = self.game.D.tiles
+  local c = t[2] + ((frame or 0) % (t.frames or 1)) * (t.step or 1) + (dc or 0)
+  local r = t[3] + (dr or 0)
+  local key = t[1] .. ":" .. c .. ":" .. r
+  local q = self.quads[key]
+  if not q then
+    local img = self.sheets[t[1]]
+    if not img then img = self:loadSheet("art/minimed/" .. TL.sheets[t[1]]); self.sheets[t[1]] = img end
+    q = { img = img, quad = love.graphics.newQuad(c * 8, r * 8, 8, 8, img:getDimensions()) }
+    self.quads[key] = q
+  end
+  return q.img, q.quad
+end
+
+local function setLit(sh, shift, memory, flash, flat, outline)
+  sh:send("shift", shift or 0); sh:send("memory", memory and 1 or 0); sh:send("flash", flash and 1 or 0)
+  sh:send("quiet", flat or 0); sh:send("outline", outline and 1 or 0); sh:send("px", ZOOM)
+end
+
+-- A placeholder for art we have yet to make: a dark square with a dotted magenta edge.
+function Render:blankTile(px, py)
+  love.graphics.setColor(0.16, 0.08, 0.2, 1)
+  love.graphics.rectangle("fill", px + 2, py + 2, T - 4, T - 4)
+  love.graphics.setColor(0.85, 0.3, 0.75, 1)
+  for i = 2, T - 3, 2 do
+    love.graphics.rectangle("fill", px + i, py + 2, 1, 1); love.graphics.rectangle("fill", px + i, py + T - 3, 1, 1)
+    love.graphics.rectangle("fill", px + 2, py + i, 1, 1); love.graphics.rectangle("fill", px + T - 3, py + i, 1, 1)
+  end
+  love.graphics.rectangle("fill", px + 7, py + 5, 2, 4); love.graphics.rectangle("fill", px + 7, py + 10, 2, 1)
+end
+
+-- Draw a tile at canvas (px, py), at twice the art's size. The lit shader must be set.
+function Render:drawTile(t, px, py, shift, memory, flip, flash, alpha, frame, dc, dr, outline)
+  setLit(self.lit, shift, memory, flash, self.flat, outline)
+  if t.blank then self:blankTile(px, py); return end
+  local img, quad = self:tileQuad(t, frame, dc, dr)
+  if outline then
+    local qx, qy, qw, qh = quad:getViewport()
+    local iw, ih = img:getDimensions()
+    self.lit:send("cell", { qx / iw, qy / ih, (qx + qw) / iw, (qy + qh) / ih })
+    self.lit:send("texel", { 1 / iw, 1 / ih })
+  end
+  local tone = self.tone or 1
+  love.graphics.setColor(tone, tone, tone, alpha or 1)
+  if flip then love.graphics.draw(img, quad, px + T, py, 0, -T / 8, T / 8)
+  else love.graphics.draw(img, quad, px, py, 0, T / 8, T / 8) end
+  if t.above then -- the cell above it, one tile up (a brazier's flame)
+    img, quad = self:tileQuad(t, frame, dc, (dr or 0) - 1)
+    love.graphics.draw(img, quad, px, py - T, 0, T / 8, T / 8)
+  end
+end
+
+-- The wall style of the tile at (x, y), or nil. The map's own walls (def.walls: the outer rows of the
+-- fortress's six walls, two tiles deep) are castle walls.
+function Render:wallStyle(x, y)
+  local W = self.game.world
+  if not W:inBounds(x, y) then return "rock" end
+  local tr = W:terrain(x, y)
+  local t = self.game.D.tiles.terrain[tr.id]
+  local style = t and t.wall
+  if style == "room" and W.def.walls then
+    for _, wy in ipairs(W.def.walls) do -- the fortress lists rows; other maps list wall records
+      if type(wy) == "number" and (y == wy or y == wy + 1) then return "castle" end
+    end
+  end
+  return style
+end
+
+-- Does the tile at (x, y) close off the ground? Walls, rock, doors and gates do; so does the map's edge.
+function Render:joinsWall(x, y)
+  local W = self.game.world
+  if not W:inBounds(x, y) then return true end
+  local tr = W:terrain(x, y)
+  return self:wallStyle(x, y) ~= nil or tr.door ~= "none" or tr.id == "gate"
+end
+
+-- The ground under an object: the first open neighbour's ground, else stone floor.
+function Render:groundAt(x, y)
+  local W, TL = self.game.world, self.game.D.tiles.terrain
+  for _, d in ipairs({ { 0, 1 }, { -1, 0 }, { 1, 0 }, { 0, -1 } }) do
+    if W:inBounds(x + d[1], y + d[2]) then
+      local id = W:terrain(x + d[1], y + d[2]).id
+      if TL[id] and TL[id].ground then return TL[id].on or id end
+    end
+  end
+  return "floor"
+end
+
+local function cellHash(x, y) return (x * 73856093 + y * 19349663) % 1009 end
+
+-- How far a rock tile is from open ground, up to 3 (8 neighbours).
+function Render:rockDepth(x, y)
+  for d = 1, 2 do
+    for dy = -d, d do
+      for dx = -d, d do
+        if math.max(math.abs(dx), math.abs(dy)) == d and not self:joinsWall(x + dx, y + dy) then return d end
+      end
+    end
+  end
+  return 3
+end
+
+-- A wall drawn by its neighbours: its face where open ground lies to the south, else its top, outlined
+-- where it meets the ground.
+function Render:drawWall(x, y, t, style, px, py, shift, memory)
+  local open = function(dx, dy) return not self:joinsWall(x + dx, y + dy) end
+  local h = cellHash(x, y)
+  if style == "rock" then
+    local d = self:rockDepth(x, y)
+    self.tone = LOOK.face
+    if d == 1 then self:drawTile({ "cave", 34 + h % 2, h % 4 }, px, py, shift, memory)
+    elseif d == 2 then self:drawTile({ "cave", 37 + h % 2, h % 4 }, px, py, shift, memory) end
+    self.tone = nil
+    return
+  end
+  if style == "castle" then
+    local face = open(0, 1)
+    local piece = face and FACE.castle or FACE.castle_top
+    local dc = (open(-1, 0) and -1) or (open(1, 0) and 1) or 0
+    if not face and not open(0, 2) and self:wallStyle(x, y + 1) ~= "castle" then piece = nil end
+    if piece then
+      self.tone = LOOK.face
+      self:drawTile(piece, px, py, shift, memory, false, false, 1, 0, dc, 0)
+      self.tone = nil
+      return
+    end
+  end
+  if open(0, 1) then
+    self.tone = LOOK.face
+    self:drawTile(t.face or FACE.room, px, py, shift, memory)
+    self.tone = nil
+  else
+    setLit(self.lit, shift, memory, false)
+    love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
+    love.graphics.rectangle("fill", px, py, T, T)
+  end
+  -- The border: a light line with a shadow toward the ground, on each side that meets it.
+  local function line(c, x0, y0, w, hgt) love.graphics.setColor(c[1], c[2], c[3], 1); love.graphics.rectangle("fill", x0, y0, w, hgt) end
+  local B, Sh = ZOOM, math.max(1, math.floor(ZOOM / 2)) -- one art pixel of light, half of shade
+  if open(0, -1) then line(BORDER, px, py, T, B) end
+  if open(-1, 0) then line(BORDER, px, py, B, T); line(BORDER_SHADE, px, py, Sh, T) end
+  if open(1, 0) then line(BORDER, px + T - B, py, B, T); line(BORDER_SHADE, px + T - Sh, py, Sh, T) end
+  if not open(0, 1) then
+    if open(-1, 1) and not open(-1, 0) then line(BORDER, px, py + T - B, B, B) end
+    if open(1, 1) and not open(1, 0) then line(BORDER, px + T - B, py + T - B, B, B) end
+  end
+  if not open(0, -1) then
+    if open(-1, -1) and not open(-1, 0) then line(BORDER, px, py, B, B) end
+    if open(1, -1) and not open(1, 0) then line(BORDER, px + T - B, py, B, B) end
+  end
+end
+
+function Render:worldTerrain(x, y, tr, px, py, shift, memory)
+  local TL = self.game.D.tiles.terrain
+  local t = TL[tr.id]
+  if not t then return self:sprite(tr.sprite, px, py, tr.ramp, shift, memory) end
+  local style = self:wallStyle(x, y)
+  if style then return self:drawWall(x, y, t, style, px, py, shift, memory) end
+  local frame = math.floor(self.game.frame / 12)
+  local function ground(g)
+    self.tone, self.flat = LOOK.ground, LOOK.flat
+    self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and cellHash(x, y) % g.vary or 0)
+    self.tone, self.flat = nil, nil
+  end
+  if t.doorway then -- the gap a door leaves open, framed by the wall on either side
+    ground(TL[self:groundAt(x, y)])
+    setLit(self.lit, shift, memory, false)
+    local B = ZOOM
+    love.graphics.setColor(BORDER[1], BORDER[2], BORDER[3], 1)
+    if self:joinsWall(x - 1, y) then love.graphics.rectangle("fill", px, py, B, T) end
+    if self:joinsWall(x + 1, y) then love.graphics.rectangle("fill", px + T - B, py, B, T) end
+    if self:joinsWall(x, y - 1) and not self:joinsWall(x - 1, y) then love.graphics.rectangle("fill", px, py, T, B) end
+    if self:joinsWall(x, y + 1) and not self:joinsWall(x - 1, y) then love.graphics.rectangle("fill", px, py + T - B, T, B) end
+    return
+  end
+  if t.on then ground(TL[t.on])
+  elseif not t.ground then ground(TL[self:groundAt(x, y)]) end
+  if t.ground then ground(t) -- scatter on the ground (rubble, weeds) is ground too: as quiet as it
+  else self:drawTile(t, px, py, shift, memory, false, false, 1, frame) end
+end
+
+-- A creature, item or corpse in the world: its tile if it has one, else its tone-keyed sprite.
+-- Mini Medieval figures face right, as the tone-keyed sprites do.
+function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, flash, alpha, frame)
+  if tile then
+    love.graphics.setShader(self.lit)
+    if LOOK.backing and not tile.blank then
+      setLit(self.lit, shift, memory, false)
+      love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 0.9 * (alpha or 1))
+      love.graphics.rectangle("fill", px + 1, py + 1, T - 2, T - 2)
+    end
+    self:drawTile(tile, px, py, shift, memory, flip, flash, alpha, frame, nil, nil, LOOK.outline)
+  else
+    love.graphics.setShader(self.shader)
+    self:sprite(spriteName, px, py, ramp, shift, memory, flip, flash, alpha, T / TS)
+    love.graphics.setShader(self.lit)
+  end
 end
 
 function Render:actorSprite(a)
@@ -262,7 +550,7 @@ function Render:draw(ui)
   local g = self.game
   local W = g.world
   love.graphics.setCanvas(self.canvas)
-  love.graphics.clear(0, 0, 0, 1)
+  love.graphics.clear(NIGHT[1], NIGHT[2], NIGHT[3], 1)
   self.sx, self.sy = 0, 0
   if self.shake > 0.2 then
     self.sx = math.floor((love.math.random() * 2 - 1) * self.shake + 0.5)
@@ -272,6 +560,8 @@ function Render:draw(ui)
   love.graphics.setScissor(0, 0, PANEL_X, CH)
   love.graphics.setShader(self.shader)
   self:sendFixed()
+  love.graphics.setShader(self.lit)
+  local TL = g.D.tiles
   local x0 = math.floor(self.camx - VIEW_W / 2) - 1
   local y0 = math.floor(self.camy - VIEW_H / 2) - 1
   for y = y0, y0 + VIEW_H + 2 do
@@ -282,12 +572,7 @@ function Render:draw(ui)
           local tr = W:terrain(x, y)
           local px, py = self:toScreen(x, y)
           local shift = vis and lightShift(W:lightAt(x, y)) or 0
-          if tr.id ~= "floor" and not tr.blocks_sight then
-            self:sprite("floor", px, py, "slate", shift, not vis) -- floor under open tiles
-          end
-          local spr = tr.sprite
-          if tr.id == "fire" and math.floor(g.frame / 8) % 2 == 1 then spr = "fire" end
-          self:sprite(spr, px, py, tr.ramp, shift, not vis)
+          self:worldTerrain(x, y, tr, px, py, shift, not vis)
         end
       end
     end
@@ -296,7 +581,7 @@ function Render:draw(ui)
     if W:isSeen(c.x, c.y) then
       local px, py = self:toScreen(c.x, c.y)
       local vis = W:isVisible(c.x, c.y)
-      self:sprite(c.sprite, px, py, c.ramp, vis and lightShift(W:lightAt(c.x, c.y)) or 0, not vis)
+      self:worldThing(TL.sprites[c.sprite], c.sprite, px, py, c.ramp, vis and lightShift(W:lightAt(c.x, c.y)) or 0, not vis)
     end
   end
   for i, list in pairs(W.items) do
@@ -305,7 +590,7 @@ function Render:draw(ui)
       local it = g.D.items[list[1].id]
       local px, py = self:toScreen(x, y)
       local vis = W:isVisible(x, y)
-      self:sprite(it.sprite, px, py, it.ramp, vis and lightShift(W:lightAt(x, y)) or 0, not vis)
+      self:worldThing(TL.sprites[it.sprite], it.sprite, px, py, it.ramp, vis and lightShift(W:lightAt(x, y)) or 0, not vis)
     end
   end
   -- Actors: drawn at their picture position plus nudge offsets.
@@ -323,8 +608,10 @@ function Render:draw(ui)
     if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
     local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
     if a.awareness == "asleep" then hop = 1 end
-    self:sprite(self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, a.face_left,
-      a.flash > 0 and not self.calm, alpha)
+    local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
+    local frame = math.floor((g.frame + a.uid * 7) / 10)
+    self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, a.face_left,
+      a.flash > 0 and not self.calm, alpha, frame)
   end
   love.graphics.setShader()
 
@@ -349,6 +636,18 @@ function Render:draw(ui)
     local px, py = self:toScreen(r.x, r.y)
     rgb(self.P.ramp.bone[3], (1 - r.age / 20) * 0.35)
     love.graphics.circle("line", px + T / 2, py + T / 2, (r.age / 20) * r.radius * T, 32)
+  end
+  -- Where a click is walking you: corner marks on the tile.
+  if ui and ui.walk then
+    local t = ui.walk.path[#ui.walk.path]
+    local px, py = self:toScreen(t[1], t[2])
+    local k, b = math.floor(T / 4), math.max(1, math.floor(ZOOM / 2))
+    rgb(self.P.uiRGB.c1)
+    for _, c in ipairs({ { 0, 0, 1, 1 }, { T, 0, -1, 1 }, { 0, T, 1, -1 }, { T, T, -1, -1 } }) do
+      local x, y = px + c[1] - (c[3] < 0 and b or 0), py + c[2] - (c[4] < 0 and b or 0)
+      love.graphics.rectangle("fill", c[3] > 0 and x or x - k + b, y, k, b)
+      love.graphics.rectangle("fill", x, c[4] > 0 and y or y - k + b, b, k)
+    end
   end
   -- Target marker.
   if g.locked_target and not g.locked_target.dead and W:isVisible(g.locked_target.x, g.locked_target.y) then
@@ -406,10 +705,8 @@ end
 
 function Render:drawPanel()
   local P = self.P
-  rgb(P.ramp.slate[1])
-  love.graphics.rectangle("fill", PANEL_X, 0, PANEL_W, CH)
-  rgb(P.ramp.slate[2])
-  love.graphics.rectangle("fill", PANEL_X, 0, 1, CH)
+  self:frame("panel", PANEL_X, 0, PANEL_W, CH)
+  if self.game.mode.panel then return end -- the mode fills the panel itself (drawText: modePanel)
   local v = self:barValues()
   for i, b in ipairs(BARS) do
     local y = 8 + (i - 1) * 20
@@ -457,9 +754,181 @@ end
 function Render:wx(x) return self.ox + x * self.scale end
 function Render:wy(y) return self.oy + y * self.scale end
 
+-- A heading in the side panel: gold, with a thin rule running to the right edge and an optional quiet
+-- note at the right. Returns the y below it.
+function Render:sideHeading(text, y, right)
+  local s, x, w = self.scale, PANEL_X + 8, PANEL_W - 16
+  love.graphics.setFont(self.headFont); rgb(self.P.uiRGB.c1)
+  love.graphics.print(text, self:wx(x), self:wy(y))
+  local tw = self.headFont:getWidth(text) / s
+  local rw = 0
+  if right then
+    love.graphics.setFont(self.smallFont); rgb(self.P.uiRGB.quiet)
+    rw = self.smallFont:getWidth(right) / s
+    love.graphics.print(right, self:wx(x + w - rw), self:wy(y + 2))
+  end
+  love.graphics.setColor(0.6, 0.45, 0.25, 1)
+  local a, b = x + tw + 5, x + w - (rw > 0 and rw + 5 or 0)
+  if b > a then love.graphics.rectangle("fill", self:wx(a), self:wy(y + 4), (b - a) * s, s) end
+  return y + 13
+end
+
+-- The fortress side panel, after the parts Fortress.sidebar gives: the day and siege, a track of days
+-- with the host's window in red, where you are, the stores as tiles, a slot for each room, who is away.
+-- Returns the canvas y where it ends.
+function Render:drawSidebar(sb)
+  local P, s = self.P, self.scale
+  local x, w = PANEL_X + 8, PANEL_W - 16
+  local IC = self.game.D.tiles.icons
+  local cream = { 0.93, 0.88, 0.76 }
+  local y = 7
+  -- Day and siege.
+  love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
+  love.graphics.print(("Day %d"):format(sb.day), self:wx(x), self:wy(y))
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.printf(("Siege %d of %d"):format(sb.siege, sb.sieges), self:wx(x), self:wy(y + 2), w * s, "right")
+  y = y + 14
+  -- The track: one cell a day from when the wait began, to the last day the host may come.
+  local first, last = sb.from, sb.window[2]
+  local n = last - first + 1
+  local cell = math.min(12, math.floor((w + 2) / n))
+  local tx = x + math.floor((w - (cell * n - 2)) / 2)
+  for d = first, last do
+    local cx = tx + (d - first) * cell
+    local inWindow = d >= sb.window[1] and d <= sb.window[2]
+    local arrival = sb.arrival == d
+    if arrival then love.graphics.setColor(0.85, 0.2, 0.15, 1)
+    elseif inWindow then love.graphics.setColor(sb.arrival and 0.35 or 0.62, 0.16, 0.14, 1)
+    elseif d < sb.day then love.graphics.setColor(0.22, 0.17, 0.17, 1)
+    else love.graphics.setColor(0.36, 0.3, 0.27, 1) end
+    love.graphics.rectangle("fill", self:wx(cx), self:wy(y), (cell - 2) * s, 8 * s)
+    if d == sb.day then
+      rgb(P.uiRGB.c1)
+      love.graphics.rectangle("line", self:wx(cx - 1) + s / 2, self:wy(y - 1) + s / 2, cell * s - s, 10 * s - s)
+    end
+    -- Numbers under today, the first and last day, and the ends of the host's window.
+    if d == first or d == last or d == sb.day or d == sb.window[1] or d == sb.arrival then
+      love.graphics.setFont(self.smallFont)
+      rgb(d == sb.day and P.uiRGB.c1 or P.uiRGB.quiet)
+      love.graphics.printf(tostring(d), self:wx(cx - 8), self:wy(y + 10), (cell + 14) * s, "center")
+    end
+  end
+  y = y + 20
+  -- The banner under it.
+  local banner = sb.arrival and ("The host arrives on day %d"):format(sb.arrival)
+    or ("The host comes on days %d-%d"):format(sb.window[1], sb.window[2])
+  self:frame("row", x, y, w, 13, true)
+  love.graphics.setColor(sb.arrival and 0.55 or 0.36, 0.12, 0.1, 1)
+  love.graphics.rectangle("fill", self:wx(x + 2), self:wy(y + 2), (w - 4) * s, 9 * s)
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.printf(banner, self:wx(x), self:wy(y + 3), w * s, "center")
+  y = y + 18
+  -- Where you are.
+  y = self:sideHeading("Here", y)
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.print(sb.where, self:wx(x), self:wy(y))
+  y = y + 9
+  if sb.room then rgb(P.uiRGB.quiet); love.graphics.printf(sb.room, self:wx(x), self:wy(y), w * s); y = y + 9 end
+  y = y + 3
+  -- Stores, two tiles to a row.
+  y = self:sideHeading("Stores", y)
+  local tw = math.floor((w - 4) / 2)
+  for i, st in ipairs(sb.stores) do
+    local cx = x + ((i - 1) % 2) * (tw + 4)
+    local cy = y + math.floor((i - 1) / 2) * 20
+    self:frame("row", cx, cy, tw, 18, true)
+    if IC[st.id] then self:screenTile(IC[st.id], cx + 2, cy + 1, 16) end
+    love.graphics.setFont(self.smallFont); rgb(cream)
+    love.graphics.print(st.name, self:wx(cx + 20), self:wy(cy + 6))
+    love.graphics.setFont(self.font)
+    if st.n > 0 then rgb(P.uiRGB.c2) else rgb(P.uiRGB.quiet) end
+    love.graphics.printf(tostring(st.n), self:wx(cx), self:wy(cy + 5), (tw - 5) * s, "right")
+  end
+  y = y + math.ceil(#sb.stores / 2) * 20 + 3
+  -- The fortress: a slot for each room, its piece drawn when restored, faint while a ruin.
+  y = self:sideHeading("Fortress", y, ("%d / %d rooms"):format(sb.working, #sb.rooms))
+  local TL = self.game.D.tiles.terrain
+  local n = #sb.rooms
+  local sw = math.min(22, math.floor((w + 2) / n))
+  local sx = x + math.floor((w - (sw * n - 2)) / 2)
+  for i, rm in ipairs(sb.rooms) do
+    local cx = sx + (i - 1) * sw
+    self:frame(rm.state == "built" and "chosen" or "row", cx, y, sw - 2, sw - 2, true)
+    local t = TL[rm.tile]
+    if t and not t.blank then
+      self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built")
+      if rm.state ~= "built" then -- a ruin: its piece washed out to a shadow
+        love.graphics.setColor(0.19, 0.14, 0.15, 0.8)
+        love.graphics.rectangle("fill", self:wx(cx + 2), self:wy(y + 2), (sw - 6) * s, (sw - 6) * s)
+      end
+    end
+    if rm.state == "lost" then
+      love.graphics.setColor(0.7, 0.15, 0.12, 1)
+      love.graphics.setLineWidth(s)
+      love.graphics.line(self:wx(cx + 4), self:wy(y + 4), self:wx(cx + sw - 6), self:wy(y + sw - 6))
+      love.graphics.setLineWidth(1)
+    end
+  end
+  y = y + sw + 2
+  love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
+  local _, wrapped = self.smallFont:getWrap(sb.away, w * s)
+  love.graphics.printf(sb.away, self:wx(x), self:wy(y), w * s)
+  y = y + #wrapped * 9 + 3
+  love.graphics.setColor(0.6, 0.45, 0.25, 1)
+  love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * s, s)
+  return y + 3
+end
+
+-- A mode's own panel (mode.panel returns lines): a line starting with "#" is a heading, in the larger
+-- font with a rule under it; "" is a gap. Returns the canvas y where it ends.
+function Render:modePanel(lines)
+  local P, s = self.P, self.scale
+  local x, w = PANEL_X + 8, PANEL_W - 16
+  local y = 8
+  for _, line in ipairs(lines) do
+    if line == "" then
+      y = y + 5
+    elseif line:sub(1, 1) == "#" then
+      local head, right = line:sub(2):match("^([^|]*)|?(.*)$")
+      love.graphics.setFont(self.headFont)
+      rgb(P.uiRGB.c1)
+      love.graphics.print(head, self:wx(x), self:wy(y))
+      if right ~= "" then
+        love.graphics.setFont(self.smallFont)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.printf(self:coloured(right), self:wx(x), self:wy(y + 1), w * s, "right")
+      end
+      rgb(P.ramp.slate[2])
+      love.graphics.rectangle("fill", self:wx(x), self:wy(y + 10), w * s, math.max(1, s * 0.5))
+      y = y + 14
+    else
+      love.graphics.setFont(self.smallFont)
+      love.graphics.setColor(1, 1, 1, 1)
+      local _, wrapped = self.smallFont:getWrap(line:gsub("{%w+}", ""), w * s)
+      love.graphics.printf(self:coloured(line), self:wx(x), self:wy(y), w * s)
+      y = y + #wrapped * self.smallFont:getHeight() * self.smallFont:getLineHeight() / s
+    end
+  end
+  return y
+end
+
 function Render:drawText(ui)
   local g, p, P = self.game, self.game.player, self.P
   local s = self.scale
+  local side = g.mode.sidebar and g.mode.sidebar(g)
+  if side then
+    self.logTop = self:drawSidebar(side) + 2
+    return self:drawLogAndFloaters(ui)
+  end
+  local panel = g.mode.panel and g.mode.panel(g)
+  if panel then
+    self.logTop = self:modePanel(panel) + 6
+    rgb(P.ramp.slate[2])
+    love.graphics.rectangle("fill", self:wx(PANEL_X + 8), self:wy(self.logTop), (PANEL_W - 16) * s, math.max(1, s * 0.5))
+    self.logTop = self.logTop + 4
+    return self:drawLogAndFloaters(ui)
+  end
+  self.logTop = 180
   love.graphics.setFont(self.smallFont)
   local v = self:barValues()
   for i, b in ipairs(BARS) do
@@ -482,16 +951,10 @@ function Render:drawText(ui)
   end
   -- Level, gold, statuses.
   rgb(P.uiRGB.white)
-  local panel = g.mode.panel and g.mode.panel(g) -- a mode may fill this part of the panel with its own lines
-  if panel then
-    love.graphics.setFont(self.smallFont)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.printf(self:coloured(table.concat(panel, "\n")), self:wx(PANEL_X + 8), self:wy(136), (PANEL_W - 16) * s)
-    love.graphics.setFont(self.font)
-  end
+  love.graphics.setFont(self.smallFont)
   local hud = g.mode.hud and g.mode.hud(g) -- a mode may replace this line with its own status
-  if not panel then love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
-    self:wx(PANEL_X + 8), self:wy(140)) end
+  love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
+    self:wx(PANEL_X + 8), self:wy(140))
   local st = {}
   for _, name in ipairs(g.statusOrder) do
     if (p.status[name] or 0) > 0 then
@@ -504,17 +967,22 @@ function Render:drawText(ui)
   if p.sneaking then st[#st + 1] = { 1, 1, 1, 0.7 }; st[#st + 1] = "Sneak " end
   if p.points > 0 then st[#st + 1] = P.uiRGB.c1; st[#st + 1] = ("+%d pts (C)"):format(p.points) end
   if #st > 0 then love.graphics.print(st, self:wx(PANEL_X + 8), self:wy(156)) end
+  return self:drawLogAndFloaters(ui)
+end
 
+function Render:drawLogAndFloaters(ui)
+  local g, P = self.game, self.P
+  local s = self.scale
   -- Log: newest at the bottom.
   love.graphics.setFont(self.smallFont)
-  local lh = self.smallFont:getHeight() * 1.05
+  local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight()
   local y = self:wy(CH - 6)
   local width = (PANEL_W - 14) * s
   for k = #g.log, math.max(1, #g.log - 14), -1 do
     local text = self:coloured(g.log[k])
     local _, wrapped = self.smallFont:getWrap(g.log[k]:gsub("{%w+}", ""), width)
     y = y - #wrapped * lh
-    if y < self:wy(180) then break end
+    if y < self:wy(self.logTop or 180) then break end
     local fade = k == #g.log and 1 or 0.75
     love.graphics.setColor(1, 1, 1, fade)
     love.graphics.printf(text, self:wx(PANEL_X + 7), y, width)
@@ -542,42 +1010,259 @@ function Render:drawText(ui)
   if ui.overlay then self:drawOverlay(ui) end
 end
 
-function Render:box(x, y, w, h)
-  local P = self.P
-  love.graphics.setColor(P.ramp.slate[1][1], P.ramp.slate[1][2], P.ramp.slate[1][3], 0.95)
-  love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * self.scale, h * self.scale)
-  rgb(P.ramp.slate[3])
-  love.graphics.setLineWidth(math.max(1, self.scale * 0.5))
-  love.graphics.rectangle("line", self:wx(x), self:wy(y), w * self.scale, h * self.scale)
+-- Frames from Mini Medieval's interface pack (art/minimed/ui/Frames.png): a box in the sheet (x, y, w, h in
+-- pixels) with corners k pixels square, drawn stretched to any size over a fill. The corners keep their
+-- pixels; the edges and the middle stretch. One pixel of the art is one canvas pixel.
+local FRAMES = {
+  window = { 45, 5, 30, 32, k = 6, fill = { 64, 46, 43 } },   -- popups and windows: wood with brass corners
+  panel = { 5, 5, 30, 32, k = 5, fill = { 40, 30, 36 } },     -- the side panel
+  row = { 6, 294, 12, 12, k = 4, fill = { 48, 35, 34 } },     -- an option, a button
+  chosen = { 54, 294, 12, 12, k = 4, fill = { 92, 64, 50 } }, -- the chosen option
+}
+
+function Render:guiQuad(sx, sy, sw, sh)
+  if not self.gui then self.gui = love.graphics.newImage("art/minimed/ui/Frames.png") end
+  local key = sx .. ":" .. sy .. ":" .. sw .. ":" .. sh
+  self.guiQuads = self.guiQuads or {}
+  local q = self.guiQuads[key]
+  if not q then q = love.graphics.newQuad(sx, sy, sw, sh, self.gui:getDimensions()); self.guiQuads[key] = q end
+  return q
 end
 
+-- A frame at canvas (x, y), w x h canvas pixels. screen: draw in window space (over the canvas, with text);
+-- otherwise into the canvas.
+function Render:frame(style, x, y, w, h, screen, alpha)
+  local f = FRAMES[style]
+  local u = screen and self.scale or 1
+  local X, Y = screen and self:wx(x) or x, screen and self:wy(y) or y
+  local Wd, Ht = w * u, h * u
+  local sx, sy, sw, sh, k = f[1], f[2], f[3], f[4], f.k
+  local ku = k * u
+  love.graphics.setColor(f.fill[1] / 255, f.fill[2] / 255, f.fill[3] / 255, alpha or 1)
+  love.graphics.rectangle("fill", X + u, Y + u, Wd - 2 * u, Ht - 2 * u)
+  self:guiQuad(0, 0, 1, 1)
+  local img = self.gui
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  local function part(qx, qy, qw, qh, dx, dy, dw, dh)
+    love.graphics.draw(img, self:guiQuad(qx, qy, qw, qh), dx, dy, 0, dw / qw, dh / qh)
+  end
+  local mx, my = sx + math.floor(sw / 2), sy + math.floor(sh / 2)
+  part(mx, sy, 1, k, X + ku, Y, Wd - 2 * ku, ku)                              -- top
+  part(mx, sy + sh - k, 1, k, X + ku, Y + Ht - ku, Wd - 2 * ku, ku)           -- bottom
+  part(sx, my, k, 1, X, Y + ku, ku, Ht - 2 * ku)                              -- left
+  part(sx + sw - k, my, k, 1, X + Wd - ku, Y + ku, ku, Ht - 2 * ku)           -- right
+  part(sx, sy, k, k, X, Y, ku, ku)                                            -- corners
+  part(sx + sw - k, sy, k, k, X + Wd - ku, Y, ku, ku)
+  part(sx, sy + sh - k, k, k, X, Y + Ht - ku, ku, ku)
+  part(sx + sw - k, sy + sh - k, k, k, X + Wd - ku, Y + Ht - ku, ku, ku)
+end
+
+-- A window over the picture (popups, help, the chronicle), in canvas coordinates.
+function Render:box(x, y, w, h) self:frame("window", x, y, w, h, true) end
+
+-- Lines of coloured text from canvas (x, y), wrapped to w; an empty line is a half-line gap.
 function Render:lines(list, x, y, w)
   love.graphics.setFont(self.font)
-  local lh = self.font:getHeight() * 1.15
-  for i, l in ipairs(list) do
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.printf(self:coloured(l), self:wx(x), self:wy(y) + (i - 1) * lh, w * self.scale)
+  local lh = self.font:getHeight() * self.font:getLineHeight()
+  local sy = self:wy(y)
+  for _, l in ipairs(list) do
+    if l == "" then
+      sy = sy + lh * 0.6
+    else
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.printf(self:coloured(l), self:wx(x), sy, w * self.scale)
+      local _, wrapped = self.font:getWrap((l:gsub("{%w+}", "")), w * self.scale)
+      sy = sy + #wrapped * lh
+    end
   end
+end
+
+---------------------------------------------------------------------------
+-- Interface pieces shared by the start menu and popups
+---------------------------------------------------------------------------
+-- A tile drawn in window space at canvas (cx, cy), `size` canvas pixels square. outline: a figure's edge.
+function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha)
+  if t.blank then return end
+  local img, quad = self:tileQuad(t, frame)
+  setLit(self.lit, 0, false, false, nil, outline)
+  if outline then
+    local qx, qy, qw, qh = quad:getViewport()
+    local iw, ih = img:getDimensions()
+    self.lit:send("cell", { qx / iw, qy / ih, (qx + qw) / iw, (qy + qh) / ih })
+    self.lit:send("texel", { 1 / iw, 1 / ih })
+  end
+  love.graphics.setShader(self.lit)
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  local k = size / 8 * self.scale
+  if flip then love.graphics.draw(img, quad, self:wx(cx + size), self:wy(cy), 0, -k, k)
+  else love.graphics.draw(img, quad, self:wx(cx), self:wy(cy), 0, k, k) end
+  if t.above then
+    local img2, quad2 = self:tileQuad(t, frame, 0, -1)
+    love.graphics.draw(img2, quad2, self:wx(cx), self:wy(cy - size), 0, k, k)
+  end
+  love.graphics.setShader()
+end
+
+-- A key drawn as a keycap at canvas (x, y), 12 canvas pixels high. Returns its width.
+function Render:keycap(label, x, y)
+  love.graphics.setFont(self.smallFont)
+  local w = math.max(12, math.ceil(self.smallFont:getWidth(label) / self.scale) + 8)
+  self:frame("row", x, y, w, 12, true)
+  rgb(self.P.uiRGB.c1)
+  love.graphics.printf(label, self:wx(x), self:wy(y + 3), w * self.scale, "center")
+  return w
+end
+
+-- A row of key hints, [key] what, centred on canvas x cx at y.
+function Render:keyHints(hints, cx, y)
+  love.graphics.setFont(self.smallFont)
+  local total = 0
+  for _, h in ipairs(hints) do
+    total = total + math.max(12, math.ceil(self.smallFont:getWidth(h[1]) / self.scale) + 8) + 4
+      + math.ceil(self.smallFont:getWidth(h[2]) / self.scale) + 14
+  end
+  local x = math.floor(cx - total / 2)
+  for _, h in ipairs(hints) do
+    x = x + self:keycap(h[1], x, y) + 4
+    love.graphics.setFont(self.smallFont)
+    rgb(self.P.uiRGB.text or { 1, 1, 1 })
+    love.graphics.print(h[2], self:wx(x), self:wy(y + 3))
+    x = x + math.ceil(self.smallFont:getWidth(h[2]) / self.scale) + 14
+  end
+end
+
+-- A heading centred on canvas x cx, between two thin rules that end in small diamonds.
+function Render:ruleHeading(text, cx, y, w, font)
+  font = font or self.headFont
+  love.graphics.setFont(font)
+  local tw = font:getWidth(text) / self.scale
+  local th = font:getHeight() / self.scale
+  local s = self.scale
+  rgb(self.P.uiRGB.c1)
+  love.graphics.print(text, self:wx(cx - tw / 2), self:wy(y))
+  local ry = y + th / 2
+  for _, side in ipairs({ { cx - w / 2, cx - tw / 2 - 8 }, { cx + tw / 2 + 8, cx + w / 2 } }) do
+    love.graphics.setColor(0.6, 0.45, 0.25, 1)
+    love.graphics.rectangle("fill", self:wx(side[1]), self:wy(ry), (side[2] - side[1]) * s, s)
+    rgb(self.P.uiRGB.c1)
+    for _, dx in ipairs({ side[1], side[2] }) do
+      love.graphics.polygon("fill", self:wx(dx), self:wy(ry - 2), self:wx(dx + 2), self:wy(ry + 0.5),
+        self:wx(dx), self:wy(ry + 3), self:wx(dx - 2), self:wy(ry + 0.5))
+    end
+  end
+end
+
+---------------------------------------------------------------------------
+-- The start menu
+---------------------------------------------------------------------------
+-- A little scene of the fortress for the start menu: night sky, a wall with braziers, the captains in front.
+function Render:titleScene(x, y, w, h)
+  local TL, s = self.game.D.tiles, self.scale
+  love.graphics.setScissor(self:wx(x), self:wy(y), w * s, h * s)
+  love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
+  love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * s, h * s)
+  for i = 0, 40 do -- stars
+    local sx, sy = (i * 53) % w, (i * 29) % 34
+    local tw = ((self.game.frame + i * 17) % 90) < 45 and 0.8 or 0.4
+    love.graphics.setColor(0.9, 0.85, 0.7, tw)
+    love.graphics.rectangle("fill", self:wx(x + sx), self:wy(y + 2 + sy), s, s)
+  end
+  local S = 16
+  local cols = math.ceil(w / S)
+  local frame = math.floor(self.game.frame / 10)
+  for c = 0, cols do
+    local px = x + c * S
+    self:screenTile({ "walls", 2 + (c % 3 == 1 and 1 or 0) - (c % 3 == 2 and 1 or 0), 4 }, px, y + h - 56, S)
+    self:screenTile({ "walls", 2, 5 }, px, y + h - 40, S)
+    self:screenTile({ "over", c % 4, c % 3 == 0 and 1 or 0 }, px, y + h - 24, S)
+    self:screenTile({ "over", (c + 2) % 4, 0 }, px, y + h - 8, S)
+  end
+  for c = 2, cols, 5 do self:screenTile(TL.terrain.brazier, x + c * S, y + h - 72, S, frame) end -- on the wall walk
+  local people = { "aldo", "mirel", "player", "tam", "hesk" }
+  for i, id in ipairs(people) do
+    local t = TL.people[id] or TL.sprites[id]
+    self:screenTile(t, x + w / 2 - #people * 12 + (i - 1) * 24, y + h - 26, S, frame + i * 2, i > 3, true)
+  end
+  love.graphics.setScissor()
+end
+
+function Render:drawTitle(ui)
+  local s, P = self.scale, self.P
+  local menu = ui.titleMenu or {}
+  local sel = ui.titleSel or 1
+  love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  -- The name, and a line under it.
+  love.graphics.setFont(self.bigFont)
+  rgb(P.uiRGB.c1)
+  love.graphics.printf("SCYLD", self:wx(0), self:wy(12), CW * s, "center")
+  self:ruleHeading("A fortress in the pass", CW / 2, 52, 300, self.smallFont)
+
+  -- The menu.
+  local mx, my, mw, mh = 34, 72, 270, 0
+  for _, e in ipairs(menu) do mh = mh + 27 + (e.group and 13 or 0) + (e.act == "quit" and 4 or 0) end
+  mh = mh + 17
+  self:frame("window", mx, my, mw, mh, true)
+  self.titleRects = {}
+  local y = my + 10
+  for i, e in ipairs(menu) do
+    if e.group then
+      love.graphics.setFont(self.smallFont)
+      rgb(P.uiRGB.quiet)
+      love.graphics.print(e.group, self:wx(mx + 14), self:wy(y + 2))
+      y = y + 13
+    end
+    if e.act == "quit" then y = y + 4 end
+    local r = { x = mx + 12, y = y, w = mw - 24, h = 24 }
+    self.titleRects[i] = r
+    local chosen = i == sel
+    self:frame(chosen and "chosen" or "row", r.x, r.y, r.w, r.h, true)
+    -- The key, in its own box.
+    self:frame("row", r.x + 5, r.y + 6, 12, 12, true)
+    love.graphics.setFont(self.smallFont)
+    rgb(P.uiRGB.c1)
+    love.graphics.printf(e.key:upper(), self:wx(r.x + 5), self:wy(r.y + 9), 12 * s, "center")
+    love.graphics.setFont(self.headFont)
+    if chosen then rgb(P.uiRGB.c1) else love.graphics.setColor(0.93, 0.88, 0.76, 1) end
+    love.graphics.print(e.name, self:wx(r.x + 24), self:wy(r.y + 3))
+    love.graphics.setFont(self.smallFont)
+    rgb(P.uiRGB.quiet)
+    love.graphics.print(e.sub, self:wx(r.x + 24), self:wy(r.y + 14))
+    if chosen then -- the pack's pointing hand, nudging toward the choice
+      local bob = math.floor(self.game.frame / 12) % 2
+      self:screenTile({ "icons", 0, 0 }, r.x - 16 + bob, r.y + 4, 16)
+    end
+    y = y + r.h + 3
+  end
+
+  -- What the chosen entry is.
+  local px, py, pw, ph = 318, 72, 288, mh
+  self:frame("window", px, py, pw, ph, true)
+  self:titleScene(px + 8, py + 8, pw - 16, 96)
+  local e = menu[sel]
+  if e then
+    self:ruleHeading(e.heading, px + pw / 2, py + 112, pw - 24)
+    local lines = {}
+    for k, t in ipairs(e.text) do
+      if k > 1 then lines[#lines + 1] = "" end
+      lines[#lines + 1] = t
+    end
+    self:lines(lines, px + 14, py + 132, pw - 28)
+  end
+
+  -- How to choose, and the credits.
+  self:keyHints({ { "Up/Down", "Choose" }, { "Enter", "Start" }, { "1-6", "Shortcut" }, { "Esc", "Quit" } }, CW / 2, 330)
+  love.graphics.setFont(self.smallFont)
+  rgb(P.uiRGB.quiet)
+  love.graphics.printf("Art: Mini Medieval by VEXED.  Fonts: DawnLike by DragonDePlatino (CC-BY 4.0)",
+    self:wx(0), self:wy(CH - 12), CW * s, "center")
 end
 
 function Render:drawOverlay(ui)
   local g, p = self.game, self.game.player
   local o = ui.overlay
   if o == "title" then
-    love.graphics.setColor(0, 0, 0, 0.75)
-    love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
-    love.graphics.setFont(self.bigFont)
-    local c = self.P.uiRGB.c1
-    love.graphics.setColor(c[1], c[2], c[3], 1)
-    love.graphics.printf("SCYLD", self:wx(0), self:wy(90), CW * self.scale, "center")
-    self:lines({ "A prototype of the tick-budget loop and poise combat.", "",
-      "{c1}1{white}  The Crypt: explore, find the key, clear the crypt",
-      "{c1}2{white}  Arena: survive waves of rising threat",
-      "{c1}3{white}  Siege: hold two walls and a keep against three waves",
-      "{c1}4{white}  War board: command your companies along six walls",
-      "{c1}5{white}  Campaign: hold the fortress through three sieges",
-      "{c1}6{white}  The chronicle of fortresses held and lost", "",
-      "{quiet}F1 help in game. Esc quits." }, 170, 150, 300)
+    self:drawTitle(ui)
   elseif o == "prompt" then
     self:drawPrompt(ui)
   elseif o == "chronicle" then
@@ -603,6 +1288,9 @@ function Render:drawOverlay(ui)
     love.graphics.setFont(self.smallFont)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.printf(self:coloured(table.concat(lines, "\n")), self:wx(42), self:wy(26), 372 * self.scale)
+  elseif o == "help" and g.mode.help then -- a mode may give its own help (lines)
+    self:box(40, 30, 376, 150)
+    self:lines(g.mode.help, 52, 40, 352)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
     self:lines({ "{c1}Controls", "Arrows / WASD  step, or bump to attack, open, talk",
@@ -989,6 +1677,14 @@ end
 -- a slot (on a walkway or a killing ground), a wall's fitting, or a wall.
 function Render:toCanvas(x, y) return (x - self.ox) / self.scale, (y - self.oy) / self.scale end
 
+-- The world tile under canvas point (cx, cy), or nil over the panel.
+function Render:toTile(cx, cy)
+  if cx < 0 or cx >= PANEL_X or cy < 0 or cy >= CH then return nil end
+  local x0 = self.camx - (VIEW_W - 1) / 2
+  local y0 = self.camy - (VIEW_H - 1) / 2
+  return math.floor((cx - self.sx + 0.5) / T + x0), math.floor((cy - self.sy - VIEW_Y + 0.5) / T + y0)
+end
+
 function Render:boardPick(b, cx, cy)
   for _, bt in ipairs(self.buttons or {}) do
     if cx >= bt.x and cx <= bt.x + bt.w and cy >= bt.y and cy <= bt.y + bt.h then return { kind = "button", action = bt.action } end
@@ -1340,18 +2036,16 @@ function Render:drawBoard(b, ui)
   self:drawStrip(b)
   self:drawRoster(b, ui)
   -- Side panel and its buttons.
-  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", PANEL_X, 0, PANEL_W, CH)
-  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", PANEL_X, 0, 1, CH)
+  self:frame("panel", PANEL_X, 0, PANEL_W, CH)
   for i = 1, b.G.board_order_points do
     rgb(P.ramp.gold[i <= b.points and 3 or 1])
     love.graphics.rectangle("fill", PANEL_X + 60 + (i - 1) * 12, 26, 8, 8)
   end
   self.buttons = {}
   local function button(label, action, y)
-    local bt = { x = PANEL_X + 8, y = y, w = PANEL_W - 16, h = 14, label = label, action = action }
+    local bt = { x = PANEL_X + 8, y = y, w = PANEL_W - 16, h = 16, label = label, action = action }
     self.buttons[#self.buttons + 1] = bt
-    rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", bt.x, bt.y, bt.w, bt.h)
-    rgb(P.ramp.slate[3]); love.graphics.rectangle("line", bt.x + 0.5, bt.y + 0.5, bt.w - 1, bt.h - 1)
+    self:frame("row", bt.x, bt.y, bt.w, bt.h)
   end
   local busy = self:boardBusy()
   if busy then button("Skip to the end  (Space)", "skip", 150)
@@ -1449,19 +2143,19 @@ function Render:drawBoardText(b, ui)
   end
   say(table.concat(info, "\n"), X, 42, PANEL_W - 16)
   for _, bt in ipairs(self.buttons) do
-    if bt.x >= PANEL_X then say(bt.label, bt.x + 4, bt.y + 2) end
+    if bt.x >= PANEL_X then say(bt.label, bt.x + 6, bt.y + 4) end
   end
   say(table.concat({
     b.phase == "deploy" and "{quiet}Drag companies anywhere, and fittings onto walls." or
       "{quiet}A company may step to a free slot next to it once a round (1 order).",
     b.inRun and "{quiet}Esc title (the campaign is lost)" or "{quiet}R restart   Esc title" }, "\n"), X, 206, PANEL_W - 16)
   -- Log.
-  local lh = self.smallFont:getHeight()
+  local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight()
   local y = CH - 6
   for i = #b.log, math.max(1, #b.log - 10), -1 do
     local _, wrapped = self.smallFont:getWrap((b.log[i]:gsub("{%w+}", "")), (PANEL_W - 16) * s)
     y = y - #wrapped * lh / s
-    if y < 246 then break end
+    if y < 256 then break end
     say(b.log[i], X, y, PANEL_W - 16)
   end
   -- Damage numbers: one per unit per beat, rising and fading.
@@ -1491,44 +2185,231 @@ end
 -- Popups (the fortress: recruits, the smith, the bed) and the fade between days. Drawn on the screen over
 -- the game; option rows are kept in canvas pixels for the mouse (promptRects).
 ---------------------------------------------------------------------------
+-- A person's painted face (data/tiles.lua portraits) in its frame at canvas (x, y), 48 canvas pixels
+-- square. Returns false if they have none.
+function Render:portraitAt(id, x, y)
+  local face = id and self.game.D.tiles.portraits[id]
+  if not face then return false end
+  if not self.portraits then self.portraits = self:loadSheet("art/minimed/ui/Portraits.png") end
+  local img, s = self.portraits, self.scale
+  self.portraitQuads = self.portraitQuads or {}
+  local key = face[1] .. ":" .. face[2]
+  if not self.portraitQuads[key] then
+    self.portraitQuads[key] = love.graphics.newQuad(face[1] * 8, face[2] * 8, 24, 24, img:getDimensions())
+    self.portraitQuads.frame = self.portraitQuads.frame or love.graphics.newQuad(0, 0, 24, 24, img:getDimensions())
+  end
+  love.graphics.setColor(0.1, 0.07, 0.07, 1)
+  love.graphics.rectangle("fill", self:wx(x + 6), self:wy(y + 6), 36 * s, 36 * s)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(img, self.portraitQuads[key], self:wx(x), self:wy(y), 0, 2 * s, 2 * s)
+  love.graphics.draw(img, self.portraitQuads.frame, self:wx(x), self:wy(y), 0, 2 * s, 2 * s)
+  return true
+end
+
+-- The mark for "someone may join you": a small figure and a green plus, 20 canvas pixels wide.
+function Render:recruitMark(x, y)
+  local TL = self.game.D.tiles
+  self:screenTile(TL.sprites.player, x, y, 12, 0, false, true)
+  self:screenTile(TL.icons.recruit, x + 10, y + 4, 10)
+end
+
+-- A popup laid out as cards (the expedition popup; bible: Art direction > Interface): a header with the
+-- person's face, name and strength; a heading; a card for each choice, two to a row, showing its key,
+-- name, days and what it brings back as icons; a wide card for the last choice; key hints at the foot.
+function Render:drawCardPrompt(ui)
+  local p, s, P = ui.prompt.p, self.scale, self.P
+  local IC = self.game.D.tiles.icons
+  love.graphics.setColor(0, 0, 0, 0.5)
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  local x, y, w, h = 8, 6, 432, 348
+  self.promptBox = { x = x, y = y, w = w, h = h }
+  self:frame("window", x, y, w, h, true)
+  local cream = { 0.93, 0.88, 0.76 }
+  -- Header.
+  local hasFace = p.portrait and self:portraitAt(p.portrait[3], x + 10, y + 8)
+  local tx = hasFace and x + 66 or x + 14
+  love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
+  love.graphics.print(p.name or p.title or "", self:wx(tx), self:wy(y + 12))
+  love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
+  love.graphics.print(p.subtitle or "", self:wx(tx), self:wy(y + 24))
+  love.graphics.setColor(0.6, 0.45, 0.25, 1)
+  love.graphics.rectangle("fill", self:wx(tx), self:wy(y + 34), 200 * s, s)
+  love.graphics.setFont(self.font); rgb(cream)
+  love.graphics.print(p.ask or "", self:wx(tx), self:wy(y + 40))
+  if p.bar then
+    local bx, bw = x + w - 164, 150
+    love.graphics.setFont(self.headFont); rgb(cream)
+    love.graphics.printf(("%s  %d / %d"):format(p.bar.label, p.bar.cur, p.bar.max), self:wx(bx), self:wy(y + 14), bw * s, "center")
+    self:frame("row", bx, y + 28, bw, 10, true)
+    love.graphics.setColor(0.36, 0.72, 0.3, 1)
+    love.graphics.rectangle("fill", self:wx(bx + 2), self:wy(y + 30), (bw - 4) * U.clamp(p.bar.cur / math.max(1, p.bar.max), 0, 1) * s, 6 * s)
+  end
+  self:ruleHeading(p.section or "", x + w / 2, y + 62, w - 40)
+
+  -- The cards.
+  self.promptRects = {}
+  local gx, gy, gap = x + 10, y + 80, 6
+  local cw, ch = math.floor((w - 20 - gap) / 2), 52
+  local cards = {}
+  for i, o in ipairs(p.options) do if not o.wide then cards[#cards + 1] = i end end
+  local function badge(n, bx, by, dim)
+    self:frame("row", bx, by, 12, 12, true, dim and 0.5 or 1)
+    love.graphics.setFont(self.smallFont); rgb(dim and P.uiRGB.quiet or P.uiRGB.c1)
+    love.graphics.printf(tostring(n), self:wx(bx), self:wy(by + 3), 12 * s, "center")
+  end
+  for k, i in ipairs(cards) do
+    local o, c = p.options[i], p.options[i].card or {}
+    local cx = gx + ((k - 1) % 2) * (cw + gap)
+    local cy = gy + math.floor((k - 1) / 2) * (ch + gap)
+    local r = { x = cx, y = cy, w = cw, h = ch }
+    self.promptRects[i] = r
+    local sel, dim = i == ui.prompt.sel, o.disabled
+    self:frame(sel and "chosen" or "row", cx, cy, cw, ch, true, dim and 0.55 or 1)
+    -- What it brings, large, at the left.
+    local main
+    for _, res in ipairs(self.game.run and self.game.run:resourceIds() or {}) do
+      if c.haul and c.haul[res] and not main then main = res end
+    end
+    self:frame("row", cx + 6, cy + 8, 36, 36, true, dim and 0.5 or 1)
+    if main and IC[main] then self:screenTile(IC[main], cx + 12, cy + 14, 24) end
+    badge(i, cx + 48, cy + 6, dim)
+    love.graphics.setFont(self.headFont)
+    if dim then rgb(P.uiRGB.quiet) elseif sel then rgb(P.uiRGB.c1) else rgb(cream) end
+    local nm = c.name or o.label
+    if self.headFont:getWidth(nm) / s > cw - 64 - 30 then love.graphics.setFont(self.font) end -- long names step down a size
+    love.graphics.print(nm, self:wx(cx + 64), self:wy(cy + 8))
+    if c.recruit then self:recruitMark(cx + cw - 26, cy + 6) end
+    love.graphics.setFont(self.smallFont)
+    if c.why then
+      rgb(P.uiRGB.warn)
+      love.graphics.printf(c.why, self:wx(cx + 48), self:wy(cy + 24), (cw - 54) * s)
+    else
+      rgb(P.uiRGB.quiet)
+      love.graphics.print(("%d days"):format(c.days or 0), self:wx(cx + 48), self:wy(cy + 23))
+      local hx = cx + 46
+      for _, res in ipairs(self.game.run and self.game.run:resourceIds() or {}) do
+        local n = c.haul and c.haul[res]
+        if n and IC[res] then
+          self:screenTile(IC[res], hx, cy + 31, 16)
+          love.graphics.setFont(self.font); rgb(cream)
+          local label = ("~%d %s"):format(n, res)
+          love.graphics.print(label, self:wx(hx + 17), self:wy(cy + 35))
+          hx = hx + 17 + math.ceil(self.font:getWidth(label) / s) + 8
+        end
+      end
+    end
+    if sel then -- the pack's pointing hand
+      local bob = math.floor(self.game.frame / 12) % 2
+      if (k - 1) % 2 == 0 then self:screenTile(IC.pointer, cx - 14 + bob, cy + ch / 2 - 8, 16) end
+    end
+  end
+  -- The wide card (staying home, or the like).
+  local wy = gy + math.ceil(#cards / 2) * (ch + gap)
+  for i, o in ipairs(p.options) do
+    if o.wide then
+      local r = { x = gx, y = wy, w = w - 20, h = 30 }
+      self.promptRects[i] = r
+      local sel = i == ui.prompt.sel
+      self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true)
+      badge(i, r.x + 8, r.y + 9)
+      love.graphics.setFont(self.headFont)
+      if sel then rgb(P.uiRGB.c1) else rgb(cream) end
+      love.graphics.print(o.label, self:wx(r.x + 26), self:wy(r.y + 5))
+      love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
+      love.graphics.print(o.detail or "", self:wx(r.x + 26), self:wy(r.y + 17))
+      if sel then self:screenTile(IC.pointer, r.x - 14 + math.floor(self.game.frame / 12) % 2, r.y + 7, 16) end
+      wy = wy + 36
+    end
+  end
+  -- The foot: what the mark means, and the keys.
+  self:recruitMark(x + 12, y + h - 22)
+  love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
+  love.graphics.print("= may join you", self:wx(x + 34), self:wy(y + h - 17))
+  self:keyHints({ { "Arrows", "Choose" }, { "Enter", "Confirm" }, { "Esc", "Back" } }, x + w - 132, y + h - 20)
+end
+
 function Render:drawPrompt(ui)
   local p, s, P = ui.prompt.p, self.scale, self.P
+  if p.layout == "cards" then return self:drawCardPrompt(ui) end
   if not p.low then
     love.graphics.setColor(0, 0, 0, 0.45)
     love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
   end
-  love.graphics.setFont(self.smallFont)
-  local lh = self.smallFont:getHeight() / s
+  local f = self.smallFont
+  love.graphics.setFont(f)
+  local lh = f:getHeight() * f:getLineHeight() / s
+  local function count(text, width)
+    local _, wrapped = f:getWrap((text:gsub("{%w+}", "")), width * s)
+    return math.max(1, #wrapped)
+  end
   local x, w = 40, 376
-  local textX = p.portrait and x + 54 or x + 12
+  local textX = p.portrait and x + 58 or x + 12
   local textW = x + w - 12 - textX
-  local _, wrapped = self.smallFont:getWrap(p.text or "", textW * s)
-  local headH = math.max(p.portrait and 46 or 0, 14 + #wrapped * lh + 6)
-  local rowH = math.ceil(lh * 2 + 4)
-  local h = 10 + headH + #p.options * rowH + 6
+  local titleN = count(p.title or "", textW)
+  local textN = (p.text and p.text ~= "") and count(p.text, textW) or 0
+  local headH = math.max(p.portrait and 46 or 0, 8 + (titleN + textN) * lh + (textN > 0 and 4 or 0) + 6)
+  -- Each option: its label, then its detail, wrapped.
+  local rows, rowsH = {}, 0
+  for i, o in ipairs(p.options) do
+    local label = ("%d  %s"):format(i, o.label)
+    local ln = count(label, w - 24)
+    local dn = (o.detail and o.detail ~= "") and count(o.detail, w - 34) or 0
+    rows[i] = { ln = ln, dn = dn, h = math.ceil(4 + (ln + dn) * lh + 2) }
+    rowsH = rowsH + rows[i].h + 2
+  end
+  local h = 8 + headH + rowsH + 6
   local y = p.low and (CH - h - 8) or math.max(4, math.floor((CH - h) / 2)) -- low: keep the map in view
+  self.promptBox = { x = x, y = y, w = w, h = h }
   self:box(x, y, w, h)
   if p.portrait then
-    love.graphics.setShader(self.shader)
-    self:sprite(p.portrait[1], self:wx(x + 10), self:wy(y + 10), p.portrait[2], 0, false, false, false, 1, 3 * s)
-    love.graphics.setShader()
+    -- Their painted face from the interface pack (data/tiles.lua portraits), in a portrait frame, at
+    -- twice its size; anyone without one keeps their tone-keyed face.
+    local face = p.portrait[3] and self.game.D.tiles.portraits[p.portrait[3]]
+    if face then
+      if not self.portraits then self.portraits = self:loadSheet("art/minimed/ui/Portraits.png") end
+      local img = self.portraits
+      self.portraitQuads = self.portraitQuads or {}
+      local key = face[1] .. ":" .. face[2]
+      if not self.portraitQuads[key] then
+        self.portraitQuads[key] = love.graphics.newQuad(face[1] * 8, face[2] * 8, 24, 24, img:getDimensions())
+        self.portraitQuads.frame = self.portraitQuads.frame or love.graphics.newQuad(0, 0, 24, 24, img:getDimensions())
+      end
+      love.graphics.setColor(FRAMES.window.fill[1] / 400, FRAMES.window.fill[2] / 400, FRAMES.window.fill[3] / 400, 1)
+      love.graphics.rectangle("fill", self:wx(x + 8 + 6), self:wy(y + 8 + 6), 36 * s, 36 * s)
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.draw(img, self.portraitQuads[key], self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
+      love.graphics.draw(img, self.portraitQuads.frame, self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
+    else
+      love.graphics.setShader(self.shader)
+      self:sprite(p.portrait[1], self:wx(x + 10), self:wy(y + 10), p.portrait[2], 0, false, false, false, 1, 3 * s)
+      love.graphics.setShader()
+    end
   end
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.printf(self:coloured("{c1}" .. p.title), self:wx(textX), self:wy(y + 8), textW * s)
-  love.graphics.printf(self:coloured(p.text or ""), self:wx(textX), self:wy(y + 8 + lh + 4), textW * s)
+  love.graphics.printf(self:coloured("{c1}" .. (p.title or "")), self:wx(textX), self:wy(y + 8), textW * s)
+  if textN > 0 then
+    love.graphics.printf(self:coloured(p.text), self:wx(textX), self:wy(y + 8 + titleN * lh + 4), textW * s)
+  end
   self.promptRects = {}
+  local ry = y + 8 + headH
   for i, o in ipairs(p.options) do
-    local r = { x = x + 8, y = y + 10 + headH + (i - 1) * rowH, w = w - 16, h = rowH - 2 }
+    local row = rows[i]
+    local r = { x = x + 8, y = ry, w = w - 16, h = row.h }
     self.promptRects[i] = r
-    local c = i == ui.prompt.sel and P.ramp.slate[3] or P.ramp.slate[2]
-    love.graphics.setColor(c[1], c[2], c[3], o.disabled and 0.5 or 1)
-    love.graphics.rectangle("fill", self:wx(r.x), self:wy(r.y), r.w * s, r.h * s)
+    local sel = i == ui.prompt.sel
+    self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
+    if sel then -- a small gold arrow points at the chosen option
+      rgb(P.uiRGB.c1)
+      local ax, ay = self:wx(r.x - 5), self:wy(r.y + r.h / 2)
+      love.graphics.polygon("fill", ax, ay - 3 * s, ax + 3 * s, ay, ax, ay + 3 * s)
+    end
     love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
     local label = ("%s%d{white}  %s"):format(o.disabled and "{quiet}" or "{c2}", i, o.disabled and ("{quiet}" .. o.label) or o.label)
-    love.graphics.printf(self:coloured(label), self:wx(r.x + 4), self:wy(r.y + 1), (r.w - 8) * s)
-    if o.detail and o.detail ~= "" then
-      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 14), self:wy(r.y + 1 + lh), (r.w - 18) * s)
+    love.graphics.printf(self:coloured(label), self:wx(r.x + 6), self:wy(r.y + 3), (r.w - 8) * s)
+    if row.dn > 0 then
+      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 16), self:wy(r.y + 3 + row.ln * lh), (r.w - 18) * s)
     end
+    ry = ry + row.h + 2
   end
 end
 
@@ -1539,4 +2420,5 @@ function Render:drawFade(alpha)
 end
 
 Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T
+function Render.setZoom(z) setZoom(z); Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T end
 return Render
