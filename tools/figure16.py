@@ -5,10 +5,10 @@ from PIL import Image
 
 OUTLINE = "181229"  # a step off the pack's night blue (18,14,35), which the game's loader makes transparent
 
-def lift(grid, x0, x1):
-    """One leg raised a pixel: columns x0..x1 of rows 12-15 move up one row."""
+def lift(grid, x0, x1, y0=12):
+    """One leg raised a pixel: columns x0..x1 of rows y0-15 move up one row."""
     g = [list(l) for l in grid]
-    for y in range(12, 15):
+    for y in range(y0, 15):
         for x in range(x0, x1 + 1):
             g[y][x] = grid[y + 1][x]
     for x in range(x0, x1 + 1):
@@ -38,25 +38,27 @@ def eyes_shut(grid, skin):
     """Every eye pixel ('e') becomes skin shade."""
     return [l.replace("e", skin) for l in grid]
 
-def bob(grid):
-    """The body a pixel higher, mid-step (the legs passing under it): rows 1-12 move up a row; the hem stays,
+def bob(grid, hem=12):
+    """The body a pixel higher, mid-step (the legs passing under it): rows 1-hem move up a row; the hem stays,
     so the body stretches rather than floats."""
     if grid[0].strip("."): return grid  # nothing above the head to rise into
     g = list(grid)
-    for y in range(0, 12):
+    for y in range(0, hem):
         g[y] = grid[y + 1]
     return g
 
-def dip(grid):
-    """The body a pixel lower, putting its weight into a blow: rows 0-11 move down a row onto the hem."""
+def dip(grid, hem=12):
+    """The body a pixel lower, putting its weight into a blow: rows 0 to hem-1 move down a row onto the hem."""
     g = list(grid)
-    for y in range(12, 0, -1):
+    for y in range(hem, 0, -1):
         g[y] = grid[y - 1]
     g[0] = "." * 16
     return g
 
-def four_way(front, back, right, stride, passing, legs, arm_row, hand, reach, shade, top=11):
-    """The seven frames for each direction from three idle poses.
+def four_way(front, back, right, stride, passing, legs, arm_row, hand, reach, shade, top=11, hem=12):
+    """The seven frames for each direction from three idle poses. top: the first row the side view's stride
+    replaces; hem: the last row of the body (the legs are below it). The hero's plan: top 11, hem 12; the
+    big-headed plan of tools/drawpeople16.py: top 12, hem 13.
     stride, passing: the side view's rows from `top` down while walking. legs: (left x0, x1, right x0, x1) of
     the legs in the front and back views. arm_row: the row hands are thrown out at. reach: marks for the side
     lunge's arm (after the body leans one pixel forward). shade: the skin shade for shut eyes."""
@@ -64,10 +66,11 @@ def four_way(front, back, right, stride, passing, legs, arm_row, hand, reach, sh
     def fb(g, hurt_eyes):
         hurt = shift(g, 1, range(0, top))
         if hurt_eyes: hurt = eyes_shut(hurt, shade)
-        return [g, bob(lift(g, rx0, rx1)), g, bob(lift(g, lx0, lx1)), g, dip(arms_out(g, arm_row, hand)), hurt]
+        return [g, bob(lift(g, rx0, rx1, hem), hem), g, bob(lift(g, lx0, lx1, hem), hem), g,
+                dip(arms_out(g, arm_row, hand), hem), hurt]
     side_stride = right[:top] + stride
-    side_pass = bob(right[:top] + passing)
-    lunge = dip(paint(shift(right, 2, range(0, top)), {(x + 1, y): c for (x, y), c in reach.items() if x + 1 < 16})[:top] + stride)
+    side_pass = bob(right[:top] + passing, hem)
+    lunge = dip(paint(shift(right, 2, range(0, top)), {(x + 1, y): c for (x, y), c in reach.items() if x + 1 < 16})[:top] + stride, hem)
     hurt = eyes_shut(shift(right, -1, range(0, top)), shade)
     return [fb(front, True), fb(back, False), [right, side_stride, side_pass, side_stride, side_pass, lunge, hurt]]
 
