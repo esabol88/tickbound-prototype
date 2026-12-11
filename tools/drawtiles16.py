@@ -671,6 +671,130 @@ PITCHPOT = [
     "................", "................",
 ]
 
+# ---------------------------------------------------------------------------------------------------------
+# Beyond the gates (src/expedition.lua): snow on the north road, a trail of packed earth, pines, boulders, the
+# host's tents and fires, and things worth carrying home.
+# ---------------------------------------------------------------------------------------------------------
+def snow(seed):
+    r = random.Random(seed)
+    g = fill(rgb("dacea4"))
+    speckle(g, r, rgb("d2c69c"), 22)
+    for _ in range(4):  # drifts: a pale crest over a soft shadow
+        x, y = r.randrange(16), r.randrange(1, 15)
+        for dx in range(r.choice((3, 4, 5))):
+            g[y][(x + dx) % 16] = rgb("fff1a9")
+            g[y + 1][(x + dx) % 16] = rgb("aea47e")
+    return g
+
+def trail(seed):
+    r = random.Random(seed)
+    g = fill(rgb("764032"))
+    speckle(g, r, rgb("6e3a2f"), 26)
+    for _ in range(5):  # pebbles
+        x, y = r.randrange(16), r.randrange(15)
+        g[y][x] = rgb("a15c34"); g[y + 1][x] = rgb("402e2b")
+    return g
+
+PAL.update({"t": "24505f"})  # the pines' shadow side
+PINE = [
+    ".......oo.......",
+    "......ojto......",
+    ".....ojEEto.....",
+    "....ojEEEtto....",
+    "...ojjEEEEtto...",
+    "..ojEEEEEEttto..",
+    "..ooojEEEttooo..",
+    "..ojjEEEEEEtto..",
+    ".ojEEEEEEEEttto.",
+    "oojEEEEEEEEEttoo",
+    "ojEEEEEEEEEEttto",
+    "ottEEEEEEEttttto",
+    ".oooooooooooooo.",
+    "......owxo......",
+    "......owxo......",
+    ".....oooooo.....",
+]
+BOULDER = [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....oooooo.....",
+    "...oonnnNNNoo...",
+    "..onnnNNNNNNIo..",
+    "..onNNNNNNNNIo..",
+    ".onnNNNNNNNNIIo.",
+    ".onNNNNNNNNIIIo.",
+    ".oNNNNNNNNIIIIo.",
+    ".oNNNNNNIIIIIIo.",
+    "..oIIIIIIIIIIo..",
+    "...oooooooooo...",
+    "................",
+    "................",
+]
+TENT = [  # hides on a frame, the door flap open and dark inside, a red rag at the peak
+    "........R.......",
+    ".......oRR......",
+    "......oKKo......",
+    ".....oKKpKo.....",
+    "....oKKKppKo....",
+    "....oKKopppo....",
+    "...oKKKoxpppo...",
+    "...oKKoxxoppo...",
+    "..oKKKoxxxoppo..",
+    "..oKKoxxxxoppo..",
+    ".oKKKoxxxxxoppo.",
+    ".oKKoxxxxxxoppo.",
+    "oKKKoxxxxxxxoppo",
+    "oooooooooooooooo",
+    "................",
+    "................",
+]
+def campfire(frame):
+    flame = [
+        ["........y.......", ".......yY.......", ".......YYy......", "......yYZYy.....", ".....yYZZZYy....",
+         ".....yYZZZYy...."],
+        [".......y........", ".......Yy.......", "......yYY.......", ".....yYZYy......", ".....yYZZZYy....",
+         "......yYZZYy...."],
+    ][frame]
+    return ["................", "................", "................"] + flame + [
+        "...ooyYYZYYyoo..",
+        "..onWWcyyycWWno.",
+        "..oNwWWccWWwNo..",
+        "..oNNwwWWwwNNo..",
+        "...oNNNNNNNNo...",
+        "....oooooooo....",
+        "................",
+    ]
+
+def pile(kind):
+    """Stacked pieces, three over two over one: log ends (wood) or dressed blocks (stone)."""
+    g = blank()
+    o = rgb("181229")
+    if kind == "wood":
+        face, ring, bark = rgb("c78539"), rgb("a15c34"), rgb("764032")
+    else:
+        face, ring, bark = rgb("8c8a86"), rgb("6f6e72"), rgb("534664")
+    def piece(x, y):  # 5 wide, 4 tall, outlined; its top-left at (x, y)
+        for dy in range(4):
+            for dx in range(5):
+                edge = dx in (0, 4) or dy in (0, 3)
+                corner = dx in (0, 4) and dy in (0, 3)
+                if kind == "wood" and corner:
+                    continue
+                c = o if edge else (face if (dx, dy) != (2, 2) else ring)
+                if not edge and kind == "stone" and dy == 2: c = bark
+                if not edge and kind == "wood" and dx == 3: c = ring
+                g[y + dy][x + dx] = c
+    for x in (1, 5, 9):
+        piece(x + 1, 11)
+    for x in (3, 7):
+        piece(x + 1, 8)
+    piece(6, 5)
+    for x in range(1, 15):  # its shadow on the ground
+        if g[15][x] is None and g[14][x] is not None: g[15][x] = o
+    return g
+
 def grid(rows):
     rows = [r.ljust(16, ".")[:16] for r in rows]
     assert len(rows) == 16, len(rows)
@@ -734,6 +858,16 @@ def entries():
     add("icons", "stone", [grid(STONES)])
     add("icons", "iron", [grid(INGOT)])
     add("icons", "pitch", [grid(PITCHPOT)])
+    add("terrain", "snow", [snow(100 + s) for s in range(4)], vary=4, ground=True, tone=0.95, flat=0.35)
+    add("terrain", "trail", [trail(110 + s) for s in range(4)], vary=4, ground=True)
+    add("terrain", "pine", [grid(PINE)])
+    add("terrain", "boulder", [grid(BOULDER)])
+    add("terrain", "tent", [grid(TENT)])
+    add("terrain", "campfire", [grid(campfire(0)), grid(campfire(1))], frames=2)
+    add("terrain", "stash_wood", [pile("wood")])
+    add("terrain", "stash_stone", [pile("stone")])
+    add("terrain", "stash_iron", [grid(CACHE)])
+    add("terrain", "stash_pitch", [grid(BARRELS)])
     add("faces", "castle", [castle_face(-1), castle_face(0), castle_face(1)], middle=1)
     add("faces", "castle_top", [castle_top(-1), castle_top(0), castle_top(1)], middle=1)
     add("faces", "rock1", [rock(70, 1), rock(71, 1)], vary=2)

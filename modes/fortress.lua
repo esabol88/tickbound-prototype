@@ -215,6 +215,33 @@ local function morning(game)
   end
 end
 
+Fortress.morning = morning
+
+-- Out of a gate (modes/expedition.lua): what lies beyond it, what it costs, and the choice to go.
+local function gatePrompt(game, road)
+  local run = game.run
+  local north = road == "north"
+  local text
+  if north and (run.lost or 0) > 0 then
+    text = ("The gate in the %s. Beyond it the host's fires burn on ground that was ours; past them the road climbs "
+      .. "on into the north."):format(run.def.walls[run.lost + 1].name:lower())
+  elseif north then
+    text = "The gate in the first wall. Beyond it the road climbs north toward the host's country: its outriders, "
+      .. "its camps, and what it leaves lying about. Iron and pitch, for those who dare."
+  else
+    text = "The south gate, and the road down to the lowlands: pine woods, old ruins, and timber and stone for the "
+      .. "taking. Wild things live there, and worse the farther you go."
+  end
+  local per = run.G.run_watches_per_day
+  text = text .. (" Every stretch of road you cross takes a watch: %d make a day. Whatever you find, you carry; if "
+    .. "you fall out there, you are carried home with nothing."):format(per)
+  return { title = north and "The north gate" or "The south gate", text = text, options = {
+    { label = "Go out", detail = run.phase ~= "camp" and "Not with the host at the walls." or nil,
+      disabled = run.phase ~= "camp", fade = true,
+      act = function() require("modes.expedition").leave(game, road) end },
+    { label = "Not now" } } }
+end
+
 local function bedPrompt(game)
   local run = game.run
   local away = #run.recruits - #run:present()
@@ -225,6 +252,7 @@ local function bedPrompt(game)
       or "Everyone is in the hall."),
     options = {
       { label = "Sleep until morning", fade = true, act = function()
+          run.watch = 0
           run:endDay()
           game:msg(("{c1}Day %d.{white}"):format(run.day))
           return morning(game)
@@ -550,9 +578,25 @@ function Fortress.on_bump(game, other, tx, ty)
   end
   if id == "crack" then
     run.heardCrack = true
-    game.prompt = { title = "A crack in the rock", text = "A crack in the cellar wall, too narrow for a hand. Cold "
-      .. "air breathes out of it, slow and steady, like something asleep. Far below, water drips. Or something knocks.",
-      options = { { label = "Go on" } } }
+    if run.crackOpen then
+      game.prompt = { title = "The crack", text = "The crack is wide enough now to squeeze through, sideways. Cold air "
+        .. "rises out of it. Whatever is down there has been waiting a long time. Each way down you find will take a "
+        .. "watch of the day; whatever you find, you carry, and if you fall, you lose it.",
+        options = { { label = "Go down", fade = true, act = function() require("modes.expedition").delve(game) end },
+                    { label = "Not now" } } }
+    else
+      game.prompt = { title = "A crack in the rock", text = "A crack in the cellar wall, too narrow for a hand. Cold "
+        .. "air breathes out of it, slow and steady, like something asleep. Far below, water drips. Or something knocks.",
+        options = {
+          { label = "Work at it with a bar", detail = "The rest of the day goes on it.", disabled = run.phase ~= "camp",
+            fade = true, act = function()
+              return dayWork(game, function()
+                run.crackOpen = true
+                game:msg("By evening the crack is wide enough to squeeze through. The air from it is very cold.")
+              end)
+            end },
+          { label = "Leave it" } } }
+    end
     return true
   end
   if id == "stairs_down" or id == "stairs_up" then
@@ -573,15 +617,7 @@ function Fortress.on_bump(game, other, tx, ty)
     return true
   end
   if id == "gate" then
-    local run = game.run
-    if ty > world.def.walls[#world.def.walls] then
-      game:msg("The south gate opens on the road down to the lowlands. Not while the fortress stands.")
-    elseif (run.lost or 0) > 0 then
-      game:msg(("The gate in the %s is barred. Beyond it, the host's fires burn on ground that was ours."):format(
-        run.def.walls[run.lost + 1].name:lower()))
-    else
-      game:msg("The gate in the first wall is barred. Beyond it is the road north, where the host will come.")
-    end
+    game.prompt = gatePrompt(game, ty > world.def.walls[#world.def.walls] and "south" or "north")
     return true
   end
   return false
@@ -591,7 +627,7 @@ end
 function Fortress.panel(game)
   local run = game.run
   local when
-  if run.warned then when = ("{warn}The host arrives on day %d.{white}"):format(run.arrival)
+  if run.warned or run.scouted then when = ("{warn}The host arrives on day %d.{white}"):format(run.arrival)
   else when = ("The host: day %d to %d."):format(run.window[1], run.window[2]) end
   -- Stores two to a line, in columns.
   local stock, ids = {}, run:resourceIds()
@@ -645,7 +681,7 @@ function Fortress.sidebar(game)
   end
   return {
     day = run.day, siege = run.siege, sieges = run.G.run_sieges,
-    from = run.windowFrom or 1, window = run.window, arrival = run.warned and run.arrival or nil,
+    from = run.windowFrom or 1, window = run.window, arrival = (run.warned or run.scouted) and run.arrival or nil,
     where = Fortress.where(game, px, py), room = Fortress.roomHere(game, px, py),
     stores = stores, rooms = rooms, working = working,
     away = #away > 0 and ("Away: " .. table.concat(away, ", ")) or "Everyone is home.",
@@ -663,6 +699,8 @@ Fortress.help = {
   "{c2}1-9{white} or {c2}arrows{white} and {c2}Enter{white}  choose in a popup.   {c2}Esc{white}  close it.", "",
   "{c1}The days",
   "Every task and every night costs a day. The panel shows when the host may come; the sentries see it a few days before, and riders call everyone home.", "",
+  "{c1}Beyond the walls",
+  "Walk into the north gate or the south gate to go out. Every stretch of road takes a watch of the day. Bring home what you find; fall, and you lose it.", "",
   "{c2}F1{white} this help   {c2}F2{white} scanlines   {c2}F3{white} calm mode",
   "{quiet}Esc on the map leaves for the title screen, and the campaign is lost.",
 }

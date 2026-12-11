@@ -105,11 +105,16 @@ return {
   board_strength_health  = 20,     -- a unit strikes as hard as (health / this) single fighters
   board_order_points     = 3,      -- order points each round
   board_move_cost        = 1,      -- moving one company during a wave (free before a wave)
-  board_wave_threat      = 450,    -- threat budget of the board's first wave (grows by siege_wave_growth)
+  board_wave_threat      = 3200,   -- threat budget of the board's first column (about 25 bands)
+  board_wave_growth      = 1.25,   -- each column's budget = the last one's x this
   board_climb_chance     = 0.5,    -- chance a band at the foot of a held wall wins a foothold each round
   board_wall_cover       = 0.5,    -- damage to a company on a wall from enemies below it
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
   board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
+  board_wall_health      = 250,    -- a wall's own health; the band at its foot hacks at it (0 = breached)
+  board_wall_damage      = 1,      -- a band's blow against the wall, x its strike against a company
+  board_throw            = 0.4,    -- a band at the foot without bows throws up at the vanguard: its strike x this
+  board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
   run_sieges             = 3,      -- sieges in a run; survive them all to win
   run_first_threat       = 0.85,   -- the first siege's waves x this (later sieges grow by run_siege_growth)
@@ -123,6 +128,12 @@ return {
   run_drill_bonus        = 0.04,   -- extra damage per day of drill (drill yard)
   run_drill_max          = 5,      -- days of drill a company can bank
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
+  -- Beyond the fortress (bible: Exploration; src/expedition.lua)
+  run_watches_per_day    = 4,      -- a day away from home passes in watches: morning, midday, evening, night
+  trip_screen_watches    = 1,      -- watches each stretch of road crossed costs (out of a gate)
+  trip_screens_max       = 0,      -- how far the roads go, in stretches from the gate; 0: they never end
+  delve_floor_watches    = 1,      -- watches each floor of the delve you go down costs (climbing back is free)
+  delve_floors_max       = 0,      -- the delve's deepest floor; 0: it has no bottom
 
   -- Movement visuals (never affect logic)
   bump_nudge             = 0.2,

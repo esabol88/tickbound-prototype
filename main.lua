@@ -11,29 +11,42 @@ local Board, board -- the war board (defense mode); nil while a tile game is on 
 local Run, run     -- a campaign: sieges and the days between them (src/run.lua); nil outside one
 
 local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu (below)
--- The start menu: each entry's key, name, one line under it, a longer description, and what it starts.
+-- The start menu: each entry's key, name, one line under it, a longer description, and what it starts. The main
+-- page lists the campaign, the chronicle, the tests and Quit; the tests open a page of their own (page = "tests").
+-- Shortcut keys work from either page.
 local TITLE_MENU = {
-  { key = "5", name = "Campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
+  { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
     text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
              "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
     act = "run" },
-  { key = "6", name = "The chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
+  { key = "6", name = "The chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
     text = { "Each campaign you finish is written down: how long you held, what you rebuilt, and who fell." },
     act = "chronicle" },
-  { key = "1", name = "Crypt", sub = "Test: explore and fight on foot", group = "Tests of single systems", heading = "The crypt",
+  { key = "t", name = "Tests", icon = "tests", sub = "One system at a time", heading = "Tests",
+    text = { "Small modes that each test one part of the game." }, act = "tests" },
+  { key = "1", name = "Crypt", page = "tests", icon = "test", sub = "Explore and fight on foot", heading = "The crypt",
     text = { "Find the iron key and clear every enemy. A test of walking, fighting, light and items." },
     act = "dungeon" },
-  { key = "2", name = "Arena", sub = "Test: waves until you fall", heading = "The arena",
+  { key = "2", name = "Arena", page = "tests", icon = "test", sub = "Waves until you fall", heading = "The arena",
     text = { "Wave after wave of enemies. Death ends the run." }, act = "arena" },
-  { key = "3", name = "Siege on foot", sub = "Test: hold two walls and a keep", heading = "The siege on foot",
+  { key = "3", name = "Siege on foot", page = "tests", icon = "test", sub = "Hold two walls and a keep", heading = "The siege on foot",
     text = { "Hold two walls and the keep against three waves. Between waves, T falls back to the next wall." },
     act = "siege" },
-  { key = "4", name = "War board", sub = "Test: one siege, wall by wall", heading = "The war board",
+  { key = "4", name = "War board", page = "tests", icon = "test", sub = "One siege, wall by wall", heading = "The war board",
     text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
     act = "board" },
-  { key = "q", name = "Quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
+  { key = "b", name = "Back", page = "tests", icon = "back", sub = "To the main menu", heading = "Back",
+    text = { "Back to the main menu." }, act = "back" },
+  { key = "q", name = "Quit", icon = "quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
 }
-ui.titleMenu = TITLE_MENU
+-- The entries on the page shown (ui.titlePage: nil for the main page, or "tests").
+local function titlePage(page)
+  ui.titlePage = page
+  ui.titleMenu = {}
+  for _, e in ipairs(TITLE_MENU) do if e.page == page then ui.titleMenu[#ui.titleMenu + 1] = e end end
+  ui.titleSel = 1
+end
+titlePage(nil)
 local DIRKEYS = {
   up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
   right = { 1, 0 }, d = { 1, 0 }, kp6 = { 1, 0 },
@@ -379,10 +392,12 @@ local function walkStep()
   end
 end
 
-function titleChoose(i)
-  local e = TITLE_MENU[i]
+function titleChoose(i, entry)
+  local e = entry or ui.titleMenu[i]
   if not e then return end
-  ui.titleSel = i
+  if i then ui.titleSel = i end
+  if e.act == "tests" then titlePage("tests"); return end
+  if e.act == "back" then titlePage(nil); return end
   if e.act == "run" then newRun()
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
@@ -554,14 +569,14 @@ function love.keypressed(key)
     return
   end
   if ui.overlay == "title" then
-    local n = #TITLE_MENU
+    local n = #ui.titleMenu
     ui.titleSel = ui.titleSel or 1
     if key == "up" or key == "w" or key == "kp8" then ui.titleSel = (ui.titleSel - 2) % n + 1
     elseif key == "down" or key == "s" or key == "kp2" then ui.titleSel = ui.titleSel % n + 1
     elseif key == "return" or key == "kpenter" or key == "space" then titleChoose(ui.titleSel)
-    elseif key == "escape" then love.event.quit()
+    elseif key == "escape" or key == "backspace" then if ui.titlePage then titlePage(nil) else love.event.quit() end
     else
-      for i, e in ipairs(TITLE_MENU) do if e.key == key then titleChoose(i) end end
+      for _, e in ipairs(TITLE_MENU) do if e.key == key then titleChoose(nil, e) end end
     end
     return
   end

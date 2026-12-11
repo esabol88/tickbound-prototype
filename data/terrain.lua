@@ -93,4 +93,23 @@ return {
     walkable = false, flyable = false, blocks_sight = true, flammable = 0.3 },
   cache = tile { name = "something left behind", sprite = "chest", ramp = "gold", burns_into = "cache",
     walkable = false },
+  -- Beyond the gates and below the cellar (src/expedition.lua). A stash is something worth carrying home:
+  -- bump it to take what it holds.
+  snow = tile { name = "snow", sprite = "floor", ramp = "bone", burns_into = "snow", noise_mult = 0.8 },
+  trail = tile { name = "a trail", sprite = "floor", ramp = "ember", burns_into = "trail" },
+  pine = tile { name = "a pine", sprite = "grass", ramp = "moss", burns_into = "ash", walkable = false,
+    flyable = false, blocks_sight = true, flammable = 0.3 },
+  boulder = tile { name = "a boulder", sprite = "heap", ramp = "stone", burns_into = "boulder", walkable = false },
+  tent = tile { name = "a tent", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false,
+    flyable = false, blocks_sight = true, flammable = 0.3 },
+  campfire = tile { name = "a campfire", sprite = "brazier", ramp = "ember", burns_into = "campfire",
+    walkable = false, light = 4 },
+  stash_wood = tile { name = "cut timber", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false,
+    flammable = 0.3 },
+  stash_stone = tile { name = "dressed stone", sprite = "heap", ramp = "stone", burns_into = "stash_stone",
+    walkable = false },
+  stash_iron = tile { name = "something left behind", sprite = "chest", ramp = "gold", burns_into = "stash_iron",
+    walkable = false },
+  stash_pitch = tile { name = "barrels of pitch", sprite = "barrel", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.5 },
 }

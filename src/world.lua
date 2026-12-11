@@ -184,6 +184,10 @@ function World:computeView(player)
       self.seen[i] = true
     end
   end)
+  -- An open screen beyond the gates (src/expedition.lua): out under the sky, the whole of it is in sight.
+  if self.def.open then
+    for i = 1, self.w * self.h do self.vis[i], self.seen[i], self.inview[i] = true, true, true end
+  end
 end
 
 function World:isVisible(x, y) return self:inBounds(x, y) and self.vis[self:idx(x, y)] == true end

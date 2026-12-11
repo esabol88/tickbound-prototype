@@ -57,6 +57,42 @@ function Game:loadMap(id)
   self.world:refresh(self.player)
 end
 
+-- A world made from a map def with its creatures and things in place, the player not yet in it. The
+-- fortress keeps its world while the leader is away; expeditions and the delve make theirs this way
+-- (modes/expedition.lua).
+function Game:makeWorld(def)
+  local keep = self.world
+  local w = World.new(self, def)
+  self.world = w
+  for _, p in ipairs(def.actors) do self:spawn(p[1], p[2], p[3]) end
+  for _, it in ipairs(def.items) do w:addItem(it[2], it[3], it[1]) end
+  self.world = keep
+  return w
+end
+
+-- Move the player into another world at (x, y), or the nearest free cell if someone stands there.
+function Game:enterWorld(w, x, y)
+  local p = self.player
+  if self.world then self.world:remove(p) end
+  self.world = w
+  if not w:isFree(p, x, y) then
+    local best
+    for r = 1, 4 do
+      for yy = y - r, y + r do
+        for xx = x - r, x + r do
+          if not best and w:isFree(p, xx, yy) then best = { xx, yy } end
+        end
+      end
+      if best then break end
+    end
+    if best then x, y = best[1], best[2] end
+  end
+  w:add(p, x, y)
+  p.move_fraction, p.warp, p.ox, p.oy = 1, false, 0, 0
+  self.running, self.overtime, self.block = 0, 0, 0
+  w:refresh(p)
+end
+
 function Game:spawn(kind, x, y, opts)
   local a = Actor.new(self, kind, opts)
   self.world:add(a, x, y)

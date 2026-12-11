@@ -35,6 +35,9 @@ function Run.new(opts)
   r.lost = 0      -- walls the host has taken, from the first: they stay lost for the rest of the run
   r.log = {}
   r.phase = "camp" -- camp | siege | won | lost
+  r.watch = 0      -- the watch of the day (0 morning .. run_watches_per_day - 1); time away passes in watches
+  r.trips = 0      -- expeditions out of the gates so far (each one's land is new: src/expedition.lua)
+  r.scouted = false -- the host's marching orders, found in a tent on the north road: the arrival day is known
   r:setWindow()
   r:msg("The fortress is yours. Gather what you can: the host will come.")
   return r
@@ -293,8 +296,21 @@ end
 
 -- End the day (the leader sleeps): companies on tasks work, companies at home rest, the next morning comes.
 -- Returns the recruits who came home this morning.
+-- Time away from home passes in watches; when the day's last watch is spent, the day ends as a night's sleep
+-- would end it (tasks, rest, the host's coming), and the next day's watches begin.
+function Run:passWatches(n)
+  local per = self.G.run_watches_per_day
+  self.watch = (self.watch or 0) + n
+  while self.watch >= per and self.phase == "camp" do
+    local rest = self.watch - per
+    self:endDay()
+    self.watch = rest
+  end
+end
+
 function Run:endDay()
   if self.phase ~= "camp" then return false end
+  self.watch = 0
   local home = {}
   for _, r in ipairs(self.recruits) do
     if r.task then

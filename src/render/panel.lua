@@ -1,0 +1,340 @@
+-- The side panel and the message log. src/render.lua requires this file, which adds its methods to Render
+-- and shares the core's locals through src.render.kit.
+local K = require("src.render.kit")
+local Render = K.Render
+local U, R, CH, PANEL_X, PANEL_W, rgb = K.U, K.R, K.CH, K.PANEL_X, K.PANEL_W, K.rgb
+
+---------------------------------------------------------------------------
+-- Panel (canvas shapes) and text (window space)
+---------------------------------------------------------------------------
+local BARS = {
+  { "health", "Health", "blood" }, { "poise", "Poise", "sea" }, { "energy", "Energy", "arcane" }, { "food", "Food", "gold" },
+}
+
+function Render:barValues()
+  local g, p = self.game, self.game.player
+  return {
+    health = { p.health, R.maxHealth(g, p) }, poise = { p.poise, R.maxPoise(g, p) },
+    energy = { p.energy, R.maxEnergy(g, p) }, food = { p.food, g.G.food_max },
+  }
+end
+
+function Render:drawPanel()
+  local P = self.P
+  self:frame("panel", PANEL_X, 0, PANEL_W, CH)
+  if self.game.mode.panel then return end -- the mode fills the panel itself (drawText: modePanel)
+  local v = self:barValues()
+  for i, b in ipairs(BARS) do
+    local y = 8 + (i - 1) * 20
+    local cur, max = v[b[1]][1], v[b[1]][2]
+    rgb(P.ramp[b[3]][1])
+    love.graphics.rectangle("fill", PANEL_X + 8, y + 10, PANEL_W - 16, 6)
+    rgb(P.ramp[b[3]][2])
+    love.graphics.rectangle("fill", PANEL_X + 8, y + 10, (PANEL_W - 16) * U.clamp(cur / math.max(1, max), 0, 1), 6)
+    rgb(P.ramp[b[3]][3])
+    love.graphics.rectangle("fill", PANEL_X + 8, y + 10, (PANEL_W - 16) * U.clamp(cur / math.max(1, max), 0, 1), 1)
+  end
+  -- Power icons with cooldown shading.
+  local g = self.game
+  love.graphics.setShader(self.shader)
+  self:sendFixed()
+  for i, id in ipairs(g.player.powers) do
+    local def = g.D.actions[id]
+    local x = PANEL_X + 8 + (i - 1) * 30
+    local ready = (g.player.cooldowns[id] or 0) == 0 and g.player.energy >= def.energy
+    if def.icon and self.sprites[def.icon] then
+      self:sprite(def.icon, x, 100, "arcane", ready and 0 or 1, not ready)
+    else
+      love.graphics.setShader()
+      rgb(P.ramp.arcane[ready and 2 or 1])
+      love.graphics.rectangle("fill", x + 2, 102, Render.T - 4, Render.T - 4)
+      love.graphics.setShader(self.shader)
+    end
+  end
+  love.graphics.setShader()
+  rgb(P.ramp.slate[2])
+  love.graphics.rectangle("fill", PANEL_X + 8, 176, PANEL_W - 16, 1)
+end
+
+-- "{c1}Name{white} text" -> a LOVE coloured-text table.
+function Render:coloured(s)
+  local out, colour = {}, self.P.uiRGB.white
+  for tag, chunk in ("{white}" .. s):gmatch("{(%w+)}([^{]*)") do
+    colour = self.P.uiRGB[tag] or colour
+    if #chunk > 0 then out[#out + 1] = { colour[1], colour[2], colour[3], 1 }; out[#out + 1] = chunk end
+  end
+  if #out == 0 then return { { 1, 1, 1, 1 }, "" } end
+  return out
+end
+
+function Render:wx(x) return self.ox + x * self.scale end
+function Render:wy(y) return self.oy + y * self.scale end
+
+-- A heading in the side panel: gold, with a thin rule running to the right edge and an optional quiet
+-- note at the right. Returns the y below it.
+function Render:sideHeading(text, y, right)
+  local s, x, w = self.scale, PANEL_X + 8, PANEL_W - 16
+  love.graphics.setFont(self.headFont); rgb(self.P.uiRGB.c1)
+  love.graphics.print(text, self:wx(x), self:wy(y))
+  local tw = self.headFont:getWidth(text) / s
+  local rw = 0
+  if right then
+    love.graphics.setFont(self.smallFont); rgb(self.P.uiRGB.quiet)
+    rw = self.smallFont:getWidth(right) / s
+    love.graphics.print(right, self:wx(x + w - rw), self:wy(y + 2))
+  end
+  love.graphics.setColor(0.6, 0.45, 0.25, 1)
+  local a, b = x + tw + 5, x + w - (rw > 0 and rw + 5 or 0)
+  if b > a then love.graphics.rectangle("fill", self:wx(a), self:wy(y + 4), (b - a) * s, s) end
+  return y + 13
+end
+
+-- The fortress side panel, after the parts Fortress.sidebar gives: the day and siege, a track of days
+-- with the host's window in red, where you are, the stores as tiles, a slot for each room, who is away.
+-- Returns the canvas y where it ends.
+function Render:drawSidebar(sb)
+  local P, s = self.P, self.scale
+  local x, w = PANEL_X + 8, PANEL_W - 16
+  local IC = self.game.D.tiles.icons
+  local cream = { 0.93, 0.88, 0.76 }
+  local y = 7
+  -- Day and siege.
+  love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
+  love.graphics.print(("Day %d"):format(sb.day), self:wx(x), self:wy(y))
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.printf(("Siege %d of %d"):format(sb.siege, sb.sieges), self:wx(x), self:wy(y + 2), w * s, "right")
+  y = y + 14
+  -- The track: one cell a day from when the wait began, to the last day the host may come.
+  local first, last = sb.from, sb.window[2]
+  local n = last - first + 1
+  local cell = math.min(12, math.floor((w + 2) / n))
+  local tx = x + math.floor((w - (cell * n - 2)) / 2)
+  for d = first, last do
+    local cx = tx + (d - first) * cell
+    local inWindow = d >= sb.window[1] and d <= sb.window[2]
+    local arrival = sb.arrival == d
+    if arrival then love.graphics.setColor(0.85, 0.2, 0.15, 1)
+    elseif inWindow then love.graphics.setColor(sb.arrival and 0.35 or 0.62, 0.16, 0.14, 1)
+    elseif d < sb.day then love.graphics.setColor(0.22, 0.17, 0.17, 1)
+    else love.graphics.setColor(0.36, 0.3, 0.27, 1) end
+    love.graphics.rectangle("fill", self:wx(cx), self:wy(y), (cell - 2) * s, 8 * s)
+    if d == sb.day then
+      rgb(P.uiRGB.c1)
+      love.graphics.rectangle("line", self:wx(cx - 1) + s / 2, self:wy(y - 1) + s / 2, cell * s - s, 10 * s - s)
+    end
+    -- Numbers under today, the first and last day, and the ends of the host's window.
+    if d == first or d == last or d == sb.day or d == sb.window[1] or d == sb.arrival then
+      love.graphics.setFont(self.smallFont)
+      rgb(d == sb.day and P.uiRGB.c1 or P.uiRGB.quiet)
+      love.graphics.printf(tostring(d), self:wx(cx - 8), self:wy(y + 10), (cell + 14) * s, "center")
+    end
+  end
+  y = y + 20
+  -- The banner under it.
+  local banner = sb.arrival and ("The host arrives on day %d"):format(sb.arrival)
+    or ("The host comes on days %d-%d"):format(sb.window[1], sb.window[2])
+  self:frame("row", x, y, w, 13, true)
+  love.graphics.setColor(sb.arrival and 0.55 or 0.36, 0.12, 0.1, 1)
+  love.graphics.rectangle("fill", self:wx(x + 2), self:wy(y + 2), (w - 4) * s, 9 * s)
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.printf(banner, self:wx(x), self:wy(y + 3), w * s, "center")
+  y = y + 18
+  -- Where you are.
+  y = self:sideHeading("Here", y)
+  love.graphics.setFont(self.smallFont); rgb(cream)
+  love.graphics.print(sb.where, self:wx(x), self:wy(y))
+  y = y + 9
+  if sb.room then rgb(P.uiRGB.quiet); love.graphics.printf(sb.room, self:wx(x), self:wy(y), w * s); y = y + 9 end
+  y = y + 3
+  -- Stores, two tiles to a row.
+  y = self:sideHeading("Stores", y)
+  local tw = math.floor((w - 4) / 2)
+  for i, st in ipairs(sb.stores) do
+    local cx = x + ((i - 1) % 2) * (tw + 4)
+    local cy = y + math.floor((i - 1) / 2) * 20
+    self:frame("row", cx, cy, tw, 18, true)
+    if IC[st.id] then self:screenTile(IC[st.id], cx + 2, cy + 1, 16) end
+    love.graphics.setFont(self.smallFont); rgb(cream)
+    love.graphics.print(st.name, self:wx(cx + 20), self:wy(cy + 6))
+    love.graphics.setFont(self.font)
+    if st.n > 0 then rgb(P.uiRGB.c2) else rgb(P.uiRGB.quiet) end
+    love.graphics.printf(tostring(st.n), self:wx(cx), self:wy(cy + 5), (tw - 5) * s, "right")
+  end
+  y = y + math.ceil(#sb.stores / 2) * 20 + 3
+  -- The fortress: a slot for each room, its piece drawn when restored, faint while a ruin.
+  y = self:sideHeading("Fortress", y, ("%d / %d rooms"):format(sb.working, #sb.rooms))
+  local TL = self.game.D.tiles.terrain
+  local n = #sb.rooms
+  local sw = math.min(22, math.floor((w + 2) / n))
+  local sx = x + math.floor((w - (sw * n - 2)) / 2)
+  for i, rm in ipairs(sb.rooms) do
+    local cx = sx + (i - 1) * sw
+    self:frame(rm.state == "built" and "chosen" or "row", cx, y, sw - 2, sw - 2, true)
+    local t = TL[rm.tile]
+    if t and not t.blank then
+      self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built", nil, true)
+      if rm.state ~= "built" then -- a ruin: its piece washed out to a shadow
+        love.graphics.setColor(0.19, 0.14, 0.15, 0.8)
+        love.graphics.rectangle("fill", self:wx(cx + 2), self:wy(y + 2), (sw - 6) * s, (sw - 6) * s)
+      end
+    end
+    if rm.state == "lost" then
+      love.graphics.setColor(0.7, 0.15, 0.12, 1)
+      love.graphics.setLineWidth(s)
+      love.graphics.line(self:wx(cx + 4), self:wy(y + 4), self:wx(cx + sw - 6), self:wy(y + sw - 6))
+      love.graphics.setLineWidth(1)
+    end
+  end
+  y = y + sw + 2
+  love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
+  local _, wrapped = self.smallFont:getWrap(sb.away, w * s)
+  love.graphics.printf(sb.away, self:wx(x), self:wy(y), w * s)
+  y = y + #wrapped * 9 + 3
+  love.graphics.setColor(0.6, 0.45, 0.25, 1)
+  love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * s, s)
+  return y + 3
+end
+
+-- A mode's own panel (mode.panel returns lines): a line starting with "#" is a heading, in the larger
+-- font with a rule under it; "" is a gap. Returns the canvas y where it ends.
+function Render:modePanel(lines)
+  local P, s = self.P, self.scale
+  local x, w = PANEL_X + 8, PANEL_W - 16
+  local y = 8
+  for _, line in ipairs(lines) do
+    if line == "" then
+      y = y + 5
+    elseif line:sub(1, 1) == "#" then
+      local head, right = line:sub(2):match("^([^|]*)|?(.*)$")
+      love.graphics.setFont(self.headFont)
+      rgb(P.uiRGB.c1)
+      love.graphics.print(head, self:wx(x), self:wy(y))
+      if right ~= "" then
+        love.graphics.setFont(self.smallFont)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.printf(self:coloured(right), self:wx(x), self:wy(y + 1), w * s, "right")
+      end
+      rgb(P.ramp.slate[2])
+      love.graphics.rectangle("fill", self:wx(x), self:wy(y + 10), w * s, math.max(1, s * 0.5))
+      y = y + 14
+    else
+      love.graphics.setFont(self.smallFont)
+      love.graphics.setColor(1, 1, 1, 1)
+      local _, wrapped = self.smallFont:getWrap(line:gsub("{%w+}", ""), w * s)
+      love.graphics.printf(self:coloured(line), self:wx(x), self:wy(y), w * s)
+      y = y + #wrapped * self.smallFont:getHeight() * self.smallFont:getLineHeight() / s
+    end
+  end
+  return y
+end
+
+function Render:drawText(ui)
+  local g, p, P = self.game, self.game.player, self.P
+  local s = self.scale
+  local side = g.mode.sidebar and g.mode.sidebar(g)
+  if side then
+    self.logTop = self:drawSidebar(side) + 2
+    return self:drawLogAndFloaters(ui)
+  end
+  local panel = g.mode.panel and g.mode.panel(g)
+  if panel then
+    self.logTop = self:modePanel(panel) + 6
+    rgb(P.ramp.slate[2])
+    love.graphics.rectangle("fill", self:wx(PANEL_X + 8), self:wy(self.logTop), (PANEL_W - 16) * s, math.max(1, s * 0.5))
+    self.logTop = self.logTop + 4
+    return self:drawLogAndFloaters(ui)
+  end
+  self.logTop = 180
+  love.graphics.setFont(self.smallFont)
+  local v = self:barValues()
+  for i, b in ipairs(BARS) do
+    local y = 8 + (i - 1) * 20
+    rgb(P.uiRGB.white)
+    love.graphics.print(b[2], self:wx(PANEL_X + 8), self:wy(y))
+    local label = ("%d/%d"):format(math.floor(v[b[1]][1] + 0.5), math.floor(v[b[1]][2] + 0.5))
+    if b[1] == "poise" and p.engaged then label = "engaged  " .. label end
+    rgb(b[1] == "poise" and p.engaged and P.uiRGB.warn or P.uiRGB.quiet)
+    love.graphics.printf(label, self:wx(PANEL_X + 8), self:wy(y), (PANEL_W - 16) * s, "right")
+  end
+  -- Power keys.
+  local keys = { fire_bolt = "F", mend = "M", shove = "V" }
+  for i, id in ipairs(p.powers) do
+    local x = PANEL_X + 8 + (i - 1) * 30
+    rgb(P.uiRGB.quiet)
+    love.graphics.print(keys[id] or "?", self:wx(x + 1), self:wy(125))
+    local cd = p.cooldowns[id] or 0
+    if cd > 0 then rgb(P.uiRGB.warn); love.graphics.print(tostring(math.ceil(cd / 40)) .. "s", self:wx(x + 10), self:wy(125)) end
+  end
+  -- Level, gold, statuses.
+  rgb(P.uiRGB.white)
+  love.graphics.setFont(self.smallFont)
+  local hud = g.mode.hud and g.mode.hud(g) -- a mode may replace this line with its own status
+  love.graphics.print(hud or ("Lv %d  XP %d/%d  Gold %d"):format(p.level, p.xp, R.xpToNext(g, p.level), p.gold),
+    self:wx(PANEL_X + 8), self:wy(140))
+  local st = {}
+  for _, name in ipairs(g.statusOrder) do
+    if (p.status[name] or 0) > 0 then
+      local d = g.D.statuses[name]
+      local c = P.ramp[d.ramp][3]
+      st[#st + 1] = { c[1], c[2], c[3], 1 }
+      st[#st + 1] = d.icon .. " "
+    end
+  end
+  if p.sneaking then st[#st + 1] = { 1, 1, 1, 0.7 }; st[#st + 1] = "Sneak " end
+  if p.points > 0 then st[#st + 1] = P.uiRGB.c1; st[#st + 1] = ("+%d pts (C)"):format(p.points) end
+  if #st > 0 then love.graphics.print(st, self:wx(PANEL_X + 8), self:wy(156)) end
+  -- A mode's own lines under the bars (beyond the gates: where you are, the host, what you carry).
+  local trip = g.mode.trip and g.mode.trip(g)
+  if trip and #trip > 0 then
+    local y = 172
+    for _, line in ipairs(trip) do
+      love.graphics.printf(self:coloured(line), self:wx(PANEL_X + 8), self:wy(y), (PANEL_W - 16) * s)
+      local _, wrapped = self.smallFont:getWrap(line:gsub("{%w+}", ""), (PANEL_W - 16) * s)
+      y = y + 10 * math.max(1, #wrapped)
+    end
+    rgb(P.ramp.slate[2])
+    love.graphics.rectangle("fill", self:wx(PANEL_X + 8), self:wy(y + 2), (PANEL_W - 16) * s, math.max(1, s * 0.5))
+    self.logTop = y + 8
+  end
+  return self:drawLogAndFloaters(ui)
+end
+
+function Render:drawLogAndFloaters(ui)
+  local g, P = self.game, self.P
+  local s = self.scale
+  -- Log: newest at the bottom.
+  love.graphics.setFont(self.smallFont)
+  local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight()
+  local y = self:wy(CH - 6)
+  local width = (PANEL_W - 14) * s
+  for k = #g.log, math.max(1, #g.log - 14), -1 do
+    local text = self:coloured(g.log[k])
+    local _, wrapped = self.smallFont:getWrap(g.log[k]:gsub("{%w+}", ""), width)
+    y = y - #wrapped * lh
+    if y < self:wy(self.logTop or 180) then break end
+    local fade = k == #g.log and 1 or 0.75
+    love.graphics.setColor(1, 1, 1, fade)
+    love.graphics.printf(text, self:wx(PANEL_X + 7), y, width)
+  end
+
+  -- Floating text over actors.
+  love.graphics.setFont(self.smallFont)
+  for _, f in ipairs(self.floaters) do
+    if f.age >= 0 then
+      local a = f.actor
+      local tx, ty = a.dead and f.x or a.dx, a.dead and f.y or a.dy
+      local px, py = self:toScreen(tx, ty)
+      if px > -Render.T and px < PANEL_X then
+        local c = P.ramp[f.ramp] and P.ramp[f.ramp][3] or P.uiRGB.white
+        local alpha = f.age > 30 and (45 - f.age) / 15 or 1
+        local w = self.smallFont:getWidth(f.text)
+        local wx, wy = self:wx(px + Render.T / 2) - w / 2, self:wy(py - 4 - f.age * 0.4)
+        love.graphics.setColor(0, 0, 0, alpha)
+        love.graphics.print(f.text, wx + s * 0.5, wy + s * 0.5)
+        love.graphics.setColor(c[1], c[2], c[3], alpha)
+        love.graphics.print(f.text, wx, wy)
+      end
+    end
+  end
+  if ui.overlay then self:drawOverlay(ui) end
+end

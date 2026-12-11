@@ -21,7 +21,10 @@ function Board.new(opts)
   b.walls = {}
   for i, w in ipairs(b.def.walls) do
     -- field: the killing ground in front of this wall, where companies may stand (never in front of wall 1).
-    b.walls[i] = { name = w.name, size = w.slots, slots = {},
+    -- hp: the wall's own health. The host hacks at it; at 0 it is breached (no cover, and no vanguard can keep
+    -- the host off it).
+    local hp = w.hp or b.G.board_wall_health
+    b.walls[i] = { name = w.name, size = w.slots, slots = {}, hp = hp, max_hp = hp,
                    field = (i > 1 and (w.field or 0) > 0) and { size = w.field, slots = {} } or nil }
   end
   -- Walls lost in earlier sieges of a run stay lost: no one stands on them, and the host starts at the
@@ -162,6 +165,26 @@ end
 local function isRanged(board, u) return R.rangedWeapon(board, u) ~= nil end
 Board.isRanged = isRanged
 
+-- The vanguard: the company in a wall's outer slot (slot 1), where the host's ladders go up. While it holds,
+-- the host cannot climb that wall (unless the wall is breached).
+function Board:vanguard(wall)
+  local w = self.walls[wall]
+  local u = w and not w.lost and w.slots[1]
+  return (u and u.health > 0) and u or nil
+end
+function Board:breached(wall) local w = self.walls[wall]; return w ~= nil and w.hp <= 0 end
+
+-- The host at a wall as a column, front first: a band holding a foothold on the walkway, the band at the foot,
+-- then the bands queued behind it on the ground (in the order they came up the pass).
+function Board:column(wall)
+  local top, foot, ground = {}, {}, {}
+  for _, e in ipairs(self:enemiesAt(wall)) do
+    local l = e.stage == "wall" and top or (e.stage == "foot" and foot or ground)
+    l[#l + 1] = e
+  end
+  return top, foot, ground
+end
+
 -- Every place a company can stand, in order along the pass from the plain to the keep: wall 1's slots from
 -- its outer end, the killing ground in front of wall 2, wall 2's slots, and so on. Archers never stand on
 -- open ground, so for an archer company the killing grounds are left out.
@@ -210,7 +233,7 @@ function Board:strikeDamage(att, tgt, w, mult)
   if tgt and tgt.side == "ally" and not tgt.field then
     if self.shielded and self.shielded[tgt.wall] then dmg = dmg * 0.5 end
     -- The wall covers its defenders from anything below it. Companies on open ground have no cover.
-    if att.side == "enemy" and att.stage ~= "wall" then dmg = dmg * G.board_wall_cover end
+    if att.side == "enemy" and att.stage ~= "wall" and not self:breached(tgt.wall) then dmg = dmg * G.board_wall_cover end
   end
   return dmg
 end
@@ -241,20 +264,16 @@ local function front(l)
   for _, e in ipairs(l) do if e.health > 0 then return e end end
 end
 
--- What a company of archers on wall wi shoots: bands crossing the ground first, then those at the foot,
--- then footholds. Never past their own wall. While their own men fight the front band on the killing
--- ground they never shoot at it (they would hit them), only at the bands waiting behind it.
+-- What a company of archers on wall wi shoots: the head of the column (a foothold, then the band at the foot,
+-- then the first band on the ground). Never past their own wall. While their own men fight the front band on
+-- the killing ground they never shoot at it (they would hit them), only at the band queued behind it.
 -- Returns the target, and whether the archers held their fire.
 function Board:archerTarget(wi)
-  local ground, foot, top = {}, {}, {}
-  for _, e in ipairs(self:enemiesAt(wi)) do
-    local l = e.stage == "wall" and top or (e.stage == "foot" and foot or ground)
-    l[#l + 1] = e
-  end
+  local top, foot, ground = self:column(wi)
   if #self:unitsIn(wi) > 0 and ground[1] then
-    return ground[2] or front(foot) or front(top), not (ground[2] or front(foot) or front(top))
+    return front(top) or front(foot) or ground[2], not (front(top) or front(foot) or ground[2])
   end
-  return ground[1] or foot[1] or top[1], false
+  return top[1] or foot[1] or ground[1], false
 end
 
 ---------------------------------------------------------------------------
@@ -262,7 +281,7 @@ end
 -- from the second wave, sometimes a champion at the head of a band.
 ---------------------------------------------------------------------------
 function Board:waveBudget(n)
-  return self.G.board_wave_threat * self.G.siege_wave_growth ^ (n - 1) * self.threat_mult
+  return self.G.board_wave_threat * self.G.board_wave_growth ^ (n - 1) * self.threat_mult
 end
 
 function Board:startWave()
@@ -276,23 +295,20 @@ function Board:startWave()
       for _ = 1, g.weight do pool[#pool + 1] = g end
     end
   end
+  -- The wave is a column (bible: Defense mode > The column): band after band of the host, queued up the pass
+  -- in the order drawn, so that each one the defenders destroy is replaced by the next.
   local budget, spent = self:waveBudget(self.wave) * self.next_wave_mult, 0
   self.next_wave_mult = 1
-  local counts, order = {}, {}
-  for _ = 1, 40 do
+  local biggest
+  for _ = 1, 200 do
     if spent >= budget or #pool == 0 then break end
     local group = self.rng:pick(pool)
     for _, mem in ipairs(group.members) do
       local n = self.rng:int(mem[2], mem[3])
-      if not counts[mem[1]] then counts[mem[1]] = 0; order[#order + 1] = mem[1] end
-      counts[mem[1]] = counts[mem[1]] + n
+      local e = self:newBand(mem[1], n, self.lost + 1)
       spent = spent + n * R.threat(self, self.D.actors[mem[1]])
+      if not biggest or e.max > biggest.max then biggest = e end
     end
-  end
-  local biggest
-  for _, kind in ipairs(order) do
-    local e = self:newBand(kind, counts[kind], self.lost + 1)
-    if not biggest or e.max > biggest.max then biggest = e end
   end
   -- A champion leads the strongest band.
   if biggest and self.rng:chance(math.min(1, self.G.board_champion_chance * (self.wave - 1))) then
@@ -307,12 +323,26 @@ function Board:startWave()
   return true
 end
 
+-- "a column of 26 bands: 140 clan spearmen, 60 clan axemen, 30 clan bowmen".
 function Board:describeWave()
-  local parts = {}
+  local counts, order, bands = {}, {}, 0
   for _, e in ipairs(self.enemies) do
-    if e.health > 0 then parts[#parts + 1] = self:bandName(e) end
+    if e.health > 0 then
+      bands = bands + 1
+      if not counts[e.def.name] then counts[e.def.name] = 0; order[#order + 1] = e.def.name end
+      counts[e.def.name] = counts[e.def.name] + self:size(e)
+    end
   end
-  return table.concat(parts, ", ")
+  local parts = {}
+  for _, name in ipairs(order) do parts[#parts + 1] = ("%d %s"):format(counts[name], Board.plural(name, counts[name])) end
+  return ("a column of %d band%s: %s"):format(bands, bands == 1 and "" or "s", table.concat(parts, ", "))
+end
+
+-- Bands still to come, at every wall.
+function Board:bandsLeft()
+  local n = 0
+  for _, e in ipairs(self.enemies) do if e.health > 0 then n = n + 1 end end
+  return n
 end
 
 function Board:beginRound()
@@ -399,13 +429,11 @@ end
 function Board:endRound()
   if self.phase ~= "orders" then return false end
   local advancing = {}
+  local G = self.G
   for wi = 1, #self.walls do
     local foes = self:enemiesAt(wi)
     if #foes > 0 then
-      local ground, top = {}, {}
-      for _, e in ipairs(foes) do
-        if e.stage == "wall" then top[#top + 1] = e elseif e.stage == "ground" then ground[#ground + 1] = e end
-      end
+      local top, foot, ground = self:column(wi)
       -- 1 Archers on this wall shoot, one volley each.
       local held = false
       for _, u in ipairs(self:unitsOn(wi)) do
@@ -421,7 +449,8 @@ function Board:endRound()
       -- 2 The killing ground: companies standing on it meet the front band crossing it, hand to hand. The
       --   ground is narrow, so the bands behind wait their turn.
       local lead = front(ground)
-      if #self:unitsIn(wi) > 0 and lead then
+      local fieldHeld = #self:unitsIn(wi) > 0
+      if fieldHeld and lead then
         self:newBeat()
         for _, u in ipairs(self:unitsIn(wi)) do
           if lead.health > 0 and u.health > 0 then self:strike(u, lead, R.weapon(self, u)) end
@@ -429,7 +458,7 @@ function Board:endRound()
         local alive = self:unitsIn(wi)
         if lead.health > 0 and #alive > 0 then self:strike(lead, alive[1], R.weapon(self, lead)) end
       end
-      -- 3 The walkway: companies fight the bands that hold a foothold.
+      -- 3 The walkway: companies fight the band that holds a foothold.
       if front(top) then
         self:newBeat()
         for _, u in ipairs(self:unitsOn(wi)) do
@@ -445,34 +474,60 @@ function Board:endRound()
           end
         end
       end
-      -- 4 Bowmen below the wall shoot its defenders, who have the wall's cover. Melee bands below cannot reach.
-      local engaged = #self:unitsIn(wi) > 0
-      for _, e in ipairs(foes) do
-        local rw = R.rangedWeapon(self, e)
-        local alive = self:unitsOn(wi)
-        if rw and e.health > 0 and e.stage ~= "wall" and not (engaged and e == lead) and #alive > 0 then
-          self:newBeat()
-          self:strike(e, self.rng:pick(alive), rw)
+      -- 4 The foot of the wall. The vanguard fights the band there down at its ladders; the band throws up at the
+      --   vanguard (bowmen shoot it) and hacks at the wall.
+      local atFoot = front(foot)
+      if atFoot then
+        local v = self:vanguard(wi)
+        self:newBeat()
+        if v then
+          self:strike(v, atFoot, isRanged(self, v) and R.rangedWeapon(self, v) or R.weapon(self, v))
+          if atFoot.health > 0 then
+            local rw = R.rangedWeapon(self, atFoot)
+            if rw then self:strike(atFoot, v, rw) else self:strike(atFoot, v, R.weapon(self, atFoot), G.board_throw) end
+          end
+        end
+        local w = self.walls[wi]
+        if atFoot.health > 0 and w.hp > 0 and not R.rangedWeapon(self, atFoot) then
+          local dmg = self:strikeDamage(atFoot, nil, R.weapon(self, atFoot)) * G.board_wall_damage
+          w.hp = math.max(0, w.hp - dmg)
+          self:emit("wall", { wall = wi, from = atFoot, amount = math.floor(dmg + 0.5) })
+          if w.hp <= 0 then
+            self:msg(("{warn}The %s is breached.{white} It no longer covers its defenders, and the host can climb it."):format(w.name:lower()))
+          end
         end
       end
-      -- 5 Moving. A wall with no companies on it is taken: every band at it crosses the next killing ground
-      --   (except bands still held on the ground in front of it). At a held wall, bands that cross reach the
-      --   foot, and bands at the foot may win a foothold.
-      local fieldHeld = #self:unitsIn(wi) > 0
+      -- 5 Bowmen near the head of the column shoot the wall's defenders (the vanguard first), who have the
+      --   wall's cover. Only the first few bands in the column are in reach.
+      local engaged = fieldHeld and lead
+      local reach = G.board_enemy_reach
+      for i, e in ipairs(ground) do
+        if i > reach then break end
+        local rw = R.rangedWeapon(self, e)
+        local alive = self:unitsOn(wi)
+        if rw and e.health > 0 and not (engaged and e == lead) and #alive > 0 then
+          self:newBeat()
+          self:strike(e, self:vanguard(wi) or self.rng:pick(alive), rw)
+        end
+      end
+      -- 6 Moving. A wall with no companies on it is taken: every band at it crosses the next killing ground
+      --   (except bands still held on the ground in front of it). At a held wall the band at the foot may climb
+      --   (only with no vanguard to stop it, or through a breach), and the next band in the column steps up
+      --   to the foot when it is free.
       if #self:unitsOn(wi) == 0 then
         for _, e in ipairs(foes) do
           if e.health > 0 and not (fieldHeld and e.stage == "ground") then advancing[#advancing + 1] = e end
         end
       else
-        local p = self:climbChance(wi)
-        for _, e in ipairs(foes) do
-          if e.health > 0 and e.stage == "foot" and self.rng:chance(p) then
-            e.stage = "wall"
-            self:msg(("{warn}The %s win a foothold on the %s.{white}"):format(self:bandPlural(e), self.walls[wi].name:lower()))
-          end
+        local climber = front(foot)
+        if climber and not front(top) and (not self:vanguard(wi) or self:breached(wi))
+           and self.rng:chance(self:climbChance(wi)) then
+          climber.stage = "wall"
+          self:msg(("{warn}The %s win a foothold on the %s.{white}"):format(self:bandPlural(climber), self.walls[wi].name:lower()))
         end
-        if not fieldHeld then
-          for _, e in ipairs(ground) do if e.health > 0 then e.stage = "foot" end end
+        if not front(foot) and not fieldHeld then
+          local nextUp = front(ground)
+          if nextUp then nextUp.stage = "foot" end
         end
       end
     end

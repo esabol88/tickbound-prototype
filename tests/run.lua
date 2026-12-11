@@ -423,18 +423,74 @@ end)
 local ONE = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
               keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 } }, fittings = { "oil_vats", "ladder_poles" } }
 
-test("board: bands arrive at the foot, where spearmen cannot reach them and they cannot strike", function()
+test("board: the vanguard fights the band at the foot, which throws up at it and hacks at the wall", function()
   local b = board(ONE)
-  b.G.board_climb_chance = 0
+  b.G.board_climb_chance = 1
   b.phase = "orders"; b.points = 3
-  local band = b:newBand("bog_hound", 3, 1)
+  local band = b:newBand("host_spearman", 6, 1)
+  band.stage = "foot"
+  local aldo = b.units[1]
+  eq(b:vanguard(1), aldo, "the company in the outer slot is the vanguard")
+  b:endRound()
+  truthy(band.health < band.max, "the vanguard struck the band at the foot")
+  truthy(aldo.health < aldo.max, "the band threw up at the vanguard")
+  truthy(b.walls[1].hp < b.walls[1].max_hp, "and hacked at the wall")
+  eq(band.stage, "foot", "a certain climb, but the vanguard holds: no foothold")
+end)
+
+test("board: with the vanguard's slot empty the band at the foot climbs; a breach lets it climb past the vanguard", function()
+  local b = board(ONE)
+  b.G.board_climb_chance = 1
+  b.phase = "orders"; b.points = 3
+  local aldo = b.units[1]
+  b:place(aldo, 1, 2)
+  eq(b:vanguard(1), nil, "nobody in the outer slot")
+  local band = b:newBand("host_spearman", 6, 1)
   band.stage = "foot"
   b:endRound()
-  near(band.health, band.max, 1e-9, "the band at the foot was not hit")
-  near(b.units[1].health, b.units[1].max, 1e-9, "the spearmen were not hit")
-  b.G.board_climb_chance = 1
+  eq(band.stage, "wall", "it won a foothold")
+  local b2 = board(ONE)
+  b2.G.board_climb_chance = 1
+  b2.phase = "orders"; b2.points = 3
+  b2.walls[1].hp = 0
+  truthy(b2:breached(1))
+  local e1 = b2:newBand("host_spearman", 6, 1)
+  e1.stage = "foot"
+  local b3, b4 = board(ONE, 5), board(ONE, 5)
+  b4.walls[1].hp = 0
+  local x3, x4 = b3:newBand("host_spearman", 6, 1), b4:newBand("host_spearman", 6, 1)
+  near(b3:strikeDamage(x3, b3.units[1], R.weapon(b3, x3)), b4:strikeDamage(x4, b4.units[1], R.weapon(b4, x4)) * D.globals.board_wall_cover,
+    1e-9, "a breach takes the wall's cover away")
+  b2:endRound()
+  eq(e1.stage, "wall", "through the breach, past the vanguard")
+end)
+
+test("board: a wave is a column; when the band at the foot falls, the next steps up", function()
+  local b = board(ONE)
+  b:startWave()
+  truthy(b:bandsLeft() >= 15, "a long column of small bands: " .. b:bandsLeft())
+  b.enemies = {}
+  local first, second, third = b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1)
+  first.stage = "foot"
+  b:hurt(first, first.health + 1)
   b:endRound()
-  eq(band.stage, "wall", "with a certain climb the band wins a foothold")
+  eq(second.stage, "foot", "the next band in line stepped up to the foot")
+  eq(third.stage, "ground", "the one behind it waits")
+end)
+
+test("board: only bowmen near the head of the column can reach the wall's defenders", function()
+  local b = board(ONE)
+  b.phase = "orders"; b.points = 3
+  local aldo = b.units[1]
+  local bands = {}
+  for i = 1, D.globals.board_enemy_reach + 2 do bands[i] = b:newBand(i <= D.globals.board_enemy_reach + 1 and "host_spearman" or "host_bowman", 5, 1) end
+  bands[1].stage = "foot"
+  b.G.board_throw = 0
+  b:endRound()
+  for _, e in ipairs(b.events) do
+    truthy(not (e.kind == "strike" and e.from == bands[#bands]), "a bowman band past the reach did not shoot")
+  end
+  near(aldo.health, aldo.max, 1e-9, "nobody in reach could hurt the vanguard")
 end)
 
 test("board: ladder poles halve the climb chance; fittings come from stock, only before a wave", function()
@@ -977,6 +1033,256 @@ test("holding a direction repeats walking and fighting; other bumps happen once"
   eq(g.world:terrainId(2, 4), "door_open")
   local h = g:spawn("bog_hound", 3, 3, { awake = true })
   truthy(g:playerMove(1, 0, true), "and keeps fighting")
+end)
+
+---------------------------------------------------------------------------
+-- Beyond the fortress (src/expedition.lua, modes/expedition.lua)
+---------------------------------------------------------------------------
+local Exp = require("src.expedition")
+
+-- A map def's rows as a grid of terrain ids, and the cells reachable from (x, y).
+local function defGrid(def)
+  local rows = {}
+  for line in (def.rows .. "\n"):gmatch("([^\n]*)\n") do if #line > 0 then rows[#rows + 1] = line end end
+  local g = { w = #rows[1], h = #rows }
+  function g.at(x, y)
+    if x < 0 or y < 0 or x >= g.w or y >= g.h then return nil end
+    return def.legend[rows[y + 1]:sub(x + 1, x + 1)]
+  end
+  function g.reach(x, y)
+    local seen, q, k = { [x .. "," .. y] = true }, { { x, y } }, 1
+    while q[k] do
+      local c = q[k]; k = k + 1
+      for _, d in ipairs(U.DIRS) do
+        local nx, ny = c[1] + d[1], c[2] + d[2]
+        local id = g.at(nx, ny)
+        if id and D.terrain[id].walkable and not seen[nx .. "," .. ny] then seen[nx .. "," .. ny] = true; q[#q + 1] = { nx, ny } end
+      end
+    end
+    return seen
+  end
+  return g
+end
+
+test("beyond the gates: every screen joins all its ways out, and screens side by side agree on their edges", function()
+  for _, road in ipairs({ "north", "south" }) do
+    local f = Exp.DIRS[Exp.ROADS[road].forward]
+    for seed = 1, 6 do
+      local trip = { road = road, seed = seed * 7919, max = 0 }
+      for side = -3, 3 do
+        for fwd = 0, 7 do
+          local sx, sy = side * math.abs(f[2]) + fwd * f[1], side * math.abs(f[1]) + fwd * f[2]
+          local def = Exp.screen(trip, D.terrain, sx, sy)
+          local g = defGrid(def)
+          eq(g.w, Exp.W); eq(g.h, Exp.H)
+          truthy(def.exits[Exp.ROADS[road].forward], "the road always goes on")
+          local back = Exp.OPP[Exp.ROADS[road].forward]
+          if fwd == 0 then eq(def.exits[back] ~= nil, sx == 0 and sy == 0, "only the gate's screen leads back") end
+          local reach
+          for d, at in pairs(def.exits) do
+            local cells = Exp.gap(d, at)
+            for _, c in ipairs(cells) do truthy(D.terrain[g.at(c[1], c[2])].walkable, "a gap is open ground") end
+            reach = reach or g.reach(cells[1][1], cells[1][2])
+            for _, c in ipairs(cells) do truthy(reach[c[1] .. "," .. c[2]], ("%s %d,%d: every way out joins the others"):format(road, sx, sy)) end
+            -- The screen on the other side opens the same gap.
+            local v = Exp.DIRS[d]
+            eq(Exp.edge(trip, sx + v[1], sy + v[2], Exp.OPP[d]), at, "both sides of an edge agree")
+          end
+          for key in pairs(def.stash) do
+            local x, y = key:match("(%d+),(%d+)"); x, y = tonumber(x), tonumber(y)
+            local near = false
+            for _, d in ipairs(U.DIRS) do if reach[(x + d[1]) .. "," .. (y + d[2])] then near = true end end
+            truthy(near, "every stash can be reached")
+          end
+          for _, a in ipairs(def.actors) do truthy(reach[a[2] .. "," .. a[3]], "creatures stand where you can reach them") end
+        end
+      end
+    end
+  end
+  -- The same trip makes the same screen; another trip makes another.
+  local t1, t2 = { road = "south", seed = 11, max = 0 }, { road = "south", seed = 12, max = 0 }
+  eq(Exp.screen(t1, D.terrain, 0, 2).rows, Exp.screen(t1, D.terrain, 0, 2).rows)
+  truthy(Exp.screen(t1, D.terrain, 0, 2).rows ~= Exp.screen(t2, D.terrain, 0, 2).rows)
+  -- With an end to the road, the last stretch leads no farther.
+  local t3 = { road = "north", seed = 5, max = 3 }
+  eq(Exp.edge(t3, 0, -3, "n"), nil); truthy(Exp.edge(t3, 0, -2, "n"))
+end)
+
+test("the delve: every floor joins its stairs, is the same each time it is made, and has a bottom only if set", function()
+  for seed = 1, 4 do
+    for depth = 1, 10 do
+      local def = Exp.floor(seed * 104729, depth, D.terrain, 0)
+      local g = defGrid(def)
+      eq(g.at(def.up[1], def.up[2]), "stairs_up"); eq(g.at(def.down[1], def.down[2]), "stairs_down")
+      local reach = g.reach(def.start[1], def.start[2])
+      truthy(reach[def.down_from[1] .. "," .. def.down_from[2]], "the stair down can be reached from the stair up")
+      eq(math.abs(def.down[1] - def.down_from[1]) + math.abs(def.down[2] - def.down_from[2]), 1)
+      for _, a in ipairs(def.actors) do truthy(reach[a[2] .. "," .. a[3]]) end
+      eq(def.rows, Exp.floor(seed * 104729, depth, D.terrain, 0).rows, "the same floor every time")
+    end
+  end
+  local bottom = Exp.floor(3, 5, D.terrain, 5)
+  eq(bottom.down, nil, "the deepest floor has no stair down")
+end)
+
+test("the new ground and things beyond the gates all have 16 px tiles", function()
+  for _, id in ipairs({ "snow", "trail", "pine", "boulder", "tent", "campfire", "stash_wood", "stash_stone",
+                        "stash_iron", "stash_pitch" }) do
+    truthy(D.terrain[id], id); truthy(D.tiles.terrain[id] and D.tiles.terrain[id].hd, id .. " has a 16 px tile")
+  end
+end)
+
+-- Put the player on the gap of side d of the current screen and walk out through it.
+local function walkOut(g, d)
+  local at = g.world.def.exits[d]
+  truthy(at, "the screen opens " .. d)
+  local c = Exp.gap(d, at)[1]
+  g.world:moveActor(g.player, c[1], c[2])
+  local v = Exp.DIRS[d]
+  truthy(g.mode.on_bump(g, nil, c[1] + v[1], c[2] + v[2]), "walking off the edge goes on")
+  truthy(g.fade); local f = g.fade; g.fade = nil; f()
+end
+
+-- Put a stash beside the player and take it.
+local function takeStash(g, res, n)
+  local p = g.player
+  local x, y = p.x + 1, p.y
+  if not g.world:inBounds(x, y) or x >= g.world.w - 1 then x = p.x - 1 end
+  g.world:setTerrain(x, y, "stash_" .. res)
+  g.world.def.stash[x .. "," .. y] = { res, n }
+  truthy(g.mode.on_bump(g, nil, x, y)); eq(g.world:terrainId(x, y) ~= "stash_" .. res, true)
+end
+
+test("an expedition: each stretch crossed passes a watch; the haul reaches the stores when you walk home", function()
+  local g, r = fortressGame(21)
+  local E = require("modes.expedition")
+  local home = { g.player.x, g.player.y }
+  local fort = g.world
+  E.leave(g, "south")
+  eq(g.mode.id, "expedition"); truthy(g.world.def.fixed); eq(g.trip.road, "south")
+  eq(g.G.think_radius, D.globals.think_radius, "creatures think out here")
+  takeStash(g, "wood", 5)
+  eq(g.trip.carried.wood, 5); eq(r.res.wood, 0, "not in the stores yet")
+  local w0 = r.watch
+  walkOut(g, "s")
+  eq(r.watch, w0 + 1); eq(g.trip.sy, 1)
+  local screen1 = g.world
+  walkOut(g, "n")
+  eq(g.trip.sy, 0); eq(r.watch, w0 + 2)
+  walkOut(g, "s"); eq(g.world, screen1, "a screen stays as you left it for the rest of the trip")
+  walkOut(g, "n")
+  walkOut(g, "n") -- back through the gate
+  eq(g.mode.id, "fortress"); eq(g.world, fort); eq(g.player.x, home[1]); eq(g.player.y, home[2])
+  eq(r.res.wood, 5); eq(g.trip, nil)
+  eq(g.G.think_radius, g.mode.globals.think_radius)
+  eq(r.day, 2, "five watches: a day and one more"); eq(r.watch, 1)
+end)
+
+test("falling out there: you wake at home the next morning with nothing you found", function()
+  local g, r = fortressGame(22)
+  local E = require("modes.expedition")
+  local draughts = require("src.actor").countItem(g.player, "healing_draught")
+  E.leave(g, "north")
+  takeStash(g, "iron", 4)
+  require("src.actor").addItem(g, g.player, "healing_draught", 2)
+  require("src.actor").addItem(g, g.player, "greataxe", 1)
+  g.player.equip.weapon = "greataxe"
+  g.player.dead = true
+  g:onPlayerDeath()
+  truthy(g.fade); local f = g.fade; g.fade = nil; f()
+  eq(g.mode.id, "fortress"); eq(r.res.iron, 0, "the haul is lost")
+  eq(require("src.actor").countItem(g.player, "healing_draught"), draughts, "and so is what you picked up")
+  eq(require("src.actor").countItem(g.player, "greataxe"), 0); eq(g.player.equip.weapon, "sword")
+  truthy(not g.player.dead); eq(g.player.x, g.world.def.start[1]); eq(r.day, 2)
+end)
+
+test("the host comes while you are away: riders bring you home with what you carry", function()
+  local g, r = fortressGame(23)
+  local E = require("modes.expedition")
+  r.arrival = 2
+  E.leave(g, "south")
+  takeStash(g, "stone", 3)
+  r.watch = r.G.run_watches_per_day - 1
+  walkOut(g, "s")
+  eq(r.phase, "siege"); eq(g.mode.id, "fortress"); eq(r.res.stone, 3)
+  truthy(g.prompt and g.prompt.title == "The host is at the walls")
+end)
+
+test("the crack: a day's work opens it; floors below keep what happened on them; going down takes a watch", function()
+  local g, r = fortressGame(24)
+  local E = require("modes.expedition")
+  local c = g.world.def.crack
+  g.mode.on_bump(g, nil, c[1], c[2])
+  eq(g.prompt.options[1].detail, "The rest of the day goes on it.")
+  g.prompt.options[1].act(); g.prompt = nil
+  truthy(r.crackOpen); eq(r.day, 2)
+  g.mode.on_bump(g, nil, c[1], c[2]); eq(g.prompt.options[1].label, "Go down")
+  g.prompt.options[1].act(); g.prompt = nil
+  eq(g.mode.id, "expedition"); eq(g.trip.kind, "delve"); eq(g.trip.depth, 1)
+  local floor1 = g.world
+  local def = floor1.def
+  -- Take a stash on floor 1 and kill whatever lives there.
+  local key = next(def.stash); local sx, sy = key:match("(%d+),(%d+)"); sx, sy = tonumber(sx), tonumber(sy)
+  E.on_bump(g, nil, sx, sy)
+  local carried = g.trip.carried
+  truthy(next(carried), "something carried")
+  for _, a in ipairs(floor1.actors) do if not a.is_player then a.dead = true end end
+  -- Down the stair: a watch.
+  local w0 = r.watch
+  g.world:moveActor(g.player, def.down_from[1], def.down_from[2])
+  E.on_bump(g, nil, def.down[1], def.down[2]); local f = g.fade; g.fade = nil; f()
+  eq(g.trip.depth, 2); eq(r.watch, w0 + 1)
+  local d2 = g.world.def
+  g.world:moveActor(g.player, d2.start[1], d2.start[2])
+  E.on_bump(g, nil, d2.up[1], d2.up[2]); f = g.fade; g.fade = nil; f()
+  eq(g.world, floor1, "the same floor, as you left it"); eq(r.watch, w0 + 1, "climbing is free")
+  eq(floor1:terrainId(sx, sy), "gravel", "the stash stays taken")
+  -- Up and out: the haul goes into the stores.
+  g.world:moveActor(g.player, def.start[1], def.start[2])
+  local res, n = next(carried)
+  local before = r.res[res]
+  E.on_bump(g, nil, def.up[1], def.up[2]); f = g.fade; g.fade = nil; f()
+  eq(g.mode.id, "fortress"); eq(r.res[res], before + n)
+  -- Next time down, floor 1 is the same world.
+  E.delve(g); eq(g.world, floor1)
+end)
+
+test("smoke: 600 random steps beyond both gates and down the delve, through fights, deaths and days", function()
+  local E = require("modes.expedition")
+  for _, start in ipairs({ "north", "south", "delve" }) do
+    local g, r = fortressGame(31)
+    r.arrival = 40; r.crackOpen = true
+    if start == "delve" then E.delve(g) else E.leave(g, start) end
+    local rng = require("src.rng").new(5)
+    for _ = 1, 600 do
+      settle(g, 4000)
+      if g.fade then local f = g.fade; g.fade = nil; f() end
+      g.prompt = nil
+      if g.mode.id ~= "expedition" then -- home again (walked, or carried): go straight back out
+        if start == "delve" then E.delve(g) else E.leave(g, start) end
+      end
+      local p = g.player
+      if g.trip and g.trip.kind == "delve" and rng:chance(0.05) and g.world.def.down then
+        g.world:moveActor(p, g.world.def.down_from[1], g.world.def.down_from[2])
+        g.mode.on_bump(g, nil, g.world.def.down[1], g.world.def.down[2])
+      elseif g.trip and g.trip.kind == "road" and rng:chance(0.08) then -- off through a gap
+        local ds = {}
+        for d in pairs(g.world.def.exits) do ds[#ds + 1] = d end
+        table.sort(ds)
+        local d = ds[rng:int(1, #ds)]
+        local c = Exp.gap(d, g.world.def.exits[d])[1]
+        if g.world:isFree(p, c[1], c[2]) then
+          g.world:moveActor(p, c[1], c[2])
+          g.mode.on_bump(g, nil, c[1] + Exp.DIRS[d][1], c[2] + Exp.DIRS[d][2])
+        end
+      else
+        local d = U.DIRS[rng:int(1, 4)]
+        if g:canAct() then g:playerMove(d[1], d[2]) end
+      end
+      for _ = 1, 3 do g:tick() end
+    end
+    truthy(r.day >= 1)
+  end
 end)
 
 test("smoke: 300 random player actions in the crypt, the arena and the siege", function()

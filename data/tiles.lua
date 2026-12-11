@@ -25,6 +25,25 @@ local sheets = {
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
   uniter = "art/folk16/uniter.png",       -- the host's warlord (tools/drawfolk16.py)
   bellwarden = "art/folk16/bellwarden.png", steppe_khan = "art/folk16/steppe_khan.png", -- tools/drawfolk16.py
+  -- The creatures at 16 px (tools/drawbeasts16.py).
+  bog_hound16 = "art/beasts16/bog_hound.png",
+  war_hound16 = "art/beasts16/war_hound.png",
+  marsh_rat16 = "art/beasts16/marsh_rat.png",
+  marsh_spitter16 = "art/beasts16/marsh_spitter.png",
+  stone_sentry16 = "art/beasts16/stone_sentry.png",
+  -- Everyone else at 16 px (tools/drawpeople16.py).
+  aldo16 = "art/people16/aldo.png",
+  tam16 = "art/people16/tam.png",
+  bram16 = "art/people16/bram.png",
+  sella16 = "art/people16/sella.png",
+  hild16 = "art/people16/hild.png",
+  wenna16 = "art/people16/wenna.png",
+  corran16 = "art/people16/corran.png",
+  host_spearman16 = "art/people16/host_spearman.png",
+  host_axeman16 = "art/people16/host_axeman.png",
+  host_bowman16 = "art/people16/host_bowman.png",
+  cultist16 = "art/people16/cultist.png",
+  bearer16 = "art/people16/bearer.png",
   over = "base/Overworld.png", walls = "base/Walls.png", items = "base/Items.png", misc = "base/Misc.png",
   interior = "kingdom/Interior.png", furniture = "kingdom/Furniture.png", deco = "kingdom/Decorations.png",
   fixtures = "kingdom/Fixtures.png", court = "kingdom/Units.png", kmisc = "kingdom/Misc.png",
@@ -86,6 +105,17 @@ local TL = {
     stairs_up = { "interior", 23, 50 },
     crack = { blank = "crack" },
     cache = { "kmisc", 0, 0 },
+    -- Beyond the gates (src/expedition.lua): 16 px only; the 8 px look borrows the nearest pack tile.
+    snow = { "over", 0, 0, vary = 4, ground = true },
+    trail = { "over", 12, 38, vary = 2, ground = true },
+    pine = { blank = "pine" },
+    boulder = { "cmisc", 2, 7 },
+    tent = { blank = "tent" },
+    campfire = { "kmisc", 0, 29, frames = 2 },
+    stash_wood = { "kmisc", 0, 1 },
+    stash_stone = { "cmisc", 2, 7 },
+    stash_iron = { "kmisc", 0, 0 },
+    stash_pitch = { "kmisc", 0, 1 },
   },
   -- By sprite name (data/actors.lua, data/items.lua, corpses).
   sprites = {
@@ -113,15 +143,26 @@ local TL = {
   },
   -- By recruit or folk id: each person's own figure.
   people = {
-    aldo = unit(42),   -- captain of spears
+    aldo = hd16(unit(42), "aldo16"),     -- captain of spears
     mirel = hd16(unit(19), "steppe_khan"),  -- master of bows (16 px: the steppe khan sheet)
-    tam = unit(75),    -- farmer with a pike
+    tam = hd16(unit(75), "tam16"),       -- farmer with a pike
     hesk = hd16(unit(34), "bellwarden"),     -- keeper of the guard, an old swordsman (16 px: the bellwarden)
-    bram = unit(64),   -- woodcutter
-    sella = unit(20),  -- hunter
-    hild = unit(63),   -- smith
-    wenna = unit(24),  -- herbwoman
-    corran = unit(53), -- old sergeant
+    bram = hd16(unit(64), "bram16"),     -- woodcutter
+    sella = hd16(unit(20), "sella16"),   -- hunter
+    hild = hd16(unit(63), "hild16"),     -- smith
+    wenna = hd16(unit(24), "wenna16"),   -- herbwoman
+    corran = hd16(unit(53), "corran16"), -- old sergeant
+    -- Creatures drawn as people (data/actors.lua tile): 16 px only.
+    host_spearman = { "host_spearman16", 0, 0, hero = true, size = 16 },
+    host_axeman = { "host_axeman16", 0, 0, hero = true, size = 16 },
+    host_bowman = { "host_bowman16", 0, 0, hero = true, size = 16 },
+    cultist = { "cultist16", 0, 0, hero = true, size = 16 },
+    bog_hound = { "bog_hound16", 0, 0, hero = true, size = 16 },
+    war_hound = { "war_hound16", 0, 0, hero = true, size = 16 },
+    marsh_rat = { "marsh_rat16", 0, 0, hero = true, size = 16 },
+    marsh_spitter = { "marsh_spitter16", 0, 0, hero = true, size = 16 },
+    stone_sentry = { "stone_sentry16", 0, 0, hero = true, size = 16 },
+    bearer = hd16({ "monsters", 0, 8, frames = 2, step = 2 }, "bearer16"),
   },
   -- People at 16 px, drawn from pose sheets (tools/drawfolk16.py). For now Hesk wears the bellwarden and
   -- Mirel the steppe khan (people, above), until they have people of their own.
