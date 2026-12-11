@@ -146,8 +146,68 @@ FACES = {
         "oUDDFFFFFFFFDDDo",
         "oDDFFFFFFFFFFDDo",
     ]),
+    # Dell Fenner, a man from a burned village: wild dark hair, stubble, soot on his cheeks, a burned grey coat.
+    "dell": (TAN, {"H": "402e2b", "h": "2a2942", "I": "57525e", "x": "57525e", "z": "764032",
+                   "C": "6f6e72", "c": "534664"}, [
+        "....oooooooo....",
+        "...oHHHHHHHHo...",
+        "..oHHhHHHHHhHo..",
+        ".oHHHHHHhHHHHHo.",
+        ".oHHhSSSSSHHhHo.",
+        ".oHSSHHSSSHHsdo.",
+        ".osSeeSSSSeesdo.",
+        ".osSWISSKSWIsdo.",
+        "..oSSSSSKsssso..",
+        "..oSxSSSSdsxdo..",
+        "..ozSSddSSzzdo..",
+        "...ozzSSSzzdo...",
+        "....ozzzzzdo....",
+        ".ooCCCoSSSoCCoo.",
+        "oCCcCCCoooCCCcCo",
+        "oCcCCCxCCCCxCCco",
+    ]),
+    # Ruk, the thing from under the mine: grey hide, a heavy brow, small blind eyes, a wide mouth of blunt teeth.
+    "ruk": ({"K": "aea47e", "S": "8c8a86", "s": "6f6e72", "d": "534664"}, {"e": "2a2942"}, [
+        "...oooooooooo...",
+        "..osSSSSSSSSso..",
+        ".osSSKKKKKSSsso.",
+        ".oSSSSSSSSSSsdo.",
+        "oSSKKKSSSKKKSsdo",
+        "oSeeeSSSSSeeesdo",
+        "oSSWSSSSSSSWSsdo",
+        "oSSSSSSKSSSSSsdo",
+        "oSSSSSSKKSSSSsdo",
+        "osSSSSdddSSSssdo",
+        "osSoooooooooSsdo",
+        "osSWoWoWoWoSssdo",
+        ".osSSSSSSSSSsdo.",
+        "oSSssSSSSSSssSSo",
+        "oSSSSSssssSSSSSo",
+        "oSSSSSSSSSSSSSSo",
+    ]),
+    # Hanna Barley, a baker from the valley farms: a cream kerchief over fair hair, rosy cheeks, a brown bodice
+    # over a linen shift (from her sheet, 48).
+    "hanna": (FAIR, {"V": "dacea4", "x": "aea47e", "H": "ebb85b", "h": "c78539", "I": "24505f",
+                     "B": "764032"}, [
+        "...oooooooooo...",
+        "..oVVVVVVVVxVo..",
+        ".oVVVVVVVVVVxVo.",
+        ".oVVVxVVVVVVVxVo",
+        ".oVHHHHHHHHHxVo.",
+        ".oHHSSSSSSSHhVo.",
+        ".oHSeeSSSSeesho.",
+        ".oHSWISSKSWIsho.",
+        ".ohSSSSSKssssho.",
+        ".ohSppSSSdsppho.",
+        "..ohSSSddSSsho..",
+        "...ohSSSSSsho...",
+        "....oSSSSSdo....",
+        ".ooBBoWWWWoBBoo.",
+        "oWWBBBWWWWBBBWWo",
+        "oWWBBBBBBBBBBWWo",
+    ]),
 }
-ORDER = ["aldo", "mirel", "tam", "hesk", "bram", "sella"]
+ORDER = ["aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "ruk", "hanna"]
 
 def build():
     im = Image.new("RGBA", (16 * len(ORDER), 16), (0, 0, 0, 0))

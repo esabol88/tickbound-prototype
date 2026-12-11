@@ -22,6 +22,12 @@ function Run.new(opts)
   r.res = {}
   for id in pairs(r.D.resources) do r.res[id] = 0 end
   r.recruits = {}
+  r.gone = {}       -- recruits who left the fortress for good (sent away, or gone with their story)
+  r.bedMod = 0      -- beds won or lost through stories (data/stories.lua beds)
+  r.flags = {}      -- what stories remember
+  r.threatMod, r.siegeNotes = {}, {} -- by siege: the waves x this, and lines told on the war board
+  r.closedTasks, r.lostTasks = {}, {} -- tasks nobody will do for now; tasks gone for the run (id = why)
+  r.storyUpkeep = {} -- by story: what it costs each day while it runs ({ res = n })
   for _, g in ipairs(r.def.garrison) do r:addRecruit(g[1], { wall = g[2], slot = g[3], field = g[4] == "field" }) end
   r.stock = U.copy(r.def.fittings or {})
   r.keep = { health = r.def.keep_health, max = r.def.keep_health }
@@ -39,6 +45,7 @@ function Run.new(opts)
   r.trips = 0      -- expeditions out of the gates so far (each one's land is new: src/expedition.lua)
   r.scouted = false -- the host's marching orders, found in a tent on the north road: the arrival day is known
   r:setWindow()
+  r:dealStories()
   r:msg("The fortress is yours. Gather what you can: the host will come.")
   return r
 end
@@ -50,13 +57,65 @@ function Run:msg(text)
 end
 
 -- A recruit joins with a full company, standing in the first free slot along the pass if no place is given.
+-- Their Arms sets the company's strength. Someone with no company has none, and never stands on the walls.
 function Run:addRecruit(rid, pos)
   local rec = self.D.recruits[rid]
-  local max = self.D.actors[rec.company].health
+  local max = 0
+  if rec.company then max = self.D.actors[rec.company].health * (self.G.attr_arms[rec.arms or 2] or 1) end
   local r = { rid = rid, recruit = rec, health = max, max = max, gear = {}, pos = pos } -- task: nil while at home
   self.recruits[#self.recruits + 1] = r
-  if not pos then r.pos = self:freePlace(r) end
+  if rec.company and not pos then r.pos = self:freePlace(r) end
   return r
+end
+
+-- Beds (bible: Recruits in a run): the keep sleeps run_keep_beds recruits; the barracks adds more.
+function Run:beds()
+  local n = self.G.run_keep_beds + (self:working("barracks") and self.G.run_barracks_beds or 0)
+  return math.max(0, math.min(self.G.run_beds_max, n) + self.bedMod)
+end
+function Run:bedFree() return #self.recruits < self:beds() end
+
+-- A recruit leaves the fortress for good. how: "sent" (the player sent them away) or "left" (their story).
+function Run:sendAway(rid, how)
+  for k, r in ipairs(self.recruits) do
+    if r.rid == rid then
+      table.remove(self.recruits, k)
+      self.gone[#self.gone + 1] = { name = r.recruit.name, how = how or "sent", day = self.day }
+      if how ~= "left" then self:msg(("%s leaves the fortress%s."):format(r.recruit.name,
+        r.recruit.company and (" with " .. self.D.actors[r.recruit.company].name) or "")) end
+      return true
+    end
+  end
+  return false
+end
+
+-- Can this recruit be sent away? Not while a siege is on, and never the last company.
+function Run:canSendAway(rid)
+  if self.phase ~= "camp" then return false, "not now" end
+  local r = self:recruitById(rid)
+  if not r then return false, "no such recruit" end
+  local fighters = 0
+  for _, o in ipairs(self.recruits) do if o.recruit.company and o ~= r then fighters = fighters + 1 end end
+  if r.recruit.company and fighters == 0 then return false, "they are your last company" end
+  return true
+end
+
+-- The best Hands among the recruits at home: restoring and forge work cost this much less.
+function Run:handsMult()
+  local best = 1
+  for _, r in ipairs(self:present()) do best = math.max(best, r.recruit.hands or 1) end
+  return self.G.attr_hands[best] or 1
+end
+function Run:scaledCost(cost)
+  local m, out = self:handsMult(), {}
+  for res, n in pairs(cost) do out[res] = math.ceil(n * m - 1e-9) end
+  return out
+end
+
+-- How long a task takes this recruit: Field 3 brings them home a day sooner.
+function Run:taskDays(r, taskId)
+  local t = self.D.tasks[taskId]
+  return math.max(1, t.days - (self.G.attr_field_days[r.recruit.field or 2] or 0))
 end
 
 function Run:recruitById(rid)
@@ -64,14 +123,14 @@ function Run:recruitById(rid)
 end
 
 function Run:isRanged(r)
-  return self.D.actors[r.recruit.company].ranged ~= nil
+  return r.recruit.company ~= nil and self.D.actors[r.recruit.company].ranged ~= nil
 end
 
 -- The first place along the pass (wall 1 first) where no recruit stands and this company may stand.
 function Run:freePlace(who)
   local taken = {}
   for _, r in ipairs(self.recruits) do
-    if r ~= who and r.pos then taken[r.pos.wall .. ":" .. r.pos.slot .. ":" .. tostring(r.pos.field)] = true end
+    if r ~= who and r.pos and r.recruit.company then taken[r.pos.wall .. ":" .. r.pos.slot .. ":" .. tostring(r.pos.field)] = true end
   end
   for wi, w in ipairs(self.def.walls) do
     if wi <= self.lost then goto continue end
@@ -111,6 +170,7 @@ function Run:men(r) return math.ceil(r.health / self.G.health_per_man) end
 -- What a day in the fortress does for an idle company: it regains run_rest_heal of its full strength.
 function Run:restOf(r)
   local rate = self.G.run_rest_heal * (self:working("barracks") and self.G.run_barracks_rest or 1)
+    * (self:working("bakehouse") and self.G.run_bakehouse_rest or 1)
   return math.min(r.max - r.health, r.max * rate)
 end
 
@@ -118,7 +178,8 @@ end
 function Run:dailyHaul(r, taskId)
   local t = self.D.tasks[taskId]
   if not t.resource then return 0 end
-  return math.ceil(self:men(r) / t.per_men)
+  if self:men(r) <= 0 then return 0 end
+  return math.ceil(self:men(r) / t.per_men * (self.G.attr_field[r.recruit.field or 2] or 1) - 1e-9)
 end
 
 -- Who a task would bring back the first time: a recruit or folk not yet with you (nil once found).
@@ -132,7 +193,7 @@ end
 -- What a whole task would bring back: { resource = amount }, plus who it finds (if anyone).
 function Run:taskHaul(r, taskId)
   local t, haul = self.D.tasks[taskId], {}
-  if t.resource then haul[t.resource] = self:dailyHaul(r, taskId) * t.days end
+  if t.resource then haul[t.resource] = self:dailyHaul(r, taskId) * self:taskDays(r, taskId) end
   for res, n in pairs(t.gives or {}) do haul[res] = (haul[res] or 0) + n end
   return haul, self:finds(taskId)
 end
@@ -148,6 +209,8 @@ end
 -- Is this room restored and still ours (not on ground the host holds)?
 function Run:working(roomId)
   local h = self.rooms[roomId]
+  local rm = self.D.rooms[roomId]
+  if rm.recruit and not self:recruitById(rm.recruit) then return false end -- nobody left who can work it
   return h ~= nil and not self:heldByHost(roomId)
 end
 
@@ -158,18 +221,23 @@ function Run:heldByHost(roomId)
 end
 
 -- What restoring this room costs.
-function Run:restoreCost(roomId) return self.D.rooms[roomId].cost end
+function Run:restoreCost(roomId) return self:scaledCost(self.D.rooms[roomId].cost) end
+function Run:recipeCost(recipeId) return self:scaledCost(self.D.recipes[recipeId].cost) end
 
 -- Can this ruin be restored now? Needs its ground, its folk (if any) and its resources.
 function Run:canRestore(roomId)
   local rm = self.D.rooms[roomId]
   if not rm then return false, "no such room" end
-  if self.rooms[roomId] then return false, "already restored" end
+  if self.rooms[roomId] then
+    if rm.recruit and not self:recruitById(rm.recruit) then return false, "nobody is left who can work it" end
+    return false, "already restored"
+  end
   if self:heldByHost(roomId) then return false, "the host holds that ground" end
   if self.phase ~= "camp" then return false, "not now" end
   if rm.folk and not self:hasFolk(rm.folk) then
     return false, ("it needs someone who knows the work: %s"):format(self.D.folk[rm.folk].title)
   end
+  if rm.recruit and not self:recruitById(rm.recruit) then return false, "it needs someone who knows the work" end
   if not self:canAfford(self:restoreCost(roomId)) then return false, "not enough resources" end
   return true
 end
@@ -180,7 +248,7 @@ function Run:restore(roomId)
   if not ok then return false, why end
   local rm = self.D.rooms[roomId]
   for res, n in pairs(self:restoreCost(roomId)) do self.res[res] = self.res[res] - n end
-  local by = rm.folk and self.D.folk[rm.folk].name or "You"
+  local by = rm.folk and self.D.folk[rm.folk].name or (rm.recruit and self.D.recruits[rm.recruit].name) or "You"
   self.rooms[roomId] = { day = self.day, by = by }
   self:msg(("{c1}%s %s.{white} %s"):format(by, rm.built, rm.text))
   if roomId == "watchtower" and not self.warned and self:daysLeft() <= self:warningDays() then self:warn() end
@@ -211,7 +279,10 @@ function Run:canAssign(rid, taskId)
   if self.phase ~= "camp" then return false, "not now" end
   if not r or not t then return false, "no such task" end
   if r.task then return false, r.recruit.name .. " is away" end
-  if self.warned and t.days >= self:daysLeft() then return false, "they would not be back before the host arrives" end
+  if not r.recruit.company then return false, (r.recruit.short or r.recruit.name) .. " has no company to send" end
+  if self.lostTasks[taskId] then return false, self.lostTasks[taskId] end
+  if self.closedTasks[taskId] then return false, "nobody will go there now" end
+  if self.warned and self:taskDays(r, taskId) >= self:daysLeft() then return false, "they would not be back before the host arrives" end
   return true
 end
 
@@ -220,9 +291,9 @@ function Run:assign(rid, taskId)
   local ok, why = self:canAssign(rid, taskId)
   if not ok then return false, why end
   local r, t = self:recruitById(rid), self.D.tasks[taskId]
-  r.task = { id = taskId, left = t.days, haul = {} }
+  r.task = { id = taskId, left = self:taskDays(r, taskId), haul = {} }
   self:msg(("%s and %s set out: %s (%d days)."):format(r.recruit.name, self.D.actors[r.recruit.company].name,
-    t.name:gsub("^%u", string.lower), t.days))
+    t.name:gsub("^%u", string.lower), r.task.left))
   return true
 end
 
@@ -259,12 +330,13 @@ function Run:craft(recipeId, rid)
   local rc = self.D.recipes[recipeId]
   if not rc then return false, "no such recipe" end
   if rc.room and not self:working(rc.room) then return false, "the " .. rc.room:gsub("_", " ") .. " is still a ruin" end
-  if not self:canAfford(rc.cost) then return false, "not enough resources" end
+  local cost = self:recipeCost(recipeId)
+  if not self:canAfford(cost) then return false, "not enough resources" end
   local m = rc.makes
   local who
   if m.gear then
     who = self:recruitById(rid or "")
-    if not who then return false, "choose a company to make it for" end
+    if not who or not who.recruit.company then return false, "choose a company to make it for" end
     local g = self.D.gear[m.gear]
     if g.fits and g.fits ~= (self:isRanged(who) and "ranged" or "melee") then
       return false, ("%s are for %s companies"):format(g.name:lower(), g.fits)
@@ -272,7 +344,7 @@ function Run:craft(recipeId, rid)
     if who.gear[g.slot] == m.gear then return false, who.recruit.name .. "'s company already has them" end
   end
   if m.repair_keep and self.keep.health >= self.keep.max then return false, "the keep needs no repair" end
-  for res, n in pairs(rc.cost) do self.res[res] = self.res[res] - n end
+  for res, n in pairs(cost) do self.res[res] = self.res[res] - n end
   if m.fitting then
     self.stock[#self.stock + 1] = m.fitting
     self:msg(("The workshop turns out {c2}%s{white}. They are in the stores."):format(rc.name:lower()))
@@ -322,19 +394,24 @@ function Run:endDay()
       if self:working("drill_yard") then r.drill = math.min(self.G.run_drill_max, (r.drill or 0) + 1) end
     end
   end
+  self:payUpkeep()
   local found = {}
   for _, r in ipairs(self.recruits) do
     if r.task and r.task.left <= 0 then
       local id = r.task.id
-      local t = self:comeHome(r, true)
+      self:comeHome(r, true)
       home[#home + 1] = r
       local who = self:finds(id)
       if who then found[#found + 1] = { who = who, with = r } end
       self.visited[id] = true
+      self:storyTaskHome(id)
     end
   end
   for _, f in ipairs(found) do
-    if self.D.recruits[f.who] then
+    if self.D.recruits[f.who] and not self:bedFree() then
+      self:msg(("%s found %s, but there was no bed for them in the fortress."):format(f.with.recruit.name,
+        self.D.recruits[f.who].name))
+    elseif self.D.recruits[f.who] then
       local nr = self:addRecruit(f.who)
       self:msg(("{c1}%s{white}, %s, comes back with %s and brings a company of %d."):format(
         nr.recruit.name, nr.recruit.title, f.with.recruit.name, self:men(nr)))
@@ -358,6 +435,28 @@ function Run:endDay()
     self:msg(("{warn}Day %d. The host is at the walls.{white}"):format(self.day))
   end
   return home
+end
+
+-- What some recruits and stories cost each day (data/recruits.lua upkeep, data/stories.lua upkeep). If the stores
+-- run short, a recruit who needs feeding loses a tenth of their strength.
+function Run:payUpkeep()
+  local function pay(cost)
+    local ok = true
+    for res, n in pairs(cost) do
+      if self.res[res] >= n then self.res[res] = self.res[res] - n else self.res[res] = 0; ok = false end
+    end
+    return ok
+  end
+  for _, r in ipairs(self.recruits) do
+    if r.recruit.upkeep and not pay(r.recruit.upkeep) then
+      r.health = math.max(self.G.health_per_man, r.health - r.max * 0.1)
+      self:msg(("{warn}%s goes hungry.{white} There was not enough in the stores."):format(r.recruit.name))
+    end
+  end
+  for _, id in ipairs(self.storyOrder or {}) do
+    local c = self.storyUpkeep[id]
+    if c and not pay(c) then self:msg("{warn}Someone in the fortress goes hungry.{white} The stores ran short.") end
+  end
 end
 
 function Run:resourceIds()
@@ -387,13 +486,17 @@ function Run:boardOptions()
   local units = {}
   self.siegeStart = {}
   for _, r in ipairs(self.recruits) do
-    self.siegeStart[r.rid] = r.health
-    units[#units + 1] = { rid = r.rid, health = r.health, gear = r.gear, drill = r.drill, wounded = r.wounded,
-                          wall = r.pos.wall, slot = r.pos.slot, field = r.pos.field }
+    if r.recruit.company then
+      self.siegeStart[r.rid] = r.health
+      if not r.pos then r.pos = self:freePlace(r) end
+      units[#units + 1] = { rid = r.rid, health = r.health, max = r.max, gear = r.gear, drill = r.drill, wounded = r.wounded,
+                            wall = r.pos.wall, slot = r.pos.slot, field = r.pos.field }
+    end
   end
   return { data = self.D, def = self.def, seed = self.seed * 7 + self.siege, units = units, fittings = self.stock,
            keep = self.keep, events_seen = self.events_seen, lost = self.lost,
-           threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1),
+           threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1) * (self.threatMod[self.siege] or 1),
+           notes = self.siegeNotes[self.siege],
            label = ("Siege %d of %d"):format(self.siege, self.G.run_sieges) }
 end
 
@@ -401,13 +504,14 @@ end
 -- companies keep the places they ended in.
 function Run:afterSiege(b)
   local alive = {}
+  for _, r in ipairs(self.recruits) do if not r.recruit.company then alive[#alive + 1] = r end end
   b:splitSeconds()
   for _, u in ipairs(b.roster) do
     local r = self:recruitById(u.rid)
     if u.broken and not u.dead then
       -- Broken: the captain was carried off wounded, with the few who got out with them. A wound lasts until
       -- the end of the next siege (the infirmary heals it at once); broken again while wounded, the captain dies.
-      r.health = r.max * self.G.run_broken_survivors
+      r.health = math.max(self.G.health_per_man, r.max * self.G.run_broken_survivors)
       r.drill = nil
       r.wounded = not self:working("infirmary") or nil
       self:msg(("{warn}%s is wounded%s.{white}"):format(r.recruit.name,
@@ -446,6 +550,11 @@ function Run:afterSiege(b)
     self:msg(("{warn}The host holds the %s.{white} The ground behind it is lost%s."):format(
       self.def.walls[k].name:lower(), #rooms > 0 and (", and the " .. table.concat(rooms, " and the ") .. " with it") or ""))
   end
+  -- Children who stayed in the fortress (data/stories.lua hanna) die when a wall falls.
+  if lost > self.lost and self.flags.children then
+    self:msg("{warn}Two of the valley children were on the ground the host took.{white} They are buried with the soldiers.")
+    self.fallen[#self.fallen + 1] = { name = "two children from the valley", title = "", siege = self.siege, day = self.day }
+  end
   self.lost = lost
   if b.phase == "lost" or #alive == 0 then
     self.phase = "lost"
@@ -463,6 +572,7 @@ function Run:afterSiege(b)
   self.day = self.day + 1
   self:setWindow()
   self.phase = "camp"
+  self:storyAfterSiege()
   self:msg(("The host falls back to lick its wounds. Scouts say it will return between day %d and day %d."):format(
     self.window[1], self.window[2]))
 end
@@ -478,7 +588,10 @@ function Run:chronicleEntry()
   local survivors = {}
   for _, r in ipairs(self.recruits) do survivors[#survivors + 1] = r.recruit.name end
   return { held = self.phase == "won", days = self.day, siege = self.siege, sieges = self.G.run_sieges,
-           built = built, fallen = fallen, survivors = survivors, seed = self.seed, secrets = #self.found }
+           built = built, fallen = fallen, survivors = survivors, seed = self.seed, secrets = #self.found,
+           stories = U.copy(self.storyLog or {}), gone = U.copy(self.gone) }
 end
+
+require("src.story")(Run)
 
 return Run

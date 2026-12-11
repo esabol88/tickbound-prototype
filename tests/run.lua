@@ -840,7 +840,8 @@ test("run: rooms start as ruins; restoring one needs its folk and resources, and
   r.arrival = 50
   r.res = { wood = 100, stone = 100, iron = 100, pitch = 100 }
   truthy(not r:craft("oil_vats"), "the workshop is a ruin")
-  truthy(r:restore("workshop")); eq(r.res.wood, 100 - D.rooms.workshop.cost.wood)
+  local wood = r:restoreCost("workshop").wood -- the best Hands at home makes it cheaper
+  truthy(r:restore("workshop")); eq(r.res.wood, 100 - wood)
   truthy(not r:restore("workshop"), "once")
   local n = #r.stock
   truthy(r:craft("oil_vats")); eq(#r.stock, n + 1)
@@ -1508,6 +1509,149 @@ test("every sound the war board asks for exists, and each sound is well formed",
       truthy(def.file or def.files or (type(v.dur) == "number" and v.dur > 0 and type(v.freq) == "number"), name .. ": dur and freq")
     end
   end
+end)
+
+---------------------------------------------------------------------------
+-- Recruits' stories (bible: Recruits and companies > Stories; data/stories.lua, src/story.lua)
+---------------------------------------------------------------------------
+-- Bring a story's waiting beat due now, whatever it waits on (the timing is tested on its own below).
+local function bringDue(r, id)
+  local st = r.stories[id]
+  st.on, st.due = "morning", r.day
+end
+-- Play story id from its start, choosing path[k] at the k-th beat. Returns the run and the beats seen.
+local function playStory(id, path, seed)
+  local r = newRun(seed)
+  r.res = { wood = 50, stone = 50, iron = 50, pitch = 50 }
+  local seen = {}
+  for k = 1, #path do
+    local st = r.stories[id]
+    if st.done then break end
+    bringDue(r, id)
+    eq(r:storyDue("morning"), id, "story " .. id .. " is due")
+    seen[#seen + 1] = st.beat
+    truthy(r:storyChoose(id, path[k]), ("%s: beat %s choice %d"):format(id, st.beat, path[k]))
+  end
+  return r, seen
+end
+
+test("stories: every story ends, down every path of choices", function()
+  for id, s in pairs(D.stories) do
+    local ends = 0
+    local function walk(path)
+      local r = playStory(id, path)
+      local st = r.stories[id]
+      if st.done then ends = ends + 1; truthy(#r.storyLog >= 1, id .. ": an ending goes into the chronicle"); return end
+      truthy(#path < 12, id .. ": a story should end within 12 beats")
+      local b = s.beats[st.beat]
+      for i = 1, #b.choices do
+        local p = { unpack(path) }; p[#p + 1] = i
+        walk(p)
+      end
+    end
+    walk({})
+    truthy(ends >= 2, id .. ": at least two endings")
+  end
+end)
+
+test("stories: the stranger at the gate", function()
+  -- Turned away: he guides the host, and the next siege is harder, and says so.
+  local r = playStory("stranger", { 2 })
+  near(r.threatMod[1], 1.15, 1e-9)
+  local o = r:boardOptions()
+  near(o.threat_mult, D.globals.run_first_threat * 1.15, 1e-9)
+  truthy(o.notes and #o.notes == 1, "the war board is told why")
+  -- Kept: Dell joins, and the witness (Sella if she is here, else Mirel) leaves for good.
+  r = playStory("stranger", { 1, 1, 1, 2 })
+  truthy(r:recruitById("dell"), "Dell joins")
+  truthy(not r:recruitById("mirel"), "Mirel, the witness, leaves")
+  eq(r.gone[1].name, D.recruits.mirel.name)
+  -- Sent back with a false count: the next siege is easier, Dell never joins, and the end comes after it.
+  r = playStory("stranger", { 1, 1, 1, 1 })
+  truthy(not r:recruitById("dell")); near(r.threatMod[1], 0.85, 1e-9)
+  eq(r.stories.stranger.on, "after_siege")
+  r:storyAfterSiege()
+  eq(r:storyDue("morning"), "stranger", "the deserter's story comes the morning after the siege")
+end)
+
+test("stories: the thing in the mine is found in the delve, eats stone, and costs the mine", function()
+  local r = newRun()
+  falsy(r:storyDue("delve", 2), "not on the second level")
+  eq(r:storyDue("delve", 3), "deep_knocking", "found on the third level")
+  r = playStory("deep_knocking", { 1, 1 })
+  local stone = r.res.stone
+  r:endDay(); eq(r.res.stone, stone - 2, "Ruk eats 2 stone a day")
+  r = playStory("deep_knocking", { 1, 1, 1 })
+  truthy(not r:assign("aldo", "mine"), "nobody will work the mine while he is there")
+  -- Break the seal: Ruk joins, alone; the mine is gone for good.
+  r = playStory("deep_knocking", { 1, 1, 1, 1 })
+  local ruk = r:recruitById("ruk")
+  truthy(ruk and ruk.recruit.solitary, "Ruk joins, a solitary champion")
+  local ok, why = r:canAssign("aldo", "mine")
+  truthy(not ok and why:find("flooded"), "the mine is flooded")
+  local stone2 = r.res.stone; r:endDay(); eq(r.res.stone, stone2 - 2, "he still eats stone")
+  -- Keep the seal: the mine works again, and Ruk stays below.
+  r = playStory("deep_knocking", { 1, 1, 1, 2 })
+  truthy(not r:recruitById("ruk")); truthy(r:canAssign("aldo", "mine"))
+end)
+
+test("board: a solitary champion takes no second, moves slowly, and dies when broken", function()
+  local r = playStory("deep_knocking", { 1, 1, 1, 1 })
+  local b = Board.new(r:boardOptions())
+  local ruk, aldo
+  for _, u in ipairs(b.units) do if u.rid == "ruk" then ruk = u elseif u.rid == "aldo" then aldo = u end end
+  truthy(ruk, "Ruk stands on the board")
+  truthy(not b:canSecond(aldo, ruk), "nobody takes Ruk as a second")
+  truthy(not b:canSecond(ruk, aldo), "Ruk takes no second")
+  b.phase = "orders"
+  eq(b:moveCost(ruk), 2 * D.globals.board_move_cost); eq(b:moveCost(aldo), D.globals.board_move_cost)
+  b:hurt(ruk, b:pips(ruk))
+  truthy(ruk.dead, "broken means dead")
+end)
+
+test("stories: Hanna Barley comes home with the farms crew, and the children cost a bed or a baker", function()
+  local r = newRun()
+  falsy(r:storyDue("morning"))
+  r.arrival = 50
+  truthy(r:assign("tam", "farms"))
+  while r:recruitById("tam").task do r:endDay() end
+  eq(r:storyDue("morning"), "hanna", "Hanna comes the morning the farms crew is home")
+  -- She brings no company: never on the walls, never sent on a task.
+  r = playStory("hanna", { 1 })
+  local h = r:recruitById("hanna")
+  truthy(h and not h.recruit.company)
+  truthy(not r:canAssign("hanna", "timber"), "no company to send")
+  for _, u in ipairs(r:boardOptions().units) do truthy(u.rid ~= "hanna", "not on the war board") end
+  r.res = { wood = 50, stone = 50, iron = 50, pitch = 50 }
+  truthy(r:restore("bakehouse"), "she can restore the bakehouse")
+  truthy(r:working("bakehouse"))
+  -- Send the children south: she goes, and the oven goes cold.
+  local south = playStory("hanna", { 1, 1, 1, 1 })
+  truthy(not south:recruitById("hanna"))
+  -- Keep them: one bed fewer.
+  local kept = playStory("hanna", { 1, 1, 1, 2 })
+  eq(kept:beds(), D.globals.run_keep_beds - 1); truthy(kept.flags.children)
+end)
+
+test("run: beds cap the recruits; a story's recruit waits for a free bed", function()
+  local r = playStory("stranger", { 1, 1, 1 })
+  r.bedMod = #r.recruits - r:beds() -- every bed taken
+  local sc = r:storyScene("stranger")
+  truthy(sc.choices[2].disabled, "no bed for Dell")
+  truthy(not r:storyChoose("stranger", 2))
+  truthy(r:sendAway("tam", "sent"))
+  truthy(r:storyChoose("stranger", 2), "a bed is free once Tam has gone")
+  truthy(r:recruitById("dell"))
+end)
+
+test("run: Arms sets a company's strength, Field its haul and days, Hands the cost of building", function()
+  local r = newRun()
+  r.recruits = {}
+  local dell = r:addRecruit("dell")
+  near(dell.max, D.actors.burned_company.health * D.globals.attr_arms[1], 1e-9)
+  near(r:taskDays(dell, "mine"), D.tasks.mine.days - 1, 1e-9)
+  r:addRecruit("bram")
+  eq(r:restoreCost("barracks").wood, math.ceil(D.rooms.barracks.cost.wood * D.globals.attr_hands[3] - 1e-9))
 end)
 
 out(("%d passed, %d failed"):format(passed, failed))

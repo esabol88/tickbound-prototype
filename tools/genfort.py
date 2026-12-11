@@ -89,7 +89,7 @@ box(10, 87, 22, 94, inner=".")    # infirmary
 put(22, 90, "+")
 box(24, 79, 31, 84, inner=".")    # chapel
 put(28, 84, "+")
-box(37, 79, 44, 84, inner=".")    # an empty house
+box(37, 79, 44, 84, inner=".")    # an empty house: the bakehouse (room), once someone can bake
 put(40, 84, "+")
 box(46, 79, 58, 85, inner=".")    # workshop
 put(46, 82, "+")
@@ -130,7 +130,7 @@ put(CX0 + 11, 104, "v")             # a crack in the rock. Nothing points to it.
 FURN = {"S": [(54, 10)], "P": [(30, 68), (37, 68), (30, 71), (37, 71)],
         "b": [(12, 81), (14, 81), (18, 81), (20, 81), (12, 84), (14, 84), (18, 84), (20, 84), (16, 82)],
         "c": [(12, 89), (14, 89), (12, 92), (14, 92), (16, 90)],
-        "M": [(27, 81)], "*": [(25, 80), (30, 80), (57, 88)], "K": [(52, 82), (49, 80)], "F": [(52, 90)]}
+        "M": [(27, 81)], "*": [(25, 80), (30, 80), (57, 88)], "K": [(52, 82), (49, 80)], "F": [(52, 90)], "O": [(40, 81)]}
 for ch, pts in FURN.items():
     for (x, y) in pts: put(x, y, ch)
 
@@ -193,7 +193,7 @@ out.append("""]],
     ['"'] = "grass", [","] = "weeds", ["="] = "road", ["%"] = "rubble", ["x"] = "debris", ["G"] = "gate", ["B"] = "bed",
     ["L"] = "bookcase", ["w"] = "well", [">"] = "stairs_down", ["<"] = "stairs_up", ["o"] = "barrels",
     ["D"] = "sealed_door", ["v"] = "crack", ["S"] = "signal_fire", ["P"] = "practice_post", ["b"] = "bunk",
-    ["c"] = "cot", ["M"] = "memorial", ["K"] = "workbench", ["F"] = "forge_fire",
+    ["c"] = "cot", ["M"] = "memorial", ["K"] = "workbench", ["F"] = "forge_fire", ["O"] = "oven",
   },
   start = { 50, 99 },
   -- The keep's stair and the cellar's: where each one puts you.
@@ -209,7 +209,7 @@ out.append("""  },
   cellar = { @CELL0@, 84, @CELL11@, 110 },
   -- Where recruits and folk wait in the great hall, in the order they joined.
   hall = { { 27, 98 }, { 30, 98 }, { 38, 98 }, { 41, 98 }, { 27, 100 }, { 30, 100 }, { 38, 100 }, { 41, 100 },
-           { 27, 102 }, { 41, 102 } },
+           { 27, 102 }, { 41, 102 }, { 30, 102 }, { 38, 102 }, { 25, 99 }, { 43, 99 }, { 25, 101 } },
   -- Rooms (data/rooms.lua): the tiles ruined until it is restored (x0, y0, x1, y1), the heap you bump to
   -- restore it, and where its folk works once it is.
   rooms = {
@@ -220,6 +220,7 @@ out.append("""  },
     chapel = { rect = { 25, 80, 30, 83 }, site = { 27, 81 } },
     workshop = { rect = { 47, 80, 57, 84 }, site = { 52, 82 } },
     forge = { rect = { 47, 88, 57, 93 }, site = { 52, 90 }, worker = { 53, 91 } },
+    bakehouse = { rect = { 38, 80, 43, 83 }, site = { 40, 81 }, worker = { 41, 82 } },
   },
   secrets = {""")
 for (cid, kind, tell, opens, cache, pocket) in CANDS:

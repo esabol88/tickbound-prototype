@@ -183,10 +183,16 @@ function Fortress.refresh(game)
     return a
   end
   for _, r in ipairs(run:present()) do
-    local s = nextHallSpot()
+    local s
+    for id, rm in pairs(run.D.rooms) do -- someone with a room of their own works in it once it is restored
+      local w = world.def.rooms[id] and world.def.rooms[id].worker
+      if rm.recruit == r.rid and run:working(id) and w and world:isFree(game.player, w[1], w[2]) then s = w end
+    end
+    s = s or nextHallSpot()
     if s then
-      local company = run.D.actors[r.recruit.company]
-      place("hero", s[1], s[2], company.sprite, company.ramp, r.recruit.name, r.rid).rid = r.rid
+      local company = r.recruit.company and run.D.actors[r.recruit.company]
+      place("hero", s[1], s[2], company and company.sprite or r.recruit.sprite, company and company.ramp or r.recruit.ramp,
+        r.recruit.name, r.rid).rid = r.rid
     end
   end
   for _, fid in ipairs(run.folk) do
@@ -196,6 +202,37 @@ function Fortress.refresh(game)
     if s then place("hero", s[1], s[2], f.sprite, f.ramp, f.name, fid).folk = fid end
   end
   world:refresh(game.player)
+end
+
+---------------------------------------------------------------------------
+-- Recruits' stories (src/story.lua): the beat that is due, as a popup. Choosing runs its effects and shows
+-- the next beat due, if any.
+---------------------------------------------------------------------------
+local function storyFace(run, who)
+  if not who then return nil end
+  local rec, f = run.D.recruits[who], run.D.folk[who]
+  if rec then
+    local c = rec.company and run.D.actors[rec.company]
+    return { rec.portrait, c and c.ramp or rec.ramp, who }
+  end
+  if f then return { f.portrait, f.ramp, who } end
+end
+
+function Fortress.storyPrompt(game, where, arg)
+  local run = game.run
+  local id = run:storyDue(where or "morning", arg)
+  if not id then return nil end
+  local sc = run:storyScene(id)
+  local p = { title = sc.title, text = sc.text, portrait = storyFace(run, sc.who), options = {} }
+  for i, c in ipairs(sc.choices) do
+    p.options[#p.options + 1] = { label = c.label, detail = c.detail, disabled = c.disabled, act = function()
+      local ok, why = run:storyChoose(id, i)
+      if not ok then game:msg(cap(why)) end
+      if not game.trip then Fortress.applyRooms(game); Fortress.refresh(game) end -- not while out in the delve
+      return Fortress.storyPrompt(game, "morning")
+    end }
+  end
+  return p
 end
 
 ---------------------------------------------------------------------------
@@ -211,8 +248,9 @@ local function morning(game)
   end
   if run.notice then
     return { title = "The host is coming", text = run.notice .. (" Riders have gone out to call everyone home."),
-      options = { { label = "Make ready" } } }
+      options = { { label = "Make ready", act = function() return Fortress.storyPrompt(game, "morning") end } } }
   end
+  return Fortress.storyPrompt(game, "morning")
 end
 
 Fortress.morning = morning
@@ -262,9 +300,43 @@ local function bedPrompt(game)
   }
 end
 
+-- Send a recruit away for good, to free a bed: asked twice.
+local function sendAwayPrompt(game, r)
+  local run = game.run
+  local ok, why = run:canSendAway(r.rid)
+  return { title = ("Send %s away?"):format(r.recruit.name),
+    text = ("%s will leave the fortress for good%s, and will not come back this campaign."):format(r.recruit.name,
+      r.recruit.company and (", with " .. run.D.actors[r.recruit.company].name) or ""),
+    options = {
+      { label = "Send them away", detail = not ok and (cap(why) .. ".") or nil, disabled = not ok, act = function()
+          run:sendAway(r.rid, "sent")
+          Fortress.refresh(game)
+          return Fortress.storyPrompt(game, "morning")
+        end },
+      { label = "Keep them" } } }
+end
+
+-- Someone who brings no company: they talk, and may be sent away.
+local function companionPrompt(game, r)
+  local run = game.run
+  local rec = r.recruit
+  local works
+  for id, rm in pairs(run.D.rooms) do if rm.recruit == r.rid then works = id end end
+  local text = cap(rec.title) .. "."
+  if works then
+    local rm = run.D.rooms[works]
+    text = text .. (run:working(works) and (" " .. rm.text)
+      or (" %s could work %s, once it is restored."):format(rec.short or rec.name, rm.name:lower()))
+  end
+  return { title = rec.name, text = text, portrait = { rec.portrait, rec.ramp, r.rid },
+    options = { { label = "Go on" },
+                { label = "Send them away", act = function() return sendAwayPrompt(game, r) end } } }
+end
+
 local function heroPrompt(game, a)
   local run = game.run
   local r = run:recruitById(a.rid)
+  if not r.recruit.company then return companionPrompt(game, r) end
   local company = run.D.actors[r.recruit.company]
   local gear = {}
   for _, slot in ipairs({ "weapon", "armour" }) do if r.gear[slot] then gear[#gear + 1] = run.D.gear[r.gear[slot]].name:lower() end end
@@ -288,10 +360,11 @@ local function heroPrompt(game, a)
     local t = run.D.tasks[id]
     local ok, why = run:canAssign(r.rid, id)
     local haul, finds = run:taskHaul(r, id)
-    local detail = ("%d days. Brings back about %s"):format(t.days, costText(run, haul))
+    local days = run:taskDays(r, id)
+    local detail = ("%d days. Brings back about %s"):format(days, costText(run, haul))
     if finds then detail = detail .. ", and someone who may join you" end
     p.options[#p.options + 1] = { label = t.name, detail = ok and detail or cap(why) .. ".", disabled = not ok, fade = true,
-      card = { name = t.short or t.name, days = t.days, haul = haul, recruit = finds, why = not ok and (cap(why) .. ".") or nil },
+      card = { name = t.short or t.name, days = days, haul = haul, recruit = finds, why = not ok and (cap(why) .. ".") or nil },
       act = function()
         run:assign(r.rid, id)
         Fortress.refresh(game)
@@ -301,6 +374,8 @@ local function heroPrompt(game, a)
   p.options[#p.options + 1] = { label = "Stay in the fortress", wide = true,
     detail = (rest > 0 and ("Rest: about %d men back on their feet each day"):format(math.ceil(rest / run.G.health_per_man))
       or "The company is at full strength") .. (run:working("drill_yard") and ", and drill." or ".") }
+  p.options[#p.options + 1] = { label = "Send away", wide = true, act = function() return sendAwayPrompt(game, r) end,
+    detail = ("%d of %d beds taken. They leave the fortress for good."):format(#run.recruits, run:beds()) }
   return p
 end
 
@@ -309,12 +384,14 @@ local function restorePrompt(game, roomId)
   local rm = run.D.rooms[roomId]
   local ok, why = run:canRestore(roomId)
   local who = rm.folk and run.D.folk[rm.folk]
+  local rec = rm.recruit and run:recruitById(rm.recruit) and run.D.recruits[rm.recruit]
   local cost = run:restoreCost(roomId)
   local text = ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, cost),
       who and (" and someone who knows the work: " .. who.title) or "", rm.text)
   return {
     title = rm.ruin, text = text,
-    portrait = who and run:hasFolk(rm.folk) and { who.portrait, who.ramp, rm.folk } or nil,
+    portrait = (who and run:hasFolk(rm.folk) and { who.portrait, who.ramp, rm.folk })
+      or (rec and { rec.portrait, rec.ramp, rm.recruit }) or nil,
     options = {
       { label = ("Restore %s"):format(rm.name:lower()),
         detail = ok and costText(run, cost) or (cap(why) .. "."),
@@ -335,6 +412,7 @@ local function gearPrompt(game, recipeId)
   local g = run.D.gear[rc.makes.gear]
   local p = { title = rc.name, text = ("%s Whose company gets them?"):format(g.text), options = {} }
   for _, r in ipairs(run.recruits) do
+    if not r.recruit.company then goto continue end
     local fits = not g.fits or g.fits == (run:isRanged(r) and "ranged" or "melee")
     local has = r.gear[g.slot] == rc.makes.gear
     local detail = not fits and ("These are for %s companies."):format(g.fits)
@@ -347,6 +425,7 @@ local function gearPrompt(game, recipeId)
         if not ok then game:msg(cap(why) .. ".") end
         return craftPrompt(game, rc.room)
       end }
+    ::continue::
   end
   p.options[#p.options + 1] = { label = "Back", act = function() return craftPrompt(game, rc.room) end }
   return p
@@ -369,9 +448,10 @@ craftPrompt = function(game, roomId)
     local rc = run.D.recipes[id]
     local m = rc.makes
     local why
-    if not run:canAfford(rc.cost) then why = "Not enough: needs " .. costText(run, rc.cost) .. "."
+    local cost = run:recipeCost(id)
+    if not run:canAfford(cost) then why = "Not enough: needs " .. costText(run, cost) .. "."
     elseif m.repair_keep and run.keep.health >= run.keep.max then why = "The keep needs no repair." end
-    p.options[#p.options + 1] = { label = rc.name, detail = why or costText(run, rc.cost), disabled = why ~= nil,
+    p.options[#p.options + 1] = { label = rc.name, detail = why or costText(run, cost), disabled = why ~= nil,
       act = function()
         if m.gear then return gearPrompt(game, id) end
         local ok, err = run:craft(id)

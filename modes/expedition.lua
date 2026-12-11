@@ -106,6 +106,8 @@ function Expedition.toFloor(game, depth, way)
   run.delveDeepest = math.max(run.delveDeepest or 0, depth)
   local at = way == "down" and w.def.start or w.def.down_from
   game:enterWorld(w, at[1], at[2])
+  -- A story buried this deep (data/stories.lua start on = "delve") begins here.
+  if way == "down" and run:storyDue("delve", depth) then game.prompt = Fortress().storyPrompt(game, "delve", depth) end
 end
 
 -- After time passes: if the host has come, riders bring you home with what you carry.

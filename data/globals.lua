@@ -129,6 +129,16 @@ return {
   run_broken_survivors   = 0.2,    -- share of its full strength a broken company brings home with its wounded captain
   run_drill_max          = 5,      -- days of drill a company can bank
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
+  -- Recruits (bible: Recruits and companies > Recruits in a run, Attributes)
+  run_stories_dealt      = 25,     -- recruits' stories a run deals out (data/stories.lua)
+  run_keep_beds          = 10,     -- recruits the keep sleeps
+  run_barracks_beds      = 5,      -- more once the barracks is restored
+  run_beds_max           = 15,
+  run_bakehouse_rest     = 1.5,    -- rest x this while the bakehouse bakes
+  attr_arms              = { 0.8, 1, 1.25, 1 }, -- a company's strength x this, by its captain's Arms (4: solitary)
+  attr_hands             = { 1, 0.85, 0.7 },    -- restoring and forge costs x this, by the best Hands at home
+  attr_field             = { 1, 1.25, 1.5 },    -- a task's daily haul x this, by its leader's Field
+  attr_field_days        = { 0, 0, 1 },         -- and this many days shorter
   -- Beyond the fortress (bible: Exploration; src/expedition.lua)
   run_watches_per_day    = 4,      -- a day away from home passes in watches: morning, midday, evening, night
   trip_screen_watches    = 1,      -- watches each stretch of road crossed costs (out of a gate)

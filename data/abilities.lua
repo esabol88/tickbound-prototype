@@ -11,4 +11,8 @@ return {
                   text = "The weakest company here gets 2 pips back." },
   sally       = { name = "Sally", cost = 2, effect = "sally",
                   text = "Strike the band on the ladders now, a pip harder." },
+  foresight   = { name = "Foresight", cost = 1, effect = "foresight",
+                  text = "The band at the foot of this wall needs a round longer to raise its ladders." },
+  breaker     = { name = "Breaker", cost = 1, effect = "breaker",
+                  text = "Throw down the ladders of the band at the foot of this wall: it takes a blow and starts its climb again." },
 }

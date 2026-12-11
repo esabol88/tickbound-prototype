@@ -23,7 +23,8 @@ local REQUIRED = {
   finds = { "name", "order", "text", "gives" },
   gear = { "name", "slot", "text" },
   recipes = { "name", "order", "cost", "makes" },
-  recruits = { "name", "title", "company" },
+  recruits = { "name", "title", "arms", "hands", "field" },
+  stories = { "recruit", "found", "first", "start", "beats" },
   abilities = { "name", "cost", "effect", "text" },
   war_events = { "after_wave", "title", "text", "choices" },
   fittings = { "name", "text" },
@@ -43,7 +44,7 @@ function Data.load()
   local D = {}
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
-                       "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk",
+                       "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk", "stories",
                        "finds", "tiles" }) do
     D[n] = require("data." .. n)
   end
@@ -115,8 +116,18 @@ function Data.load()
   for id, s in pairs(D.statuses) do checkRamp("status " .. id, s.ramp) end
 
   for id, r in pairs(D.recruits) do
-    local c = D.actors[r.company]
-    if not c or not c.men then fail("recruit %s leads unknown company '%s'", id, tostring(r.company)) end
+    if r.company then
+      local c = D.actors[r.company]
+      if not c or not c.men then fail("recruit %s leads unknown company '%s'", id, tostring(r.company)) end
+    elseif not (r.sprite and r.ramp) then
+      fail("recruit %s has no company, so needs a sprite and a ramp", id)
+    end
+    for _, k in ipairs({ "arms", "hands", "field" }) do
+      local v = r[k]
+      if type(v) ~= "number" or v < 1 or v > (k == "arms" and r.solitary and 4 or 3) then fail("recruit %s has a bad %s", id, k) end
+    end
+    if r.solitary and not r.company then fail("recruit %s fights alone, so needs a company row for themself", id) end
+    if r.story and not (D.stories[r.story] and D.stories[r.story].recruit == id) then fail("recruit %s names story '%s', which does not bring them", id, r.story) end
     if r.ability and not D.abilities[r.ability] then fail("recruit %s has unknown ability '%s'", id, r.ability) end
     if r.portrait then checkSprite("recruit " .. id, r.portrait) end
     if r.crest and not ({ bar = true, pale = true, chevron = true, cross = true, chief = true, saltire = true })[r.crest] then
@@ -163,6 +174,62 @@ function Data.load()
   end
   for id, f in pairs(D.folk) do
     if not D.rooms[f.room] then fail("folk %s works in unknown room '%s'", id, f.room) end
+  end
+  for id, rm in pairs(D.rooms) do
+    if rm.recruit and not D.recruits[rm.recruit] then fail("room %s needs unknown recruit '%s'", id, rm.recruit) end
+  end
+  for id, r in pairs(D.recruits) do if r.upkeep then checkResources("recruit " .. id .. " upkeep", r.upkeep) end end
+  -- Recruits' stories (data/stories.lua; src/story.lua runs them).
+  local STORY_EFFECTS = { ["next"] = 3, ["end"] = 2, recruit = 2, leave = 2, threat = 2, siege_note = 2, close_task = 2,
+                          open_task = 2, lose_task = 2, upkeep = 3, upkeep_end = 1, beds = 2, flag = 2, msg = 2 }
+  local STARTS = { morning = true, task = true, delve = true }
+  for id, st in pairs(D.stories) do
+    local where = "story " .. id
+    if not D.recruits[st.recruit] then fail("%s brings unknown recruit '%s'", where, tostring(st.recruit)) end
+    if not st.beats[st.first] then fail("%s starts with unknown beat '%s'", where, tostring(st.first)) end
+    local function checkStart(w, s0)
+      if not STARTS[s0.on or "morning"] then fail("%s starts on unknown trigger '%s'", w, tostring(s0.on)) end
+      if s0.on == "task" and not D.tasks[s0.task] then fail("%s waits on unknown task '%s'", w, tostring(s0.task)) end
+      if s0.on == "delve" and type(s0.depth) ~= "number" then fail("%s needs a depth", w) end
+    end
+    checkStart(where, st.start)
+    for _, w in ipairs(st.witness or {}) do
+      if not D.recruits[w] then fail("%s names unknown witness '%s'", where, w) end
+    end
+    local function person(w, who)
+      if who == "$witness" then
+        if not st.witness then fail("%s uses a witness but the story names none", w) end
+      elseif who and not D.recruits[who] and not D.folk[who] then fail("%s names unknown person '%s'", w, who) end
+    end
+    for bid, b in pairs(st.beats) do
+      local bw = where .. " beat " .. bid
+      if type(b.title) ~= "string" or type(b.text) ~= "string" then fail("%s needs a title and a text", bw) end
+      person(bw, b.who)
+      if not b.choices or #b.choices == 0 then fail("%s has no choices", bw) end
+      for i, ch in ipairs(b.choices) do
+        local cw = ("%s choice %d"):format(bw, i)
+        if type(ch.label) ~= "string" then fail("%s needs a label", cw) end
+        local goes = false
+        for _, e in ipairs(ch.effects or {}) do
+          local n = STORY_EFFECTS[e[1]]
+          if not n then fail("%s uses unknown effect '%s'", cw, tostring(e[1])) end
+          if #e < n then fail("%s: effect '%s' is missing a value", cw, e[1]) end
+          if e[1] == "next" or e[1] == "end" then goes = true end
+          if e[1] == "next" then
+            if not st.beats[e[2]] then fail("%s goes on to unknown beat '%s'", cw, tostring(e[2])) end
+            if type(e[3]) == "table" then checkStart(cw, e[3])
+            elseif type(e[3]) ~= "number" and e[3] ~= "after_siege" then fail("%s: bad 'when' for next", cw) end
+          end
+          if e[1] == "recruit" and not D.recruits[e[2]] then fail("%s brings unknown recruit '%s'", cw, e[2]) end
+          if e[1] == "leave" then person(cw, e[2]); if e[2] ~= "$witness" and not D.recruits[e[2]] then fail("%s: '%s' is no recruit", cw, e[2]) end end
+          if (e[1] == "close_task" or e[1] == "open_task" or e[1] == "lose_task") and not D.tasks[e[2]] then
+            fail("%s names unknown task '%s'", cw, e[2])
+          end
+          if e[1] == "upkeep" and not D.resources[e[2]] then fail("%s uses unknown resource '%s'", cw, e[2]) end
+        end
+        if not goes then fail("%s neither goes on nor ends the story", cw) end
+      end
+    end
   end
   local keys, vaults = 0, 0
   for id, f in pairs(D.finds) do

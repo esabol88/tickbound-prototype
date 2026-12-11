@@ -505,7 +505,9 @@ function Render:caption(b, bt)
       local tail = (why and n > 1) and (" (" .. why .. ")") or ""
       if e.from.champion then tail = " (a champion leads them)" end
       if e.from.side == "ally" then
-        bt.caption = (e.ranged and "%s's archers shoot %s: %s%s." or "%s's men strike %s: %s%s."):format(who(e.from), who(e.to), pips(n), tail)
+        local alone = e.from.recruit and e.from.recruit.solitary -- a solitary champion strikes in person
+        bt.caption = (e.ranged and "%s's archers shoot %s: %s%s." or (alone and "%s strikes %s: %s%s." or "%s's men strike %s: %s%s."))
+          :format(who(e.from), who(e.to), pips(n), tail)
       else
         bt.caption = cap(("%s %s %s: %s%s."):format(who(e.from), e.ranged and v(e.from, "shoot", "shoots") or v(e.from, "fight", "fights"), who(e.to), pips(n), tail))
       end
@@ -1328,7 +1330,7 @@ end
 -- A captain's 16 px face (tools/drawportraits16.py) in a frame of the company's colour, 36 canvas px square.
 -- False when the captain has no 16 px face.
 local PORTRAIT16 = { portrait_aldo = 0, portrait_mirel = 1, portrait_tam = 2, portrait_hesk = 3, portrait_bram = 4,
-                     portrait_sella = 5 }
+                     portrait_sella = 5, portrait_dell = 6, portrait_ruk = 7, portrait_hanna = 8 }
 function Render:portrait16(u, x, y, alive, k)
   k = k or 2
   local size = 16 * k + 4
@@ -1516,7 +1518,15 @@ function Render:drawBoardPanel(b, ui)
     local short = u.second.recruit.short or u.second.name:match("^%S+")
     order(("%s: %s"):format(short, ab.name), ab.text, ab.cost, "S", "ability2", "crest", u.second.used or b.points < ab.cost)
   end
-  if not busy and b.phase == "deploy" and u then
+  if not busy and b.phase == "deploy" and u and u.recruit.solitary then
+    local text = ("No second, and never a second to anyone. Moving costs two orders. Broken, %s dies."):format(
+      u.recruit.short or u.name)
+    local h = math.max(28, 14 + lines(self.smallFont, text, W - 30) + 3)
+    plate(X, y, W, h, "dark")
+    self:uiIcon("crest", X + 5, y + math.floor((h - 16) / 2))
+    cards[#cards + 1] = { kind = "info", x = X, y = y, w = W, h = h, title = "Fights alone", text = text }
+    y = y + h + 4
+  elseif not busy and b.phase == "deploy" and u then
     local text = u.second and ("%s stands beside %s, with their men and their order. Next company, or none."):format(u.second.name, u.recruit.short or u.name:match("^%S+"))
       or "Join another company to this one: their men add up, both orders are its own, and both captains share its fate."
     order(u.second and "Second: " .. (u.second.recruit.short or u.second.name:match("^%S+")) or "Take a second", text, 0, "S", "second", "crest", false)
@@ -1736,15 +1746,27 @@ function Render:drawCutaway(b)
       end
     end
   end
-  -- the captain under the standard, behind the men; a champion before the band
-  self:standard(x0 + 14, gy, 52, ally, 1)
-  self:figure(ally, clashed and 5 or 0, x0 + 30, gy, false, 1, false, 2)
   if band.champion then self:standard(x1 - 14, gy, 52, band, 1, true) end
   side(nB, kindB, band.def.ramp, false, c.downB, c.fallB)
-  side(nA, kindA, ally.def.ramp, true, c.downA, c.fallA)
+  if ally.recruit.solitary then
+    -- A solitary champion has no ranks: they stand in the fighting themself, larger than a man
+    -- (bible: Solitary champions).
+    local attacking = m.from == ally
+    local reachX = mid - 34
+    local fx = attacking and not c.carryOn and (x0 + 40 + (reachX - x0 - 40) * ease) or reachX
+    if attacking and c.carryOn then fx = fx + 8 * math.sin(math.min(1, bt.age / land) * math.pi) end
+    local hit = clashed and not attacking and bt.age < land + 6
+    self:figure(ally, (clashed and attacking and bt.age < bt.dur) and 5 or (hit and 6 or 0), fx, gy + 2, false, 1, hit, 3)
+  else
+    -- the captain under the standard, behind the men
+    self:standard(x0 + 14, gy, 52, ally, 1)
+    self:figure(ally, clashed and 5 or 0, x0 + 30, gy, false, 1, false, 2)
+    side(nA, kindA, ally.def.ramp, true, c.downA, c.fallA)
+  end
   love.graphics.setShader(shader)
   self.cutBox = { y0 = yTop, y1 = yTop + CUT_H, lx = x0 + 22, rx = x1 - 6, y = yTop + 3, allyStrikes = m.from == ally,
-                  left = ("%s's %s"):format(ally.recruit.short or ally.name:match("^%S+"), ally.def.name),
+                  left = ally.recruit.solitary and ally.name
+                    or ("%s's %s"):format(ally.recruit.short or ally.name:match("^%S+"), ally.def.name),
                   right = b:bandName(band) }
 end
 
@@ -2126,6 +2148,17 @@ function Render:drawPrompt(ui)
       love.graphics.setColor(1, 1, 1, 1)
       love.graphics.draw(img, self.portraitQuads[key], self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
       love.graphics.draw(img, self.portraitQuads.frame, self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
+    elseif PORTRAIT16[p.portrait[1] or ""] then
+      -- No painted face: their 16 px face from the war board's roster (tools/drawportraits16.py), framed.
+      self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
+      self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
+      self.portrait16Quad:setViewport(PORTRAIT16[p.portrait[1]] * 16, 0, 16, 16, self.portrait16Img:getDimensions())
+      local r = self.P.ramp[p.portrait[2]] or self.P.ramp.stone
+      hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 7), self:wy(y + 7), 42 * s, 42 * s)
+      rgb(r[2]); love.graphics.rectangle("fill", self:wx(x + 8), self:wy(y + 8), 40 * s, 40 * s)
+      rgb(r[1]); love.graphics.rectangle("fill", self:wx(x + 10), self:wy(y + 10), 36 * s, 36 * s)
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.draw(self.portrait16Img, self.portrait16Quad, self:wx(x + 12), self:wy(y + 12), 0, 2 * s, 2 * s)
     else
       love.graphics.setShader(self.shader)
       self:sprite(p.portrait[1], self:wx(x + 10), self:wy(y + 10), p.portrait[2], 0, false, false, false, 1, 3 * s)

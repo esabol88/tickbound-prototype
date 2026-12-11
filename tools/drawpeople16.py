@@ -325,6 +325,66 @@ HEADS = {
     ]),
 }
 HEADS["cowl"] = (HEADS["cowl"][0], HEADS["hood"][1], HEADS["cowl"][2])
+# Hanna: a cream kerchief (V, x its fold) over fair hair, knotted at the back.
+HEADS["kerchief"] = ([
+    "................",
+    "....oooooooo....",
+    "...oVVVVVVxVo...",
+    "..oVVVVVVVVVVo..",
+    ".oVVVVVVVVVVxVo.",
+] + FACE_FRONT, [
+    "................",
+    "....oooooooo....",
+    "...oVVVVVVVVo...",
+    "..oVVVVxVVVVVo..",
+    ".oVVVVVVVVVVVVo.",
+    ".oHHHVVVVVVHHHo.",
+    ".oHHHHxVVxHHHHo.",
+] + BACK_HAIR[2:], [
+    "................",
+    "....ooooooo.....",
+    "...oVVVVVVVoo...",
+    "..oVVVVVVVVVVo..",
+    ".oVVVVVVVVxVVVo.",
+    ".oVxHHHHFSSSHHo.",
+] + FACE_RIGHT[1:])
+
+# Ruk: a grey hide head, low and wide, with small blind eyes (v) and a wide mouth. Hide is the skin letters.
+HEADS["brute"] = ([
+    "................",
+    "................",
+    "....oooooooo....",
+    "...osSSSSSSso...",
+    "..osSSFFFFSSso..",
+    ".osSSSSSSSSSSso.",
+    ".oSSeSSSSSSeSSo.",
+    ".oSSvSSSSSSvSSo.",
+    ".osSSSffffSSSso.",
+    "..osSSSSSSSSso..",
+], [
+    "................",
+    "................",
+    "....oooooooo....",
+    "...osSSSSSSso...",
+    "..osSSSSSSSSso..",
+    ".osSSSsSSsSSSso.",
+    ".oSSSSSSSSSSSSo.",
+    ".oSsSSSSSSSSsSo.",
+    ".osSSSSSSSSSSso.",
+    "..osSSSSSSSSso..",
+], [
+    "................",
+    "................",
+    "....ooooooo.....",
+    "...osSSSSSSo....",
+    "..osSSSSFFSSo...",
+    ".osSSSSSSSSSSo..",
+    ".oSSSSSSSSSeSSo.",
+    ".osSSSSSSSSvSSo.",
+    ".osSSSSSSSffSSo.",
+    "..osSSSSSSSSso..",
+])
+
 TOUSLE_TOP = [  # the hero: dark hair in locks that stick up
     ".....o.oo.o.....",
     "....oHoHHoHo....",
@@ -479,6 +539,74 @@ BODIES = {
     ], legs=(3, 7, 8, 12)),
 }
 
+# Hanna: a bodice (U) with linen sleeves (A), and a long apron (P, n its folds) over a skirt (Q).
+BODIES["apron"] = dict(front=[
+    "..oAAUAAAAUAAo..",
+    "..oAAUUuuUUAAo..",
+    "..oSoPPPPPPoSo..",
+    "..oQPPPPPPPPQo..",
+    "..oQPPnPPnPPQo..",
+    "...ooBBooBBoo...",
+], back=[
+    "..oAAUUUUUUAAo..",
+    "..oAAUUUUUUAAo..",
+    "..oSoUPPPPUoSo..",
+    "..oQQQQQQQQQQo..",
+    "..oQQqQQQQqQQo..",
+    "...ooBBooBBoo...",
+], right=[
+    "....oUUUUAAo....",
+    "...oUUUAAUUo....",
+    "...oUPPASPPo....",
+    "..oQQQQPPPPo....",
+    "..oQQQQQPPPPo...",
+    "...ooBBBooBBBo..",
+], stride=[
+    "...oUPPPPPPo....",
+    "..oQQQQPPPPo....",
+    ".oQQQQQQPPPPo...",
+    ".oBBBoooooBBBo..",
+], passing=[
+    "...oUPPPPPPo....",
+    "..oQQQQPPPPo....",
+    "..oQQQQQPPPPo...",
+    "....ooBBBBoo....",
+], legs=(3, 7, 8, 12))
+
+# Ruk: shoulders the whole width of the cell, hands like shovels (F), a loincloth (L); hide is the skin letters.
+BODIES["hulk"] = dict(front=[
+    "oSSSSSSSSSSSSSSo",
+    "oSSsSSSSSSSSsSSo",
+    "oFFoSSLLLLSSoFFo",
+    "oFFosSLLLLSsoFFo",
+    "...oSSSooSSSo...",
+    "..osSSSooSSSso..",
+], back=[
+    "oSSSSSSSSSSSSSSo",
+    "oSSSSsSSSSsSSSSo",
+    "oFFoSSSLLSSSoFFo",
+    "oFFosSLLLLSsoFFo",
+    "...oSSSooSSSo...",
+    "..osSSSooSSSso..",
+], right=[
+    "...oSSSSSSSSo...",
+    "..oSSSSsSSSSSo..",
+    "..oSSLLLSSFFFo..",
+    "...oSLLLSSFFo...",
+    "....oSSSoSSSo...",
+    "....osSSSoSSSo..",
+], stride=[
+    "..oSSLLLLSSo....",
+    "..oSSLLLLSSo....",
+    ".oSSSo..oSSSo...",
+    "osSSSo...oSSSo..",
+], passing=[
+    "..oSSLLLLSSo....",
+    "...oSSSSSSo.....",
+    "....oSSSSo......",
+    "....osSSSSo.....",
+], legs=(2, 7, 8, 13))
+
 def back_of(front):
     """The back view of a body: no shading folds on the chest."""
     return [l.replace("u", "U") if i < 2 else l for i, l in enumerate(front)]
@@ -557,7 +685,8 @@ LONG_BEARD = ({(6, 10): "Z", (7, 10): "Z", (8, 10): "Z", (9, 10): "Z", (7, 11): 
 
 SKIN = {"tan": {"F": "ebb85b", "S": "c78539", "s": "a15c34", "f": "764032"},
         "fair": {"F": "fff1a9", "S": "ebb85b", "s": "c78539", "f": "a15c34"},
-        "dark": {"F": "c78539", "S": "a15c34", "s": "764032", "f": "402e2b"}}
+        "dark": {"F": "c78539", "S": "a15c34", "s": "764032", "f": "402e2b"},
+        "hide": {"F": "aea47e", "S": "8c8a86", "s": "6f6e72", "f": "2a2942"}}
 BASE_PAL = {"e": "181229", "v": "dacea4", "i": "24505f", "p": "e67a84", "M": "8c8a86", "m": "534664", "N": "dacea4",
             "W": "a15c34", "w": "764032", "q": "aea47e", "Y": "fff1a9", "y": "ebb85b", "X": "aea47e", "E": "e67a84",
             "j": "7e9432", "L": "764032"}
@@ -588,6 +717,15 @@ PEOPLE = {
               "u": "534664", "A": "56642e", "L": "a15c34", "B": "764032", "i": "57525e"}),
     "corran": ("beard", "broad", "spear", "tan", {"H": "8c8a86", "h": "6f6e72", "Z": "aea47e", "z": "8c8a86",
                "U": "6f6e72", "u": "534664", "A": "8c8a86", "L": "764032", "T": "534664", "B": "764032"}, True),
+    # Found through their stories (data/stories.lua). Hanna from her sheet (48): a cream kerchief over fair hair,
+    # a brown bodice, linen sleeves, a long apron over a tan skirt. Dell: a man from a burned village, in a
+    # soot-grey coat, with a walking stick. Ruk: grey hide, blind eyes, hands like shovels.
+    "hanna": ("kerchief", "apron", None, "fair", {"V": "dacea4", "x": "aea47e", "H": "ebb85b", "h": "c78539",
+              "U": "764032", "u": "402e2b", "A": "dacea4", "P": "aea47e", "n": "8c8a86", "Q": "a15c34",
+              "q": "764032", "B": "764032", "i": "24505f"}),
+    "dell": ("hair", "slight", "staff", "tan", {"H": "402e2b", "h": "2a2942", "U": "6f6e72", "u": "534664",
+             "A": "57525e", "L": "402e2b", "T": "534664", "B": "402e2b", "X": "764032", "i": "57525e"}),
+    "ruk": ("brute", "hulk", None, "hide", {"L": "56642e", "e": "2a2942", "v": "dacea4"}),
     # The host (data/actors.lua): blood-red wool under hides and iron.
     "host_spearman": ("spike", "middling", "spear", "tan", {"M": "6f6e72", "m": "534664", "N": "8c8a86",
                       "H": "402e2b", "Z": "402e2b", "z": "2a2942", "i": "3a1b40", "U": "7a2849", "u": "3a1b40",

@@ -41,6 +41,9 @@ local sheets = {
   hild16 = "art/people16/hild.png",
   wenna16 = "art/people16/wenna.png",
   corran16 = "art/people16/corran.png",
+  dell16 = "art/people16/dell.png",
+  ruk16 = "art/people16/ruk.png",
+  hanna16 = "art/people16/hanna.png",
   host_spearman16 = "art/people16/host_spearman.png",
   host_axeman16 = "art/people16/host_axeman.png",
   host_bowman16 = "art/people16/host_bowman.png",
@@ -89,6 +92,7 @@ local TL = {
     signal_fire = { "kmisc", 0, 29, frames = 2 },
     cold_brazier = { blank = "cold brazier" },
     forge_fire = { "fixtures", 7, 12, frames = 2 },
+    oven = { "fixtures", 7, 12, frames = 2 }, -- the forge's fire for now (16 px: TL.terrain.oven.hd below)
     cold_hearth = { "fixtures", 7, 14 },
     shrine = { blank = "shrine" },
     memorial = { blank = "memorial" },
@@ -156,6 +160,10 @@ local TL = {
     hild = hd16(unit(63), "hild16"),     -- smith
     wenna = hd16(unit(24), "wenna16"),   -- herbwoman
     corran = hd16(unit(53), "corran16"), -- old sergeant
+    -- Recruits found through their stories (data/stories.lua): 16 px only.
+    dell = { "dell16", 0, 0, hero = true, size = 16 },   -- a man from a burned village
+    ruk = { "ruk16", 0, 0, hero = true, size = 16 },     -- the thing from under the mine
+    hanna = { "hanna16", 0, 0, hero = true, size = 16 }, -- a baker from the valley farms
     -- Creatures drawn as people (data/actors.lua tile): 16 px only.
     host_spearman = { "host_spearman16", 0, 0, hero = true, size = 16 },
     host_axeman = { "host_axeman16", 0, 0, hero = true, size = 16 },
@@ -201,6 +209,7 @@ for _, group in ipairs({ "terrain", "sprites", "icons" }) do
     t.hd = hd(e)
   end
 end
+TL.terrain.oven.hd = TL.terrain.oven.hd or TL.terrain.forge_fire.hd
 TL.faces16 = {}
 for id, e in pairs(T16.faces) do TL.faces16[id] = hd(e) end
 TL.terrain.loose_stone.face.hd = TL.faces16.loose_stone

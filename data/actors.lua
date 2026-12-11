@@ -77,6 +77,15 @@ return {
     brain = "brain_hold", men = 40, might = 9, dodge = 0.15, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
 
+  -- Companies found through stories (data/stories.lua).
+  burned_company = actor { name = "burned villagers", board = { edge = "crossing" }, sprite = "axeman", tile = "dell", ramp = "ember", faction = "ally",
+    brain = "brain_hold", men = 30, might = 7, dodge = 0.05, sight = 8, hearing = 8, move_speed = 0,
+    melee = "company_axes", flags = { always_process = true } },
+  -- A solitary champion (bible: Solitary champions): one fighter worth a company. Armoured: edges do not bite.
+  ruk_alone = actor { name = "Ruk", alone = true, board = { edge = "ladders", armoured = true }, sprite = "sentry", tile = "ruk", ramp = "stone", faction = "ally",
+    brain = "brain_hold", men = 100, might = 16, dodge = 0, phys_def = 30, sight = 6, hearing = 10, move_speed = 0,
+    melee = "company_axes", flags = { always_process = true } },
+
   -- The fortress between sieges (modes/fortress.lua): people to talk to, not to fight.
   -- Recruits and folk in the fortress are "hero" actors drawn with their own sprite and colours.
   hero = actor { name = "recruit", sprite = "soldier", ramp = "sea", faction = "neutral", brain = "none",

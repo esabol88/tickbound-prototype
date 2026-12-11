@@ -53,6 +53,7 @@ function Board.new(opts)
     for _, g in ipairs(opts.units) do
       local u = b:newUnit(g.rid)
       u.health, u.gear, u.drill, u.wounded = g.health, g.gear, g.drill, g.wounded
+      u.max = g.max or u.max -- a captain's Arms makes the company stronger or weaker (src/run.lua addRecruit)
       b:placeOrFirstFree(u, g.wall, g.slot, g.field)
     end
   else
@@ -62,6 +63,7 @@ function Board.new(opts)
     end
   end
   b:msg("Deploy your companies and place your fittings, then start the first wave.")
+  for _, n in ipairs(opts.notes or {}) do b:msg(n) end -- what recruits' stories did to this siege (src/story.lua)
   return b
 end
 
@@ -293,7 +295,10 @@ function Board:hurt(u, pips)
       for k = #self.units, 1, -1 do if self.units[k] == u then table.remove(self.units, k) end end
       u.broken = true
       local function fate(p)
-        if p.wounded then
+        if p.recruit.solitary then -- a solitary champion has nobody to carry them off (bible: Solitary champions)
+          p.dead = true
+          self:msg(("{warn}%s falls on the wall, alone.{white}"):format(p.name))
+        elseif p.wounded then
           p.dead = true
           self:msg(("{warn}%s falls.{white} The wound from the last siege had not healed."):format(p.name))
         else
@@ -301,7 +306,7 @@ function Board:hurt(u, pips)
           self:msg(("%s is carried off the wall, wounded."):format(p.name))
         end
       end
-      self:msg(("{warn}%s's %s breaks.{white}"):format(u.name, u.def.name))
+      if not u.recruit.solitary then self:msg(("{warn}%s's %s breaks.{white}"):format(u.name, u.def.name)) end
       fate(u)
       if u.second then fate(u.second) end
       self:emit("broken", { unit = u })
@@ -427,8 +432,9 @@ end
 ---------------------------------------------------------------------------
 -- Orders (bible: Defense mode > Orders)
 ---------------------------------------------------------------------------
-function Board:moveCost()
-  return self.phase == "deploy" and 0 or self.G.board_move_cost
+function Board:moveCost(u)
+  if self.phase == "deploy" then return 0 end
+  return self.G.board_move_cost * ((u and u.recruit and u.recruit.solitary) and 2 or 1) -- a solitary champion is slow
 end
 
 -- Before a wave a company may go to any slot, swapping with the company there. During a wave it may step
@@ -450,7 +456,7 @@ function Board:move(u, wall, slot, field)
     local a, b = placeIndex(places, u.wall, u.slot, u.field), placeIndex(places, wall, slot, field)
     if not a or not b or math.abs(a - b) ~= 1 then return false, "during a wave a company moves one slot at a time" end
   end
-  local cost = self:moveCost()
+  local cost = math.max(self:moveCost(u), other and self:moveCost(other) or 0)
   if self.points < cost then return false, "not enough orders" end
   self.points = self.points - cost
   local fromWall, fromSlot, fromField = u.wall, u.slot, u.field
@@ -472,6 +478,8 @@ function Board:canSecond(u, other)
   if u.second then return false, u.name .. " already has a second" end
   if other.second then return false, other.name .. " has a second of their own" end
   if other.secondOf or u.secondOf then return false, "already a second" end
+  if u.recruit.solitary then return false, u.name .. " fights alone" end
+  if other.recruit.solitary then return false, other.name .. " fights alone" end
   if other.health <= 0 or u.health <= 0 then return false, "broken" end
   return true
 end
@@ -566,6 +574,30 @@ function ABILITY.sally(board, u, by)
   board:msg(("%s leads them over the wall at the %s."):format(by.name, board:bandPlural(t)))
   board:newBeat()
   board:strike(u, t, false, 1)
+  return true
+end
+
+-- Dell knows where the host will put its ladders: the band at the foot of his wall takes a round longer.
+function ABILITY.foresight(board, u, by)
+  if u.field then return false, "only from a wall" end
+  local _, foot = board:column(u.wall)
+  local t = front(foot)
+  if not t then return false, "nobody at the foot of this wall" end
+  t.ladder = (t.ladder or board:climbRounds(u.wall)) + 1
+  board:msg(("%s calls where the %s will set their ladders. They lose a round."):format(by.name, board:bandPlural(t)))
+  return true
+end
+
+-- Ruk throws the ladders down: the band at the foot takes a blow and starts its climb again.
+function ABILITY.breaker(board, u, by)
+  if u.field then return false, "only from a wall" end
+  local _, foot = board:column(u.wall)
+  local t = front(foot)
+  if not t then return false, "nobody at the foot of this wall" end
+  board:msg(("%s tears the ladders from the wall and hurls them down on the %s."):format(by.name, board:bandPlural(t)))
+  board:newBeat()
+  board:strike(u, t, false)
+  if t.health > 0 then t.ladder = board:climbRounds(u.wall) end
   return true
 end
 

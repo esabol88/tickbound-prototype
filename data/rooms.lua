@@ -4,6 +4,7 @@
 -- site: the terrain at the room's heart once restored (the ruin shows a heap or a cold hearth there).
 -- zone: a room between the walls stands on the ground behind wall `zone`. If the host crosses that ground in a
 -- siege, the room is wrecked and must be repaired. Rooms with no zone stand behind all six walls.
+-- recruit: a recruit (data/recruits.lua) who must be in the fortress to restore it, and for it to work.
 return {
   workshop   = { name = "The workshop", order = 1, ruin = "A roofless storehouse", cost = { wood = 8 },
                  site = "workbench", built = "raised the workshop",
@@ -26,4 +27,7 @@ return {
   chapel     = { name = "The hall of the fallen", order = 7, ruin = "A shattered chapel", cost = { stone = 8 },
                  site = "memorial", built = "raised the hall of the fallen",
                  text = "The names of everyone who dies defending the fortress are cut into its stone." },
+  bakehouse  = { name = "The bakehouse", order = 8, ruin = "An empty house with a fallen oven", cost = { wood = 6, stone = 6 },
+                 recruit = "hanna", site = "oven", ruin_site = "cold_hearth", built = "lit the bakehouse oven",
+                 text = "While it bakes, companies at home regain their strength half again as fast." },
 }

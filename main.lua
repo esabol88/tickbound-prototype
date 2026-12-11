@@ -143,7 +143,8 @@ local function endSiege()
   if run.phase == "camp" then
     game.mode.refresh(game)
     showPrompt({ title = "The host falls back", text = ("The host draws off to lick its wounds. Scouts say it will "
-      .. "return between day %d and day %d."):format(run.window[1], run.window[2]), options = { { label = "Rebuild" } } })
+      .. "return between day %d and day %d."):format(run.window[1], run.window[2]),
+      options = { { label = "Rebuild", act = function() return game.mode.storyPrompt and game.mode.storyPrompt(game, "morning") end } } })
   else
     local won = run.phase == "won"
     showPrompt({ title = won and "The fortress holds" or "The fortress has fallen",
