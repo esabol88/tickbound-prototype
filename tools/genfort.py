@@ -222,7 +222,9 @@ out.append("""  },
     forge = { rect = { 47, 88, 57, 93 }, site = { 52, 90 }, worker = { 53, 91 } },
     bakehouse = { rect = { 38, 80, 43, 83 }, site = { 40, 81 }, worker = { 41, 82 } },
   },
-  secrets = {""")
+  -- Places a story can send the player to (data/stories.lua { on = "go", place = id }): bump the tile.
+  places = { cave_well = { @CAVEWELL@ }, square_well = { %d, 90 } },
+  secrets = {""" % CX)
 for (cid, kind, tell, opens, cache, pocket) in CANDS:
     out.append('    %s = { kind = "%s", tell = %s, cache = %s, opens = { %s } },' % (
         cid, kind, lua_pt(tell), lua_pt(cache), ", ".join(lua_pt(p) for p in opens)))
@@ -234,6 +236,7 @@ out.append("""  },
 }""")
 text = "\n".join(out) + "\n"
 for k, dx in (("@CELL0@", 0), ("@CELL1@", 1), ("@CELL5@", 5), ("@CELL11@", 11)): text = text.replace(k, str(CX0 + dx))
+text = text.replace("@CAVEWELL@", "%d, 29" % (L(29) - 4))
 text = text.replace("@WALLS@", ", ".join(str(w) for w in WALLS)).replace("@GATE@", "%d, %d" % (CX - 1, CX + 1))
 # down_to stands beside the cellar's stair, not on it.
 text = text.replace("down_to = { %d, 108 }" % (CX0 + 1), "down_to = { %d, 108 }" % (CX0 + 2))

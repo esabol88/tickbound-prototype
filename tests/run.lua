@@ -1545,12 +1545,114 @@ test("stories: every story ends, down every path of choices", function()
       truthy(#path < 12, id .. ": a story should end within 12 beats")
       local b = s.beats[st.beat]
       for i = 1, #b.choices do
-        local p = { unpack(path) }; p[#p + 1] = i
-        walk(p)
+        local waits = false -- "not yet" keeps the beat as it was: a loop by design, tested on its own
+        for _, e in ipairs(b.choices[i].effects) do if e[1] == "wait" then waits = true end end
+        if not waits then
+          local p = { unpack(path) }; p[#p + 1] = i
+          walk(p)
+        end
       end
     end
     walk({})
     truthy(ends >= 2, id .. ": at least two endings")
+  end
+end)
+
+test("stories: the cold anvil (Hild) takes legwork, has a deadline, and lets the forge make steel", function()
+  local r = newRun(3)
+  r.res = { wood = 99, stone = 99, iron = 99, pitch = 99 }
+  local st = r.stories.cold_anvil
+  truthy(st, "Hild's story is dealt in every run")
+  for seed = 4, 8 do truthy(newRun(seed).stories.cold_anvil, "dealt with seed " .. seed) end
+  -- It waits for Hild at a working forge.
+  eq(r:storyDue("talk", "hild"), nil, "not before the forge works")
+  r.folk[#r.folk + 1] = "hild"
+  truthy(r:restore("forge"))
+  eq(r:storyDue("talk", "hild"), "cold_anvil")
+  eq(r:storyDue("morning"), nil, "a talk beat does not come in the morning")
+  truthy(r:storyChoose("cold_anvil", 1))
+  -- Then the well in the cave: Hild repeats her request meanwhile.
+  truthy(r:storyHint("hild"):find("hammer under a star"), "Hild says what she wants")
+  eq(r:storyDue("go", "square_well"), nil, "the wrong well")
+  eq(r:storyDue("go", "cave_well"), "cold_anvil")
+  truthy(r:storyChoose("cold_anvil", 1))
+  eq(r:storyHint("hild"), nil, "no hint while the story waits on Hild herself")
+  eq(r:storyDue("talk", "hild"), "cold_anvil")
+  truthy(r:storyChoose("cold_anvil", 1))
+  -- A crew must go to the pine wood.
+  eq(st.on, "task"); eq(st.task, "timber")
+  r:storyTaskHome("timber")
+  r.day = r.day + 1
+  eq(r:storyDue("morning"), "cold_anvil")
+  truthy(r:storyChoose("cold_anvil", 1))
+  -- Six days to get the charcoal to Hild. "Not yet" keeps the deadline.
+  eq(st.beat, "steel"); eq(st.by, r.day + 6)
+  local by = st.by
+  truthy(r:storyChoose("cold_anvil", 3))
+  eq(st.beat, "steel"); eq(st.by, by); eq(st.on, "talk")
+  -- Steel stays out of reach until the story is done.
+  local ok = r:craft("steel_pikes", "aldo")
+  falsy(ok, "no steel yet")
+  -- Past the deadline the charcoal spoils, and it is back to the pine wood.
+  r.day = by + 1
+  r:storyDeadlines()
+  eq(st.beat, "spoiled")
+  eq(r:storyDue("morning"), "cold_anvil")
+  truthy(r:storyChoose("cold_anvil", 1))
+  eq(st.beat, "charcoal"); eq(st.on, "task")
+  r:storyTaskHome("timber"); r.day = r.day + 1
+  truthy(r:storyChoose("cold_anvil", 1))
+  -- Thirty iron, greyed out without it.
+  r.res.iron = 10
+  truthy(r:storyScene("cold_anvil").choices[1].disabled, "thirty iron needed")
+  falsy(r:storyChoose("cold_anvil", 1))
+  r.res.iron = 40
+  truthy(r:storyChoose("cold_anvil", 1))
+  eq(r.res.iron, 10); truthy(r.flags.steel); truthy(st.done)
+  r.res.iron = 99
+  truthy(r:craft("steel_pikes", "aldo"))
+  eq(r:recruitById("aldo").gear.weapon, "steel_pikes")
+  -- The other way: strip the watchtower, and it is lost for the rest of the run.
+  local r2 = playStory("cold_anvil", { 1, 1, 1, 1, 2 })
+  truthy(r2.flags.steel)
+  r2.rooms.watchtower = nil
+  falsy(r2:canRestore("watchtower"), "the watchtower cannot be rebuilt")
+  r2.rooms.watchtower = { day = 1, by = "You" }
+  falsy(r2:working("watchtower"), "nor work")
+end)
+
+test("equipment: cost per man, kinds, steel and the war board", function()
+  local r = newRun(3)
+  r.res = { wood = 999, stone = 999, iron = 999, pitch = 999 }
+  r.folk[#r.folk + 1] = "hild"
+  truthy(r:restore("forge"))
+  local aldo, mirel = r:recruitById("aldo"), r:recruitById("mirel")
+  -- Mail costs 1 iron for every 10 men, scaled by the best Hands at home.
+  local men = r:menMax(aldo)
+  eq(r:recipeCost("mail", aldo).iron, math.ceil(math.ceil(men / 10) * D.recipes.mail.cost.iron * r:handsMult() - 1e-9))
+  truthy(r:recipeCost("mail", aldo).iron > r:recipeCost("mail", mirel).iron or r:menMax(mirel) >= men,
+    "a bigger company costs more")
+  -- Weapons fit their kind of company only.
+  falsy(r:craft("war_bows", "aldo"), "bows are for archers")
+  truthy(r:craft("war_bows", "mirel"))
+  local iron = r.res.iron
+  truthy(r:craft("mail", "aldo"))
+  eq(iron - r.res.iron, r:recipeCost("mail", aldo).iron)
+  -- Steel needs Hild's story.
+  falsy(r:craft("plate", "aldo"))
+  r.flags.steel = true
+  truthy(r:craft("plate", "aldo"))
+  eq(aldo.gear.armour, "plate", "plate replaces mail")
+  -- On the war board: plate takes a pip off every blow and costs an order more to move.
+  local b = Board.new({ data = D, seed = 3, units = { { rid = "aldo", health = aldo.health, max = aldo.max, gear = aldo.gear, wall = 1, slot = 1 } } })
+  local u
+  for _, x in ipairs(b.units) do if x.rid == "aldo" then u = x end end
+  truthy(u, "Aldo is on the board")
+  do
+    b.phase = "orders"
+    eq(b:moveCost(u), b.G.board_move_cost + 1)
+    local champ = { side = "enemy", def = { board = { edge = "ladders" } }, health = 99, champion = "X", stage = "wall" }
+    eq(b:blow(champ, u), 1, "edge and champion both turned, never below 1")
   end
 end)
 

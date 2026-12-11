@@ -229,7 +229,7 @@ function Fortress.storyPrompt(game, where, arg)
       local ok, why = run:storyChoose(id, i)
       if not ok then game:msg(cap(why)) end
       if not game.trip then Fortress.applyRooms(game); Fortress.refresh(game) end -- not while out in the delve
-      return Fortress.storyPrompt(game, "morning")
+      return Fortress.storyPrompt(game, where, arg) or Fortress.storyPrompt(game, "morning")
     end }
   end
   return p
@@ -388,6 +388,10 @@ local function restorePrompt(game, roomId)
   local cost = run:restoreCost(roomId)
   local text = ("It could be %s again, with %s%s. %s"):format(rm.name:lower(), costText(run, cost),
       who and (" and someone who knows the work: " .. who.title) or "", rm.text)
+  if run.lostRooms[roomId] then -- taken apart in a story: it never stands again (data/stories.lua lose_room)
+    text = ("It will never be %s again: %s."):format(rm.name:lower(), run.lostRooms[roomId])
+    return { title = rm.ruin, text = text, options = { { label = "Go on" } } }
+  end
   return {
     title = rm.ruin, text = text,
     portrait = (who and run:hasFolk(rm.folk) and { who.portrait, who.ramp, rm.folk })
@@ -413,13 +417,17 @@ local function gearPrompt(game, recipeId)
   local p = { title = rc.name, text = ("%s Whose company gets them?"):format(g.text), options = {} }
   for _, r in ipairs(run.recruits) do
     if not r.recruit.company then goto continue end
-    local fits = not g.fits or g.fits == (run:isRanged(r) and "ranged" or "melee")
-    local has = r.gear[g.slot] == rc.makes.gear
-    local detail = not fits and ("These are for %s companies."):format(g.fits)
-      or has and "They have them already."
-      or r.gear[g.slot] and ("Replaces their %s."):format(run.D.gear[r.gear[g.slot]].name:lower())
-      or (r.task and "Away: they will be ready when the company is back." or "")
-    p.options[#p.options + 1] = { label = r.recruit.name, detail = detail, disabled = not fits or has,
+    -- Each company pays for its own men (bible: Equipment).
+    local ok, why = run:canForgeFor(rc.makes.gear, r.rid)
+    local cost = run:recipeCost(recipeId, r)
+    local afford = run:canAfford(cost)
+    local parts = { ("%d men: %s."):format(run:menMax(r), costText(run, cost)) }
+    if not ok then parts = { cap(why) .. "." }
+    elseif not afford then parts[1] = ("%d men: needs %s."):format(run:menMax(r), costText(run, cost)) end
+    if ok and r.gear[g.slot] then parts[#parts + 1] = ("Replaces their %s."):format(run.D.gear[r.gear[g.slot]].name:lower()) end
+    if ok and r.task then parts[#parts + 1] = "Away: ready when the company is back." end
+    local detail = table.concat(parts, " ")
+    p.options[#p.options + 1] = { label = r.recruit.name, detail = detail, disabled = not ok or not afford,
       act = function()
         local ok, why = run:craft(recipeId, r.rid)
         if not ok then game:msg(cap(why) .. ".") end
@@ -438,20 +446,27 @@ craftPrompt = function(game, roomId)
   local stock = {}
   for _, res in ipairs(run:resourceIds()) do stock[#stock + 1] = ("%d %s"):format(run.res[res], res) end
   local who = rm.folk and run.D.folk[rm.folk]
-  local p = { title = rm.name, text = (who and (who.name .. ": " .. who.working .. "\n") or "")
+  local p = { title = rm.name, text = (who and (who.name .. ": " .. (run:storyHint(rm.folk) or who.working) .. "\n") or "")
       .. "In the stores: " .. table.concat(stock, ", ") .. ".",
     portrait = who and { who.portrait, who.ramp, rm.folk } or nil, options = {} }
   local ids = {}
-  for id, rc in pairs(run.D.recipes) do if rc.room == roomId then ids[#ids + 1] = id end end
+  for id, rc in pairs(run.D.recipes) do
+    -- Steel stays out of the list until the forge can make it (bible: The cold anvil).
+    local steel = rc.makes.gear and run.D.gear[rc.makes.gear].step == "steel"
+    if rc.room == roomId and (run.flags.steel or not steel) then ids[#ids + 1] = id end
+  end
   table.sort(ids, function(x, y) return run.D.recipes[x].order < run.D.recipes[y].order end)
   for _, id in ipairs(ids) do
     local rc = run.D.recipes[id]
     local m = rc.makes
     local why
     local cost = run:recipeCost(id)
-    if not run:canAfford(cost) then why = "Not enough: needs " .. costText(run, cost) .. "."
+    local detail
+    if rc.per_men then
+      detail = ("For every %d men: %s."):format(rc.per_men, costText(run, cost)) -- what it does: on the next screen
+    elseif not run:canAfford(cost) then why = "Not enough: needs " .. costText(run, cost) .. "."
     elseif m.repair_keep and run.keep.health >= run.keep.max then why = "The keep needs no repair." end
-    p.options[#p.options + 1] = { label = rc.name, detail = why or costText(run, cost), disabled = why ~= nil,
+    p.options[#p.options + 1] = { label = rc.name, detail = why or detail or costText(run, cost), disabled = why ~= nil,
       act = function()
         if m.gear then return gearPrompt(game, id) end
         local ok, err = run:craft(id)
@@ -474,7 +489,7 @@ local function folkPrompt(game, a)
   local run = game.run
   local f = run.D.folk[a.folk]
   if run:working(f.room) and (f.room == "forge") then return craftPrompt(game, "forge") end
-  return { title = ("%s, %s"):format(f.name, f.title), text = run:working(f.room) and f.working or f.waiting,
+  return { title = ("%s, %s"):format(f.name, f.title), text = run:storyHint(a.folk) or (run:working(f.room) and f.working or f.waiting),
     portrait = { f.portrait, f.ramp, a.folk }, options = { { label = "Go on" } } }
 end
 
@@ -621,9 +636,19 @@ end
 function Fortress.on_bump(game, other, tx, ty)
   local run = game.run
   if not run then return false end
+  -- A story waiting on this person (bible: Stories that take legwork) comes before their usual popup.
+  local who = other and (other.rid or other.folk)
+  if who and run:storyDue("talk", who) then game.prompt = Fortress.storyPrompt(game, "talk", who); return true end
   if other and other.rid then game.prompt = heroPrompt(game, other); return true end
   if other and other.folk then game.prompt = folkPrompt(game, other); return true end
   local world, def = game.world, game.world.def
+  -- A place a story sends the player to.
+  for place, xy in pairs(def.places or {}) do
+    if xy[1] == tx and xy[2] == ty and run:storyDue("go", place) then
+      game.prompt = Fortress.storyPrompt(game, "go", place)
+      return true
+    end
+  end
   local id = world:terrainId(tx, ty)
   local room = roomAt(game, tx, ty)
   if room and not run:working(room) then game.prompt = restorePrompt(game, room); return true end

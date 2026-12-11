@@ -2,14 +2,20 @@
 -- several days, and ends in a hard choice. src/story.lua runs them; modes/fortress.lua and modes/expedition.lua
 -- show them as popups.
 --
--- recruit: who the story can bring. found: the kind of place it is buried (bible: Where recruits are buried).
+-- recruit: who the story can bring (none: it must be dealt every run). found: the kind of place it is buried
+--   (bible: Where recruits are buried). always: dealt in every run, not drawn at random.
 -- start: when the first beat comes: { on = "morning", day = { from, to } } (a random morning in that range),
---   { on = "task", task = id } (the morning a crew comes home from that task), or { on = "delve", depth = n }
---   (on reaching that level of the delve or deeper).
+--   { on = "task", task = id } (the morning a crew comes home from that task), { on = "delve", depth = n }
+--   (on reaching that level of the delve or deeper), { on = "talk", who = id, room = id } (bumping that recruit
+--   or folk, once the room works), or { on = "go", place = id } (bumping a place: maps/fortress.lua places).
+--   Any of them may add by = n (days) and late = beat: if the beat has not come n days from now, the story goes on
+--   to the late beat that morning; and hint = text (with hint_who): what that person says while the story waits
+--   (bible: Stories that take legwork).
 -- witness: recruits who may play a part, first one with you wins; {w} in a text is their short name, and
 --   "$witness" in an effect is their id.
 -- beats: by id. Each has a title, a text, who (the face in the popup: a recruit or folk id), and choices:
---   { label, detail (what it costs, said plainly), effects }.
+--   { label, detail (what it costs, said plainly), cost (resources paid on choosing; greyed out until you have
+--   them), effects }.
 --
 -- Effects:
 --   { "next", beat, when }  the story goes on: when is a number of days (0: at once), "after_siege" (the first
@@ -23,7 +29,9 @@
 --   { "lose_task", id, why } the task is gone for the rest of the run
 --   { "upkeep", res, n } / { "upkeep_end" }     while the story runs, it costs n of res each day
 --   { "beds", n }           the fortress has n more beds (n < 0: fewer) for the rest of the run
---   { "flag", name }        remember something (src/run.lua reads "children")
+--   { "flag", name }        remember something (src/run.lua reads "children"; "steel" lets the forge make steel)
+--   { "lose_room", id, why } the room is lost for the rest of the run: it cannot work or be restored
+--   { "wait" }              not yet: the beat stays as it was, deadline and all
 --   { "msg", text }         a line in the log
 return {
   -- The stranger at the gate: a man the host sent to count the walls, while it holds his daughter.
@@ -238,6 +246,88 @@ return {
           .. "convent in the lowlands, and the sisters are learning to bake properly. All nine. Hanna does not say if "
           .. "she will come back.",
         choices = { { label = "Go on", effects = { { "end", "Hanna Barley took the children south, to safety." } } } },
+      },
+    },
+  },
+
+  -- The cold anvil: Hild's hearth melts iron but will not make steel. A long chain, in every run (bible: The cold
+  -- anvil). Finishing it lets the forge make steel (data/gear.lua step = "steel").
+  cold_anvil = {
+    always = true, found = "forge", first = "anvil",
+    start = { on = "talk", who = "hild", room = "forge" },
+    beats = {
+      anvil = {
+        title = "A hearth for iron", who = "hild",
+        text = "Hild turns a bar of iron in the coals. \"This hearth melts iron,\" she says. \"It won't make steel. "
+          .. "This fortress had a master smith once, before the last siege. His mark was a hammer under a star. If he "
+          .. "left anything behind, it will be where he drew his quenching water. Smiths always cut their mark there.\"",
+        choices = {
+          { label = "I will look for his mark", detail = "Somewhere water is drawn.", effects = {
+            { "next", "mark", { on = "go", place = "cave_well",
+              hint = "\"The master's mark: a hammer under a star. Look where he drew his water.\"", hint_who = "hild" } } } },
+        },
+      },
+      mark = {
+        title = "A hammer under a star",
+        text = "The well in the cave is old, older than the walls. Low on its rim, under the moss, someone cut a hammer "
+          .. "under a star. A chain runs from an iron ring beside the mark down into the black water, red with rust.",
+        choices = {
+          { label = "Haul up the chain", effects = {
+            { "msg", "The chain comes up a link at a time. On the end of it: a chest bound in iron, sealed with pitch, "
+              .. "and the same mark burned into its lid." },
+            { "next", "book", { on = "talk", who = "hild", room = "forge" } } } },
+        },
+      },
+      book = {
+        title = "The master's chest", who = "hild",
+        text = "Hild cuts the pitch away with a knife and lifts the lid. Tongs, punches, a hammer worn to the shape of "
+          .. "a hand, and a book wrapped in oilcloth. She reads for a long time. \"Steel wants charcoal of old pine, "
+          .. "burned slow, under turf. Send a crew to the pine wood, and tell them to burn, not cut.\"",
+        choices = {
+          { label = "I will send a crew", detail = "Send any company to the pine wood.", effects = {
+            { "next", "charcoal", { on = "task", task = "timber",
+              hint = "\"Charcoal of old pine, burned slow. Send a crew to the pine wood.\"", hint_who = "hild" } } } },
+        },
+      },
+      charcoal = {
+        title = "Sacks of charcoal", who = "hild",
+        text = "The crew from the pine wood comes home black to the elbows, with sacks of charcoal on every back. Hild "
+          .. "breaks a piece and listens to it. \"Good. It will keep six days. After that the damp gets into it.\"",
+        choices = {
+          { label = "Take it to the forge", detail = "Talk to Hild at the forge within six days.", effects = {
+            { "next", "steel", { on = "talk", who = "hild", room = "forge", by = 6, late = "spoiled" } } } },
+        },
+      },
+      steel = {
+        title = "The first steel", who = "hild",
+        text = "The fire under the charcoal burns white. \"It's ready,\" Hild says. \"But the book wants more iron "
+          .. "than I have ever seen in one fire. Thirty weight of it. Or there is the watchtower: its beams are held "
+          .. "with iron straps as thick as my wrist. Take those, and it will never stand again.\"",
+        choices = {
+          { label = "Pay thirty iron", cost = { iron = 30 }, detail = "The forge can make steel from now on.", effects = {
+            { "flag", "steel" },
+            { "msg", "Hild works through the night. In the morning a grey blade lies on the anvil, and it rings like a bell." },
+            { "end", "Hild Ambry made the first steel at the forge, from thirty weight of iron." } } },
+          { label = "Strip the watchtower's iron",
+            detail = "The forge can make steel. The watchtower is lost for the rest of the run, and with it the extra day of warning.",
+            effects = {
+            { "lose_room", "watchtower", "its iron went into the first steel" },
+            { "flag", "steel" },
+            { "msg", "By dark the watchtower's straps are in the fire, and its beams lie in the ditch. In the morning a "
+              .. "grey blade lies on the anvil." },
+            { "end", "Hild Ambry made the first steel at the forge, from the watchtower's iron." } } },
+          { label = "Not yet", detail = "The charcoal goes on spoiling.", effects = { { "wait" } } },
+        },
+      },
+      spoiled = {
+        title = "Spoiled", who = "hild",
+        text = "The damp has got into the charcoal. Hild tips the sacks out on the midden without a word, and goes back "
+          .. "to plain iron.",
+        choices = {
+          { label = "Send another crew", detail = "Send any company to the pine wood again.", effects = {
+            { "next", "charcoal", { on = "task", task = "timber",
+              hint = "\"Charcoal of old pine, burned slow. Send a crew to the pine wood.\"", hint_who = "hild" } } } },
+        },
       },
     },
   },

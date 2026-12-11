@@ -238,9 +238,16 @@ function Board:pips(u) return math.max(0, math.ceil(u.health / self:pipSize(u) -
 function Board:maxPips(u) return math.max(1, math.ceil(u.max / self:pipSize(u) - 1e-9)) end
 Board.hp = Board.pips
 
+-- A company's forged piece in a slot ("weapon" or "armour"), as data/gear.lua has it, or nil.
+function Board:gearOf(u, slot)
+  local id = u.side == "ally" and u.gear and u.gear[slot]
+  return id and self.D.gear[id] or nil
+end
+local function armourOf(board, u) local g = board:gearOf(u, "armour"); return g and g.armour or 0 end
+
 function Board:armoured(u)
   if u.def.board and u.def.board.armoured then return true end
-  return (u.gear and u.gear.armour and (self.D.gear[u.gear.armour].armour or 0) > 0) or false
+  return armourOf(self, u) > 0
 end
 
 -- Is tgt in the open: a company on a killing ground or on a breached wall?
@@ -251,7 +258,8 @@ end
 -- Does att have an edge against tgt (a unit, or "wall")?
 function Board:edge(att, tgt)
   if att.side == "ally" then
-    if (att.gear and att.gear.weapon) or (att.drill or 0) >= self.G.board_drill_edge then return true end
+    local w = self:gearOf(att, "weapon")
+    if (w and w.edge) or (att.drill or 0) >= self.G.board_drill_edge then return true end
   end
   local e = att.def.board and att.def.board.edge
   if not e then return false end
@@ -268,11 +276,15 @@ end
 function Board:blow(att, tgt)
   if att.health <= 0 then return 0 end
   local d = 1
-  if self:edge(att, tgt) and not (tgt ~= "wall" and self:armoured(tgt)) then d = d + 1 end
-  if att.champion then d = d + 1 end
-  if tgt ~= "wall" and tgt.side == "ally" then -- a brace or a shield wall blunts edges and champions, never below 1
+  local w = self:gearOf(att, "weapon")
+  if self:edge(att, tgt) and not (tgt ~= "wall" and self:armoured(tgt) and not (w and w.pierce)) then d = d + 1 end
+  -- A champion's extra blow, unless mail or better turns it aside (bible: Equipment).
+  if att.champion and not (tgt ~= "wall" and armourOf(self, tgt) >= 2) then d = d + 1 end
+  if w and w.bite and tgt ~= "wall" and tgt.champion then d = d + w.bite end
+  if tgt ~= "wall" and tgt.side == "ally" then -- a brace, a shield wall or plate blunts a blow, never below 1
     if tgt.braced and d > 1 then d = d - 1 end
     if not tgt.field and self.shielded and self.shielded[tgt.wall] and d > 1 then d = d - 1 end
+    if armourOf(self, tgt) >= 3 and d > 1 then d = d - 1 end
   end
   return d
 end
@@ -321,6 +333,13 @@ function Board:strike(att, tgt, ranged, extra)
   local d = self:blow(att, tgt) + (extra or 0)
   self:emit("strike", { from = att, to = tgt, ranged = ranged, amount = d, edge = self:edge(att, tgt) and not self:armoured(tgt) }) -- for the picture only
   self:hurt(tgt, d)
+  -- Pikes hold the band at the foot off the wall: its ladders go back a round, once a band (data/gear.lua setback).
+  local w = self:gearOf(att, "weapon")
+  if w and w.setback and tgt ~= "wall" and tgt.health > 0 and tgt.stage == "foot" and not tgt.setBack and att.wall then
+    tgt.setBack = true
+    tgt.ladder = (tgt.ladder or self:climbRounds(att.wall)) + 1
+    self:msg(("%s's pikes hold the %s off the wall. They lose a round on their ladders."):format(att.name, self:bandPlural(tgt)))
+  end
 end
 
 local function front(l)
@@ -434,7 +453,9 @@ end
 ---------------------------------------------------------------------------
 function Board:moveCost(u)
   if self.phase == "deploy" then return 0 end
+  local slow = u and self:gearOf(u, "armour")
   return self.G.board_move_cost * ((u and u.recruit and u.recruit.solitary) and 2 or 1) -- a solitary champion is slow
+    + (slow and slow.slow or 0) -- and so is a company in plate
 end
 
 -- Before a wave a company may go to any slot, swapping with the company there. During a wave it may step

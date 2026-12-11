@@ -23,6 +23,7 @@ function Run.new(opts)
   for id in pairs(r.D.resources) do r.res[id] = 0 end
   r.recruits = {}
   r.gone = {}       -- recruits who left the fortress for good (sent away, or gone with their story)
+  r.lostRooms = {}  -- rooms taken apart in a story: id -> why (data/stories.lua lose_room)
   r.bedMod = 0      -- beds won or lost through stories (data/stories.lua beds)
   r.flags = {}      -- what stories remember
   r.threatMod, r.siegeNotes = {}, {} -- by siege: the waves x this, and lines told on the war board
@@ -166,6 +167,7 @@ function Run:daysLeft() return self.arrival - self.day end
 -- The day's choices
 ---------------------------------------------------------------------------
 function Run:men(r) return math.ceil(r.health / self.G.health_per_man) end
+function Run:menMax(r) return math.ceil(r.max / self.G.health_per_man - 1e-9) end
 
 -- What a day in the fortress does for an idle company: it regains run_rest_heal of its full strength.
 function Run:restOf(r)
@@ -211,6 +213,7 @@ function Run:working(roomId)
   local h = self.rooms[roomId]
   local rm = self.D.rooms[roomId]
   if rm.recruit and not self:recruitById(rm.recruit) then return false end -- nobody left who can work it
+  if self.lostRooms and self.lostRooms[roomId] then return false end -- taken apart in a story
   return h ~= nil and not self:heldByHost(roomId)
 end
 
@@ -222,7 +225,30 @@ end
 
 -- What restoring this room costs.
 function Run:restoreCost(roomId) return self:scaledCost(self.D.rooms[roomId].cost) end
-function Run:recipeCost(recipeId) return self:scaledCost(self.D.recipes[recipeId].cost) end
+-- What a recipe costs. Gear (per_men) costs that much for every per_men men of the company it is forged for,
+-- rounded up (bible: Equipment); without a company it is the cost for one lot.
+function Run:recipeCost(recipeId, r)
+  local rc = self.D.recipes[recipeId]
+  if not rc.per_men then return self:scaledCost(rc.cost) end
+  local lots = r and math.max(1, math.ceil(self:menMax(r) / rc.per_men - 1e-9)) or 1
+  local cost = {}
+  for res, n in pairs(rc.cost) do cost[res] = n * lots end
+  return self:scaledCost(cost)
+end
+
+-- Can gear `gearId` be forged for recruit rid's company? Returns false and why not.
+function Run:canForgeFor(gearId, rid)
+  local g = self.D.gear[gearId]
+  local who = self:recruitById(rid or "")
+  if not who then return false, "choose a company to make it for" end
+  if not who.recruit.company then return false, who.recruit.name .. " has no company" end
+  if who.recruit.solitary then return false, "nothing forged by men fits " .. (who.recruit.short or who.recruit.name) end
+  local kit = self.D.actors[who.recruit.company].kit
+  local KIT = { spears = "spear", bows = "archer", axes = "axe" }
+  if g.kit and g.kit ~= kit then return false, ("%s are for %s companies"):format(g.name:lower(), KIT[g.kit] or g.kit) end
+  if who.gear[g.slot] == gearId then return false, who.recruit.name .. "'s company already has them" end
+  return true
+end
 
 -- Can this ruin be restored now? Needs its ground, its folk (if any) and its resources.
 function Run:canRestore(roomId)
@@ -233,6 +259,7 @@ function Run:canRestore(roomId)
     return false, "already restored"
   end
   if self:heldByHost(roomId) then return false, "the host holds that ground" end
+  if self.lostRooms and self.lostRooms[roomId] then return false, self.lostRooms[roomId] end
   if self.phase ~= "camp" then return false, "not now" end
   if rm.folk and not self:hasFolk(rm.folk) then
     return false, ("it needs someone who knows the work: %s"):format(self.D.folk[rm.folk].title)
@@ -331,17 +358,16 @@ function Run:craft(recipeId, rid)
   if not rc then return false, "no such recipe" end
   if rc.room and not self:working(rc.room) then return false, "the " .. rc.room:gsub("_", " ") .. " is still a ruin" end
   local cost = self:recipeCost(recipeId)
-  if not self:canAfford(cost) then return false, "not enough resources" end
+  if not rc.makes.gear and not self:canAfford(cost) then return false, "not enough resources" end
   local m = rc.makes
   local who
   if m.gear then
-    who = self:recruitById(rid or "")
-    if not who or not who.recruit.company then return false, "choose a company to make it for" end
-    local g = self.D.gear[m.gear]
-    if g.fits and g.fits ~= (self:isRanged(who) and "ranged" or "melee") then
-      return false, ("%s are for %s companies"):format(g.name:lower(), g.fits)
-    end
-    if who.gear[g.slot] == m.gear then return false, who.recruit.name .. "'s company already has them" end
+    if self.D.gear[m.gear].step == "steel" and not self.flags.steel then return false, "the forge cannot make steel" end
+    local ok, why = self:canForgeFor(m.gear, rid)
+    if not ok then return false, why end
+    who = self:recruitById(rid)
+    cost = self:recipeCost(recipeId, who)
+    if not self:canAfford(cost) then return false, "not enough resources" end
   end
   if m.repair_keep and self.keep.health >= self.keep.max then return false, "the keep needs no repair" end
   for res, n in pairs(cost) do self.res[res] = self.res[res] - n end
@@ -423,6 +449,7 @@ function Run:endDay()
     end
   end
   self.day = self.day + 1
+  self:storyDeadlines()
   self.notice = nil
   if not self.warned and self:daysLeft() <= self:warningDays() then
     self:warn()

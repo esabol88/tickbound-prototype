@@ -2,19 +2,26 @@
 -- (src/run.lua). A run deals stories at its start; each one waits for its trigger, shows a beat, and the
 -- player's choice runs that beat's effects. No LOVE calls: the tests play whole stories headless.
 --
--- self.stories[id] = { beat, on ("morning" | "task" | "delve" | "after_siege"), due (a day), task, depth,
+-- self.stories[id] = { beat, on ("morning" | "task" | "delve" | "after_siege" | "talk" | "go"), due (a day), task,
+--   depth, who (talk: a recruit or folk id), room (talk: only once this room works), place (go: a map place id),
+--   by (a last day), late (the beat if that day passes), hint (what its giver says meanwhile), hintWho,
 --   witness (a recruit id, fixed the first time a beat needs one), done }
 local U = require("src.util")
 
 return function(Run)
 
--- Deal this run's stories: up to run_stories_dealt of them, in a random order.
+-- Deal this run's stories: every story marked always, then up to run_stories_dealt in all, in a random order.
 function Run:dealStories()
   self.stories, self.storyOrder, self.storyLog = {}, {}, {}
   local ids = U.keys(self.D.stories)
   table.sort(ids)
   for i = #ids, 2, -1 do local j = self.rng:int(1, i); ids[i], ids[j] = ids[j], ids[i] end
-  for i = 1, math.min(#ids, self.G.run_stories_dealt) do
+  table.sort(ids, function(a, b) -- stable enough: always-stories first, the rest keep their shuffled order
+    local x, y = self.D.stories[a].always and 1 or 0, self.D.stories[b].always and 1 or 0
+    if x ~= y then return x > y end
+    return false
+  end)
+  for i = 1, math.min(#ids, math.max(self.G.run_stories_dealt, 0)) do
     local id = ids[i]
     local s = self.D.stories[id]
     self.stories[id] = {}
@@ -26,7 +33,8 @@ end
 -- Set a story's next beat. when: days from now (a number), "after_siege", or a start table.
 function Run:scheduleBeat(id, beat, when)
   local st = self.stories[id]
-  st.beat, st.on, st.due, st.task, st.depth = beat, "morning", nil, nil, nil
+  st.beat, st.on, st.due, st.task, st.depth, st.who, st.room, st.place = beat, "morning", nil, nil, nil, nil, nil, nil
+  st.by, st.late, st.hint, st.hintWho = nil, nil, nil, nil
   if type(when) == "number" then st.due = self.day + when
   elseif when == "after_siege" then st.on = "after_siege"
   else
@@ -34,7 +42,27 @@ function Run:scheduleBeat(id, beat, when)
     if st.on == "morning" then
       st.due = when.day and self.rng:int(when.day[1], when.day[2]) or (self.day + (when.days or 0))
     end
-    st.task, st.depth = when.task, when.depth
+    st.task, st.depth, st.who, st.room, st.place = when.task, when.depth, when.who, when.room, when.place
+    if when.by then st.by, st.late = self.day + when.by, when.late end
+    st.hint, st.hintWho = when.hint, when.hint_who or when.who
+  end
+end
+
+-- Deadlines: a story whose beat was not reached by its last day moves to its late beat that morning.
+function Run:storyDeadlines()
+  for _, id in ipairs(self.storyOrder or {}) do
+    local st = self.stories[id]
+    if not st.done and st.by and self.day > st.by and st.late then self:scheduleBeat(id, st.late, 0) end
+  end
+end
+
+-- What someone says while a story waits on the player (bible: Stories that take legwork): one line, or nil.
+function Run:storyHint(who)
+  for _, id in ipairs(self.storyOrder or {}) do
+    local st = self.stories[id]
+    if not st.done and st.hint and st.hintWho == who and not self:storyDue("talk", who) then
+      return self:storyText(id, st.hint)
+    end
   end
 end
 
@@ -62,6 +90,8 @@ function Run:storyDue(where, arg)
     if not st.done then
       if where == "morning" and st.on == "morning" and st.due and st.due <= self.day then return id end
       if where == "delve" and st.on == "delve" and (arg or 0) >= (st.depth or 1) then return id end
+      if where == "talk" and st.on == "talk" and st.who == arg and (not st.room or self:working(st.room)) then return id end
+      if where == "go" and st.on == "go" and st.place == arg then return id end
     end
   end
 end
@@ -100,6 +130,11 @@ function Run:storyScene(id)
     local rid = recruits(ch.effects)
     if rid and not self:recruitById(rid) and not self:bedFree() then
       c.disabled, c.detail = true, "No bed is free. Send someone away first (talk to them in the great hall)."
+    end
+    if ch.cost and not self:canAfford(ch.cost) then -- a choice that costs resources waits until you have them
+      local parts = {}
+      for _, res in ipairs(self:resourceIds()) do if ch.cost[res] then parts[#parts + 1] = ch.cost[res] .. " " .. res end end
+      c.disabled, c.detail = true, "Not enough: needs " .. table.concat(parts, ", ") .. "."
     end
     scene.choices[#scene.choices + 1] = c
   end
@@ -146,7 +181,20 @@ function EFFECT.open_task(run, id, e) run.closedTasks[e[2]] = nil end
 function EFFECT.lose_task(run, id, e)
   run.lostTasks[e[2]] = e[3] or "it is gone"
   run.closedTasks[e[2]] = nil
+  -- Whoever the task would have brought home comes anyway, so nobody a run needs is lost with it (Hild and the mine).
+  local t = run.D.tasks[e[2]]
+  if t and t.folk and not run:hasFolk(t.folk) then
+    run.folk[#run.folk + 1] = t.folk
+    local f = run.D.folk[t.folk]
+    run:msg(("{c1}%s{white}, %s, comes up out of %s and joins the fortress."):format(f.name, f.title, t.short:lower()))
+  end
 end
+-- Not yet: the beat stays as it was, deadline and all (it was spent when shown; put it back).
+function EFFECT.wait(run, id)
+  local st = run.stories[id]
+  for k, v in pairs(st.before or {}) do st[k] = v end
+end
+function EFFECT.lose_room(run, id, e) run.lostRooms[e[2]] = e[3] or "it is gone" end
 
 function EFFECT.upkeep(run, id, e) run.storyUpkeep[id] = { [e[2]] = e[3] } end
 function EFFECT.upkeep_end(run, id) run.storyUpkeep[id] = nil end
@@ -173,9 +221,12 @@ function Run:storyChoose(id, i)
   if not ch then return false, "no such choice" end
   local scene = self:storyScene(id)
   if scene.choices[i].disabled then return false, scene.choices[i].detail end
+  st.before = { on = st.on, due = st.due, task = st.task, depth = st.depth, who = st.who, room = st.room,
+                place = st.place, by = st.by, late = st.late, hint = st.hint, hintWho = st.hintWho }
   st.due = nil -- shown: the beat is spent unless an effect sets the next one
   st.on = "spent"
   self:storyWitness(id)
+  for res, n in pairs(ch.cost or {}) do self.res[res] = self.res[res] - n end
   for _, e in ipairs(ch.effects) do EFFECT[e[1]](self, id, e) end
   return true
 end

@@ -168,6 +168,8 @@ return {
     forge = { rect = { 47, 88, 57, 93 }, site = { 52, 90 }, worker = { 53, 91 } },
     bakehouse = { rect = { 38, 80, 43, 83 }, site = { 40, 81 }, worker = { 41, 82 } },
   },
+  -- Places a story can send the player to (data/stories.lua { on = "go", place = id }): bump the tile.
+  places = { cave_well = { 6, 29 }, square_well = { 34, 90 } },
   secrets = {
     old_sally = { kind = "loose", tell = { 5, 14 }, cache = { 2, 14 }, opens = {  } },
     cistern = { kind = "choked", tell = { 4, 29 }, cache = { 1, 29 }, opens = {  } },

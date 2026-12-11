@@ -24,7 +24,7 @@ local REQUIRED = {
   gear = { "name", "slot", "text" },
   recipes = { "name", "order", "cost", "makes" },
   recruits = { "name", "title", "arms", "hands", "field" },
-  stories = { "recruit", "found", "first", "start", "beats" },
+  stories = { "first", "start", "beats" },
   abilities = { "name", "cost", "effect", "text" },
   war_events = { "after_wave", "title", "text", "choices" },
   fittings = { "name", "text" },
@@ -181,26 +181,38 @@ function Data.load()
   for id, r in pairs(D.recruits) do if r.upkeep then checkResources("recruit " .. id .. " upkeep", r.upkeep) end end
   -- Recruits' stories (data/stories.lua; src/story.lua runs them).
   local STORY_EFFECTS = { ["next"] = 3, ["end"] = 2, recruit = 2, leave = 2, threat = 2, siege_note = 2, close_task = 2,
-                          open_task = 2, lose_task = 2, upkeep = 3, upkeep_end = 1, beds = 2, flag = 2, msg = 2 }
-  local STARTS = { morning = true, task = true, delve = true }
+                          open_task = 2, lose_task = 2, upkeep = 3, upkeep_end = 1, beds = 2, flag = 2, msg = 2,
+                          lose_room = 2, wait = 1 }
+  local STARTS = { morning = true, task = true, delve = true, talk = true, go = true }
   for id, st in pairs(D.stories) do
     local where = "story " .. id
-    if not D.recruits[st.recruit] then fail("%s brings unknown recruit '%s'", where, tostring(st.recruit)) end
+    if st.recruit and not D.recruits[st.recruit] then fail("%s brings unknown recruit '%s'", where, tostring(st.recruit)) end
+    if not st.recruit and not st.always then fail("%s brings no recruit, so it must be dealt every run (always)", where) end
     if not st.beats[st.first] then fail("%s starts with unknown beat '%s'", where, tostring(st.first)) end
+    local person
     local function checkStart(w, s0)
       if not STARTS[s0.on or "morning"] then fail("%s starts on unknown trigger '%s'", w, tostring(s0.on)) end
       if s0.on == "task" and not D.tasks[s0.task] then fail("%s waits on unknown task '%s'", w, tostring(s0.task)) end
       if s0.on == "delve" and type(s0.depth) ~= "number" then fail("%s needs a depth", w) end
+      if s0.on == "talk" then
+        if not s0.who then fail("%s waits to talk to nobody", w) end
+        person(w, s0.who)
+        if s0.room and not D.rooms[s0.room] then fail("%s waits on unknown room '%s'", w, s0.room) end
+      end
+      if s0.on == "go" and type(s0.place) ~= "string" then fail("%s needs a place", w) end
+      if s0.by and not (type(s0.by) == "number" and st.beats[s0.late or ""]) then fail("%s: a deadline needs days and a late beat", w) end
+      if s0.hint and type(s0.hint) ~= "string" then fail("%s: hint must be text", w) end
+      if s0.hint_who then person(w, s0.hint_who) end
     end
-    checkStart(where, st.start)
     for _, w in ipairs(st.witness or {}) do
       if not D.recruits[w] then fail("%s names unknown witness '%s'", where, w) end
     end
-    local function person(w, who)
+    function person(w, who)
       if who == "$witness" then
         if not st.witness then fail("%s uses a witness but the story names none", w) end
       elseif who and not D.recruits[who] and not D.folk[who] then fail("%s names unknown person '%s'", w, who) end
     end
+    checkStart(where, st.start)
     for bid, b in pairs(st.beats) do
       local bw = where .. " beat " .. bid
       if type(b.title) ~= "string" or type(b.text) ~= "string" then fail("%s needs a title and a text", bw) end
@@ -210,11 +222,13 @@ function Data.load()
         local cw = ("%s choice %d"):format(bw, i)
         if type(ch.label) ~= "string" then fail("%s needs a label", cw) end
         local goes = false
+        if ch.cost then checkResources(cw, ch.cost) end
         for _, e in ipairs(ch.effects or {}) do
           local n = STORY_EFFECTS[e[1]]
           if not n then fail("%s uses unknown effect '%s'", cw, tostring(e[1])) end
           if #e < n then fail("%s: effect '%s' is missing a value", cw, e[1]) end
-          if e[1] == "next" or e[1] == "end" then goes = true end
+          if e[1] == "next" or e[1] == "end" or e[1] == "wait" then goes = true end
+          if e[1] == "lose_room" and not D.rooms[e[2]] then fail("%s names unknown room '%s'", cw, e[2]) end
           if e[1] == "next" then
             if not st.beats[e[2]] then fail("%s goes on to unknown beat '%s'", cw, tostring(e[2])) end
             if type(e[3]) == "table" then checkStart(cw, e[3])

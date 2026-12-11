@@ -45,16 +45,16 @@ return {
 
   -- Companies (bible: Recruits and companies). Health = men x health_per_man, set at load by src/data.lua.
   -- move_speed 0: a company holds its slot; the siege mode moves it between walls.
-  infantry_company = actor { name = "spear company", board = { edge = "ladders", armoured = true }, sprite = "soldier", tile = "aldo", ramp = "sea", faction = "ally",
+  infantry_company = actor { name = "spear company", kit = "spears", board = { edge = "ladders", armoured = true }, sprite = "soldier", tile = "aldo", ramp = "sea", faction = "ally",
     brain = "brain_hold", men = 100, might = 10, dodge = 0, phys_def = 10, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
-  archer_company = actor { name = "archer company", board = { edge = "bowmen" }, sprite = "bowman", tile = "mirel", ramp = "moss", faction = "ally",
+  archer_company = actor { name = "archer company", kit = "bows", board = { edge = "bowmen" }, sprite = "bowman", tile = "mirel", ramp = "moss", faction = "ally",
     brain = "brain_hold", men = 60, might = 8, dodge = 0, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
-  militia_company = actor { name = "militia", board = { edge = "hounds" }, sprite = "soldier", tile = "tam", ramp = "bone", faction = "ally",
+  militia_company = actor { name = "militia", kit = "spears", board = { edge = "hounds" }, sprite = "soldier", tile = "tam", ramp = "bone", faction = "ally",
     brain = "brain_hold", men = 80, might = 6, dodge = 0, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
-  guard_company = actor { name = "keep guard", board = { edge = "ladders", armoured = true }, sprite = "soldier", tile = "hesk", ramp = "gold", faction = "ally",
+  guard_company = actor { name = "keep guard", kit = "spears", board = { edge = "ladders", armoured = true }, sprite = "soldier", tile = "hesk", ramp = "gold", faction = "ally",
     brain = "brain_hold", men = 40, might = 14, dodge = 0.1, phys_def = 20, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
   -- The host (bible: Defense mode > Waves): companies of soldiers, now and then war beasts.
@@ -70,15 +70,15 @@ return {
   war_hound = actor { name = "war hound", board = { pip = 1, edge = "open" }, sprite = "hound", tile = "war_hound", ramp = "blood",
     health = 18, might = 9, dodge = 0.15, move_speed = 1.5, smell = 10, melee = "bite", xp = 10 },
 
-  axe_company = actor { name = "axe company", board = { edge = "crossing" }, sprite = "axeman", tile = "bram", ramp = "moss", faction = "ally",
+  axe_company = actor { name = "axe company", kit = "axes", board = { edge = "crossing" }, sprite = "axeman", tile = "bram", ramp = "moss", faction = "ally",
     brain = "brain_hold", men = 60, might = 12, dodge = 0, phys_def = 4, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_axes", flags = { always_process = true } },
-  hunter_company = actor { name = "hunters", board = { edge = "hounds" }, sprite = "bowman", tile = "sella", ramp = "bone", faction = "ally",
+  hunter_company = actor { name = "hunters", kit = "bows", board = { edge = "hounds" }, sprite = "bowman", tile = "sella", ramp = "bone", faction = "ally",
     brain = "brain_hold", men = 40, might = 9, dodge = 0.15, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
 
   -- Companies found through stories (data/stories.lua).
-  burned_company = actor { name = "burned villagers", board = { edge = "crossing" }, sprite = "axeman", tile = "dell", ramp = "ember", faction = "ally",
+  burned_company = actor { name = "burned villagers", kit = "axes", board = { edge = "crossing" }, sprite = "axeman", tile = "dell", ramp = "ember", faction = "ally",
     brain = "brain_hold", men = 30, might = 7, dodge = 0.05, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_axes", flags = { always_process = true } },
   -- A solitary champion (bible: Solitary champions): one fighter worth a company. Armoured: edges do not bite.
