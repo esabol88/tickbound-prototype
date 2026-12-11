@@ -992,7 +992,38 @@ def entries():
     add("faces", "bricked_door", [bricked_wall()])
     for k, side in enumerate("nesw"):
         add("faces", "fringe_" + side, [fringe(90 + k, side)])
+    add("terrain", "keep_stair", [grid(keep_stair(False))])
+    add("terrain", "keep_stair_down", [grid(keep_stair(True))])
+    add("terrain", "war_table", [grid(war_table())])
     return E
+
+# The keep's stair, seen from above. Upstairs it is a stairwell cut in the floor behind a wooden rail, its
+# steps going down away from you and darkening; on the ground floor the same steps rise into the wall, lighter
+# toward the top.
+def keep_stair(down):
+    steps = ["i", "o", "I", "i", "N", "I", "n", "N", "K", "n", "q", "K"]   # tread, riser: deepest first
+    if not down:
+        steps = ["q", "K", "K", "n", "n", "N", "N", "I", "I", "i", "i", "o"]
+    rows = ["oBSSSSSSSSSSSSBo", "oSoooooooooooooSo"[:16]] if down else ["oSo" + "q" * 10 + "oSo", "oSo" + "K" * 10 + "oSo"]
+    rows += ["oSo" + c * 10 + "oSo" for c in steps]
+    rows += ["oBo" + ("q" if down else "i") * 10 + "oBo", "ooo" + "." * 10 + "ooo"]
+    return rows
+
+# The war table, seen from above: oak boards with a map of the fortress pinned on it, and markers on the map.
+def war_table():
+    g = [["."] * 16 for _ in range(16)]
+    def r(x0, y0, x1, y1, c):
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1): g[yy][xx] = c
+    r(1, 2, 14, 12, "o")
+    r(2, 3, 13, 11, "S"); r(2, 11, 13, 11, "s")
+    for yy in (5, 8): r(2, yy, 13, yy, "s")               # the joins between the boards
+    r(3, 4, 12, 10, "o"); r(4, 4, 11, 9, "K"); r(4, 10, 11, 10, "n")  # the map, curling at its foot
+    for yy in (5, 7): r(5, yy, 10, yy, "N")               # walls drawn across the pass
+    g[6][7] = "M"; g[8][9] = "D"; g[6][5] = "D"           # markers: the host red, the companies blue
+    r(2, 12, 3, 14, "o"); r(12, 12, 13, 14, "o")          # legs
+    g[13][2] = g[13][13] = "B"
+    return ["".join(row) for row in g]
 
 COLS = 16
 

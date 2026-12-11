@@ -46,6 +46,9 @@ return {
     stash_stone = { 14, 8 },
     stash_iron = { 15, 8 },
     stash_pitch = { 0, 9 },
+    keep_stair = { 5, 15 },
+    keep_stair_down = { 6, 15 },
+    war_table = { 7, 15 },
   },
   sprites = {
     potion = { 10, 6 },

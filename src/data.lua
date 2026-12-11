@@ -45,7 +45,7 @@ function Data.load()
   for _, n in ipairs({ "globals", "terrain", "actors", "items", "actions", "encounters", "palette",
                        "statuses", "sprites", "sounds", "recruits", "abilities", "war_events", "fittings",
                        "war_host", "champions", "resources", "tasks", "gear", "recipes", "rooms", "folk", "stories",
-                       "finds", "tiles" }) do
+                       "finds", "tiles", "duels" }) do
     D[n] = require("data." .. n)
   end
 

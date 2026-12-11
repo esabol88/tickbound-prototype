@@ -1784,10 +1784,75 @@ function Render:drawBoard(b, ui)
       self.buttons[#self.buttons + 1] = bt
     end
   end
+  if not self:boardBusy() and b.phase == "challenge" and b.challenge then self:drawChallenge(b) end
+  if b.phase == "duel" and b.duel then self:drawDuel(b) end
   love.graphics.setCanvas()
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(self.canvas, self.ox, self.oy, 0, self.scale, self.scale)
   self:drawBoardText(b, ui)
+end
+
+-- Duels (bible: Defense mode > Duels). The challenge: the champion's words, and a button for each captain who
+-- could answer it, in two columns, and one to refuse.
+local DUEL_BOX = { x = 24, y = 52, w = 400, h = 240 }
+function Render:drawChallenge(b)
+  local x, y, w = 40, 64, 368
+  local l = b:duelists()
+  local rows = math.ceil(#l / 2)
+  local h = 96 + rows * 18 + 22
+  plate(x, y, w, h, "dark", 2)
+  self.challengeBox = { x = x, y = y, w = w }
+  for i, u in ipairs(l) do
+    local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
+    local arms = u.recruit.arms or 2
+    self.buttons[#self.buttons + 1] = { x = x + 12 + col * 176, y = y + 96 + row * 18, w = 170, h = 15,
+      label = ("%d  %s (%d wounds)"):format(i, u.name, b.G.duel_wounds[arms] or 4), action = "challenge" .. i }
+    plate(x + 8 + col * 176, y + 93 + row * 18, 172, 16, "night")
+  end
+  self.buttons[#self.buttons + 1] = { x = x + 12, y = y + 96 + rows * 18 + 4, w = 344, h = 15,
+    label = ("0  Refuse: %d more bands join the column"):format(b.G.duel_refused_bands), action = "challenge0" }
+  plate(x + 8, y + 93 + rows * 18 + 4, 348, 16, "night")
+end
+
+-- The duel: the two of them alone on the grass in front of the wall, their wounds as pips over their heads, his
+-- words (which give his next move away, most of the time), and the three moves.
+function Render:drawDuel(b)
+  local d = b.duel
+  local X, Y, W, H = DUEL_BOX.x, DUEL_BOX.y, DUEL_BOX.w, DUEL_BOX.h
+  plate(X, Y, W, H, "dark", 2)
+  -- an exchange plays for 18 frames: the winner lunges, the loser flashes
+  if self.duelSeen ~= d.exchange then self.duelSeen, self.duelAge = d.exchange, 0 end
+  self.duelAge = (self.duelAge or 0) + 1
+  local playing = d.last and self.duelAge < 18
+  local sx0, sy0, sw, sh = X + 10, Y + 44, W - 20, 104
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  local skyH = math.floor(sh * 0.5)
+  for i, c in ipairs({ "2a2942", "3e3458", "534664", "7a4f6e" }) do
+    hex(c); love.graphics.rectangle("fill", sx0, sy0 + (i - 1) * skyH / 4, sw, math.ceil(skyH / 4))
+  end
+  hex("56642e"); love.graphics.rectangle("fill", sx0, sy0 + skyH, sw, sh - skyH)
+  hex("7e9432"); love.graphics.rectangle("fill", sx0, sy0 + skyH, sw, 2)
+  hex("402e2b"); love.graphics.rectangle("fill", sx0, sy0 + sh - 6, sw, 6)
+  local gy = sy0 + sh - 10
+  local mid = sx0 + sw / 2
+  local hitA = playing and d.last.hitA > 0 and self.duelAge > 6
+  local hitB = playing and d.last.hitB > 0 and self.duelAge > 6
+  local lungeA = playing and d.last.hitB > 0 and math.sin(math.min(1, self.duelAge / 12) * math.pi) * 18 or 0
+  local lungeB = playing and d.last.hitA > 0 and math.sin(math.min(1, self.duelAge / 12) * math.pi) * 18 or 0
+  self:figure(d.ally, lungeA > 0 and 5 or (hitA and 6 or 0), mid - 48 + lungeA, gy, false, 1, hitA, 3)
+  self:standard(sx0 + sw - 24, gy, 60, d.foe, 1, true)
+  self:troop("champion", lungeB > 0 and 3 or 1, d.foe.def.ramp, mid + 48 - lungeB, gy, true, false, hitB, 1, 3)
+  -- wounds left, as pips over each of them
+  pipRow(math.floor(mid - 48 - d.maxA * 2), sy0 + 8, d.hpA, d.maxA, true, d.maxA)
+  pipRow(math.floor(mid + 48 - d.maxB * 2), sy0 + 8, d.hpB, d.maxB, false, d.maxB)
+  love.graphics.setShader(shader)
+  local M = b.D.duels.moves
+  for i, id in ipairs(b.D.duels.order) do
+    self.buttons[#self.buttons + 1] = { x = X + 12, y = Y + H - 62 + (i - 1) * 18, w = W - 24, h = 15,
+      label = ("%d  %s"):format(i, M[id].text), action = "duel_" .. id }
+    plate(X + 8, Y + H - 65 + (i - 1) * 18, W - 16, 16, "night")
+  end
 end
 
 function Render:drawBoardText(b, ui)
@@ -1936,7 +2001,28 @@ function Render:drawBoardText(b, ui)
       love.graphics.print(t, tx, ty)
     end
   end
-  if b.phase == "event" and b.event and not self:boardBusy() then
+  if b.phase == "challenge" and b.challenge and not self:boardBusy() and self.challengeBox then
+    local c = self.challengeBox
+    self:lines({ "{c1}A challenge", "", b:challengeText(b.D.duels.challenge) }, c.x + 12, c.y + 10, c.w - 24)
+    for _, bt in ipairs(self.buttons) do
+      if bt.action:match("^challenge") then say("{c1}" .. bt.label:sub(1, 1) .. "{white}" .. bt.label:sub(2), bt.x, bt.y) end
+    end
+  elseif b.phase == "duel" and b.duel then
+    local d, X, Y, W, H = b.duel, DUEL_BOX.x, DUEL_BOX.y, DUEL_BOX.w, DUEL_BOX.h
+    self:lines({ ("{c1}%s{white} against {warn}%s{white}"):format(d.ally.name, d.foe.champion), d.tell }, X + 12, Y + 8, W - 24)
+    local M = b.D.duels.moves
+    if d.last then
+      local l = d.last
+      local res = (l.hitA > 0 and l.hitB > 0) and "Both are cut."
+        or l.hitB > 0 and ("%s is cut."):format(d.foe.champion)
+        or l.hitA > 0 and ("%s is cut."):format(d.ally.recruit.short or d.ally.name)
+        or "Neither gives ground."
+      say(("You: %s. He: %s. %s"):format(M[l.mine].name:lower(), M[l.his].name:lower(), res), X + 12, Y + H - 84, W - 24)
+    end
+    for _, bt in ipairs(self.buttons) do
+      if bt.action:match("^duel_") then say("{c1}" .. bt.label:sub(1, 1) .. "{white}" .. bt.label:sub(2), bt.x, bt.y) end
+    end
+  elseif b.phase == "event" and b.event and not self:boardBusy() then
     self:box(70, 90, 316, 150)
     self:lines({ "{c1}" .. b.event.title, "", b.event.text }, 82, 100, 292)
     for _, bt in ipairs(self.buttons) do
@@ -2097,9 +2183,71 @@ function Render:drawCardPrompt(ui)
   self:keyHints({ { "Arrows", "Choose" }, { "Enter", "Confirm" }, { "Esc", "Back" } }, x + w - 132, y + h - 20)
 end
 
+-- The war table (bible: The war table): the plan of the fortress on the left, drawn from the pass's outline
+-- (so a hiding place in the rock is never on it), its walls, rooms coloured by state and the keep; the
+-- checklist on the right; the options under it.
+local PLAN_ROOM = { ruin = "6f6e72", restored = "ebb85b", upgraded = "fff1a9", lost = "c23753", held = "7a2849", idle = "8c8a86" }
+function Render:drawWarTable(ui)
+  local p, s, P = ui.prompt.p, self.scale, self.P
+  love.graphics.setColor(0, 0, 0, 0.55)
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  local X, Y, W, H = 12, 8, 616, 344
+  self:box(X, Y, W, H)
+  local f = self.smallFont
+  love.graphics.setFont(f)
+  local lh = f:getHeight() * f:getLineHeight() / s
+  local plan = p.plan
+  -- The plan: 2 canvas px a tile, rows 0 to 110, columns 0 to 68.
+  local k, px, py = 2, X + 14, Y + 14 + (H - 28 - 222) / 2
+  local function rect(x0, y0, x1, y1, c, a)
+    hex(c, a); love.graphics.rectangle("fill", self:wx(px + x0 * k), self:wy(py + y0 * k), (x1 - x0 + 1) * k * s, (y1 - y0 + 1) * k * s)
+  end
+  rect(-2, -2, 70, 112, "181229")
+  for y, o in ipairs(plan.outline) do rect(o[1], y - 1, o[2], y - 1, "3e3458") end
+  for _, w in ipairs(plan.walls) do
+    local o = plan.outline[w.y + 1]
+    rect(o[1], w.y, o[2], w.y + 1, w.lost and "c23753" or "aea47e")
+  end
+  local kp = plan.keep
+  rect(kp[1], kp[2], kp[3], kp[4], "aea47e"); rect(kp[1] + 1, kp[2] + 1, kp[3] - 1, kp[4] - 1, "534664")
+  for _, r in ipairs(plan.rooms) do
+    local q = r.rect
+    rect(q[1] - 1, q[2] - 1, q[3] + 1, q[4] + 1, "181229")
+    rect(q[1], q[2], q[3], q[4], PLAN_ROOM[r.state] or "6f6e72", (r.state == "ruin" or r.state == "idle") and 0.55 or 1)
+  end
+  -- North is the enemy: a red mark at the top of the pass.
+  rect(32, -2, 36, -1, "c23753")
+  -- The checklist.
+  local tx, tw = px + 70 * k + 16, X + W - 14 - (px + 70 * k + 16)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.printf(self:coloured("{c1}" .. p.title), self:wx(tx), self:wy(Y + 10), tw * s)
+  local _, wrapped = f:getWrap(p.text, tw * s)
+  love.graphics.printf(self:coloured(p.text), self:wx(tx), self:wy(Y + 10 + lh + 2), tw * s)
+  local ly = Y + 10 + lh + 2 + #wrapped * lh + 6
+  for i, line in ipairs(p.lines) do
+    love.graphics.printf(self:coloured(line), self:wx(tx), self:wy(ly + (i - 1) * lh), tw * s)
+  end
+  if p.key then
+    love.graphics.printf(self:coloured(p.key), self:wx(tx), self:wy(Y + H - 14 - #p.options * 18 - lh), tw * s)
+  end
+  -- The options, at the foot of the checklist.
+  self.promptRects = {}
+  local ry = Y + H - 10 - #p.options * 18
+  for i, o in ipairs(p.options) do
+    local r = { x = tx, y = ry, w = tw, h = 16 }
+    self.promptRects[i] = r
+    local sel = i == ui.prompt.sel
+    self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
+    love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
+    love.graphics.printf(self:coloured(("{c2}%d{white}  %s"):format(i, o.label)), self:wx(r.x + 6), self:wy(r.y + 3), (r.w - 8) * s)
+    ry = ry + 18
+  end
+end
+
 function Render:drawPrompt(ui)
   local p, s, P = ui.prompt.p, self.scale, self.P
   if p.layout == "cards" then return self:drawCardPrompt(ui) end
+  if p.layout == "wartable" then return self:drawWarTable(ui) end
   if not p.low then
     love.graphics.setColor(0, 0, 0, 0.45)
     love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())

@@ -79,6 +79,14 @@ return {
     walkable = false },
   stairs_up = tile { name = "the stair up", sprite = "stairs_up", ramp = "stone", burns_into = "stairs_up",
     walkable = false },
+  -- The keep's stair (up from the great hall; a stairwell on the floors above) and the war table
+  -- (bible: The keep's storeys; The war table).
+  keep_stair = tile { name = "the keep stair", sprite = "stairs_up", ramp = "stone", burns_into = "keep_stair",
+    walkable = false },
+  keep_stair_down = tile { name = "the keep stair", sprite = "stairs_down", ramp = "stone",
+    burns_into = "keep_stair_down", walkable = false },
+  war_table = tile { name = "the war table", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.3 },
   sealed_door = tile { name = "a black iron door", sprite = "door_locked", ramp = "arcane", burns_into = "sealed_door",
     walkable = false, flyable = false, blocks_sight = true },
   crack = tile { name = "a crack in the rock", sprite = "crack", ramp = "stone", burns_into = "crack",

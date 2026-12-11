@@ -109,6 +109,9 @@ local TL = {
     well = { blank = "well" },
     stairs_down = { "interior", 23, 46 },
     stairs_up = { "interior", 23, 50 },
+    keep_stair = { "interior", 23, 50 },      -- 8 px: the stair up for now (16 px: tools/drawtiles16.py)
+    keep_stair_down = { "interior", 23, 50 }, -- 8 px: the stair up for now
+    war_table = { "fixtures", 1, 8 },      -- 8 px: the workbench for now
     crack = { blank = "crack" },
     cache = { "kmisc", 0, 0 },
     -- Beyond the gates (src/expedition.lua): 16 px only; the 8 px look borrows the nearest pack tile.

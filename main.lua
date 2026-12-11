@@ -196,6 +196,11 @@ local function boardAction(action)
     if not ok then b:msg("Nothing used: " .. why .. ".") end
   elseif action:match("^choice") and b.phase == "event" then
     b:choose(tonumber(action:sub(7)))
+  elseif action:match("^challenge") and b.phase == "challenge" then -- a duelist, or 0 to refuse (bible: Duels)
+    b:answerChallenge(tonumber(action:sub(10)))
+    sfx("ui_place")
+  elseif action:match("^duel_") and b.phase == "duel" then
+    b:duelMove(action:sub(6))
   end
 end
 
@@ -595,6 +600,11 @@ function love.keypressed(key)
     elseif key == "s" then boardAction(b.phase == "deploy" and "second" or "ability2")
     elseif key == "space" then boardAction("go")
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)
+    elseif key:match("^%d$") and b.phase == "challenge" then
+      local n = tonumber(key)
+      boardAction("challenge" .. ((n >= 1 and n <= #b:duelists()) and n or 0))
+    elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
+      boardAction("duel_" .. b.D.duels.order[tonumber(key)])
     elseif key == "r" then if not board.inRun then newBoard() end
     elseif key == "escape" then board, run = nil, nil; ui.overlay = "title" end
     return

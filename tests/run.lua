@@ -1045,6 +1045,11 @@ local function reachable(g)
     for _, s in ipairs({ { def.stairs.down, def.stairs.down_to }, { def.stairs.up, def.stairs.up_to } }) do
       if math.max(math.abs(s[1][1] - x), math.abs(s[1][2] - y)) == 1 then nexts[#nexts + 1] = s[2] end
     end
+    for _, sp in ipairs(def.keep_stair or {}) do -- the keep stair goes to every other floor
+      if math.max(math.abs(sp.at[1] - x), math.abs(sp.at[2] - y)) == 1 then
+        for _, o in ipairs(def.keep_stair) do if o ~= sp then nexts[#nexts + 1] = o.arrive end end
+      end
+    end
     for _, n in ipairs(nexts) do
       local i = w:idx(n[1], n[2])
       if w:inBounds(n[1], n[2]) and not seen[i] and passable(n[1], n[2]) then seen[i] = true; queue[#queue + 1] = n end
@@ -1085,6 +1090,17 @@ test("fortress map: rooms, hall, bed and stairs in reach; every hiding place sea
     end
   end
   for _, s in ipairs(def.hall) do truthy(near(s[1], s[2]), "hall spot") end
+  for k, sp in ipairs(def.keep_stair) do
+    truthy(near(sp.at[1], sp.at[2]), "the keep stair to " .. sp.name)
+    eq(g.world:terrainId(sp.at[1], sp.at[2]), k == 1 and "keep_stair" or "keep_stair_down")
+  end
+  local tables, beds = 0, 0
+  for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do
+    local id = g.world:terrainId(x, y)
+    if id == "war_table" then tables = tables + 1; truthy(near(x, y), "the war table in reach") end
+    if id == "bed" then beds = beds + 1; truthy(near(x, y), "the bed in reach") end
+  end end
+  eq(tables, 1); eq(beds, 1)
   truthy(near(def.crack[1], def.crack[2]), "the crack in the cellar")
   truthy(near(def.vault.door[1], def.vault.door[2]), "the black iron door")
   truthy(not near(def.vault.cache[1], def.vault.cache[2]), "the vault is shut")
@@ -1654,6 +1670,64 @@ test("equipment: cost per man, kinds, steel and the war board", function()
     local champ = { side = "enemy", def = { board = { edge = "ladders" } }, health = 99, champion = "X", stage = "wall" }
     eq(b:blow(champ, u), 1, "edge and champion both turned, never below 1")
   end
+end)
+
+test("duels: a champion's challenge, refused, won and lost", function()
+  -- A board whose next wave has a champion.
+  local function challenged(seed)
+    for k = seed, seed + 200 do
+      local b = board(nil, k)
+      b.G = setmetatable({ board_champion_chance = 1 }, { __index = D.globals })
+      b.wave = 1 -- the second wave can have a champion
+      b:startWave()
+      if b.phase == "challenge" then return b end
+    end
+  end
+  local b = challenged(1)
+  truthy(b, "a champion challenges")
+  local band = b.challenge.band
+  truthy(band.champion)
+  truthy(#b:duelists() >= 1)
+  -- Refused: two more bands like his join the column, and the wave goes on.
+  local n = #b.enemies
+  truthy(b:answerChallenge(0))
+  eq(#b.enemies, n + D.globals.duel_refused_bands)
+  eq(b.phase, "orders")
+  -- Won: the wave is over at once.
+  b = challenged(7)
+  truthy(b:answerChallenge(1))
+  eq(b.phase, "duel")
+  local d = b.duel
+  for _ = 1, 50 do
+    if b.phase ~= "duel" then break end
+    local beat = { strike = "guard", guard = "feint", feint = "strike" }
+    b:duelMove(beat[d.next]) -- always the move that beats his: he never cuts us
+  end
+  truthy(b.duelDone.won, "the duel is won")
+  eq(d.hpA, d.maxA, "never cut")
+  truthy(b.phase == "deploy" or b.phase == "event" or b.phase == "won", "the wave is over")
+  eq(b:bandsLeft(), 0)
+  -- Lost: the captain dies and the company breaks.
+  b = challenged(13)
+  local u = b:duelists()[1]
+  truthy(b:answerChallenge(1))
+  local lose = { strike = "feint", guard = "strike", feint = "guard" }
+  for _ = 1, 50 do
+    if b.phase ~= "duel" then break end
+    b:duelMove(lose[b.duel.next])
+  end
+  falsy(b.duelDone.won)
+  truthy(u.dead, "the captain is dead")
+  falsy(b:unitAt(u.wall, u.slot, u.field) == u, "and off the wall")
+  eq(b.phase, "orders", "the wave comes on")
+  -- What he says gives his move away most of the time.
+  local truthful, n2 = 0, 600
+  for k = 1, n2 do
+    local m = D.duels.order[k % 3 + 1]
+    local line = Board.duelTell(b, m)
+    for _, l in ipairs(D.duels.tells[m]) do if l == line then truthful = truthful + 1 end end
+  end
+  truthy(truthful / n2 > 0.45 and truthful / n2 < 0.65, ("tells true %.2f of the time"):format(truthful / n2))
 end)
 
 test("stories: the stranger at the gate", function()

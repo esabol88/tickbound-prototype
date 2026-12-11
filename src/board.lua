@@ -409,8 +409,127 @@ function Board:startWave()
   self:msg(("{c2}Wave %d of %d{white} comes up the pass: %s."):format(self.wave, self.def.waves, self:describeWave()))
   if biggest and biggest.champion then
     self:msg(("{warn}%s{white} leads the %s."):format(biggest.champion, self:bandPlural(biggest)))
+    -- He offers a duel for an end to the wave (bible: Defense mode > Duels).
+    if #self:duelists() > 0 then
+      self.challenge = { band = biggest }
+      self.phase = "challenge"
+      self:msg(self:challengeText(self.D.duels.challenge))
+      return true
+    end
   end
   self:beginRound()
+  return true
+end
+
+---------------------------------------------------------------------------
+-- Duels (bible: Defense mode > Duels; data/duels.lua)
+---------------------------------------------------------------------------
+function Board:challengeText(t)
+  local c = self.challenge or self.duel
+  local band = c.band or c.foe
+  return (t:gsub("{c}", band.champion or "The champion"):gsub("{b}", self:bandPlural(band)))
+end
+
+-- The captains who may answer a challenge: every company on the board, in roster order (at most 8).
+function Board:duelists()
+  local l = {}
+  for _, u in ipairs(self.units) do if u.health > 0 and #l < 8 then l[#l + 1] = u end end
+  return l
+end
+
+local function tell(board, move)
+  local lines = board.D.duels.tells
+  if not board.rng:chance(board.G.duel_tell) then -- he gives a false sign
+    local others = {}
+    for _, m in ipairs(board.D.duels.order) do if m ~= move then others[#others + 1] = m end end
+    move = board.rng:pick(others)
+  end
+  return board.rng:pick(lines[move])
+end
+Board.duelTell = tell -- for the tests
+local function nextMove(board, d)
+  d.next = board.rng:pick(board.D.duels.order)
+  d.tell = tell(board, d.next)
+end
+
+-- Answer the challenge: i is a duelist (Board:duelists()), or anything else to refuse.
+function Board:answerChallenge(i)
+  if self.phase ~= "challenge" then return false end
+  local band = self.challenge.band
+  local u = self:duelists()[i or 0]
+  if not u then
+    self:msg(self:challengeText(self.D.duels.refused))
+    for _ = 1, self.G.duel_refused_bands do
+      local e = self:newBand(band.kind, self:size(band), band.wall)
+      e.stage = "ground"
+    end
+    self:msg(("Two more bands of %s join the column."):format(self:bandPlural(band)))
+    self.challenge = nil
+    self.phase = "orders"
+    self:beginRound()
+    return true
+  end
+  local wounds = self.G.duel_wounds[u.recruit.arms or 2] or 4
+  self.duel = { ally = u, foe = band, hpA = wounds, maxA = wounds, hpB = self.G.duel_champion_wounds,
+                maxB = self.G.duel_champion_wounds, exchange = 0 }
+  nextMove(self, self.duel)
+  self.challenge = nil
+  self.phase = "duel"
+  self:msg(("%s climbs down from the wall to meet %s."):format(u.name, band.champion))
+  return true
+end
+
+-- Kill a company's captain outright (a lost duel): the company breaks, and its second is carried off wounded.
+function Board:killCaptain(u)
+  self:holder(u.wall, u.field).slots[u.slot] = nil
+  for k = #self.units, 1, -1 do if self.units[k] == u then table.remove(self.units, k) end end
+  u.health, u.broken, u.dead = 0, true, true
+  if u.second then u.second.wounded = true end
+  self:emit("broken", { unit = u })
+end
+
+-- One exchange of the duel: move is "strike", "guard" or "feint".
+function Board:duelMove(move)
+  if self.phase ~= "duel" then return false end
+  local d, M = self.duel, self.D.duels.moves
+  if not M[move] then return false end
+  local his = d.next
+  d.exchange = d.exchange + 1
+  local hitA, hitB = 0, 0
+  if move == his then
+    if move == "strike" then hitA, hitB = 1, 1 end
+  elseif M[move].beats == his then hitB = 1
+  else hitA = 1 end
+  d.hpA, d.hpB = math.max(0, d.hpA - hitA), math.max(0, d.hpB - hitB)
+  d.last = { mine = move, his = his, hitA = hitA, hitB = hitB }
+  local who, champ = d.ally.name, d.foe.champion
+  if hitB > 0 and hitA > 0 then self:msg(("%s and %s both strike, and both are cut."):format(who, champ))
+  elseif hitB > 0 then self:msg(("%s: %s. %s is cut."):format(who, M[move].name:lower(), champ))
+  elseif hitA > 0 then self:msg(("%s: %s. %s is cut."):format(champ, M[his].name:lower(), who))
+  else self:msg("Blade rings on blade. Neither gives ground.") end
+  if d.hpB <= 0 then
+    self:msg(("{c2}%s falls.{white} The host takes up his body and goes back down the pass."):format(champ))
+    d.foe.champion = nil
+    d.won = true
+    self.duel = nil
+    self.duelDone = d
+    for _, e in ipairs(self.enemies) do e.health = 0 end -- they withdraw: the wave is over
+    self:checkWaveOver()
+    return true
+  end
+  if d.hpA <= 0 then
+    self:msg(("{warn}%s falls.{white} %s's men carry the body back up the wall, and the host comes on."):format(who,
+      d.ally.recruit.short or who))
+    self:killCaptain(d.ally)
+    d.won = false
+    self.duel = nil
+    self.duelDone = d
+    if #self.units == 0 then self.phase = "lost"; return true end
+    self.phase = "orders"
+    self:beginRound()
+    return true
+  end
+  nextMove(self, d)
   return true
 end
 

@@ -110,6 +110,11 @@ return {
   board_repair           = 2,      -- pips of a wall mended by one repair order
   board_repair_cost      = 1,
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
+  duel_wounds            = { 3, 4, 5, 6 }, -- wounds a captain can take in a duel, by their Arms (data/duels.lua)
+  duel_champion_wounds   = 5,      -- wounds a champion can take
+  duel_tell              = 0.55,   -- chance that what a champion says gives his next move away truly: an Arms 2
+                                   -- captain who trusts it wins about 3 duels in 4 (Arms 1: 3 in 5; Arms 4: 19 in 20)
+  duel_refused_bands     = 2,      -- bands like his that join the column when a duel is refused
   board_wall_health      = 10,     -- a wall's pips; the band at its foot hacks at it (0 = breached)
   board_pip_men          = 10,     -- men in one pip of a company's strength
   board_keep_pip         = 10,     -- the keep's health in one pip

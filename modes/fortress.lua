@@ -133,6 +133,9 @@ function Fortress.where(game, x, y)
   local def = game.world.def
   local c = def.cellar
   if c and x >= c[1] and x <= c[3] and y >= c[2] and y <= c[4] then return "The cellar" end
+  for _, f in ipairs(def.floors or {}) do -- the keep's upper floors (bible: The keep's storeys)
+    if x >= f[2] and x <= f[4] and y >= f[3] and y <= f[5] then return f[1] end
+  end
   for _, z in ipairs(def.zones or {}) do
     if y >= z[2] and y <= z[3] then return z[1] end
   end
@@ -619,6 +622,93 @@ local FLAVOUR = {
 }
 
 ---------------------------------------------------------------------------
+-- The keep's storeys and the war table (bible: The keep's storeys; The war table)
+---------------------------------------------------------------------------
+-- The keep stair: every floor but this one.
+function Fortress.stairPrompt(game, tx, ty)
+  local p = { title = "The keep stair", text = "Worn stone steps, a rail of old oak beside them.", options = {} }
+  for _, sp in ipairs(game.world.def.keep_stair) do
+    if not (sp.at[1] == tx and sp.at[2] == ty) then
+      p.options[#p.options + 1] = { label = "To " .. sp.name, fade = true, act = function()
+        local w = game.world
+        w:moveActor(game.player, sp.arrive[1], sp.arrive[2])
+        game.player.dx, game.player.dy = sp.arrive[1], sp.arrive[2]
+        w:refresh(game.player)
+      end }
+    end
+  end
+  p.options[#p.options + 1] = { label = "Stay here" }
+  return p
+end
+
+-- What you see from the battlements: the walls, and the road north.
+function Fortress.battlementsView(game)
+  local run = game.run
+  local walls = 6 - (run.lost or 0)
+  local text = ("From the keep's roof you can see the whole pass: %s, and beyond them the road north."):format(
+    walls == 6 and "all six walls" or ("the %s walls still yours, and the host's fires on the rest"):format(
+      ({ "one", "two", "three", "four", "five" })[walls] or tostring(walls)))
+  if run.phase == "camp" and run.daysLeft then
+    local d = run:daysLeft()
+    if d <= 2 then text = text .. " Dust hangs over the road. The host is close." end
+  end
+  return text
+end
+
+-- The war table: a plan of the fortress and a checklist of what is left to do. Hiding places and stories are
+-- never on it. Each room: a ruin, restored, upgraded, lost in a story, or held by the host.
+function Fortress.roomState(run, id)
+  if run.lostRooms[id] then return "lost", "lost for good" end
+  if run:heldByHost(id) then return "held", "held by the host" end
+  if run.rooms[id] and not run:working(id) then return "idle", "restored, but nobody is left to work it" end
+  if run.rooms[id] and run.upgrades and run.upgrades[id] then return "upgraded", "upgraded" end
+  if run.rooms[id] then return "restored", "restored" end
+  return "ruin", "a ruin"
+end
+
+function Fortress.warTable(game)
+  local run, def = game.run, game.world.def
+  local plan = { outline = def.outline, walls = {}, rooms = {}, keep = { 14, 96, 54, 110 } }
+  for k, y in ipairs(def.walls) do plan.walls[k] = { y = y, lost = k <= (run.lost or 0) } end
+  local byZone = {}
+  for id, place in pairs(def.rooms) do
+    local state, said = Fortress.roomState(run, id)
+    plan.rooms[#plan.rooms + 1] = { rect = place.rect, state = state }
+    local zi
+    for k, z in ipairs(def.zones) do if place.rect[2] >= z[2] and place.rect[2] <= z[3] then zi = k end end
+    byZone[zi or 0] = byZone[zi or 0] or {}
+    table.insert(byZone[zi or 0], { order = run.D.rooms[id].order or 99,
+      line = ("%s: %s"):format(run.D.rooms[id].name, said), state = state })
+  end
+  local COLOUR = { ruin = "{quiet}", restored = "{c2}", upgraded = "{c1}", lost = "{warn}", held = "{warn}", idle = "{quiet}" }
+  local lines, done, total = {}, 0, 0
+  for k, z in ipairs(def.zones) do
+    local wallLine
+    if k >= 2 and k <= 7 then
+      local wi = k - 1
+      wallLine = ("The %s wall: %s"):format(({ "first", "second", "third", "fourth", "fifth", "sixth" })[wi],
+        wi <= (run.lost or 0) and "{warn}lost to the host{white}" or "held")
+    end
+    local rs = byZone[k]
+    if wallLine or rs then
+      lines[#lines + 1] = "{c1}" .. z[1]
+      if wallLine then lines[#lines + 1] = "  " .. wallLine end
+      table.sort(rs or {}, function(a, b) return a.order < b.order end)
+      for _, r in ipairs(rs or {}) do
+        lines[#lines + 1] = "  " .. COLOUR[r.state] .. r.line .. "{white}"
+        total = total + 1
+        if r.state == "restored" or r.state == "upgraded" then done = done + 1 end
+      end
+    end
+  end
+  return { layout = "wartable", title = "The war table",
+    text = ("A plan of the fortress, drawn and redrawn in charcoal. %d of %d rooms restored."):format(done, total),
+    plan = plan, lines = lines,
+    key = "{c1}gold{white}: restored   {quiet}grey{white}: a ruin   {warn}red{white}: lost, or held by the host",
+    options = { { label = "Step back from the table" } } }
+end
+
+---------------------------------------------------------------------------
 -- Hooks
 ---------------------------------------------------------------------------
 function Fortress.on_start(game)
@@ -659,6 +749,12 @@ function Fortress.on_bump(game, other, tx, ty)
   end
   if room then game:msg(("{c1}%s{white}. %s"):format(run.D.rooms[room].name, run.D.rooms[room].text)); return true end
   if id == "bed" then game.prompt = bedPrompt(game); return true end
+  if id == "keep_stair" or id == "keep_stair_down" then game.prompt = Fortress.stairPrompt(game, tx, ty); return true end
+  if id == "war_table" then game.prompt = Fortress.warTable(game); return true end
+  if id == "wall" and Fortress.where(game, tx, ty) == "The battlements" then
+    game:msg(Fortress.battlementsView(game))
+    return true
+  end
   -- Hiding places and what they hold.
   local st, sd = secretAt(game, tx, ty, "tell")
   if st and not st.opened then
