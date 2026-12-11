@@ -435,21 +435,6 @@ local function heldDirection()
   end
 end
 
--- Which music plays (audio/music, tools/audio.py): the start menu; the siege on the war board; in the fortress,
--- the camp's tune, or the depths' in the cellar; beyond the gates, the road's, or the depths' in the delve.
-local function musicFor()
-  if ui.overlay == "title" then return "title" end
-  if board then return "siege" end
-  local mode = game and game.mode
-  if mode == require("modes.fortress") then
-    local p = game.player
-    return (p and mode.where(game, p.x, p.y) == "The cellar") and "depths" or "camp"
-  end
-  if mode == require("modes.expedition") then return (game.trip and game.trip.kind == "delve") and "depths" or "road" end
-  if mode == require("modes.dungeon") then return "depths" end
-  return nil
-end
-
 ---------------------------------------------------------------------------
 -- The fixed-step loop
 ---------------------------------------------------------------------------
@@ -457,7 +442,6 @@ function love.update(dt)
   if not game or not render then return end
   if sound then
     if not (board and not ui.overlay) then sound:ambience("wind", 0); sound:ambience("crowd", 0) end -- the war board's alone
-    sound:music(musicFor())
     sound:update()
   end
   -- A fade: out, then the chosen act runs while the screen is dark, then back in.
