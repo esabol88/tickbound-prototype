@@ -104,15 +104,16 @@ return {
   -- War board (bible: Defense mode)
   board_order_points     = 3,      -- order points each round
   board_move_cost        = 1,      -- moving one company during a wave (free before a wave)
-  board_wave_threat      = 900,    -- threat budget of the board's first column (about 8 bands)
+  board_wave_threat      = 800,    -- threat budget of the board's first column (about 8 bands)
   board_wave_growth      = 1.3,    -- each column's budget = the last one's x this
   board_climb_rounds     = 2,      -- rounds a band at the foot needs to get its ladders up (no vanguard, or a breach)
-  board_repair           = 20,     -- a wall's health mended by one repair order
+  board_repair           = 2,      -- pips of a wall mended by one repair order
   board_repair_cost      = 1,
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
-  board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
-  board_wall_health      = 100,    -- a wall's own health; the band at its foot hacks at it (0 = breached)
-  board_wall_damage      = 1,      -- a band's blow against the wall, x its strike against a company
+  board_wall_health      = 10,     -- a wall's pips; the band at its foot hacks at it (0 = breached)
+  board_pip_men          = 10,     -- men in one pip of a company's strength
+  board_keep_pip         = 10,     -- the keep's health in one pip
+  board_drill_edge       = 3,      -- days of drill that give a company an edge against every foe
   board_archer_reach     = 3,      -- your archers reach the ladders and this many bands queued on the ground
   board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
@@ -125,7 +126,7 @@ return {
   run_rest_heal          = 0.15,   -- share of its full strength a company in the fortress regains each day
   run_barracks_rest      = 2,      -- rest x this once the barracks is restored
   run_infirmary_save     = 1 / 3,  -- share of the men lost in a siege the infirmary saves
-  run_drill_bonus        = 0.04,   -- extra damage per day of drill (drill yard)
+  run_broken_survivors   = 0.2,    -- share of its full strength a broken company brings home with its wounded captain
   run_drill_max          = 5,      -- days of drill a company can bank
   rout_loss              = 0.3,    -- share of its men a company loses when its wall is overrun
   -- Beyond the fortress (bible: Exploration; src/expedition.lua)

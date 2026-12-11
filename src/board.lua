@@ -52,7 +52,7 @@ function Board.new(opts)
   if opts.units then
     for _, g in ipairs(opts.units) do
       local u = b:newUnit(g.rid)
-      u.health, u.gear, u.drill = g.health, g.gear, g.drill
+      u.health, u.gear, u.drill, u.wounded = g.health, g.gear, g.drill, g.wounded
       b:placeOrFirstFree(u, g.wall, g.slot, g.field)
     end
   else
@@ -220,62 +220,91 @@ local function placeIndex(places, wall, slot, field)
 end
 
 ---------------------------------------------------------------------------
--- Blows (bible: Defense mode > A round). Every number is whole and shown: no rolls, no dodge.
--- ATK: one point for every `per` men or fighters left (board.per in data/actors.lua), so a unit that loses men
--- hits softer; drill, forged weapons and a champion raise it. HP: the men (or fighters' health) left.
--- A blow does the attacker's ATK, less the target's armour (never below 1). A company on a wall that still
--- stands takes half from anything below it (cover), and half again behind a shield wall.
+-- Strength and blows (bible: Defense mode > A round). Every unit's strength is a row of pips; a blow takes
+-- pips. Health stays counted in men (or a band's fighters' health) so the run can carry it between sieges; a pip
+-- is board_pip_men men of a company, or board.pip fighters of a band (data/actors.lua).
+-- A blow takes 1 pip, and 1 more with an edge: each kind has an edge against one kind of foe (board.edge).
+-- A forged weapon, or a company drilled for board_drill_edge days, has an edge against every foe. Armour
+-- (board.armoured, or armour from the forge) turns edges aside. A champion's blows take 1 more. A shield wall
+-- or a brace takes 1 off a blow of 2 or more. No rolls.
 ---------------------------------------------------------------------------
-local function per(u) return (u.def.board and u.def.board.per) or 10 end
+function Board:pipSize(u)
+  if u.side == "ally" then return self.G.board_pip_men * self.G.health_per_man end
+  return ((u.def.board and u.def.board.pip) or 1) * u.def.health
+end
+function Board:pips(u) return math.max(0, math.ceil(u.health / self:pipSize(u) - 1e-9)) end
+function Board:maxPips(u) return math.max(1, math.ceil(u.max / self:pipSize(u) - 1e-9)) end
+Board.hp = Board.pips
 
-function Board:atk(u)
-  if u.health <= 0 then return 0 end
-  local G = self.G
-  local a = math.ceil(u.health / per(u))
-  local mult = 1
-  if u.drill then mult = mult + G.run_drill_bonus * u.drill end -- days of drill (the drill yard)
-  if u.gear and u.gear.weapon then mult = mult + (self.D.gear[u.gear.weapon].strike or 0) end
-  if u.champion then mult = mult + G.board_champion_bonus end
-  return math.ceil(a * mult - 1e-9)
+function Board:armoured(u)
+  if u.def.board and u.def.board.armoured then return true end
+  return (u.gear and u.gear.armour and (self.D.gear[u.gear.armour].armour or 0) > 0) or false
 end
 
-function Board:hp(u) return math.max(0, math.ceil(u.health - 1e-9)) end
-
-function Board:armour(u)
-  local a = (u.def.board and u.def.board.armour) or 0
-  if u.gear and u.gear.armour then a = a + (self.D.gear[u.gear.armour].armour or 0) end
-  if u.braced then a = a + u.braced end
-  return a
+-- Is tgt in the open: a company on a killing ground or on a breached wall?
+function Board:inOpen(tgt)
+  return tgt.side == "ally" and (tgt.field or (tgt.wall and self:breached(tgt.wall))) or false
 end
 
--- Does a company on a wall have its cover against a blow from below?
-function Board:covered(tgt)
-  return tgt and tgt.side == "ally" and not tgt.field and tgt.wall and not self:breached(tgt.wall)
+-- Does att have an edge against tgt (a unit, or "wall")?
+function Board:edge(att, tgt)
+  if att.side == "ally" then
+    if (att.gear and att.gear.weapon) or (att.drill or 0) >= self.G.board_drill_edge then return true end
+  end
+  local e = att.def.board and att.def.board.edge
+  if not e then return false end
+  if tgt == "wall" then return e == "wall" end
+  if e == "ladders" then return tgt.side ~= "ally" and (tgt.stage == "foot" or tgt.stage == "wall") end
+  if e == "bowmen" then return tgt.side ~= "ally" and isRanged(self, tgt) end
+  if e == "hounds" then return tgt.side ~= "ally" and tgt.def.sprite == "hound" end
+  if e == "crossing" then return tgt.side ~= "ally" and tgt.stage == "ground" end
+  if e == "open" then return self:inOpen(tgt) end
+  return false
 end
 
--- The blow att deals tgt. below: it comes from the ground or the foot of the wall. atk: the attacker's ATK if
--- not its own now (a band's blow is fixed when the round's fighting starts).
-function Board:blow(att, tgt, below, atk)
-  local d = atk or self:atk(att)
-  if d <= 0 then return 0 end
-  d = math.max(1, d - self:armour(tgt))
-  if tgt.side == "ally" and not tgt.field then
-    if below and self:covered(tgt) then d = math.ceil(d / 2) end
-    if self.shielded and self.shielded[tgt.wall] then d = math.ceil(d / 2) end
+-- Pips one blow of att's takes from tgt (a unit, or "wall").
+function Board:blow(att, tgt)
+  if att.health <= 0 then return 0 end
+  local d = 1
+  if self:edge(att, tgt) and not (tgt ~= "wall" and self:armoured(tgt)) then d = d + 1 end
+  if att.champion then d = d + 1 end
+  if tgt ~= "wall" and tgt.side == "ally" then -- a brace or a shield wall blunts edges and champions, never below 1
+    if tgt.braced and d > 1 then d = d - 1 end
+    if not tgt.field and self.shielded and self.shielded[tgt.wall] and d > 1 then d = d - 1 end
   end
   return d
 end
+-- What att's blow is against a plain foe: for the cards.
+function Board:atk(u)
+  if u.health <= 0 then return 0 end
+  return 1 + (u.champion and 1 or 0)
+end
 
-function Board:hurt(u, amount)
-  amount = math.max(0, amount)
-  u.health = u.health - amount
-  self:emit("hit", { unit = u, amount = math.floor(amount + 0.5) })
-  if u.health <= 0 then
+-- Take pips from u. A company that loses its last pip breaks: its captain (and any second) is carried off
+-- wounded, or dies if already wounded.
+function Board:hurt(u, pips)
+  pips = math.max(0, pips)
+  u.health = u.health - pips * self:pipSize(u)
+  self:emit("hit", { unit = u, amount = pips })
+  if u.health <= 1e-9 then
     u.health = 0
     if u.side == "ally" then
       self:holder(u.wall, u.field).slots[u.slot] = nil
       for k = #self.units, 1, -1 do if self.units[k] == u then table.remove(self.units, k) end end
-      self:msg(("{warn}%s's %s is destroyed.{white} %s falls with them."):format(u.name, u.def.name, u.name))
+      u.broken = true
+      local function fate(p)
+        if p.wounded then
+          p.dead = true
+          self:msg(("{warn}%s falls.{white} The wound from the last siege had not healed."):format(p.name))
+        else
+          p.wounded = true
+          self:msg(("%s is carried off the wall, wounded."):format(p.name))
+        end
+      end
+      self:msg(("{warn}%s's %s breaks.{white}"):format(u.name, u.def.name))
+      fate(u)
+      if u.second then fate(u.second) end
+      self:emit("broken", { unit = u })
     else
       self:msg(("The %s are destroyed."):format(Board.plural(u.def.name, u.count)))
       if u.champion then self:msg(("{c2}%s, their champion, falls.{white}"):format(u.champion)) end
@@ -283,9 +312,10 @@ function Board:hurt(u, amount)
   end
 end
 
-function Board:strike(att, tgt, ranged, below, atk)
-  self:emit("strike", { from = att, to = tgt, ranged = ranged }) -- for the picture only
-  self:hurt(tgt, self:blow(att, tgt, below, atk))
+function Board:strike(att, tgt, ranged, extra)
+  local d = self:blow(att, tgt) + (extra or 0)
+  self:emit("strike", { from = att, to = tgt, ranged = ranged, amount = d, edge = self:edge(att, tgt) and not self:armoured(tgt) }) -- for the picture only
+  self:hurt(tgt, d)
 end
 
 local function front(l)
@@ -386,7 +416,10 @@ function Board:beginRound()
   self.round = self.round + 1
   self.points = self.G.board_order_points
   self.shielded, self.repaired = {}, {}
-  for _, u in ipairs(self.units) do u.used, u.moved = false, false end
+  for _, u in ipairs(self.units) do
+    u.used, u.moved = false, false
+    if u.second then u.second.used = false end
+  end
   self.phase = "orders"
   self:plan()
 end
@@ -427,27 +460,92 @@ function Board:move(u, wall, slot, field)
   return true
 end
 
+---------------------------------------------------------------------------
+-- Seconds. Before a wave a company may take another as its second: the second's captain stands beside the
+-- first, its men join the ranks (their pips add up), and its ability becomes the company's second order. One
+-- second to a company. If the company breaks, both captains are carried off. After the siege each goes home
+-- with its share of the men left.
+---------------------------------------------------------------------------
+function Board:canSecond(u, other)
+  if self.phase ~= "deploy" then return false, "only before a wave" end
+  if not u or not other or u == other then return false, "no" end
+  if u.second then return false, u.name .. " already has a second" end
+  if other.second then return false, other.name .. " has a second of their own" end
+  if other.secondOf or u.secondOf then return false, "already a second" end
+  if other.health <= 0 or u.health <= 0 then return false, "broken" end
+  return true
+end
+function Board:takeSecond(u, other)
+  local ok, why = self:canSecond(u, other)
+  if not ok then return false, why end
+  self:holder(other.wall, other.field).slots[other.slot] = nil
+  for k = #self.units, 1, -1 do if self.units[k] == other then table.remove(self.units, k) end end
+  other.secondOf, other.ownMax = u, other.max
+  other.home = { wall = other.wall, slot = other.slot, field = other.field }
+  u.second = other
+  u.health, u.max = u.health + other.health, u.max + other.max
+  other.health = 0
+  self:msg(("%s stands beside %s as second."):format(other.name, u.name))
+  return true
+end
+-- Part a company from its second; each takes its share of the men left. place: put the second back on the board.
+function Board:releaseSecond(u, place)
+  local o = u.second
+  if not o then return false, "no second" end
+  local share = o.ownMax / u.max
+  o.health = u.health * share
+  u.health, u.max = u.health - o.health, u.max - o.ownMax
+  o.broken = o.broken or (u.broken and true) or nil
+  u.second, o.secondOf, o.ownMax = nil, nil, nil
+  if place then
+    self.units[#self.units + 1] = o
+    local h = o.home or {}
+    o.wall = nil
+    self:placeOrFirstFree(o, h.wall or u.wall, h.slot or 1, h.field)
+  end
+  return true
+end
+-- Before a wave: give a company the next company in the line as its second (none after the last).
+function Board:cycleSecond(u)
+  if self.phase ~= "deploy" then return false, "only before a wave" end
+  if not u or u.secondOf then return false, "no company" end
+  local after = u.second
+  if after then self:releaseSecond(u, true) end
+  local passed = after == nil
+  for _, o in ipairs(self.roster) do
+    if passed and o ~= u and o.wall and o.health > 0 and self:canSecond(u, o) then return self:takeSecond(u, o) end
+    if o == after then passed = true end
+  end
+  return true
+end
+
+-- At the end of a siege: every company parts from its second.
+function Board:splitSeconds()
+  for _, u in ipairs(self.roster) do if u.second then self:releaseSecond(u, false) end end
+end
+
 local ABILITY = {}
 
-function ABILITY.volley(board, u)
+function ABILITY.volley(board, u, by)
+  if not isRanged(board, u) then return false, "only a company with bows can loose a volley" end
   local t = not u.field and board:archerTarget(u.wall)
-  if not isRanged(board, u) or not t then return false, "no enemy in reach" end
-  board:msg(("%s's archers loose an extra volley at the %s."):format(u.name, board:bandPlural(t)))
+  if not t then return false, "no enemy in reach" end
+  board:msg(("%s's archers loose an extra volley at the %s."):format(by.name, board:bandPlural(t)))
   board:newBeat()
   board:strike(u, t, true)
   return true
 end
 
--- Tam's militia brace behind their pikes: +3 armour until the round ends.
-function ABILITY.brace(board, u)
-  u.braced = (board.D.abilities.brace.armour or 3)
-  board:msg(("%s's militia brace: +%d armour this round."):format(u.name, u.braced))
+-- Tam's militia brace behind their pikes: every blow against them takes a pip less this round.
+function ABILITY.brace(board, u, by)
+  u.braced = true
+  board:msg(("%s braces the company: blows against it take a pip less this round."):format(by.name))
   return true
 end
 
 -- Old Hesk rallies the wall: the company there with the fewest men gets back stragglers.
-function ABILITY.rally(board, u)
-  local n = board.D.abilities.rally.men or 10
+function ABILITY.rally(board, u, by)
+  local n = (board.D.abilities.rally.pips or 2) * board:pipSize(u)
   local best
   for _, c in ipairs(u.field and board:unitsIn(u.wall) or board:unitsOn(u.wall)) do
     if c.health < c.max and (not best or c.health < best.health) then best = c end
@@ -455,40 +553,43 @@ function ABILITY.rally(board, u)
   if not best then return false, "nobody here needs rallying" end
   local got = math.min(n, best.max - best.health)
   best.health = best.health + got
-  board:msg(("%s rallies the %s: %d men come back to the line."):format(u.name, best.def.name, got))
+  board:msg(("%s rallies the %s: stragglers come back to the line."):format(by.name, best.def.name))
   return true
 end
 
--- Bram's axemen go down the ladders and strike the band at the foot of their wall, twice as hard.
-function ABILITY.sally(board, u)
+-- Bram's axemen go down the ladders and strike the band at the foot of their wall, a pip harder.
+function ABILITY.sally(board, u, by)
   if u.field then return false, "only from a wall" end
   local _, foot = board:column(u.wall)
   local t = front(foot)
   if not t then return false, "nobody at the foot of this wall" end
-  board:msg(("%s's axemen go over the wall at the %s."):format(u.name, board:bandPlural(t)))
+  board:msg(("%s leads them over the wall at the %s."):format(by.name, board:bandPlural(t)))
   board:newBeat()
-  board:strike(u, t, false, false, board:atk(u) * 2)
+  board:strike(u, t, false, 1)
   return true
 end
 
-function ABILITY.shield_wall(board, u)
+function ABILITY.shield_wall(board, u, by)
   if u.field then return false, "only on a wall" end
   board.shielded[u.wall] = true
-  board:msg(("%s locks shields: the %s takes half damage this round."):format(u.name, board.walls[u.wall].name:lower()))
+  board:msg(("%s locks shields: blows against the %s take a pip less this round."):format(by.name, board.walls[u.wall].name:lower()))
   return true
 end
 
-function Board:useAbility(u)
+-- A company's orders: its captain's ability, and its second's if it has one (which = 2). Each once a round.
+function Board:useAbility(u, which)
   if self.phase ~= "orders" then return false, "only during a wave" end
-  local id = u.recruit.ability
+  local by = which == 2 and u.second or u
+  if not by then return false, "no second" end
+  local id = by.recruit.ability
   if not id then return false, "no ability" end
   local ab = self.D.abilities[id]
-  if u.used then return false, "already used this round" end
+  if by.used then return false, "already used this round" end
   if self.points < ab.cost then return false, "not enough orders" end
-  local ok, why = ABILITY[ab.effect](self, u)
+  local ok, why = ABILITY[ab.effect](self, u, by)
   if not ok then return false, why end
   self.points = self.points - ab.cost
-  u.used = true
+  by.used = true
   if not self:checkWaveOver() then self:plan() end
   return true
 end
@@ -527,7 +628,7 @@ function Board:plan()
     local foes = self:enemiesAt(wi)
     if wi > #self.walls then
       for _, e in ipairs(foes) do
-        local a = self:atk(e)
+        local a = self:blow(e, "wall")
         e.intent = { act = "keep", dmg = a, text = ("Strike the keep %d"):format(a) }
       end
     elseif #foes > 0 then
@@ -537,7 +638,7 @@ function Board:plan()
       local held = #self:unitsOn(wi) > 0
       if fieldHeld and lead then
         local t = self:unitsIn(wi)[1]
-        local d = self:blow(lead, t, false)
+        local d = self:blow(lead, t)
         lead.intent = { act = "fight", target = t, dmg = d, text = ("Fight %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) }
       end
       if not held then
@@ -550,7 +651,7 @@ function Board:plan()
       for _, e in ipairs(top) do
         if held and not e.intent then
           local t = self:wallTarget(wi)
-          local d = self:blow(e, t, false)
+          local d = self:blow(e, t)
           e.intent = { act = "fight", target = t, dmg = d, text = ("Fight %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) }
         end
       end
@@ -561,17 +662,17 @@ function Board:plan()
           local climb = canClimb and (e.ladder <= 1 and "climbs this round" or ("climbs in %d"):format(e.ladder)) or nil
           if R.rangedWeapon(self, e) then
             local t = self:shotTarget(wi)
-            local d = self:blow(e, t, true)
+            local d = self:blow(e, t)
             e.intent = { act = "shoot", target = t, dmg = d, climb = canClimb,
                          text = ("Shoot %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) .. (climb and (", " .. climb) or "") }
           elseif self:holder(wi).slots[1] and not (e.def.board and e.def.board.hacks) then
             -- From the ladders a band fights the company in the outer place, next to it (axemen hack the wall).
             local t = self:holder(wi).slots[1]
-            local d = self:blow(e, t, true)
+            local d = self:blow(e, t)
             e.intent = { act = "fight", target = t, dmg = d, climb = canClimb,
                          text = ("Fight %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) .. (climb and (", " .. climb) or "") }
           elseif self.walls[wi].hp > 0 then
-            local d = math.ceil(self:atk(e) * G.board_wall_damage)
+            local d = self:blow(e, "wall")
             e.intent = { act = "hack", wall = wi, dmg = d, climb = canClimb,
                          text = ("Hack the wall %d"):format(d) .. (climb and (", " .. climb) or "") }
           else
@@ -585,7 +686,7 @@ function Board:plan()
         if not e.intent then
           if held and k <= G.board_enemy_reach and R.rangedWeapon(self, e) then
             local t = self:shotTarget(wi)
-            local d = self:blow(e, t, true)
+            local d = self:blow(e, t)
             e.intent = { act = "shoot", target = t, dmg = d, text = ("Shoot %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) }
           elseif held and k == 1 and not front(foot) and not fieldHeld then
             e.intent = { act = "wait", text = "Step up to the foot" }
@@ -611,8 +712,9 @@ function Board:act(e, wi)
     end
     if t then
       self:newBeat()
-      self:emit("strike", { from = e, to = t, ranged = it.act == "shoot" })
-      self:hurt(t, (t == it.target) and it.dmg or self:blow(e, t, it.act == "shoot", it.atk))
+      local d = (t == it.target) and it.dmg or self:blow(e, t)
+      self:emit("strike", { from = e, to = t, ranged = it.act == "shoot", amount = d, edge = self:edge(e, t) and not self:armoured(t) })
+      self:hurt(t, d)
     end
   elseif it.act == "hack" then
     local w = self.walls[wi]
@@ -657,7 +759,6 @@ end
 function Board:endRound()
   if self.phase ~= "orders" then return false end
   self:plan()
-  for _, e in ipairs(self.enemies) do if e.intent then e.intent.atk = self:atk(e) end end
   local advancing = {}
   local G = self.G
   for wi = 1, #self.walls do
@@ -747,8 +848,8 @@ function Board:endRound()
   local atKeep = self:enemiesAt(#self.walls + 1)
   if #atKeep > 0 then self:newBeat() end
   for _, e in ipairs(atKeep) do
-    local dmg = e.intent and e.intent.dmg or self:atk(e)
-    self.keep.health = math.max(0, self.keep.health - dmg)
+    local dmg = e.intent and e.intent.dmg or self:blow(e, "wall")
+    self.keep.health = math.max(0, self.keep.health - dmg * self.G.board_keep_pip)
     self:emit("keep", { from = e, amount = dmg })
   end
   local told = {}
@@ -766,6 +867,7 @@ function Board:endRound()
     end
   end
   for _, u in ipairs(self.units) do u.braced = nil end
+  for _, u in ipairs(self.roster) do u.braced = nil end
   self:newBeat()
   self:emit("move", { text = #advancing > 0 and "The host crosses the killing ground." or nil }) -- everyone walks to where they now stand
   if self.keep.health <= 0 then
@@ -843,7 +945,7 @@ function FITTING.pour_oil(board, wi, f)
   board:msg(("Burning oil pours onto the %s below the %s."):format(board:bandPlural(t), board.walls[wi].name:lower()))
   board:newBeat()
   board:emit("oil", { wall = wi, to = t })
-  board:hurt(t, f.def.damage)
+  board:hurt(t, f.def.pips)
   return true
 end
 

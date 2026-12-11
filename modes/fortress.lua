@@ -276,7 +276,9 @@ local function heroPrompt(game, a)
     title = ("%s, %s"):format(r.recruit.name, r.recruit.title),
     text = ("%s: %d of %d men%s%s. Where should we go?"):format(cap(company.name), run:men(r),
       math.ceil(r.max / run.G.health_per_man), #gear > 0 and (", with " .. table.concat(gear, " and ")) or "",
-      (r.drill or 0) > 0 and (", %d days of drill"):format(r.drill) or ""),
+      (r.drill or 0) > 0 and (", %d days of drill"):format(r.drill) or "")
+      .. (r.wounded and (" %s is wounded: if the company breaks again before the next siege ends, %s dies."):format(
+        r.recruit.short or r.recruit.name:match("^%S+"), r.recruit.short or r.recruit.name:match("^%S+")) or ""),
     portrait = { r.recruit.portrait, company.ramp, r.rid },
     options = {},
   }

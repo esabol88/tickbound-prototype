@@ -2,13 +2,13 @@
 -- each company may use its ability once a round. effect names a primitive in src/board.lua.
 return {
   volley      = { name = "Volley", cost = 2, effect = "volley",
-                  text = "An extra volley now at the front enemy at this wall." },
+                  text = "An extra volley now at the first enemy in reach." },
   shield_wall = { name = "Shield wall", cost = 1, effect = "shield_wall",
-                  text = "Companies on this wall take half damage this round." },
-  brace       = { name = "Brace", cost = 1, effect = "brace", armour = 3,
-                  text = "+3 armour for this company this round." },
-  rally       = { name = "Rally", cost = 2, effect = "rally", men = 10,
-                  text = "The company here with the fewest men gets 10 back." },
+                  text = "This round, blows of 2 or more against companies on this wall take a pip less." },
+  brace       = { name = "Brace", cost = 1, effect = "brace",
+                  text = "This round, blows of 2 or more against this company take a pip less." },
+  rally       = { name = "Rally", cost = 2, effect = "rally", pips = 2,
+                  text = "The weakest company here gets 2 pips back." },
   sally       = { name = "Sally", cost = 2, effect = "sally",
-                  text = "Strike the band at the foot of this wall now, at double ATK." },
+                  text = "Strike the band on the ladders now, a pip harder." },
 }

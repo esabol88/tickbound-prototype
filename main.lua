@@ -169,11 +169,17 @@ local function boardAction(action)
   if action == "go" then
     ui.held = nil
     if b.phase == "deploy" then b:startWave() elseif b.phase == "orders" then b:endRound() end
-  elseif action == "ability" then
+  elseif action == "ability" or action == "ability2" then
     local here = b:unitAt(ui.bw, ui.bs, ui.bf)
     if here then
-      local ok, why = b:useAbility(here)
-      if not ok then b:msg("No ability used: " .. why .. ".") end
+      local ok, why = b:useAbility(here, action == "ability2" and 2 or 1)
+      if not ok then b:msg("No order given: " .. why .. ".") end
+    end
+  elseif action == "second" then
+    local here = b:unitAt(ui.bw, ui.bs, ui.bf)
+    if here then
+      local ok, why = b:cycleSecond(here)
+      if not ok then b:msg("No second: " .. why .. ".") end
     end
   elseif action == "repair" and not ui.bf then
     local ok, why = b:repair(ui.bw)
@@ -566,6 +572,7 @@ function love.keypressed(key)
     elseif key == "o" then boardAction("fitting")
     elseif key == "m" then boardAction("repair")
     elseif key == "a" then boardAction("ability")
+    elseif key == "s" then boardAction(b.phase == "deploy" and "second" or "ability2")
     elseif key == "space" then boardAction("go")
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)
     elseif key == "r" then if not board.inRun then newBoard() end

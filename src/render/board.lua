@@ -26,7 +26,8 @@ local BASE_Y = 420                     -- world y of the plain
 local CARD_W = 110
 -- One unit acts per beat, with a pause after it to read the caption (bible: Defense mode > The picture).
 local BEAT = { volley = { dur = 62, land = 24 }, clash = { dur = 58, land = 14 }, oil = { dur = 58, land = 14 },
-               keep = { dur = 58, land = 14 }, move = { dur = 50, land = 1 }, idle = { dur = 44, land = 1 } }
+               keep = { dur = 58, land = 14 }, move = { dur = 50, land = 1 }, idle = { dur = 44, land = 1 },
+               cut = { dur = 84, land = 40 } } -- a melee blow, shown in the cutaway: the charge, then the clash
 
 -- The board's interface in Mini Medieval's colours: dark plates with gold rims (bible: Defense mode > The picture).
 local HEXC = {}
@@ -84,6 +85,37 @@ end
 function Render:textW(font, text) return font:getWidth((text:gsub("{%w+}", ""))) / self.scale end
 
 -- A health bar on a night ground, in the board's own green (or red).
+-- A unit's strength as a row of pips (bible: Defense mode > A round): lit for each pip left, dark for each lost.
+-- Rows of `per`. Returns its width and height. ally: gold pips, else red.
+local function pipRow(x, y, have, max, ally, per)
+  per = per or 10
+  local cols, rows = math.min(max, per), math.ceil(max / per)
+  for i = 1, max do
+    local c, r = (i - 1) % per, math.floor((i - 1) / per)
+    local px, py = x + c * 4, y + r * 4
+    if i <= have then
+      hex(ally and "ebb85b" or "c23753"); love.graphics.rectangle("fill", px, py, 3, 3)
+      hex(ally and "fff1a9" or "e67a84"); love.graphics.rectangle("fill", px, py, 3, 1)
+    else
+      hex("3e3458"); love.graphics.rectangle("fill", px, py, 3, 3)
+    end
+  end
+  return cols * 4 - 1, rows * 4 - 1
+end
+Render.pipRow = function(_, ...) return pipRow(...) end
+-- Why a blow takes an extra pip, in words, by the attacker's edge (data/actors.lua board.edge).
+local EDGE_WORDS = { ladders = "the band on the ladders", bowmen = "bowmen", hounds = "war hounds",
+                     crossing = "bands crossing the killing ground", open = "anyone in the open", wall = "walls" }
+local EDGE_WHY = { ladders = "spears against the ladders", bowmen = "arrows against bowmen", hounds = "pikes against hounds",
+                   crossing = "axes against the crossing", open = "in the open", wall = "axes against the stones" }
+function Render:edgeText(b, u)
+  if u.side == "ally" and ((u.gear and u.gear.weapon) or (u.drill or 0) >= b.G.board_drill_edge) then
+    return "Edge: every foe"
+  end
+  local e = u.def.board and u.def.board.edge
+  return e and ("Edge: " .. EDGE_WORDS[e]) or nil
+end
+
 local function hpBar(x, y, w, frac, col)
   x, y = math.floor(x), math.floor(y)
   hex(NIGHT); love.graphics.rectangle("fill", x - 1, y - 1, w + 2, 5)
@@ -228,7 +260,7 @@ function Render:landBeat(bt)
       if not sums[e.unit] then sums[e.unit] = 0; order[#order + 1] = e.unit end
       sums[e.unit] = sums[e.unit] + e.amount
     elseif e.kind == "keep" then
-      self.keepShown = math.max(0, (self.keepShown or self.board.keep.max) - e.amount)
+      self.keepShown = math.max(0, (self.keepShown or self.board.keep.max) - e.amount * self.board.G.board_keep_pip)
       bt.keepHit = (bt.keepHit or 0) + e.amount
     elseif e.kind == "wall" then
       self.wallShown = self.wallShown or {}
@@ -243,8 +275,8 @@ function Render:landBeat(bt)
     if e.kind == "strike" then by[e.to] = e.from.side == "ally" and (e.from.recruit.short or e.from.name:match("^%S+")) or nil end
   end
   for _, u in ipairs(order) do
-    self.boardShown[u] = math.max(0, self:shown(u) - sums[u])
-    if self.boardShown[u] <= 0.5 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
+    self.boardShown[u] = math.max(0, self:shown(u) - sums[u] * self.board:pipSize(u))
+    if self.boardShown[u] <= 1e-6 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
     self.boardFlash[u] = 10
     local p = self.boardPos[u]
     if p and sums[u] > 0 then
@@ -283,6 +315,7 @@ function Render:startBeat(b, bt)
   end
   self:caption(b, bt)
   if kind == "clash" and ranged > 0 and melee == 0 then kind = "volley" end
+  if kind == "clash" and bt.melee and Render.HD then kind = "cut" end
   bt.type, bt.age = kind, 0
   local T = BEAT[kind]
   bt.dur, bt.land = T.dur, T.land
@@ -327,25 +360,36 @@ function Render:caption(b, bt)
   local function v(u, many, one) return (u.side ~= "ally" and b:size(u) == 1) and one or many end
   local hits = {}
   for _, e in ipairs(bt.events) do if e.kind == "hit" then hits[e.unit] = (hits[e.unit] or 0) + e.amount end end
+  local function pips(n) return n == 1 and "1 pip" or ("%d pips"):format(n) end
   for _, e in ipairs(bt.events) do
     if e.kind == "strike" then
       bt.actor, bt.target = e.from, e.to
       local n = hits[e.to] or 0
+      local why = e.edge and (e.from.side == "ally" and ((e.from.gear and e.from.gear.weapon) or (e.from.drill or 0) >= b.G.board_drill_edge)
+        and "forged and drilled" or EDGE_WHY[e.from.def.board and e.from.def.board.edge or ""])
+      local tail = (why and n > 1) and (" (" .. why .. ")") or ""
+      if e.from.champion then tail = " (a champion leads them)" end
       if e.from.side == "ally" then
-        bt.caption = (e.ranged and "%s's archers shoot %s: %d." or "%s's men strike %s: %d."):format(who(e.from), who(e.to), n)
+        bt.caption = (e.ranged and "%s's archers shoot %s: %s%s." or "%s's men strike %s: %s%s."):format(who(e.from), who(e.to), pips(n), tail)
       else
-        bt.caption = cap(("%s %s %s: %d."):format(who(e.from), e.ranged and v(e.from, "shoot", "shoots") or v(e.from, "fight", "fights"), who(e.to), n))
+        bt.caption = cap(("%s %s %s: %s%s."):format(who(e.from), e.ranged and v(e.from, "shoot", "shoots") or v(e.from, "fight", "fights"), who(e.to), pips(n), tail))
       end
+      bt.melee = not e.ranged and { from = e.from, to = e.to, pips = n }
     elseif e.kind == "wall" and e.from then
-      bt.actor, bt.caption = e.from, cap(("%s %s at the %s: %d."):format(who(e.from), v(e.from, "hack", "hacks"), b.walls[e.wall].name:lower(), e.amount))
+      bt.actor, bt.caption = e.from, cap(("%s %s at the %s: %s."):format(who(e.from), v(e.from, "hack", "hacks"), b.walls[e.wall].name:lower(), pips(e.amount)))
     elseif e.kind == "keep" then
-      bt.actor, bt.caption = e.from, cap(("%s %s the keep: %d."):format(who(e.from), v(e.from, "strike", "strikes"), e.amount))
+      bt.actor, bt.caption = e.from, cap(("%s %s the keep: %s."):format(who(e.from), v(e.from, "strike", "strikes"), pips(e.amount)))
     elseif e.kind == "oil" then
       bt.target, bt.caption = e.to, e.to and cap(("Burning oil pours onto %s."):format(who(e.to))) or "Burning oil pours down."
+    elseif e.kind == "broken" then
+      local u = e.unit
+      bt.brokenText = u.second and ("%s's company breaks. %s and %s are carried off."):format(who(u), who(u), u.second.recruit.short or u.second.name:match("^%S+"))
+        or ("%s's company breaks. %s is carried off%s."):format(who(u), who(u), u.dead and ", and does not get up" or ", wounded")
     elseif (e.kind == "idle" or e.kind == "move") and e.text then
       bt.actor, bt.caption = e.unit, e.text
     end
   end
+  if bt.brokenText then bt.caption = (bt.caption and (bt.caption .. " ") or "") .. bt.brokenText end
 end
 
 -- Space during a round: finish the action playing, or go on to the next.
@@ -404,7 +448,8 @@ function Render:tickBoard(b, ui)
   self.camY = U.lerp(self.camY, self.camGoalY, 0.08)
   -- Units walk to where they stand only between beats or in the round's last beat (moves, climbs, crossings).
   local walkAll = not busy or (bt and bt.type == "move" and bt.all)
-  for u, p in pairs(self:boardTargets(b)) do
+  self.boardGoal = self:boardTargets(b)
+  for u, p in pairs(self.boardGoal) do
     local d = self.boardPos[u]
     if not d then d = { x = p.x + (u.side == "enemy" and 160 or 0), y = p.y }; self.boardPos[u] = d end
     local walk = walkAll or (bt and bt.type == "move" and bt.movers[u])
@@ -480,99 +525,132 @@ function Render:troopImage(ramp)
   return self.troopImg[ramp]
 end
 -- One soldier, feet at (x, y) canvas, frame 1 stand, 2 step, 3 strike; facing right unless flip.
-function Render:troop(kind, frame, ramp, x, y, flip, dim, hit, alpha)
+function Render:troop(kind, frame, ramp, x, y, flip, dim, hit, alpha, k, rot)
+  k = k or 2
   local img, qx, qy = self:troopImage(ramp), (frame - 1) * 16, TROOP_ROW[kind] * 16
   self.troopQuad = self.troopQuad or love.graphics.newQuad(0, 0, 16, 16, 1, 1)
   self.troopQuad:setViewport(qx, qy, 16, 16, img:getDimensions())
-  local dx, sx = math.floor(x - 16), 2
-  if flip then dx, sx = dx + 32, -2 end
-  local v = dim and 0.85 or 1
+  local dx, sx = math.floor(x - 8 * k), k
+  if flip then dx, sx = dx + 16 * k, -k end
+  local v = type(dim) == "number" and dim or (dim and 0.85 or 1)
   love.graphics.setColor(v, v, v * 1.05, alpha)
-  love.graphics.draw(img, self.troopQuad, dx, math.floor(y - 32), 0, sx, 2)
+  local dy = math.floor(y - 16 * k)
+  if rot then -- fallen: on its side, feet toward the enemy
+    love.graphics.draw(img, self.troopQuad, math.floor(x), math.floor(y), rot, sx, k, 8, 16)
+    return
+  end
+  love.graphics.draw(img, self.troopQuad, dx, dy, 0, sx, k)
   if hit then
     love.graphics.setBlendMode("add")
     love.graphics.setColor(1, 1, 1, 0.6 * alpha)
-    love.graphics.draw(img, self.troopQuad, dx, math.floor(y - 32), 0, sx, 2)
+    love.graphics.draw(img, self.troopQuad, dx, dy, 0, sx, k)
     love.graphics.setBlendMode("alpha")
   end
 end
 
--- A company: a crowd of its men, one figure per 25 (up to 4), under its recruit's crest. A band: a crowd
--- of its fighters, one figure per fighter (up to 12), facing the defenders, any champion at their head.
--- (x, y) = canvas position of the feet, centred on the slot.
--- The 16 px crowd: a company shows one figure per 34 men (up to 3) in one rank; a band of the column at most 4
--- figures (one per two fighters) in two ranks of 2, the rear rank a step back and up; a champion stands alone in front of
--- his band. Returns the canvas y of the crowd's top, for labels.
-function Render:crowd16(b, u, x, y, alpha)
-  local shown, hitT, ally = self:shown(u), self.boardFlash[u], u.side == "ally"
-  if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
-  local n = 0
-  if shown > 0 then
-    n = ally and U.clamp(math.ceil(shown / 34), 1, 3) or U.clamp(math.ceil(math.ceil(shown / u.def.health) / 2), 1, 4)
+-- The board's heroes (bible: Defense mode > The picture): one figure stands for a whole unit. A company is its
+-- captain (art/people16, the figure the fortress shows) under the company's standard, with its second at its
+-- shoulder; a band is one clan soldier (art/people16 host_*, art/beasts16), a champion's band its champion under
+-- a red flag. Sheets: 16 px cells, columns 0 idle, 1-4 walk, 5 lunge, 6 hurt; rows 0 down, 1 up, 2 right.
+local FIGURE = { host_spearman = "art/people16/host_spearman.png", host_axeman = "art/people16/host_axeman.png",
+                 host_bowman = "art/people16/host_bowman.png", war_hound = "art/beasts16/war_hound.png" }
+function Render:figureSheet(u)
+  local path = u.side == "ally" and ("art/people16/" .. u.rid .. ".png") or FIGURE[u.kind]
+  if not path then return nil end
+  self.figImg = self.figImg or {}
+  if self.figImg[path] == nil then
+    local ok, img = pcall(love.graphics.newImage, path)
+    if ok then img:setFilter("nearest", "nearest") end
+    self.figImg[path] = ok and img or false
   end
-  local perRow, spacing = ally and math.min(math.max(n, 1), 3) or math.min(math.max(n, 1), 2), 16
-  local back = ally and -1 or 1 -- the rear rank stands away from the enemy
-  local kind = self:troopKind(u)
-  local frameNo = math.floor(self.boardFrame / 24)
-  local striking = self.boardLunge[u] ~= nil
+  return self.figImg[path] or nil
+end
+-- One figure of unit u, feet at (x, y), k canvas px to an art px; col: the sheet's column.
+function Render:figure(u, col, x, y, flip, alpha, hit, k, dim)
+  local img = self:figureSheet(u)
+  if not img then return false end
+  k = k or 2
+  self.figQuad = self.figQuad or love.graphics.newQuad(0, 0, 16, 16, 1, 1)
+  self.figQuad:setViewport(col * 16, 32, 16, 16, img:getDimensions())
+  local dx, sx = math.floor(x - 8 * k), k
+  if flip then dx, sx = dx + 16 * k, -k end
+  local v = dim or 1
+  love.graphics.setColor(v, v, v * 1.04, alpha)
+  love.graphics.draw(img, self.figQuad, dx, math.floor(y - 16 * k), 0, sx, k)
+  if hit then
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(1, 1, 1, 0.55 * alpha)
+    love.graphics.draw(img, self.figQuad, dx, math.floor(y - 16 * k), 0, sx, k)
+    love.graphics.setBlendMode("alpha")
+  end
+  return true
+end
+-- The column of the sheet to show: striking, hurt, walking or standing.
+function Render:figureCol(u)
+  if self.boardLunge[u] then return 5 end
+  if self.boardFlash[u] then return 6 end
+  local d, p = self.boardPos[u], self.boardGoal and self.boardGoal[u]
+  if d and p and math.abs(d.x - p.x) + math.abs(d.y - p.y) > 3 then return 1 + math.floor(self.boardFrame / 6) % 4 end
+  return 0
+end
+-- A standard: a pole with the company's crest at its head (or a champion's red flag).
+function Render:standard(x, y, h, u, alpha, red)
   local shader = love.graphics.getShader()
   love.graphics.setShader()
-  local fx0, fy0, tx, ty = nil, nil, nil, nil
-  if not ally and self:stageOf(u) == "wall" then fx0, fy0, tx, ty = self:ladderEnds(b, u) end
-  if fx0 then
-    -- Climbing: the leader (the champion, if any) stands on the parapet; the rest are on the rungs below him.
-    local dx = self:lungeOffset(u)
-    local climbers = math.min(n, 4)
-    local champ = u.champion ~= nil
-    for j = climbers, 0, -1 do
-      local isLead = j == 0
-      if isLead or j <= climbers - (champ and 0 or 1) then
-        local kind = (isLead and champ) and "champion" or self:troopKind(u)
-        local f = j / 4.5
-        local px = isLead and (tx - 8) or (tx + (fx0 - tx) * f + 6)
-        local py = isLead and (ty + 6) or (ty + (fy0 - ty) * f + 8)
-        if isLead or j >= 1 then
-          self:troop(kind, striking and 3 or ((frameNo + j) % 2 + 1), (isLead and champ) and "blood" or u.def.ramp,
-            px + dx, py, true, false, hitT ~= nil and (j + hitT) % 2 == 0, alpha)
-        end
-      end
-    end
+  hex(NIGHT, alpha); love.graphics.rectangle("fill", x - 1, y - h - 1, 4, h + 1)
+  hex("764032", alpha); love.graphics.rectangle("fill", x, y - h, 2, h)
+  if red then
+    hex(NIGHT, alpha); love.graphics.rectangle("fill", x + 1, y - h - 1, 14, 11)
+    hex("c23753", alpha); love.graphics.rectangle("fill", x + 2, y - h, 12, 9)
+    hex("e67a84", alpha); love.graphics.rectangle("fill", x + 2, y - h, 12, 2)
     love.graphics.setShader(shader)
-    return ty - 26
-  end
-  for i = n, 1, -1 do
-    local row, col = math.floor((i - 1) / perRow), (i - 1) % perRow
-    if not ally then col = perRow - 1 - col end
-    local fx = x - (perRow - 1) * spacing / 2 + col * spacing + row * 8 * back
-    self:troop(kind, striking and 3 or ((frameNo + i) % 2 + 1), u.def.ramp, fx, y - row * 8, not ally, row > 0,
-      hitT ~= nil and (i + hitT) % 3 == 0, alpha)
-  end
-  if not ally and self:stageOf(u) == "foot" and n > 0 and kind ~= "hound" then
-    -- At the foot means on the ladders: one of them is already partway up the rungs, in your spearmen's reach.
-    local lx, ly, ltx, lty = self:ladderEnds(b, u)
-    if lx then
-      self:troop(kind, frameNo % 2 + 1, u.def.ramp, ltx + (lx - ltx) * 0.5 + 6, lty + (ly - lty) * 0.5 + 8, true, false,
-        hitT ~= nil, alpha)
-    end
-  end
-  if not ally and u.champion and n > 0 then
-    local fx = x - (perRow - 1) * spacing / 2 - 22
-    self:troop("champion", striking and 3 or (frameNo % 2 + 1), "blood", fx, y, true, false, hitT ~= nil, alpha)
+    return x + 8, y - h
   end
   love.graphics.setShader(shader)
-  local top = y - 32 - (n > perRow and 8 or 0)
-  if ally and u.recruit.crest then
-    self:crest(u, x, top - 18, alpha)
-    self.crestAt = self.crestAt or {}
-    self.crestAt[u] = { x, top - 18 }
-  end
-  return top
+  self:crest(u, x + 1, y - h - 2, alpha)
+  return x + 1, y - h - 2
 end
 
+-- One unit as one figure. Returns the canvas y above it, for the marks over it.
+function Render:hero16(b, u, x, y, alpha)
+  local shown, hitT, ally = self:shown(u), self.boardFlash[u], u.side == "ally"
+  if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
+  if shown <= 0 and not self.boardFade[u] then return y - 32 end
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  local col = self:figureCol(u)
+  local fx, fy = x, y
+  if not ally then
+    local st = self:stageOf(u)
+    local lx, ly, ltx, lty = self:ladderEnds(b, u)
+    if lx and st == "wall" then fx, fy = ltx - 8, lty + 6 -- on the parapet
+    elseif lx and st == "foot" and u.def.sprite ~= "hound" then
+      fx, fy = ltx + (lx - ltx) * 0.45 + 6, lty + (ly - lty) * 0.45 + 8 -- on the rungs
+      if col == 0 then col = 1 + math.floor(self.boardFrame / 14) % 2 * 2 end -- climbing
+    end
+  end
+  if ally then
+    -- the standard at its back, the second at its shoulder, then the captain
+    local sx, sy = self:standard(x - 14, y - 2, 46, u, alpha)
+    self.crestAt = self.crestAt or {}
+    self.crestAt[u] = { sx + 4, sy }
+    if u.second then self:figure(u.second, col == 5 and 5 or 0, x - 12, y - 3, false, alpha, hitT ~= nil, 2, 0.8) end
+    self:figure(u, col, x + 2, y, false, alpha, hitT ~= nil, 2)
+  elseif u.champion then
+    self:standard(fx + 14, fy - 2, 42, u, alpha, true)
+    self:troop("champion", col == 5 and 3 or (math.floor(self.boardFrame / 24) % 2 + 1), "blood", fx, fy, true, false, hitT ~= nil, alpha)
+  elseif not self:figure(u, col, fx, fy, true, alpha, hitT ~= nil, 2) then
+    self:troop(self:troopKind(u) or "clan_spear", col == 5 and 3 or 1, u.def.ramp, fx, fy, true, false, hitT ~= nil, alpha)
+  end
+  love.graphics.setShader(shader)
+  return (ally and y - 64) or fy - 34
+end
+
+-- The old picture (without the 16 px art): a crowd of small figures for a unit.
 function Render:crowd(b, u, x, y, alpha)
   alpha = alpha or 1
   x = x + self:lungeOffset(u)
-  if Render.HD and self:troopKind(u) then return self:crowd16(b, u, x, y, alpha) end
+  if Render.HD then return self:hero16(b, u, x, y, alpha) end
   local shown = self:shown(u)
   if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
   local hitT = self.boardFlash[u]
@@ -1022,6 +1100,7 @@ function Render:drawPass(b, ui)
     end
   end
   love.graphics.setLineWidth(1)
+  self:drawCutaway(b)
   -- What is being dragged follows the pointer.
   if ui.drag and ui.mx then
     love.graphics.setShader(self.shader)
@@ -1127,8 +1206,8 @@ function Render:portrait16(u, x, y, alive, k)
   return true
 end
 
--- The roster: a card per recruit with the captain's face, name and crest, the company's ATK and HP, and its
--- health. The selected card has a gold rim and a gold diamond over it. Cards narrow to fit every company;
+-- The roster: a card per recruit with the captain's face, name and crest, the company's pips, a mark if the
+-- captain is wounded, and its second's face. The selected card has a gold rim and a gold diamond over it. Cards narrow to fit every company;
 -- narrow cards (compact) show a smaller face and the name below it.
 function Render:drawRoster(b, ui)
   hex(NIGHT); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, ROSTER_H)
@@ -1137,9 +1216,10 @@ function Render:drawRoster(b, ui)
   self.cardX = self.cardX or {}
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local order = self:rosterOrder(b)
+  do local kept = {}; for _, u in ipairs(order) do if not u.secondOf then kept[#kept + 1] = u end end; order = kept end
   if b.phase ~= "deploy" then -- during a wave: only the companies at the wall under attack (and the one picked)
     local front, here = b:frontWall(), {}
-    for _, u in ipairs(order) do if u.health > 0 and (u.wall == front or u == sel) then here[#here + 1] = u end end
+    for _, u in ipairs(order) do if u.health > 0 and not u.secondOf and (u.wall == front or u == sel) then here[#here + 1] = u end end
     if #here > 0 then order = here end
   end
   local cw = math.min(CARD_W, math.floor((PANEL_X - 4) / math.max(1, #order)) - 4)
@@ -1168,10 +1248,10 @@ function Render:drawRoster(b, ui)
     if alive then
       local sx = c.compact and c.x + face + 5 or c.x + face + 6
       local sy = c.compact and c.y + 6 or c.y + 17
-      self:uiIcon("sword", sx, sy); self:uiIcon("heart", sx, sy + 11)
-      local bx = c.compact and c.x + 3 or sx
-      local bw = c.compact and c.w - 6 or c.x + c.w - 5 - sx
-      hpBar(bx, c.y + c.h - 6, bw, self:shown(u) / u.max)
+      local room = math.max(3, math.floor((c.x + c.w - 4 - sx) / 4))
+      local max = b:maxPips(u)
+      pipRow(sx, sy, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9), max, true, math.min(room, max > 10 and math.ceil(max / 2) or max))
+      if u.second then self:portrait16(u.second, c.x + c.w - 22, c.y + c.h - 22, true, 1) end
     end
     if picked then self:uiIcon("diamond", c.x + c.w - 12, c.y - 6) end
   end
@@ -1226,8 +1306,8 @@ function Render:drawBoardPanel(b, ui)
   local u = b:unitAt(ui.bw, ui.bs, ui.bf)
   local wall = b.walls[ui.bw]
   local y = 51
-  plate(X, y, W, 48, "dark")
-  local c = { kind = "captain", x = X, y = y, w = W, h = 48, unit = u }
+  plate(X, y, W, 58, "dark")
+  local c = { kind = "captain", x = X, y = y, w = W, h = 58, unit = u }
   cards[#cards + 1] = c
   if u then
     if not (Render.HD and self:portrait16(u, X + 4, y + 6, u.health > 0, 2)) then
@@ -1235,12 +1315,14 @@ function Render:drawBoardPanel(b, ui)
       self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), X + 4, y + 6, u.def.ramp, 0, false, false, false, 1, 3)
       love.graphics.setShader()
     end
-    hex(GOLD_D, 0.6); love.graphics.rectangle("fill", X + 46, y + 30, W - 52, 1)
-    self:uiIcon("sword", X + 46, y + 35); self:uiIcon("heart", X + 84, y + 35); self:uiIcon("armour", X + 142, y + 35)
+    hex(GOLD_D, 0.6); love.graphics.rectangle("fill", X + 46, y + 29, W - 52, 1)
+    local max = b:maxPips(u)
+    pipRow(X + 46, y + 33, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9), max, true, max > 10 and math.ceil(max / 2) or max)
+    if u.second then self:portrait16(u.second, X + W - 24, y + 4, true, 1) end
   else
     self:uiIcon(ui.bf and "fight" or "tower", X + 8, y + 14)
   end
-  y = y + 52
+  y = y + 62
   -- What it does there.
   if wall then
     local title, text, icon = self:roleOf(b, u, ui.bw, ui.bs, ui.bf)
@@ -1266,7 +1348,7 @@ function Render:drawBoardPanel(b, ui)
       self:sprite("potion", X + 6, y + math.floor((h - 12) / 2), "gold", 0, false, false, false, spent and 0.4 or 1, 1)
       love.graphics.setShader()
     else self:uiIcon(icon, X + 5, y + math.floor((h - 16) / 2), 1, spent and 0.4 or 1) end
-    local chip = spent and "Used" or (cost == 1 and "1 order" or ("%d orders"):format(cost))
+    local chip = spent and "Used" or (cost == 0 and "Free") or (cost == 1 and "1 order" or ("%d orders"):format(cost))
     local cwid = self:textW(self.smallFont, chip) + 6
     local kx = X + W - 14
     plate(kx - cwid - 3, y + 3, cwid, 9, "night")
@@ -1279,6 +1361,16 @@ function Render:drawBoardPanel(b, ui)
   if not busy and b.phase == "orders" and u and u.recruit.ability then
     local ab = b.D.abilities[u.recruit.ability]
     order(ab.name, ab.text, ab.cost, "A", "ability", "crest", u.used or b.points < ab.cost)
+  end
+  if not busy and b.phase == "orders" and u and u.second and u.second.recruit.ability then
+    local ab = b.D.abilities[u.second.recruit.ability]
+    local short = u.second.recruit.short or u.second.name:match("^%S+")
+    order(("%s: %s"):format(short, ab.name), ab.text, ab.cost, "S", "ability2", "crest", u.second.used or b.points < ab.cost)
+  end
+  if not busy and b.phase == "deploy" and u then
+    local text = u.second and ("%s stands beside %s, with their men and their order. Next company, or none."):format(u.second.name, u.recruit.short or u.name:match("^%S+"))
+      or "Join another company to this one: their men add up, both orders are its own, and both captains share its fate."
+    order(u.second and "Second: " .. (u.second.recruit.short or u.second.name:match("^%S+")) or "Take a second", text, 0, "S", "second", "crest", false)
   end
   local f = wall and not ui.bf and wall.fitting
   if f and f.def.effect and not busy and b.phase == "orders" then
@@ -1316,30 +1408,36 @@ function Render:drawBoardPanel(b, ui)
     if y + 10 < by - 6 then cards[#cards + 1] = { kind = "news", x = X, y = y, w = W, y1 = by - 6 } end
   else
     local where = (self:stageOf(e) == "wall" and "On the wall") or (self:stageOf(e) == "foot" and "On the ladders") or "In the column"
-    local h = 54
+    local compact = by - 6 - 62 < y -- the orders filled the panel: the band in two lines
+    local h = compact and 30 or 62
     local ny = by - 6 - h
     plate(X, ny, W, h, "dark")
-    if e then
+    if e and compact then
+      self:uiIcon("banner", X + 4, ny + 7)
+      pipRow(X + W - 4 - b:maxPips(e) * 4, ny + 6, math.ceil(self:shown(e) / b:pipSize(e) - 1e-9), b:maxPips(e), false)
+    elseif e then
       self:uiIcon("banner", X + 4, ny + 8, 2)
-      self:uiIcon("sword", X + 42, ny + 26); self:uiIcon("heart", X + 72, ny + 26)
+      pipRow(X + 42, ny + 27, math.ceil(self:shown(e) / b:pipSize(e) - 1e-9), b:maxPips(e), false)
     end
     local more = #top + #foot + #ground - 1
-    cards[#cards + 1] = { kind = "band", x = X, y = ny, w = W, h = h, band = e, where = where, more = more, hover = hover }
+    cards[#cards + 1] = { kind = "band", x = X, y = ny, w = W, h = h, band = e, where = where, more = more, hover = hover,
+                          compact = compact }
     -- Between the orders and the band: the latest news, newest at the foot.
     if ny - 6 > y + 10 then cards[#cards + 1] = { kind = "news", x = X, y = y, w = W, y1 = ny - 6 } end
   end
 end
 
--- What a band will do, in a few plain words: "Shoots Aldo -3", "Hacks the wall -5; up in 2". For the panel.
+-- What a band will do, in a few plain words: "Shoots Aldo: 1 pip", "Hacks the wall: 2 pips; on the wall in 2 rounds".
 function Render:intentWords(b, e)
   local it = e.intent
   if not it or it.act == "wait" then return it and it.text or nil end
   local function who(t) return t and (t.recruit.short or t.name:match("^%S+")) or "" end
   local w
-  if it.act == "shoot" then w = ("Shoots %s -%d"):format(who(it.target), it.dmg)
-  elseif it.act == "fight" then w = ("Fights %s -%d"):format(who(it.target), it.dmg)
-  elseif it.act == "hack" then w = ("Hacks the wall -%d"):format(it.dmg)
-  elseif it.act == "keep" then w = ("Strikes the keep -%d"):format(it.dmg)
+  local function pips(n) return n == 1 and "1 pip" or ("%d pips"):format(n) end
+  if it.act == "shoot" then w = ("Shoots %s: %s"):format(who(it.target), pips(it.dmg))
+  elseif it.act == "fight" then w = ("Fights %s: %s"):format(who(it.target), pips(it.dmg))
+  elseif it.act == "hack" then w = ("Hacks the wall: %s"):format(pips(it.dmg))
+  elseif it.act == "keep" then w = ("Strikes the keep: %s"):format(pips(it.dmg))
   elseif it.act == "cross" then w = "Crosses to the next wall"
   else w = it.climb and "Climbs" or "Held off by the vanguard" end
   if it.climb then w = w .. ((e.ladder or 2) <= 1 and "; on the wall next round" or ("; on the wall in %d rounds"):format(e.ladder)) end
@@ -1348,8 +1446,8 @@ end
 -- The mark for what a band will do, shown on its plate.
 local INTENT_ICON = { shoot = "bow", hack = "axe", fight = "sword", keep = "axe", cross = "flag", climb = "ladder" }
 
--- Plates under every unit in the scene: ATK and HP, and for a band its health and a mark for what it will do
--- (a bow, an axe, a sword; a ladder with the rounds until it is up). While a round plays, the unit acting has a
+-- Plates under every unit in the scene: its pips, and for a band a mark for what it will do (a bow, an axe, a
+-- sword; "x2" when the blow has an edge; a ladder with the rounds until it is up). While a round plays, the unit acting has a
 -- gold rim and the one it strikes a red one. Frames are drawn here and the words kept in self.labels for
 -- drawBoardText. order: the units drawn, back to front.
 function Render:boardLabels(b, order, sel)
@@ -1362,32 +1460,32 @@ function Render:boardLabels(b, order, sel)
     local p = self.boardPos[u]
     local x, y = self:V(p.x + self:lungeOffset(u), p.y)
     if shown > 0 and x > -30 and x < PANEL_X + 30 then
-      local real = u.health
-      u.health = shown
-      local atk = b:atk(u)
-      u.health = real
-      local hp = math.ceil(shown - 1e-9)
-      local px, py = math.floor(x - 15), math.floor(y + 4)
-      local style, thick = "dark", 1
+      local have = math.max(0, math.ceil(shown / b:pipSize(u) - 1e-9))
+      local max = b:maxPips(u)
+      local per = max > 10 and math.ceil(max / 2) or max
+      local pw, ph = math.min(max, per) * 4 - 1, math.ceil(max / per) * 4 - 1
+      local px, py = math.floor(x - pw / 2 - 3), math.floor(y + 4)
+      local style, thick = "night", 1
       if bt and bt.actor == u then style, thick = "hot", 2
       elseif bt and bt.target == u then style, thick = "warn", 2
       elseif u == sel then style = "hot" end
-      plate(px, py, 30, 20, style, thick)
-      self:uiIcon("sword", px + 2, py + 2); self:uiIcon("heart", px + 2, py + 11)
-      labels[#labels + 1] = { text = tostring(atk), x = px + 12, y = py + 2 }
-      labels[#labels + 1] = { text = tostring(hp), x = px + 12, y = py + 11 }
+      plate(px, py, pw + 6, ph + 6, style, thick)
+      pipRow(px + 3, py + 3, have, max, u.side == "ally", per)
       if u.side ~= "ally" then
-        hpBar(px, py + 23, 30, shown / u.max)
         local it = calm and u.intent
+        local bx = px + pw + 7
         if it and INTENT_ICON[it.act] then
-          plate(px + 21, py - 6, 10, 10, "night")
-          self:uiIcon(INTENT_ICON[it.act], px + 22, py - 5)
+          plate(bx, py - 4, 10, 10, "night")
+          self:uiIcon(INTENT_ICON[it.act], bx + 1, py - 3)
+          if it.dmg and it.dmg > 1 then labels[#labels + 1] = { text = "x" .. it.dmg, x = bx + 11, y = py - 3, colour = "e67a84" } end
         end
         if it and it.climb and u.ladder then -- the rounds until its ladders are up
-          plate(px - 1, py - 6, 17, 10, "warn")
-          self:uiIcon("ladder", px, py - 5)
-          labels[#labels + 1] = { text = tostring(u.ladder), x = px + 10, y = py - 4 }
+          plate(px - 18, py - 4, 17, 10, "warn")
+          self:uiIcon("ladder", px - 17, py - 3)
+          labels[#labels + 1] = { text = tostring(u.ladder), x = px - 7, y = py - 2 }
         end
+      elseif u.wounded then
+        labels[#labels + 1] = { text = "Wounded", x = px + pw + 9, y = py, colour = "e67a84" }
       end
     end
   end
@@ -1395,12 +1493,89 @@ function Render:boardLabels(b, order, sel)
   self.captionBox = nil
   if bt and bt.caption then
     local hint = "Space  >"
-    local tw, hw = math.ceil(self:textW(self.headFont, bt.caption)), math.ceil(self:textW(self.smallFont, hint))
+    local hw = math.ceil(self:textW(self.smallFont, hint))
+    local font = self.headFont
+    if self:textW(font, bt.caption) + hw + 24 > PANEL_X - 8 then font = self.font end
+    local wrapW = PANEL_X - 8 - hw - 24
+    local _, wrapped = font:getWrap(bt.caption, wrapW * self.scale)
+    local tw = math.min(wrapW, math.ceil(self:textW(font, bt.caption)))
+    local lh = font:getHeight() * font:getLineHeight() / self.scale
     local w = tw + hw + 24
     local cx = math.floor((PANEL_X - w) / 2)
-    plate(cx, MAP_H + 6, w, 15, bt.waiting and "hot" or "night", 1)
-    self.captionBox = { x = cx + 7, y = MAP_H + 10, text = bt.caption, hintX = cx + w - hw - 7, hint = bt.waiting and hint }
+    plate(cx, MAP_H + 6, w, math.ceil(#wrapped * lh) + 6, bt.waiting and "hot" or "night", 1)
+    self.captionBox = { x = cx + 7, y = MAP_H + 9, text = bt.caption, font = font, w = tw, hintX = cx + w - hw - 7, hint = bt.waiting and hint }
   end
+end
+
+-- The cutaway (bible: Defense mode > The picture): a melee blow is shown as the two crowds it stands for,
+-- side on, across the foot of the scene: your men from the left under their captain's standard, the band from
+-- the right, a figure for each pip. They charge, they meet, and a man falls for every pip the blow took. It
+-- holds with the caption.
+local CUT_H = 96
+function Render:drawCutaway(b)
+  local bt = self.beat
+  self.cutBox = nil
+  if not (bt and bt.type == "cut" and bt.melee) then return end
+  local m = bt.melee
+  local ally = m.from.side == "ally" and m.from or m.to
+  local band = ally == m.from and m.to or m.from
+  if not (ally and band and ally.side == "ally" and band.side ~= "ally") then return end
+  local x0, x1 = 16, PANEL_X - 16
+  local y0 = VIEW_BOT - CUT_H - 6
+  local slide = math.min(1, bt.age / 8)
+  local yTop = math.floor(y0 + (1 - slide) * 30)
+  plate(x0 - 3, yTop - 3, x1 - x0 + 6, CUT_H + 6, "night", 2)
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  local skyH = math.floor(CUT_H * 0.5)
+  for i, c in ipairs({ "2a2942", "3e3458", "534664", "7a4f6e" }) do
+    hex(c); love.graphics.rectangle("fill", x0, yTop + (i - 1) * skyH / 4, x1 - x0, math.ceil(skyH / 4))
+  end
+  hex("56642e"); love.graphics.rectangle("fill", x0, yTop + skyH, x1 - x0, CUT_H - skyH)
+  hex("7e9432"); love.graphics.rectangle("fill", x0, yTop + skyH, x1 - x0, 2)
+  hex("402e2b"); love.graphics.rectangle("fill", x0, yTop + CUT_H - 6, x1 - x0, 6)
+  -- One figure for every pip each side had when the blow fell, and one falls for every pip it took.
+  bt.preAlly = bt.preAlly or self:shown(ally)
+  bt.preBand = bt.preBand or self:shown(band)
+  local nA = U.clamp(math.ceil(bt.preAlly / b:pipSize(ally) - 1e-9), 1, 12)
+  local nB = U.clamp(math.ceil(bt.preBand / b:pipSize(band) - 1e-9), 1, 10)
+  local fallA = (m.to == ally) and math.min(nA, m.pips) or 0
+  local fallB = (m.to == band) and math.min(nB, m.pips) or 0
+  local land = bt.land
+  local t = math.min(1, bt.age / land)
+  local ease = 1 - (1 - t) * (1 - t)
+  local mid = (x0 + x1) / 2
+  local gy = yTop + CUT_H - 12
+  local kindA, kindB = self:troopKind(ally) or "spear", self:troopKind(band) or "clan_spear"
+  local frameNo = math.floor(self.boardFrame / 8)
+  local clashed = bt.age >= land
+  local function side(n, kind, ramp, isAlly, fall)
+    local dir = isAlly and 1 or -1
+    local startX = isAlly and (x0 + 60) or (x1 - 28)
+    local files = math.ceil(n / 2)
+    local reach = (mid - dir * 10) - (startX + dir * 20 * (files - 1)) -- the front files meet in the middle
+    for i = n, 1, -1 do -- figures 1 and 2 are the front file; the back rank stands a step behind and higher
+      local rank, file = (i - 1) % 2, math.floor((i - 1) / 2)
+      local fx = startX + dir * 20 * (files - 1 - file) + reach * ease - dir * 10 * rank
+      local fy = gy - rank * 8
+      if clashed and i <= fall then
+        self:troop(kind, 1, ramp, fx - dir * 6, gy + 1 - rank * 8, not isAlly, 0.65, false, 1, 2, isAlly and -math.pi / 2 or math.pi / 2)
+      else
+        local fr = clashed and (bt.age < bt.dur and ((frameNo + i) % 2 == 0 and 3 or 1) or 1) or ((frameNo + i) % 2 + 1)
+        self:troop(kind, fr, ramp, fx, fy, not isAlly, rank > 0 and 0.8 or false, clashed and bt.age < land + 6, 1, 2)
+      end
+    end
+  end
+  -- the captain under the standard, behind the men; a champion before the band
+  self:standard(x0 + 14, gy, 52, ally, 1)
+  self:figure(ally, clashed and 5 or 0, x0 + 30, gy, false, 1, false, 2)
+  if band.champion then self:standard(x1 - 14, gy, 52, band, 1, true) end
+  side(nB, kindB, band.def.ramp, false, fallB)
+  side(nA, kindA, ally.def.ramp, true, fallA)
+  love.graphics.setShader(shader)
+  self.cutBox = { y0 = yTop, y1 = yTop + CUT_H, lx = x0 + 22, rx = x1 - 6, y = yTop + 3,
+                  left = ("%s's %s"):format(ally.recruit.short or ally.name:match("^%S+"), ally.def.name),
+                  right = b:bandName(band) }
 end
 
 function Render:drawBoard(b, ui)
@@ -1445,17 +1620,25 @@ function Render:drawBoardText(b, ui)
   end
   -- The scene: plates and ribbons, and the keep.
   love.graphics.setScissor(self:wx(0), self:wy(MAP_H), PANEL_X * s, BOARD_VIEW_H * s) -- the scene's words stay in the scene
-  for _, l in ipairs(self.labels or {}) do put(self.smallFont, l.text, l.x, l.y, l.colour or "fff1a9") end
+  local cut = self.cutBox
+  for _, l in ipairs(self.labels or {}) do
+    if not (cut and l.y > cut.y0 - 8) then put(self.smallFont, l.text, l.x, l.y, l.colour or "fff1a9") end
+  end
+  if cut then
+    put(self.font, cut.left, cut.lx, cut.y, "fff1a9")
+    local rw = self:textW(self.font, cut.right)
+    put(self.font, cut.right, cut.rx - rw, cut.y, "e67a84")
+  end
   love.graphics.setScissor()
   local cb = self.captionBox
   if cb then
-    put(self.headFont, cb.text, cb.x, cb.y, "fff1a9")
+    put(cb.font, cb.text, cb.x, cb.y, "fff1a9", cb.w + 1)
     if cb.hint then put(self.smallFont, cb.hint, cb.hintX, cb.y + 1, math.floor(self.boardFrame / 20) % 2 == 0 and "ebb85b" or "c78539") end
   end
   do
     local x, y = self:V(L.keep.x0, L.ground(L.n) - 136)
     if x > -40 and x < PANEL_X - 30 and y > MAP_H then
-      local k = math.floor((self.keepShown or b.keep.health) + 0.5)
+      local k = math.ceil((self.keepShown or b.keep.health) / b.G.board_keep_pip - 1e-9)
       local lost = 0
       if b.phase == "orders" and not self:boardBusy() then
         for _, e in ipairs(b:enemiesAt(#b.walls + 1)) do if e.intent and e.intent.dmg then lost = lost + e.intent.dmg end end
@@ -1472,12 +1655,12 @@ function Render:drawBoardText(b, ui)
     if c.compact then put(self.smallFont, name, c.x + 3, c.y + c.face + 2, "dacea4")
     else put(self.font, name, c.x + c.face + 6, c.y + 4, "dacea4") end
     if u.health > 0 then
-      local sx = c.x + c.face + (c.compact and 15 or 16)
-      local sy = c.compact and c.y + 6 or c.y + 17
-      put(self.font, tostring(b:atk(u)), sx, sy, "fff1a9")
-      put(self.font, tostring(math.ceil(self:shown(u))), sx, sy + 11, "fff1a9")
+      local sx = c.x + c.face + (c.compact and 5 or 6)
+      local sy = (c.compact and c.y + 6 or c.y + 17) + (b:maxPips(u) > 10 and 10 or 6)
+      if u.wounded then put(self.smallFont, "Wounded", sx, sy, "e67a84")
+      elseif u.second and not c.compact then put(self.smallFont, "+ " .. (u.second.recruit.short or u.second.name:match("^%S+")), sx, sy, "aea47e") end
     else
-      put(self.smallFont, "Fallen", c.x + c.face + 6, c.y + 20, "c23753")
+      put(self.smallFont, u.dead and "Fallen" or "Carried off", c.x + c.face + 6, c.y + 20, "c23753")
     end
   end
   -- The panel's cards.
@@ -1494,9 +1677,12 @@ function Render:drawBoardText(b, ui)
         local title = (u.recruit.title or u.def.name):gsub("^%l", string.upper)
         put(self.headFont, u.name, c.x + 46, c.y + 5, "fff1a9")
         put(self.smallFont, title, c.x + 46, c.y + 17, "aea47e")
-        put(self.font, tostring(b:atk(u)), c.x + 57, c.y + 35, "dacea4")
-        put(self.font, ("%d/%d"):format(b:hp(u), math.ceil(u.max)), c.x + 95, c.y + 35, "dacea4")
-        put(self.font, tostring(b:armour(u)), c.x + 153, c.y + 35, "dacea4")
+        local traits = {}
+        if u.wounded then traits[#traits + 1] = "{warn}Wounded{quiet}" end
+        local et = self:edgeText(b, u)
+        if et then traits[#traits + 1] = et end
+        if b:armoured(u) then traits[#traits + 1] = "Armoured" end
+        put(self.smallFont, "{quiet}" .. table.concat(traits, ". "), c.x + 46, c.y + (b:maxPips(u) > 10 and 42 or 39), nil, W - 50)
       else
         put(self.headFont, ui.bf and "Killing ground" or (wall and wall.name or ""), c.x + 30, c.y + 12, "fff1a9")
         put(self.smallFont, ui.bf and ("before the " .. (wall and wall.name:lower() or "")) or ("Place %d on the walk"):format(ui.bs or 1),
@@ -1509,14 +1695,22 @@ function Render:drawBoardText(b, ui)
       if c.key then put(self.smallFont, c.key, c.keyX + 3, c.y + 4, NIGHT) end
     elseif c.kind == "band" then
       local e = c.band
-      if e then
+      if e and c.compact then
+        put(self.font, b:bandName(e):gsub("^%l", string.upper), c.x + 24, c.y + 4, "fff1a9")
+        local it = self:intentWords(b, e)
+        if it then put(self.smallFont, it, c.x + 24, c.y + 17, "e67a84", W - 28) end
+      elseif e then
         put(self.smallFont, c.where, c.x + 42, c.y + 4, "aea47e")
         if not c.hover then put(self.smallFont, c.more > 0 and ("+%d behind"):format(c.more) or "the last", c.x, c.y + 26, "aea47e", W - 5, "right") end
         put(self.font, b:bandName(e):gsub("^%l", string.upper), c.x + 42, c.y + 13, "fff1a9")
-        put(self.font, tostring(b:atk(e)), c.x + 52, c.y + 25, "dacea4")
-        put(self.font, tostring(b:hp(e)), c.x + 82, c.y + 25, "dacea4")
         local it = self:intentWords(b, e)
-        if it then put(self.smallFont, it, c.x + 42, c.y + 36, "e67a84", W - 46) end
+        if it then put(self.smallFont, it, c.x + 42, c.y + 34, "e67a84", W - 46) end
+        local traits = {}
+        local et = self:edgeText(b, e)
+        if et then traits[#traits + 1] = et end
+        if b:armoured(e) then traits[#traits + 1] = "Armoured" end
+        if e.champion then traits[#traits + 1] = e.champion .. " leads them" end
+        if #traits > 0 then put(self.smallFont, table.concat(traits, ". "), c.x + 42, c.y + 46, "aea47e", W - 46) end
       else
         put(self.smallFont, "No band is coming at this wall.", c.x + 8, c.y + 20, "aea47e", W - 16)
       end

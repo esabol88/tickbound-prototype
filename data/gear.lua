@@ -1,6 +1,6 @@
 -- Gear made at the forge for a recruit's company (bible: Run structure > The forge and the workshop).
--- One weapon and one armour per company. strike: extra damage the company deals (0.25 = +25%).
--- armour: taken off every blow the company takes (data/globals.lua board rules: never below 1). fits: "melee" or "ranged" companies only.
+-- One weapon and one armour per company. On the war board a weapon gives the company an edge against every foe;
+-- armour turns the host's edges aside (src/board.lua). fits: "melee" or "ranged" companies only.
 return {
   iron_spears = { name = "Iron-shod spears", slot = "weapon", strike = 0.25, fits = "melee",
                   text = "Long iron heads on ash shafts." },

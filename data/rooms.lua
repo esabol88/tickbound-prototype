@@ -19,7 +19,7 @@ return {
                  text = "After each siege, a third of the men a company lost are saved: they were only wounded." },
   drill_yard = { name = "The drill yard", order = 5, ruin = "A weed-choked yard", cost = { wood = 4 },
                  folk = "corran", zone = 5, site = "practice_post", built = "cleared the drill yard",
-                 text = "Each day at home, companies drill: up to +20% damage in the next siege." },
+                 text = "Each day at home, companies drill: after 3 days a company has an edge against every foe in the next siege." },
   watchtower = { name = "The watchtower", order = 6, ruin = "A broken tower", cost = { stone = 12, wood = 6 },
                  zone = 1, site = "signal_fire", built = "rebuilt the watchtower",
                  text = "Sentries see the host a day sooner: one more day of warning." },

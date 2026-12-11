@@ -388,7 +388,7 @@ function Run:boardOptions()
   self.siegeStart = {}
   for _, r in ipairs(self.recruits) do
     self.siegeStart[r.rid] = r.health
-    units[#units + 1] = { rid = r.rid, health = r.health, gear = r.gear, drill = r.drill,
+    units[#units + 1] = { rid = r.rid, health = r.health, gear = r.gear, drill = r.drill, wounded = r.wounded,
                           wall = r.pos.wall, slot = r.pos.slot, field = r.pos.field }
   end
   return { data = self.D, def = self.def, seed = self.seed * 7 + self.siege, units = units, fittings = self.stock,
@@ -401,9 +401,20 @@ end
 -- companies keep the places they ended in.
 function Run:afterSiege(b)
   local alive = {}
+  b:splitSeconds()
   for _, u in ipairs(b.roster) do
     local r = self:recruitById(u.rid)
-    if u.health > 0 then
+    if u.broken and not u.dead then
+      -- Broken: the captain was carried off wounded, with the few who got out with them. A wound lasts until
+      -- the end of the next siege (the infirmary heals it at once); broken again while wounded, the captain dies.
+      r.health = r.max * self.G.run_broken_survivors
+      r.drill = nil
+      r.wounded = not self:working("infirmary") or nil
+      self:msg(("{warn}%s is wounded%s.{white}"):format(r.recruit.name,
+        r.wounded and ": broken again before the next siege ends, and they die" or ". The infirmary will see to it"))
+      alive[#alive + 1] = r
+    elseif u.health > 0 and not u.dead then
+      r.wounded = nil -- the wound healed through a siege survived unbroken
       r.health, r.pos = u.health, { wall = u.wall, slot = u.slot, field = u.field }
       r.drill = nil -- drill is spent in the siege
       -- The infirmary saves a share of the men lost: they were only wounded.
