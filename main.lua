@@ -175,6 +175,9 @@ local function boardAction(action)
       local ok, why = b:useAbility(here)
       if not ok then b:msg("No ability used: " .. why .. ".") end
     end
+  elseif action == "repair" and not ui.bf then
+    local ok, why = b:repair(ui.bw)
+    if not ok then b:msg("Not mended: " .. why .. ".") end
   elseif action == "fitting" and not ui.bf then
     local ok, why = b:useFitting(ui.bw)
     if not ok then b:msg("Nothing used: " .. why .. ".") end
@@ -561,6 +564,7 @@ function love.keypressed(key)
       local ok, why = b:cycleFitting(ui.bw)
       if not ok then b:msg(why .. ".") end
     elseif key == "o" then boardAction("fitting")
+    elseif key == "m" then boardAction("repair")
     elseif key == "a" then boardAction("ability")
     elseif key == "space" then boardAction("go")
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)

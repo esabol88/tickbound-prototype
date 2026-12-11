@@ -102,18 +102,17 @@ return {
   siege_wave_growth      = 1.5,    -- each wave's budget = the last one's x this
   siege_lull_ticks       = 160,
   -- War board (bible: Defense mode)
-  board_strength_health  = 20,     -- a unit strikes as hard as (health / this) single fighters
   board_order_points     = 3,      -- order points each round
   board_move_cost        = 1,      -- moving one company during a wave (free before a wave)
-  board_wave_threat      = 3200,   -- threat budget of the board's first column (about 25 bands)
-  board_wave_growth      = 1.25,   -- each column's budget = the last one's x this
-  board_climb_chance     = 0.5,    -- chance a band at the foot of a held wall wins a foothold each round
-  board_wall_cover       = 0.5,    -- damage to a company on a wall from enemies below it
+  board_wave_threat      = 900,    -- threat budget of the board's first column (about 8 bands)
+  board_wave_growth      = 1.3,    -- each column's budget = the last one's x this
+  board_climb_rounds     = 2,      -- rounds a band at the foot needs to get its ladders up (no vanguard, or a breach)
+  board_repair           = 20,     -- a wall's health mended by one repair order
+  board_repair_cost      = 1,
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
   board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
-  board_wall_health      = 250,    -- a wall's own health; the band at its foot hacks at it (0 = breached)
+  board_wall_health      = 100,    -- a wall's own health; the band at its foot hacks at it (0 = breached)
   board_wall_damage      = 1,      -- a band's blow against the wall, x its strike against a company
-  board_throw            = 0.4,    -- a band at the foot without bows throws up at the vanguard: its strike x this
   board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
   run_sieges             = 3,      -- sieges in a run; survive them all to win

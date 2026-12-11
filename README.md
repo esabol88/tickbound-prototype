@@ -72,14 +72,16 @@ item that does not exist.
   brazier (`tools/drawroom16.py`); the world's ground, walls, objects, items and resource icons, with
   grass edges that spill onto the ground beside them (`tools/drawtiles16.py`, which also writes
   `data/tiles16.lua`); the war board's walls, ground and keep in side view (`tools/drawboard16.py`), its
-  soldiers (`tools/drawtroops16.py`) and the captains' faces (`tools/drawportraits16.py`); the start menu's wordmark and icons
+  soldiers (`tools/drawtroops16.py`), the captains' faces (`tools/drawportraits16.py`) and its interface icons
+  (`tools/drawui16.py`); the start menu's wordmark and icons
   (`tools/drawtitle.py`; the wordmark is set in Bookman Old Style Bold from the system's fonts, a placeholder);
   the bellwarden, the steppe khan and the Uniter, from their pose sheets
   (`tools/drawfolk16.py`; not yet in the game); the captains, the folk, the host's
   warriors, the cultist and the lantern bearer, all on one body dressed per person (`tools/drawpeople16.py`);
   the hounds, the rat, the spitter and the stone sentry (`tools/drawbeasts16.py`); the woods beyond the gates,
   drawn as walls of pines (`tools/drawtiles16.py`). `tools/figure16.py` holds
-  what the figures share. Anything not yet drawn at 16 px still shows its 8 px Mini Medieval tile.
+  what the figures share, including the finishing pass every figure gets (outlines that take the colour they
+  bound on the lit side, a rim of light along the top, a bob in the step and a dip into a blow). Anything not yet drawn at 16 px still shows its 8 px Mini Medieval tile.
 - Fonts: [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) v1.81 by
   DragonDePlatino, CC-BY 4.0 (`art/fonts/DawnLike-README.txt`).
 

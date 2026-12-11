@@ -1,8 +1,11 @@
 """The hero (the captain) at 16x16, in Mini Medieval's colours. A trial beside the 8x8 hero (tools/drawhero.py).
 Rows: 0 facing down, 1 facing up, 2 facing right (left mirrored). Columns: 0 idle, 1-4 walk, 5 lunge, 6 hurt.
 Run: python tools/drawhero16.py out.png"""
+import os
 import sys
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # figure16, beside this file
+from figure16 import dip, finish
 
 PAL = {
     "o": "181229",  # outline: a step off the pack's night blue, which the loader makes transparent
@@ -104,7 +107,7 @@ def front_frames():
     lunge = paint(FRONT, {(0, 9): "o", (0, 10): "o", (1, 9): "S", (15, 9): "o", (15, 10): "o", (14, 9): "S",
                           (1, 10): "o", (14, 10): "o"})
     hurt = paint(shift(FRONT, 1, range(0, 11)), {(6, 5): "s", (11, 5): "s"})  # knocked aside, eyes shut
-    return [FRONT, walk_a, FRONT, walk_c, FRONT, lunge, hurt]
+    return [FRONT, walk_a, dip(FRONT), walk_c, dip(FRONT), dip(lunge), hurt]
 
 def back_frames():
     walk_a = lift(BACK, 9, 12)
@@ -112,7 +115,7 @@ def back_frames():
     lunge = paint(BACK, {(0, 9): "o", (0, 10): "o", (1, 9): "S", (15, 9): "o", (15, 10): "o", (14, 9): "S",
                          (1, 10): "o", (14, 10): "o"})
     hurt = shift(BACK, 1, range(0, 11))
-    return [BACK, walk_a, BACK, walk_c, BACK, lunge, hurt]
+    return [BACK, walk_a, dip(BACK), walk_c, dip(BACK), dip(lunge), hurt]
 
 R_STRIDE = [
     ".oCCCcoTTTTo....",
@@ -134,9 +137,9 @@ def right_frames():
     passing = RIGHT[:11] + R_PASS
     lunge = paint(shift(RIGHT, 1, range(0, 11)), {(13, 9): "S", (14, 9): "S", (15, 9): "o", (13, 8): "o",
                                                     (14, 8): "o", (13, 10): "o", (14, 10): "o"})
-    lunge = lunge[:11] + R_STRIDE
+    lunge = dip(lunge[:11] + R_STRIDE)
     hurt = paint(shift(RIGHT, -1, range(0, 11)), {(9, 5): "s"})
-    return [RIGHT, stride, passing, stride, passing, lunge, hurt]
+    return [RIGHT, dip(stride), passing, dip(stride), passing, lunge, hurt]
 
 def put(img, grid, col, row):
     px = img.load()
@@ -152,7 +155,7 @@ def build():
     for r, frames in enumerate([front_frames(), back_frames(), right_frames()]):
         for c, g in enumerate(frames):
             put(img, g, c, r)
-    return img
+    return finish(img)
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "art/hero/captain16.png"

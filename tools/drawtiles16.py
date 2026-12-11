@@ -45,6 +45,33 @@ def grass(seed, weeds=False):
             g[y][x] = rgb("c9c03d")
     return g
 
+def deco(g, seed, kind):
+    """A small thing on the ground, so a field of one ground has places you can tell apart: flowers, a stone,
+    a twig or root, tracks in the snow, a puddle. Kept off the cell's edges so it never meets its neighbour."""
+    r = random.Random(seed)
+    x, y = r.randrange(4, 11), r.randrange(4, 11)
+    def put(dx, dy, c): g[y + dy][x + dx] = rgb(c)
+    if kind == "flowers":
+        for _ in range(r.choice((2, 3))):
+            cx, cy = r.randrange(-3, 4), r.randrange(-3, 4)
+            petal = r.choice(("e67a84", "fff1a9", "c9c03d"))
+            for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)): put(cx + dx, cy + dy, petal)
+            put(cx, cy, "ebb85b" if petal != "c9c03d" else "e67146")
+    elif kind == "stone":
+        for dx in range(3): put(dx - 1, -1, "8c8a86"); put(dx - 1, 0, "6f6e72"); put(dx - 1, 1, "534664")
+        put(-2, 0, "534664"); put(2, 0, "534664"); put(-1, -1, "aea47e")
+    elif kind == "twig":
+        for k in range(5): put(k - 2, (k // 2) - 1, "764032")
+        put(-2, -2, "402e2b"); put(2, 1, "402e2b"); put(0, 1, "a15c34")
+    elif kind == "tracks":
+        for k in range(3):
+            put(-3 + k * 3, -2 + k * 2, "aea47e"); put(-2 + k * 3, -2 + k * 2, "aea47e")
+    elif kind == "puddle":
+        for dx in range(-2, 3): put(dx, 0, "24505f")
+        for dx in range(-1, 2): put(dx, -1, "24505f"); put(dx, 1, "24505f")
+        put(-1, -1, "2a7d75"); put(0, -1, "6dba79")
+    return g
+
 def gravel(seed):
     r = random.Random(seed)
     g = fill(rgb("5e5862"))
@@ -883,9 +910,13 @@ def entries():
     # The signal fire: its pit, with the flame in the cell above (two frames; the flame cells sit one row up).
     add("terrain", "signal_fire", [grid(PIT), grid(PIT)], frames=2, above=True,
         above_cells=[grid(room.FLAME[0]), grid(room.FLAME[1])])
-    add("terrain", "grass", [grass(s) for s in range(4)], vary=4, ground=True)
-    add("terrain", "weeds", [grass(10 + s, True) for s in range(4)], vary=4, ground=True)
-    add("terrain", "gravel", [gravel(20 + s) for s in range(4)], vary=4, ground=True)
+    # Ground in eight variants: six plain and two with something on them, so a field rarely shows a repeat.
+    add("terrain", "grass", [grass(s) for s in range(4)] + [grass(200 + s) for s in range(2)]
+        + [deco(grass(4), 210, "flowers"), deco(grass(5), 211, "stone")], vary=8, ground=True)
+    add("terrain", "weeds", [grass(10 + s, True) for s in range(6)]
+        + [deco(grass(16, True), 212, "flowers"), deco(grass(17, True), 213, "twig")], vary=8, ground=True)
+    add("terrain", "gravel", [gravel(20 + s) for s in range(6)]
+        + [deco(gravel(26), 214, "stone"), deco(gravel(27), 215, "twig")], vary=8, ground=True)
     add("terrain", "road", [road(30 + s) for s in range(2)], vary=2, ground=True)
     add("terrain", "water", [water(40)], ground=True)
     add("terrain", "swamp", [swamp(50)], ground=True)
@@ -931,8 +962,10 @@ def entries():
     add("icons", "stone", [grid(STONES)])
     add("icons", "iron", [grid(INGOT)])
     add("icons", "pitch", [grid(PITCHPOT)])
-    add("terrain", "snow", [snow(100 + s) for s in range(4)], vary=4, ground=True, tone=0.95, flat=0.35)
-    add("terrain", "trail", [trail(110 + s) for s in range(4)], vary=4, ground=True)
+    add("terrain", "snow", [snow(100 + s) for s in range(6)] + [deco(snow(106), 216, "tracks"), deco(snow(107), 217, "twig")],
+        vary=8, ground=True, tone=0.95, flat=0.35)
+    add("terrain", "trail", [trail(110 + s) for s in range(6)] + [deco(trail(116), 218, "puddle"), deco(trail(117), 219, "stone")],
+        vary=8, ground=True)
     add("terrain", "pine", [grid(PINE)])
     add("terrain", "boulder", [grid(BOULDER)])
     add("terrain", "tent", [grid(TENT)])

@@ -45,32 +45,33 @@ return {
 
   -- Companies (bible: Recruits and companies). Health = men x health_per_man, set at load by src/data.lua.
   -- move_speed 0: a company holds its slot; the siege mode moves it between walls.
-  infantry_company = actor { name = "spear company", sprite = "soldier", tile = "aldo", ramp = "sea", faction = "ally",
+  infantry_company = actor { name = "spear company", board = { per = 5, armour = 1 }, sprite = "soldier", tile = "aldo", ramp = "sea", faction = "ally",
     brain = "brain_hold", men = 100, might = 10, dodge = 0, phys_def = 10, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
-  archer_company = actor { name = "archer company", sprite = "bowman", tile = "mirel", ramp = "moss", faction = "ally",
+  archer_company = actor { name = "archer company", board = { per = 3 }, sprite = "bowman", tile = "mirel", ramp = "moss", faction = "ally",
     brain = "brain_hold", men = 60, might = 8, dodge = 0, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
-  militia_company = actor { name = "militia", sprite = "soldier", tile = "tam", ramp = "bone", faction = "ally",
+  militia_company = actor { name = "militia", board = { per = 5 }, sprite = "soldier", tile = "tam", ramp = "bone", faction = "ally",
     brain = "brain_hold", men = 80, might = 6, dodge = 0, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
-  guard_company = actor { name = "keep guard", sprite = "soldier", tile = "hesk", ramp = "gold", faction = "ally",
+  guard_company = actor { name = "keep guard", board = { per = 2, armour = 2 }, sprite = "soldier", tile = "hesk", ramp = "gold", faction = "ally",
     brain = "brain_hold", men = 40, might = 14, dodge = 0.1, phys_def = 20, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_spears", flags = { always_process = true } },
   -- The host (bible: Defense mode > Waves): companies of soldiers, now and then war beasts.
-  host_spearman = actor { name = "clan spearman", sprite = "soldier", tile = "host_spearman", ramp = "blood",
+-- board: on the war board, per = men (or a band's health) for each point of ATK; armour comes off every blow.
+  host_spearman = actor { name = "clan spearman", board = { per = 5, armour = 1 }, sprite = "soldier", tile = "host_spearman", ramp = "blood",
     health = 10, might = 7, dodge = 0.05, phys_def = 6, melee = "host_spear", xp = 6 },
-  host_axeman = actor { name = "clan axeman", sprite = "axeman", tile = "host_axeman", ramp = "ember",
+  host_axeman = actor { name = "clan axeman", board = { per = 3 }, sprite = "axeman", tile = "host_axeman", ramp = "ember",
     health = 12, might = 10, dodge = 0.05, phys_def = 2, melee = "host_axe", xp = 8 },
-  host_bowman = actor { name = "clan bowman", sprite = "bowman", tile = "host_bowman", ramp = "ember", brain = "brain_hold",
+  host_bowman = actor { name = "clan bowman", board = { per = 4 }, sprite = "bowman", tile = "host_bowman", ramp = "ember", brain = "brain_hold",
     health = 8, might = 6, dodge = 0.1, melee = "fists", ranged = "host_bow", xp = 6 },
-  war_hound = actor { name = "war hound", sprite = "hound", tile = "war_hound", ramp = "blood",
+  war_hound = actor { name = "war hound", board = { per = 3 }, sprite = "hound", tile = "war_hound", ramp = "blood",
     health = 18, might = 9, dodge = 0.15, move_speed = 1.5, smell = 10, melee = "bite", xp = 10 },
 
-  axe_company = actor { name = "axe company", sprite = "axeman", tile = "bram", ramp = "moss", faction = "ally",
+  axe_company = actor { name = "axe company", board = { per = 2 }, sprite = "axeman", tile = "bram", ramp = "moss", faction = "ally",
     brain = "brain_hold", men = 60, might = 12, dodge = 0, phys_def = 4, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_axes", flags = { always_process = true } },
-  hunter_company = actor { name = "hunters", sprite = "bowman", tile = "sella", ramp = "bone", faction = "ally",
+  hunter_company = actor { name = "hunters", board = { per = 2 }, sprite = "bowman", tile = "sella", ramp = "bone", faction = "ally",
     brain = "brain_hold", men = 40, might = 9, dodge = 0.15, sight = 10, hearing = 8, move_speed = 0,
     melee = "fists", ranged = "company_bows", flags = { always_process = true } },
 

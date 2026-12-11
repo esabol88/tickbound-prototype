@@ -14,7 +14,8 @@ local FRAMES = K.FRAMES
 -- A round is played back one beat at a time (a volley, a clash, oil, the keep struck, everyone moving),
 -- and health shown in the picture only drops when the blow lands. The picture never changes the rules.
 ---------------------------------------------------------------------------
-local MAP_H, ROSTER_H = 40, 48         -- the overview strip at the top, the roster at the bottom
+local MAP_H, ROSTER_H = 44, 60         -- the top bar (the wall, the pass in miniature), the roster at the bottom
+local STRIP_X0 = 182                   -- where the miniature pass starts in the top bar
 local VIEW_BOT = CH - ROSTER_H
 local BOARD_VIEW_H = VIEW_BOT - MAP_H
 local SLOT_W, SLOT_H, WALL_PAD = 56, 44, 8
@@ -25,6 +26,69 @@ local BASE_Y = 420                     -- world y of the plain
 local CARD_W = 110
 local BEAT = { volley = { dur = 46, land = 24 }, clash = { dur = 44, land = 14 }, oil = { dur = 40, land = 14 },
                keep = { dur = 40, land = 14 }, move = { dur = 30, land = 0 } }
+
+-- The board's interface in Mini Medieval's colours: dark plates with gold rims (bible: Defense mode > The picture).
+local HEXC = {}
+local function hex(h, a)
+  local c = HEXC[h]
+  if not c then
+    c = { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
+    HEXC[h] = c
+  end
+  love.graphics.setColor(c[1], c[2], c[3], a or 1)
+end
+local NIGHT, DUSK, GOLD, GOLD_D, GOLD_L = "181229", "2a2942", "ebb85b", "c78539", "fff1a9"
+-- Plate styles: dark (the usual), hot (selected or under the pointer), gold (the main button), red (what Fight
+-- will cost), warn (a band about to climb or cross), dim (spent, or a band that falls before it acts).
+local PLATE = {
+  dark = { fill = DUSK, rim = GOLD_D }, hot = { fill = DUSK, rim = GOLD }, night = { fill = NIGHT, rim = GOLD_D },
+  gold = { fill = GOLD, rim = GOLD_D, shine = GOLD_L }, red = { fill = "7a2849", rim = "c23753" },
+  warn = { fill = "c23753", rim = "e67a84" }, dim = { fill = DUSK, rim = "57525e" },
+}
+-- A framed plate: a night outline, a rim, a fill. thick: the rim's width.
+local function plate(x, y, w, h, style, thick)
+  local st = PLATE[style or "dark"]
+  x, y = math.floor(x), math.floor(y)
+  local t = thick or 1
+  hex(NIGHT); love.graphics.rectangle("fill", x - 1, y - 1, w + 2, h + 2)
+  hex(st.rim); love.graphics.rectangle("fill", x, y, w, h)
+  hex(st.fill); love.graphics.rectangle("fill", x + t, y + t, w - 2 * t, h - 2 * t)
+  if st.shine then hex(st.shine); love.graphics.rectangle("fill", x + t, y + t, w - 2 * t, 1) end
+end
+-- A ribbon with an arrowhead on its left end, pointing at the walls: what a band will do.
+local function ribbon(x, y, w, h, style)
+  local st = PLATE[style]
+  x, y = math.floor(x), math.floor(y)
+  local m, hh = y + h / 2, h / 2
+  for pass, g in ipairs({ -1, 0, 1 }) do -- the outline, the rim, the fill: each a pixel inside the last
+    hex(pass == 1 and NIGHT or pass == 2 and st.rim or st.fill)
+    love.graphics.rectangle("fill", x + g, y + g, w - 2 * g, h - 2 * g)
+    love.graphics.polygon("fill", x + g, y + g, x + g, y + h - g, x + g - (hh - g), m)
+  end
+end
+-- The icons of tools/drawui16.py, by their place on the sheet. The first three and the last three are 8 px.
+local ICONS = { sword = 0, heart = 1, armour = 2, crest = 3, chevron = 4, fight = 5, banner = 6, tower = 7, keep = 8,
+                flag = 9, flag_blue = 10, diamond = 11 }
+function Render:uiIcon(name, x, y, k, alpha)
+  if not self.uiIcons then
+    local img = self:loadSheet("art/ui16/icons.png")
+    self.uiIcons = { img = img, quad = love.graphics.newQuad(0, 0, 16, 16, img:getDimensions()) }
+  end
+  local I = self.uiIcons
+  I.quad:setViewport(ICONS[name] * 16, 0, 16, 16, I.img:getDimensions())
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  love.graphics.draw(I.img, I.quad, math.floor(x), math.floor(y), 0, k or 1, k or 1)
+end
+-- A text's width in canvas pixels.
+function Render:textW(font, text) return font:getWidth((text:gsub("{%w+}", ""))) / self.scale end
+
+-- A health bar on a night ground, in the board's own green (or red).
+local function hpBar(x, y, w, frac, col)
+  x, y = math.floor(x), math.floor(y)
+  hex(NIGHT); love.graphics.rectangle("fill", x - 1, y - 1, w + 2, 5)
+  hex(DUSK); love.graphics.rectangle("fill", x, y, w, 3)
+  hex(col or "6dba79"); love.graphics.rectangle("fill", x, y, math.floor(w * U.clamp(frac, 0, 1) + 0.5), 3)
+end
 
 function Render:frameName(n) return self.sprites[n .. "_1"] and n .. "_1" or n end
 
@@ -120,7 +184,7 @@ function Render:focusWall(b, wi)
   if wi > #b.walls then cx, gy = L.keep.x1 + 120, L.ground(#b.walls)
   else cx, gy = L.walls[wi].x1 + 10, L.ground(wi - 1) end
   self:focusX(b, cx)
-  self.camGoalY = gy - BOARD_VIEW_H + 40
+  self.camGoalY = gy - BOARD_VIEW_H + 60 -- room under the feet for the plates
 end
 
 function Render:scrollBoard(b, dx)
@@ -413,7 +477,11 @@ function Render:crowd16(b, u, x, y, alpha)
   end
   love.graphics.setShader(shader)
   local top = y - 32 - (n > perRow and 8 or 0)
-  if ally and u.recruit.crest then self:crest(u, x, top - 18, alpha) end
+  if ally and u.recruit.crest then
+    self:crest(u, x, top - 18, alpha)
+    self.crestAt = self.crestAt or {}
+    self.crestAt[u] = { x, top - 18 }
+  end
   return top
 end
 
@@ -483,7 +551,7 @@ function Render:boardPick(b, cx, cy)
     if cx >= bt.x and cx <= bt.x + bt.w and cy >= bt.y and cy <= bt.y + bt.h then return { kind = "button", action = bt.action } end
   end
   if cx < 0 or cx >= PANEL_X or cy < 0 or cy > CH then return nil end
-  if cy < MAP_H then return { kind = "map", wall = self:mapWall(b, cx) } end
+  if cy < MAP_H then return cx >= STRIP_X0 and { kind = "map", wall = self:mapWall(b, cx) } or nil end
   if cy >= VIEW_BOT then
     for _, c in ipairs(self.cards or {}) do
       if cx >= c.x and cx <= c.x + c.w then return { kind = "card", unit = c.unit } end
@@ -511,7 +579,7 @@ function Render:boardPick(b, cx, cy)
 end
 
 -- The overview strip: world x to strip x, and a strip x to the nearest wall.
-local function mapX(L, wx) return 4 + wx / L.width * (PANEL_X - 8) end
+local function mapX(L, wx) return STRIP_X0 + 4 + wx / L.width * (PANEL_X - STRIP_X0 - 16) end
 function Render:mapWall(b, cx)
   local L = self:passLayout(b)
   local best, bd
@@ -573,39 +641,77 @@ end
 -- The sky over the pass and the mountains either side of it, in Mini Medieval's dusk colours, at the art's
 -- pixel size (2 canvas px). The sky lightens in steps toward the horizon, dithered where two steps meet; two
 -- ridges drift at different speeds behind the pass, the far one with snow on its peaks.
--- Values step down from the horizon glow to the far ridge to the near one, so each layer stands off the next.
-local SKY = { { 0x18, 0x12, 0x29 }, { 0x3a, 0x35, 0x50 }, { 0x53, 0x46, 0x64 }, { 0x57, 0x52, 0x5e } }
-local FAR, SNOW, NEAR = { 0x2a, 0x29, 0x42 }, { 0x6f, 0x6e, 0x72 }, { 0x1d, 0x18, 0x30 }
-local function c255(c) love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1) end
+-- The sky at dusk, fixed on the screen while the pass scrolls under it: night above, a glow at the horizon,
+-- streaks of cloud lit from below, two ridges of mountains and a line of pines, each layer drifting slower
+-- the farther it is. Values step down from the far ridge to the pines, so each layer stands off the next.
+-- (The sky's middle steps and the ridges are blends between the pack's colours: the sky is only a backdrop.)
+local SKY = { { "2a2942", 0.22 }, { "3e3458", 0.48 }, { "534664", 0.68 }, { "7a4f6e", 0.84 }, { "c0677a", 1 } }
+local FAR, FAR_LIT, NEAR, PINE, PINE_TOP = "3e3458", "7a4f6e", "2a2942", "1f1a33", "24505f"
 local function tri(x) local f = x - math.floor(x); return 1 - math.abs(f * 2 - 1) end
 local function ridge(x, seed) -- jagged peaks: triangle waves of three lengths, summed
   return tri(x / 173 + seed) * 0.55 + tri(x / 71 + seed * 1.7) * 0.3 + tri(x / 29 + seed * 2.3) * 0.15
 end
 function Render:drawPassSky(bottom)
-  local top, horizon = MAP_H, MAP_H + 190
-  local band = (horizon - top) / #SKY
+  local top, horizon = MAP_H, MAP_H + 150
+  local y0 = top
   for k, c in ipairs(SKY) do
-    c255(c); love.graphics.rectangle("fill", 0, top + (k - 1) * band, PANEL_X, band + 1)
-    if k > 1 then -- a dithered seam: every other pixel of the band above, for two pixel rows
-      c255(SKY[k - 1])
-      local y = math.floor(top + (k - 1) * band)
-      for x = 0, PANEL_X, 4 do love.graphics.rectangle("fill", x, y, 2, 2); love.graphics.rectangle("fill", x + 2, y + 2, 2, 2) end
+    local y1 = math.floor(top + (horizon - top) * c[2])
+    hex(c[1]); love.graphics.rectangle("fill", 0, y0, PANEL_X, y1 - y0 + 1)
+    if k > 1 then -- a dithered seam: every other pixel of the band above, for three rows
+      hex(SKY[k - 1][1])
+      for x = 0, PANEL_X, 4 do
+        love.graphics.rectangle("fill", x, y0, 2, 2); love.graphics.rectangle("fill", x + 2, y0 + 2, 2, 2)
+        if k == #SKY then love.graphics.rectangle("fill", x, y0 + 4, 2, 2) end
+      end
+    end
+    y0 = y1
+  end
+  hex(SKY[#SKY][1]); love.graphics.rectangle("fill", 0, horizon, PANEL_X, bottom - horizon)
+  -- Clouds: three rows of streaks, thick where two waves agree; lit pink or orange on their undersides.
+  for row, c in ipairs({ { 0.06, "2a2942", "3e3458" }, { 0.18, "3e3458", "7a4f6e" }, { 0.42, "6a4f72", "e67a84" }, { 0.66, "8c5a78", "e67a84" },
+                         { 0.86, "c0677a", "e67146" } }) do
+    local cy = math.floor((top + (horizon - top) * c[1]) / 2) * 2
+    local shift = self.camX * (0.03 + row * 0.02) + row * 97
+    for x = 0, PANEL_X, 2 do
+      local wx = math.floor((x + shift) / 2) * 2
+      local n = tri(wx / 263 + row * 0.31) * 0.65 + tri(wx / 89 + row * 0.77) * 0.35 -- long, thin streaks
+      if n > 0.7 then
+        local th = math.min(6, math.floor((n - 0.7) * 16) * 2)
+        if th > 0 then
+          hex(c[2]); love.graphics.rectangle("fill", x, cy - th, 2, th)
+          hex(c[3]); love.graphics.rectangle("fill", x, cy, 2, 2)
+        end
+      end
     end
   end
-  c255(SKY[#SKY]); love.graphics.rectangle("fill", 0, horizon, PANEL_X, bottom - horizon)
+  -- The ridges.
   for layer = 1, 2 do
     local speed, base, height, seed = 0.15, horizon + 10, 120, 0.37
-    if layer == 2 then speed, base, height, seed = 0.35, horizon + 70, 110, 0.81 end
+    if layer == 2 then speed, base, height, seed = 0.3, horizon + 60, 100, 0.81 end
     local shift = self.camX * speed
+    local prev
     for x = 0, PANEL_X, 2 do
       local wx = math.floor((x + shift) / 2) * 2
       local h = math.floor(ridge(wx, seed) * height / 2) * 2
       local y = base - h
-      c255(layer == 1 and FAR or NEAR); love.graphics.rectangle("fill", x, y, 2, bottom - y)
-      if layer == 1 and h > height * 0.72 then -- snow on the high peaks, ragged at its foot
-        c255(SNOW); love.graphics.rectangle("fill", x, y, 2, math.max(2, (h - height * 0.72) * 0.8 + (wx % 6 == 0 and 2 or 0)))
+      hex(layer == 1 and FAR or NEAR); love.graphics.rectangle("fill", x, y, 2, bottom - y)
+      if layer == 1 and prev and y < prev then -- the sunward slopes catch the last light
+        hex(FAR_LIT); love.graphics.rectangle("fill", x, y, 2, 2)
       end
+      prev = y
     end
+  end
+  -- The pines: a ragged line of triangles, their tips touched with green.
+  local shift = self.camX * 0.5
+  local base = horizon + 64
+  for x = 0, PANEL_X, 2 do
+    local wx = math.floor((x + shift) / 2) * 2
+    local cell = math.floor(wx / 12)
+    local tall = 10 + ((cell * 7919) % 5) * 4
+    local h = math.floor((tall - math.abs((wx % 12) - 6) * tall / 7) / 2) * 2
+    local y = base - math.max(4, h)
+    hex(PINE); love.graphics.rectangle("fill", x, y, 2, bottom - y)
+    if h >= tall - 4 then hex(PINE_TOP); love.graphics.rectangle("fill", x, y, 2, 2) end
   end
 end
 
@@ -803,11 +909,10 @@ function Render:drawPass(b, ui)
     end
   end
   love.graphics.setShader()
-  for _, u in ipairs(order) do
-    local p = self.boardPos[u]
-    local x, y = self:V(p.x + self:lungeOffset(u), p.y)
-    if self:shown(u) > 0 then bar(self, x - 20, y + 2, 40, self:shown(u) / u.max, u.side == "ally" and "sea" or "blood") end
-  end
+  local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
+  local ca = sel and self.crestAt and self.crestAt[sel]
+  if ca and self:shown(sel) > 0 then self:uiIcon("diamond", ca[1] - 4, ca[2] - 10 + math.floor(math.sin(self.boardFrame / 10) * 1.5)) end
+  self:boardLabels(b, order, sel)
   -- Arrows in flight: a handful of shafts on an arc, each pointing along it.
   love.graphics.setLineWidth(2)
   for _, a in ipairs(self.boardArrows) do
@@ -840,33 +945,47 @@ function Render:drawPass(b, ui)
   love.graphics.setScissor()
 end
 
--- The overview strip: the whole pass in miniature. Walls, the keep, companies (blue), bands (red),
--- and the part the main view shows.
-function Render:drawStrip(b)
-  local P, L = self.P, self:passLayout(b)
-  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", 0, 0, PANEL_X, MAP_H)
-  local top = L.ground(L.n) - 110
-  local function my(wy) return 6 + (wy - top) / (BASE_Y + 10 - top) * (MAP_H - 10) end
+-- The top bar: on the left the selected wall's crest, name and health (written by drawBoardText); on the right
+-- the whole pass in miniature: the keep, a tower for each wall (a blue flag where your companies hold it, a red
+-- one where the host took it), pips for companies (blue) and bands (red), and a gold frame round the part the
+-- main view shows.
+function Render:drawStrip(b, ui)
+  local L = self:passLayout(b)
+  hex(NIGHT); love.graphics.rectangle("fill", 0, 0, PANEL_X, MAP_H)
+  plate(2, 2, PANEL_X - 4, MAP_H - 5, "dark", 2)
+  self:uiIcon("crest", 6, 6, 2)
+  self:uiIcon("armour", 44, 26)
+  hex(GOLD_D); love.graphics.rectangle("fill", STRIP_X0 - 6, 8, 1, MAP_H - 17)
+  local x0, x1, y0, y1 = STRIP_X0, PANEL_X - 8, 6, MAP_H - 9
+  love.graphics.setScissor(x0, y0, x1 - x0, y1 - y0)
+  hex("534664"); love.graphics.rectangle("fill", x0, y0, x1 - x0, y1 - y0)
+  local gk = L.ground(L.n) -- the keep's ground, the highest: towers stand clear of the bar's top
+  local function my(wy) return y0 + 18 + (wy - gk) / (BASE_Y - gk) * (y1 - y0 - 22) end
   for k = 0, L.n do
     local z = L.zone[k]
-    local x0 = k == L.n and 4 or mapX(L, z[1])
-    rgb(P.ramp.moss[2]); love.graphics.rectangle("fill", x0, my(L.ground(k)), mapX(L, z[2]) - x0, MAP_H - 4 - my(L.ground(k)))
+    local zx0 = k == L.n and x0 or mapX(L, z[1])
+    local gy = math.floor(my(L.ground(k)))
+    hex("56642e"); love.graphics.rectangle("fill", zx0, gy, mapX(L, z[2]) - zx0 + 1, y1 - gy)
+    hex("7e9432"); love.graphics.rectangle("fill", zx0, gy, mapX(L, z[2]) - zx0 + 1, 1)
   end
-  rgb(P.ramp.stone[3])
-  love.graphics.rectangle("fill", mapX(L, L.keep.x0), my(top), mapX(L, L.keep.x1) - mapX(L, L.keep.x0), MAP_H - 4 - my(top))
+  self:uiIcon("keep", mapX(L, (L.keep.x0 + L.keep.x1) / 2) - 8, my(L.ground(L.n)) - 15)
   for wi = 1, L.n do
     local w = L.walls[wi]
-    rgb(P.ramp.stone[#b:unitsOn(wi) > 0 and 3 or 2])
-    love.graphics.rectangle("fill", mapX(L, w.x0), my(w.top), math.max(2, mapX(L, w.x1) - mapX(L, w.x0)), MAP_H - 4 - my(w.top))
+    local tx, ty = mapX(L, (w.x0 + w.x1) / 2) - 8, math.floor(my(w.top)) - 13
+    self:uiIcon("tower", tx, ty)
+    if b.walls[wi].lost then self:uiIcon("flag", tx + 7, ty - 3)
+    elseif #b:unitsOn(wi) > 0 then self:uiIcon("flag_blue", tx + 7, ty - 3) end
   end
   for u, p in pairs(self.boardPos) do
     if self:shown(u) > 0 then
-      rgb(u.side == "ally" and P.ramp.sea[3] or P.ramp.blood[3])
-      love.graphics.rectangle("fill", mapX(L, p.x) - 1, my(p.y) - 4, 3, 3)
+      hex(NIGHT); love.graphics.rectangle("fill", mapX(L, p.x) - 2, my(p.y) - 5, 4, 4)
+      hex(u.side == "ally" and "6dba79" or "c23753"); love.graphics.rectangle("fill", mapX(L, p.x) - 1, my(p.y) - 4, 2, 2)
     end
   end
-  rgb(P.uiRGB.white, 0.7)
-  love.graphics.rectangle("line", mapX(L, self.camX) + 0.5, 1.5, mapX(L, self.camX + PANEL_X) - mapX(L, self.camX) - 1, MAP_H - 3)
+  love.graphics.setScissor()
+  local fx0, fx1 = math.floor(mapX(L, self.camX)), math.floor(mapX(L, self.camX + PANEL_X))
+  hex(NIGHT); love.graphics.rectangle("line", fx0 - 0.5, y0 - 1.5, fx1 - fx0 + 1, y1 - y0 + 3)
+  hex(GOLD); love.graphics.rectangle("line", fx0 + 0.5, y0 - 0.5, fx1 - fx0 - 1, y1 - y0 + 1)
 end
 
 -- The roster: one card per recruit, in the order their companies stand along the pass, left to right as
@@ -892,7 +1011,9 @@ end
 -- False when the captain has no 16 px face.
 local PORTRAIT16 = { portrait_aldo = 0, portrait_mirel = 1, portrait_tam = 2, portrait_hesk = 3, portrait_bram = 4,
                      portrait_sella = 5 }
-function Render:portrait16(u, x, y, alive)
+function Render:portrait16(u, x, y, alive, k)
+  k = k or 2
+  local size = 16 * k + 4
   local col = PORTRAIT16[u.recruit.portrait or ""]
   if not col then return false end
   self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
@@ -902,84 +1023,275 @@ function Render:portrait16(u, x, y, alive)
   love.graphics.setShader()
   local r = self.P.ramp[u.def.ramp] or self.P.ramp.stone
   local a = alive and 1 or 0.35
-  rgb(r[2], a); love.graphics.rectangle("fill", x, y, 36, 36)
-  rgb(r[1], a); love.graphics.rectangle("fill", x + 2, y + 2, 32, 32)
+  hex(NIGHT, a); love.graphics.rectangle("fill", x - 1, y - 1, size + 2, size + 2)
+  rgb(r[2], a); love.graphics.rectangle("fill", x, y, size, size)
+  rgb(r[1], a); love.graphics.rectangle("fill", x + 2, y + 2, size - 4, size - 4)
   love.graphics.setColor(1, 1, 1, a)
-  love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, 2, 2)
+  love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, k, k)
   if self.boardFlash[u] then
     love.graphics.setBlendMode("add"); love.graphics.setColor(1, 1, 1, 0.5)
-    love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, 2, 2)
+    love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, k, k)
     love.graphics.setBlendMode("alpha")
   end
   love.graphics.setShader(shader)
   return true
 end
 
+-- The roster: a card per recruit with the captain's face, name and crest, the company's ATK and HP, and its
+-- health. The selected card has a gold rim and a gold diamond over it. Cards narrow to fit every company;
+-- narrow cards (compact) show a smaller face and the name below it.
 function Render:drawRoster(b, ui)
-  local P = self.P
-  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, ROSTER_H)
-  rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, 1)
+  hex(NIGHT); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, ROSTER_H)
+  hex(GOLD_D); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, 1)
   self.cards = {}
   self.cardX = self.cardX or {}
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local order = self:rosterOrder(b)
-  -- Cards narrow to fit every company; narrow cards show less (see drawBoard's card text).
   local cw = math.min(CARD_W, math.floor((PANEL_X - 4) / math.max(1, #order)) - 4)
   for i, u in ipairs(order) do
     local goal = 4 + (i - 1) * (cw + 4)
     self.cardX[u] = self.cardX[u] and U.lerp(self.cardX[u], goal, 0.2) or goal
     if math.abs(self.cardX[u] - goal) < 0.5 then self.cardX[u] = goal end
-    local c = { x = math.floor(self.cardX[u] + 0.5), y = VIEW_BOT + 3, w = cw, h = ROSTER_H - 6, unit = u,
-                compact = cw < CARD_W }
+    local c = { x = math.floor(self.cardX[u] + 0.5), y = VIEW_BOT + 4, w = cw, h = ROSTER_H - 7, unit = u,
+                compact = cw < 100 }
     self.cards[#self.cards + 1] = c
-    rgb(P.ramp.slate[2]); love.graphics.rectangle("fill", c.x, c.y, c.w, c.h)
-    local edge = (sel == u or (ui.drag and ui.drag.unit == u)) and P.uiRGB.c1 or P.ramp.slate[3]
-    rgb(edge); love.graphics.rectangle("line", c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1)
+    local picked = sel == u or (ui.drag and ui.drag.unit == u)
     local alive = u.health > 0
-    love.graphics.setShader(self.shader)
-    if not (Render.HD and self:portrait16(u, c.x + 2, c.y + 3, alive)) then
+    plate(c.x, c.y, c.w, c.h, picked and "hot" or (alive and "dark" or "dim"), picked and 2 or 1)
+    local k = c.compact and 2 or 3
+    local face = 16 * k + 4
+    c.face = face
+    if not (Render.HD and self:portrait16(u, c.x + 2, c.y + 2, alive, k)) then
+      love.graphics.setShader(self.shader)
       self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), c.x + 3, c.y + 3, u.def.ramp, 0, false,
         false, self.boardFlash[u] ~= nil, alive and 1 or 0.3, 3)
+      love.graphics.setShader()
     end
     if alive and u.recruit.crest then
-      if c.compact then self:crest(u, c.x + 34, c.y + 28, 1) else self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
+      if c.compact then self:crest(u, c.x + face - 4, c.y + face - 12, 1) else self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
     end
-    love.graphics.setShader()
-    if alive then bar(self, c.x + 42, c.y + c.h - 6, c.w - 48, self:shown(u) / u.max, "sea") end
+    if alive then
+      local sx = c.compact and c.x + face + 5 or c.x + face + 6
+      local sy = c.compact and c.y + 6 or c.y + 17
+      self:uiIcon("sword", sx, sy); self:uiIcon("heart", sx, sy + 11)
+      local bx = c.compact and c.x + 3 or sx
+      local bw = c.compact and c.w - 6 or c.x + c.w - 5 - sx
+      hpBar(bx, c.y + c.h - 6, bw, self:shown(u) / u.max)
+    end
+    if picked then self:uiIcon("diamond", c.x + c.w - 12, c.y - 6) end
+  end
+end
+
+-- What a company does where it stands, for the panel: a name, a line, an icon.
+function Render:roleOf(b, u, wi, slot, field)
+  if field then return "Killing ground", "Strikes the band crossing before this wall.", "fight" end
+  if u and R.rangedWeapon(b, u) then return "Archers", "Shoot the head of the column at this wall.", "sword" end
+  if slot == 1 then return "Vanguard", "Blocks ladders while this company holds.", "chevron" end
+  return "On the walk", "Strikes the band at the foot of this wall.", "tower"
+end
+
+-- The side panel, as cards: the wave and the orders left; the selected captain; what the company does there;
+-- an order card for each thing it can do now (click, or its key); the band coming at this wall; and the main
+-- button. Frames are drawn here and kept in self.panelCards; drawBoardText writes in them.
+function Render:drawBoardPanel(b, ui)
+  local X, W = PANEL_X + 8, PANEL_W - 16
+  local s = self.scale
+  hex(NIGHT); love.graphics.rectangle("fill", PANEL_X, 0, PANEL_W, CH)
+  plate(PANEL_X + 2, 2, PANEL_W - 4, CH - 4, "night", 2)
+  local cards = {}
+  self.panelCards, self.buttons = cards, {}
+  local function lines(font, text, w)
+    local _, wrapped = font:getWrap((text:gsub("{%w+}", "")), w * s)
+    return #wrapped * font:getHeight() * font:getLineHeight() / s
+  end
+  local function over(x, y, w, h) return ui.mx and ui.mx >= x and ui.mx <= x + w and ui.my >= y and ui.my <= y + h end
+  -- The wave, between two gold rules with diamonds at their ends; the orders left as gold squares.
+  local head = ("Wave %d / %d"):format(math.max(1, b.wave + (b.phase == "deploy" and 1 or 0)), b.def.waves)
+  local hw = self:textW(self.midFont, head)
+  cards[#cards + 1] = { kind = "head", text = head, x = X + (W - hw) / 2, y = 6 }
+  for _, side in ipairs({ { X, X + (W - hw) / 2 - 6 }, { X + (W + hw) / 2 + 6, X + W } }) do
+    hex(GOLD_D); love.graphics.rectangle("fill", side[1] + 4, 12, side[2] - side[1] - 8, 1)
+    self:uiIcon("diamond", side[1] - 1, 9, 1, 0.9); self:uiIcon("diamond", side[2] - 7, 9, 1, 0.9)
+  end
+  cards[#cards + 1] = { kind = "orders", x = X, y = 28 }
+  for i = 1, b.G.board_order_points do
+    local px = X + 82 + (i - 1) * 14
+    hex(NIGHT); love.graphics.rectangle("fill", px - 1, 28, 12, 12)
+    hex(i <= b.points and GOLD or DUSK); love.graphics.rectangle("fill", px, 29, 10, 10)
+    if i <= b.points then hex(GOLD_L); love.graphics.rectangle("fill", px, 29, 10, 1) end
+  end
+  hex(GOLD_D); love.graphics.rectangle("fill", X, 46, W, 1)
+  -- The captain, or the empty place.
+  local busy = self:boardBusy()
+  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
+  local wall = b.walls[ui.bw]
+  local y = 51
+  plate(X, y, W, 48, "dark")
+  local c = { kind = "captain", x = X, y = y, w = W, h = 48, unit = u }
+  cards[#cards + 1] = c
+  if u then
+    if not (Render.HD and self:portrait16(u, X + 4, y + 6, u.health > 0, 2)) then
+      love.graphics.setShader(self.shader)
+      self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), X + 4, y + 6, u.def.ramp, 0, false, false, false, 1, 3)
+      love.graphics.setShader()
+    end
+    hex(GOLD_D, 0.6); love.graphics.rectangle("fill", X + 46, y + 30, W - 52, 1)
+    self:uiIcon("sword", X + 46, y + 35); self:uiIcon("heart", X + 84, y + 35); self:uiIcon("armour", X + 142, y + 35)
+  else
+    self:uiIcon(ui.bf and "fight" or "tower", X + 8, y + 14)
+  end
+  y = y + 52
+  -- What it does there.
+  if wall then
+    local title, text, icon = self:roleOf(b, u, ui.bw, ui.bs, ui.bf)
+    if not u then
+      if not ui.bf and ui.bs == 1 then title, text, icon = "Vanguard's place", "Empty: the host can put its ladders up.", "chevron"
+      else title, text = "An empty place", "Drag a company here, or pick one below." end
+    end
+    if u and b.phase == "orders" and u.moved then text = text .. " Has moved this round." end
+    local h = math.max(28, 14 + lines(self.smallFont, text, W - 30) + 3)
+    plate(X, y, W, h, "dark")
+    self:uiIcon(icon, X + 5, y + math.floor((h - 16) / 2))
+    cards[#cards + 1] = { kind = "info", x = X, y = y, w = W, h = h, title = title, text = text }
+    y = y + h + 4
+  end
+  -- Order cards: the company's own order, the wall's fitting, mending the wall.
+  local function order(title, text, cost, key, action, icon, spent)
+    local h = math.max(28, 14 + lines(self.smallFont, text, W - 30) + 3)
+    local live = action and not spent
+    local hot = live and over(X, y, W, h)
+    plate(X, y, W, h, spent and "dim" or (hot and "hot" or "dark"))
+    if icon == "potion" then
+      love.graphics.setShader(self.shader)
+      self:sprite("potion", X + 6, y + math.floor((h - 12) / 2), "gold", 0, false, false, false, spent and 0.4 or 1, 1)
+      love.graphics.setShader()
+    else self:uiIcon(icon, X + 5, y + math.floor((h - 16) / 2), 1, spent and 0.4 or 1) end
+    local chip = spent and "Used" or (cost == 1 and "1 order" or ("%d orders"):format(cost))
+    local cwid = self:textW(self.smallFont, chip) + 6
+    local kx = X + W - 14
+    plate(kx - cwid - 3, y + 3, cwid, 9, "night")
+    if key and not spent then plate(kx, y + 3, 10, 9, "gold") end
+    cards[#cards + 1] = { kind = "order", x = X, y = y, w = W, h = h, title = title, text = text, chip = chip,
+                          chipX = kx - cwid, key = (not spent) and key or nil, keyX = kx, spent = spent }
+    if live then self.buttons[#self.buttons + 1] = { x = X, y = y, w = W, h = h, action = action } end
+    y = y + h + 4
+  end
+  if not busy and b.phase == "orders" and u and u.recruit.ability then
+    local ab = b.D.abilities[u.recruit.ability]
+    order(ab.name, ab.text, ab.cost, "A", "ability", "crest", u.used or b.points < ab.cost)
+  end
+  local f = wall and not ui.bf and wall.fitting
+  if f and f.def.effect and not busy and b.phase == "orders" then
+    order(("%s  %d/%d"):format(f.def.name, f.charges, f.def.charges), f.def.text:gsub("^Order: ", ""), f.def.cost, "O", "fitting",
+      "potion", f.charges <= 0 or b.points < f.def.cost)
+  elseif f and not f.def.effect then
+    local h = math.max(28, 14 + lines(self.smallFont, f.def.text, W - 30) + 3)
+    plate(X, y, W, h, "dark")
+    self:uiIcon("tower", X + 5, y + math.floor((h - 16) / 2))
+    cards[#cards + 1] = { kind = "info", x = X, y = y, w = W, h = h, title = f.def.name, text = f.def.text }
+    y = y + h + 4
+  end
+  if not busy and b.phase == "orders" and wall and not ui.bf and not wall.lost and wall.hp < wall.max_hp then
+    order(("Mend the wall  +%d"):format(b.G.board_repair), "Masons patch the wall before the host strikes.",
+      b.G.board_repair_cost, "M", "repair", "tower", wall.repaired or b.points < b.G.board_repair_cost)
+  end
+  -- The main button, and above it the band coming at this wall.
+  local by = CH - 50
+  local label = busy and "Skip" or (b.phase == "deploy" and "Begin") or (b.phase == "orders" and "Fight") or nil
+  if label then
+    plate(X, by, W, 34, over(X, by, W, 34) and "gold" or "gold", 2)
+    self:uiIcon("fight", X + 6, by + 1, 2)
+    plate(X + W - 42, by + 11, 36, 12, "night")
+    cards[#cards + 1] = { kind = "go", x = X, y = by, w = W, h = 34, text = label, key = "Space" }
+    self.buttons[#self.buttons + 1] = { x = X, y = by, w = W, h = 34, action = busy and "skip" or "go" }
+  end
+  local top, foot, ground = {}, {}, {}
+  if wall then top, foot, ground = b:column(ui.bw) end
+  local e = top[1] or foot[1] or ground[1]
+  if not (e and (b.phase == "orders" or b.phase == "deploy")) then -- no band to show: the news fills the space
+    if y + 10 < by - 6 then cards[#cards + 1] = { kind = "news", x = X, y = y, w = W, y1 = by - 6 } end
+  else
+    local where = top[1] and "On the wall" or foot[1] and "At the foot" or "Next band"
+    local h = 48
+    local ny = by - 6 - h
+    plate(X, ny, W, h, "dark")
+    if e then
+      self:uiIcon("banner", X + 4, ny + 8, 2)
+      self:uiIcon("sword", X + 42, ny + 26); self:uiIcon("heart", X + 72, ny + 26)
+    end
+    local more = #top + #foot + #ground - 1
+    cards[#cards + 1] = { kind = "band", x = X, y = ny, w = W, h = h, band = e, where = where, more = more }
+    -- Between the orders and the band: the latest news, newest at the foot.
+    if ny - 6 > y + 10 then cards[#cards + 1] = { kind = "news", x = X, y = y, w = W, y1 = ny - 6 } end
+  end
+end
+
+-- Plates under every unit in the scene (ATK and HP; for a band, its health; below, in red, what Fight will cost
+-- it) and a ribbon over each band of what it will do. Frames are drawn here and the words kept in self.labels
+-- for drawBoardText. order: the units drawn, back to front.
+function Render:boardLabels(b, order, sel)
+  local labels = {}
+  self.labels = labels
+  local fc = (b.phase == "orders" and not self:boardBusy()) and self:boardForecast(b) or nil
+  local font = self.smallFont
+  for _, u in ipairs(order) do
+    local shown = self:shown(u)
+    local p = self.boardPos[u]
+    local x, y = self:V(p.x + self:lungeOffset(u), p.y)
+    if shown > 0 and x > -30 and x < PANEL_X + 30 then
+      local real = u.health
+      u.health = shown
+      local atk = b:atk(u)
+      u.health = real
+      local hp = math.ceil(shown - 1e-9)
+      local px, py = math.floor(x - 15), math.floor(y + 4)
+      plate(px, py, 30, 20, u == sel and "hot" or "dark")
+      self:uiIcon("sword", px + 2, py + 2); self:uiIcon("heart", px + 2, py + 11)
+      labels[#labels + 1] = { text = tostring(atk), x = px + 12, y = py + 2 }
+      labels[#labels + 1] = { text = tostring(hp), x = px + 12, y = py + 11 }
+      local by = py + 23
+      if u.side ~= "ally" then hpBar(px, by, 30, shown / u.max); by = by + 5 end
+      local after = fc and fc.hp[u]
+      if after and after < hp then
+        local t = after <= 0 and "Falls" or ("-%d HP"):format(hp - after)
+        local w = math.ceil(self:textW(font, t)) + 6
+        plate(x - w / 2, by, w, 9, "red")
+        labels[#labels + 1] = { text = t, x = math.floor(x - w / 2) + 3, y = by + 1 }
+      end
+    end
+  end
+  if self:boardBusy() then return end
+  for _, e in ipairs(b.enemies) do
+    local p = self.boardPos[e]
+    local it = e.intent
+    if p and self:shown(e) > 0 and it and it.act ~= "wait" then
+      local x, y = self:V(p.x + self:lungeOffset(e), p.y)
+      if e.stage == "wall" then y = y - 6 end
+      local short = it.text:gsub("^Strike the keep", "Keep"):gsub("^Hack the wall", "Wall"):gsub("^Cross to the next wall", "Cross")
+      local style = "red"
+      if fc and fc.hp[e] and fc.hp[e] <= 0 and it.act ~= "cross" then style = "dim" -- it falls before it can
+      elseif it.act == "cross" or it.climb or (fc and fc.foothold[e]) then style = "warn" end
+      if fc and fc.foothold[e] and style ~= "dim" then short = short .. ", gets up" end
+      local w = math.ceil(self:textW(font, short)) + 8
+      local rx, ry = math.floor(x - w / 2 + 3), math.floor(y - 54)
+      if x > -40 and x < PANEL_X + 40 then
+        ribbon(rx, ry, w, 10, style)
+        labels[#labels + 1] = { text = short, x = rx + 4, y = ry + 2, colour = style == "dim" and "8c8a86" or GOLD_L }
+        if e.champion then labels[#labels + 1] = { text = e.champion, x = rx, y = ry - 9, colour = "e67146" } end
+      end
+    end
   end
 end
 
 function Render:drawBoard(b, ui)
   if self.board ~= b then self:setBoard(b) end
-  local P = self.P
   love.graphics.setCanvas(self.canvas)
   love.graphics.clear(0, 0, 0, 1)
   self:drawPass(b, ui)
-  self:drawStrip(b)
+  self:drawStrip(b, ui)
   self:drawRoster(b, ui)
-  -- Side panel and its buttons.
-  self:frame("panel", PANEL_X, 0, PANEL_W, CH)
-  for i = 1, b.G.board_order_points do
-    rgb(P.ramp.gold[i <= b.points and 3 or 1])
-    love.graphics.rectangle("fill", PANEL_X + 60 + (i - 1) * 12, 26, 8, 8)
-  end
-  self.buttons = {}
-  local function button(label, action, y)
-    local bt = { x = PANEL_X + 8, y = y, w = PANEL_W - 16, h = 16, label = label, action = action }
-    self.buttons[#self.buttons + 1] = bt
-    self:frame("row", bt.x, bt.y, bt.w, bt.h)
-  end
-  local busy = self:boardBusy()
-  if busy then button("Skip to the end  (Space)", "skip", 150)
-  elseif b.phase == "deploy" then button("Start the wave  (Space)", "go", 150)
-  elseif b.phase == "orders" then button("End the round  (Space)", "go", 150) end
-  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
-  local wall = b.walls[ui.bw]
-  if not busy and b.phase == "orders" and u and u.recruit.ability then button("Leader ability  (A)", "ability", 168) end
-  if not busy and b.phase == "orders" and wall and not ui.bf and wall.fitting and wall.fitting.def.effect then
-    button("Use the fitting  (O)", "fitting", 186)
-  end
-  if not busy and b.phase == "event" and b.event then
+  self:drawBoardPanel(b, ui)
+  if not self:boardBusy() and b.phase == "event" and b.event then
     for i, ch in ipairs(b.event.choices) do
       local bt = { x = 80, y = 186 + (i - 1) * 18, w = 296, h = 15, label = ("%d  %s"):format(i, ch.label), action = "choice" .. i }
       self.buttons[#self.buttons + 1] = bt
@@ -991,107 +1303,122 @@ function Render:drawBoard(b, ui)
   self:drawBoardText(b, ui)
 end
 
+-- The round's forecast, worked out once for each state of the board.
+function Render:boardForecast(b)
+  local parts = { b:stateHash(), b.points }
+  for wi, w in ipairs(b.walls) do parts[#parts + 1] = w.hp .. (b.shielded and b.shielded[wi] and "s" or "") end
+  for _, u in ipairs(b.units) do parts[#parts + 1] = u.braced or 0 end
+  local key = table.concat(parts, "#")
+  if self.fcKey ~= key then self.fcKey, self.fc = key, b:forecast() end
+  return self.fc
+end
+
 function Render:drawBoardText(b, ui)
   local P, s, L = self.P, self.scale, self:passLayout(b)
-  local function say(text, x, y, w)
-    love.graphics.setFont(self.smallFont)
-    love.graphics.setColor(1, 1, 1, 1)
-    if w then love.graphics.printf(self:coloured(text), self:wx(x), self:wy(y), w * s)
-    else love.graphics.print(self:coloured(text), self:wx(x), self:wy(y)) end
+  -- Write text at canvas (x, y): coloured with {tags}, or all in one colour (hex).
+  local function put(font, text, x, y, colour, w, align)
+    love.graphics.setFont(font)
+    local t = text
+    if colour then hex(colour) else love.graphics.setColor(1, 1, 1, 1); t = self:coloured(text) end
+    if w then love.graphics.printf(t, self:wx(x), self:wy(y), w * s, align or "left")
+    else love.graphics.print(t, self:wx(x), self:wy(y)) end
   end
-  -- In the scene: only the names of the walls and the keep, and champions over their bands.
-  for wi = 1, L.n do
-    local x, y = self:V(L.walls[wi].x0, L.walls[wi].top + 30)
-    local xr = self:V(L.walls[wi].x1, 0)
-    x = math.max(x, math.min(0, xr - 80)) -- keep the name on screen while its wall is
-    if xr > 40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name
-      .. (b.walls[wi].lost and " {warn}(lost){quiet}" or ""), x + 4, y) end
+  local function say(text, x, y, w) put(self.smallFont, text, x, y, nil, w) end
+  -- The top bar: the selected wall's name and health.
+  local wall = b.walls[ui.bw]
+  if wall then
+    local big = self:textW(self.midFont, wall.name) <= STRIP_X0 - 54
+    put(big and self.midFont or self.headFont, wall.name, 44, big and 7 or 9, "dacea4")
+    local hp = math.floor((self.wallShown and self.wallShown[ui.bw] or wall.hp) + 0.5)
+    local t = wall.lost and "{warn}Taken by the host" or hp <= 0 and "{warn}Breached" or ("%d / %d"):format(hp, wall.max_hp)
+    put(self.headFont, t, 56, 26)
   end
-  for _, e in ipairs(b.enemies) do
-    local p = self.boardPos[e]
-    if e.champion and p and self:shown(e) > 0 then
-      local x, y = self:V(p.x - 30, p.y - (Render.HD and 58 or 44)) -- above the band, clear of the figures
-      if x > 0 and x < PANEL_X - 60 and y > MAP_H then say("{warn}" .. e.champion, x, y) end
-    end
-  end
+  -- The scene: plates and ribbons, and the keep.
+  love.graphics.setScissor(self:wx(0), self:wy(MAP_H), PANEL_X * s, BOARD_VIEW_H * s) -- the scene's words stay in the scene
+  for _, l in ipairs(self.labels or {}) do put(self.smallFont, l.text, l.x, l.y, l.colour or "fff1a9") end
+  love.graphics.setScissor()
   do
     local x, y = self:V(L.keep.x0, L.ground(L.n) - 136)
     if x > -40 and x < PANEL_X - 30 and y > MAP_H then
-      say(("{quiet}Keep %d"):format(math.floor((self.keepShown or b.keep.health) + 0.5)), x, y)
+      local fc = (b.phase == "orders" and not self:boardBusy()) and self:boardForecast(b) or nil
+      local k = math.floor((self.keepShown or b.keep.health) + 0.5)
+      local lost = fc and k - math.ceil(fc.keep) or 0
+      say(("{quiet}Keep %d"):format(k) .. (lost > 0 and (" {warn}-%d"):format(lost) or ""), x, y)
     end
   end
   -- Roster cards.
   for _, c in ipairs(self.cards or {}) do
     local u = c.unit
-    local ab = u.recruit.ability and b.D.abilities[u.recruit.ability]
-    local lines = { "{c1}" .. (c.compact and (u.recruit.short or u.name:match("^%S+")) or u.name) }
-    if c.compact then
-      lines[#lines + 1] = u.health > 0 and ("%d men"):format(math.ceil(self:shown(u) / b.G.health_per_man)) or "{warn}Fallen"
-    elseif u.health > 0 then
-      lines[#lines + 1] = ("%d men"):format(math.ceil(self:shown(u) / b.G.health_per_man))
-      lines[#lines + 1] = ab and ("{c2}" .. ab.name) or "{quiet}" .. u.def.name
+    local short = u.recruit.short or u.name:match("^%S+")
+    local room = c.compact and c.w - 6 or c.w - c.face - 20
+    local name = self:textW(self.font, u.name) <= room and u.name or short
+    if c.compact then put(self.smallFont, name, c.x + 3, c.y + c.face + 2, "dacea4")
+    else put(self.font, name, c.x + c.face + 6, c.y + 4, "dacea4") end
+    if u.health > 0 then
+      local sx = c.x + c.face + (c.compact and 15 or 16)
+      local sy = c.compact and c.y + 6 or c.y + 17
+      put(self.font, tostring(b:atk(u)), sx, sy, "fff1a9")
+      put(self.font, tostring(math.ceil(self:shown(u))), sx, sy + 11, "fff1a9")
     else
-      lines[#lines + 1] = "{warn}Fallen"
-    end
-    say(table.concat(lines, "\n"), c.x + 42, c.y + 2, c.w - 44)
-  end
-  local X = PANEL_X + 8
-  local phase = { deploy = "Deploy", orders = "Orders", event = "War event", won = "Victory", lost = "Defeat" }
-  local left = b:bandsLeft()
-  say(("%s{c1}Wave %d/%d{white}   %s%s"):format(b.label and ("{quiet}" .. b.label .. "  ") or "",
-    math.max(1, b.wave + (b.phase == "deploy" and 1 or 0)), b.def.waves, phase[b.phase],
-    left > 0 and ("   {warn}%d{white} bands"):format(left) or ""), X, 8, PANEL_W - 16)
-  say("Orders", X, 25)
-  local info = {}
-  local wall = b.walls[ui.bw]
-  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
-  if wall then
-    info[#info + 1] = "{quiet}" .. (ui.bf and ("Killing ground before the " .. wall.name:lower()) or wall.name)
-    if not ui.bf and not wall.lost then
-      local hp = math.floor((self.wallShown and self.wallShown[ui.bw] or wall.hp) + 0.5)
-      info[#info + 1] = hp > 0 and ("{quiet}Wall %d/%d{white}"):format(hp, wall.max_hp) or "{warn}Breached{white}"
+      put(self.smallFont, "Fallen", c.x + c.face + 6, c.y + 20, "c23753")
     end
   end
-  if u then
-    info[#info + 1] = ("{c1}%s{white}, %s"):format(u.name, u.recruit.title)
-    if not ui.bf and ui.bs == 1 then info[#info + 1] = "{c2}Vanguard{white}: no ladders go up while it holds" end
-    info[#info + 1] = ("%s: %d of %d men"):format(u.def.name, b:size(u), math.ceil(u.max / b.G.health_per_man))
-    local ab = u.recruit.ability and b.D.abilities[u.recruit.ability]
-    if ab then info[#info + 1] = ("{c2}%s{white} (%d order%s)%s"):format(ab.name, ab.cost, ab.cost > 1 and "s" or "", u.used and ", used" or "") end
-    if b.phase == "orders" and u.moved then info[#info + 1] = "{quiet}Has moved this round" end
-  elseif wall then
-    info[#info + 1] = (not ui.bf and ui.bs == 1) and "{warn}The vanguard's place is empty:{white} the host can climb"
-      or "{quiet}Empty slot"
+  -- The panel's cards.
+  local W = PANEL_W - 16
+  for _, c in ipairs(self.panelCards or {}) do
+    if c.kind == "head" then put(self.midFont, c.text, c.x, c.y, "fff1a9")
+    elseif c.kind == "orders" then
+      put(self.midFont, "Orders", c.x, c.y, "dacea4")
+      local phase = { deploy = "Deploy", event = "War event", won = "Victory", lost = "Defeat" }
+      if phase[b.phase] then put(self.smallFont, phase[b.phase], c.x, c.y + 4, "aea47e", W, "right") end
+    elseif c.kind == "captain" then
+      local u = c.unit
+      if u then
+        local title = (u.recruit.title or u.def.name):gsub("^%l", string.upper)
+        put(self.headFont, u.name, c.x + 46, c.y + 5, "fff1a9")
+        put(self.smallFont, title, c.x + 46, c.y + 17, "aea47e")
+        put(self.font, tostring(b:atk(u)), c.x + 57, c.y + 35, "dacea4")
+        put(self.font, ("%d/%d"):format(b:hp(u), math.ceil(u.max)), c.x + 95, c.y + 35, "dacea4")
+        put(self.font, tostring(b:armour(u)), c.x + 153, c.y + 35, "dacea4")
+      else
+        put(self.headFont, ui.bf and "Killing ground" or (wall and wall.name or ""), c.x + 30, c.y + 12, "fff1a9")
+        put(self.smallFont, ui.bf and ("before the " .. (wall and wall.name:lower() or "")) or ("Place %d on the walk"):format(ui.bs or 1),
+          c.x + 30, c.y + 25, "aea47e")
+      end
+    elseif c.kind == "info" or c.kind == "order" then
+      put(self.font, c.title, c.x + 26, c.y + 4, c.spent and "8c8a86" or "fff1a9")
+      put(self.smallFont, c.text, c.x + 26, c.y + 15, c.spent and "8c8a86" or "dacea4", W - 30)
+      if c.chip then put(self.smallFont, c.chip, c.chipX - 1, c.y + 4, c.spent and "8c8a86" or "ebb85b") end
+      if c.key then put(self.smallFont, c.key, c.keyX + 3, c.y + 4, NIGHT) end
+    elseif c.kind == "band" then
+      local e = c.band
+      if e then
+        put(self.smallFont, c.where, c.x + 42, c.y + 4, "aea47e")
+        put(self.smallFont, c.more > 0 and ("+%d behind"):format(c.more) or "the last", c.x, c.y + 4, "aea47e", W - 5, "right")
+        put(self.font, b:bandName(e):gsub("^%l", string.upper), c.x + 42, c.y + 13, "fff1a9")
+        put(self.font, tostring(b:atk(e)), c.x + 52, c.y + 25, "dacea4")
+        put(self.font, tostring(b:hp(e)), c.x + 82, c.y + 25, "dacea4")
+        local it = e.intent and e.intent.act ~= "wait" and e.intent.text
+        if it then put(self.smallFont, it, c.x + 42, c.y + 37, "e67a84", W - 46) end
+      else
+        put(self.smallFont, "No band is coming at this wall.", c.x + 8, c.y + 20, "aea47e", W - 16)
+      end
+    elseif c.kind == "go" then
+      put(self.titleFont, c.text, c.x + 42, c.y + 10, NIGHT)
+      put(self.smallFont, c.key, c.x + W - 40, c.y + 14, "ebb85b", 32, "center")
+    elseif c.kind == "news" then
+      local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight() / s
+      local y = c.y1
+      for i = #b.log, math.max(1, #b.log - 8), -1 do
+        local _, wrapped = self.smallFont:getWrap((b.log[i]:gsub("{%w+}", "")), W * s)
+        y = y - #wrapped * lh
+        if y < c.y then break end
+        put(self.smallFont, "{quiet}" .. b.log[i]:gsub("{white}", "{quiet}"), c.x, y, nil, W)
+      end
+    end
   end
-  local f = wall and not ui.bf and wall.fitting
-  if f then
-    info[#info + 1] = f.def.effect and ("{c2}%s{white} %d/%d"):format(f.def.name, f.charges, f.def.charges) or ("{c2}" .. f.def.name)
-  end
-  if wall then
-    -- The head of the column at this wall, and how many bands queue behind it.
-    local top, foot, ground = b:column(ui.bw)
-    for _, e in ipairs(top) do info[#info + 1] = ("{warn}%s{white} on the wall"):format(b:bandName(e)) end
-    for _, e in ipairs(foot) do info[#info + 1] = ("{warn}%s{white} at the foot"):format(b:bandName(e)) end
-    if ground[1] then info[#info + 1] = ("{warn}%s{white} next in line"):format(b:bandName(ground[1])) end
-    if #ground > 1 then info[#info + 1] = ("{quiet}%d more bands in the column{white}"):format(#ground - 1) end
-  end
-  say(table.concat(info, "\n"), X, 42, PANEL_W - 16)
-  for _, bt in ipairs(self.buttons) do
-    if bt.x >= PANEL_X then say(bt.label, bt.x + 6, bt.y + 4) end
-  end
-  say(table.concat({
-    b.phase == "deploy" and "{quiet}Drag companies anywhere, and fittings onto walls." or
-      "{quiet}A company may step to a free slot next to it once a round (1 order).",
-    b.inRun and "{quiet}Esc title (the campaign is lost)" or "{quiet}R restart   Esc title" }, "\n"), X, 206, PANEL_W - 16)
-  -- Log.
-  local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight()
-  local y = CH - 6
-  for i = #b.log, math.max(1, #b.log - 10), -1 do
-    local _, wrapped = self.smallFont:getWrap((b.log[i]:gsub("{%w+}", "")), (PANEL_W - 16) * s)
-    y = y - #wrapped * lh / s
-    if y < 256 then break end
-    say(b.log[i], X, y, PANEL_W - 16)
-  end
+  put(self.smallFont, b.inRun and "Esc  title (the campaign is lost)" or "R  restart     Esc  title", PANEL_X + 8, CH - 13,
+    "8c8a86", W, "center")
   -- Damage numbers: one per unit per beat, rising and fading.
   love.graphics.setFont(self.font)
   for _, f in ipairs(self.boardFloaters) do

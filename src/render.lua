@@ -200,6 +200,8 @@ function Render:resize(w, h)
   self.smallFont:setLineHeight(1.25)
   self.headFont = pixelFont("SDS_8x8.ttf", 8, 1)
   self.bigFont = pixelFont("SDS_8x8.ttf", 8, 3)
+  self.midFont = pixelFont("SDS_8x8.ttf", 8, 1.5)   -- the war board's headings
+  self.titleFont = pixelFont("SDS_8x8.ttf", 8, 2)   -- and its main button
 end
 
 ---------------------------------------------------------------------------
@@ -443,7 +445,12 @@ function Render:groundAt(x, y)
   return W.def.ground or "floor" -- in a thicket, the map's own ground (beyond the gates)
 end
 
-local function cellHash(x, y) return (x * 73856093 + y * 19349663) % 1009 end
+-- A cell's own number, for picking among a tile's variants: mixed twice so neighbours never fall into a pattern.
+local function cellHash(x, y)
+  local h = (x * 92837111 + y * 689287499 + 1013) % 2147483647
+  h = (h * 48271) % 2147483647
+  return math.floor(h / 7) % 1009
+end
 
 -- How far a rock tile is from open ground, up to 3 (8 neighbours).
 function Render:rockDepth(x, y)

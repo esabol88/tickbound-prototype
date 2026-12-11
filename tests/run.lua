@@ -367,18 +367,51 @@ end)
 
 test("board: shield wall halves the damage a company takes", function()
   local b1, b2 = board(nil, 9), board(nil, 9)
-  local e1, e2 = b1:newBand("bog_hound", 3, 1), b2:newBand("bog_hound", 3, 1)
+  local e1, e2 = b1:newBand("host_axeman", 4, 1), b2:newBand("host_axeman", 4, 1)
   b2.shielded = { [1] = true }
-  local w = R.weapon(b1, e1)
-  near(b2:strikeDamage(e2, b2.units[1], w), b1:strikeDamage(e1, b1.units[1], w) * 0.5, 1e-9)
+  local u1, u2 = b1.units[1], b2.units[1]
+  eq(b2:blow(e2, u2, false), math.ceil(b1:blow(e1, u1, false) / 2))
 end)
 
-test("board: a unit strikes in proportion to its health", function()
-  local b1, b2 = board(nil, 4), board(nil, 4)
-  local u1, u2 = b1.units[1], b2.units[1]
-  u2.health = u2.health / 2
-  local e1, e2 = b1:newBand("bog_hound", 3, 1), b2:newBand("bog_hound", 3, 1)
-  near(b2:strikeDamage(u2, e2, R.weapon(b2, u2)), b1:strikeDamage(u1, e1, R.weapon(b1, u1)) / 2, 1e-9)
+test("board: ATK is one point per so many men, so a unit hits softer as it loses them; a blow is ATK less armour", function()
+  local b = board(nil, 4)
+  local u = b.units[1]
+  local per = u.def.board.per
+  eq(b:atk(u), math.ceil(u.health / per))
+  local full = b:atk(u)
+  u.health = u.health / 2
+  eq(b:atk(u), math.ceil(u.health / per), "half the men, about half the blow")
+  truthy(b:atk(u) < full)
+  local e = b:newBand("host_axeman", 4, 1)
+  eq(b:hp(e), 4 * D.actors.host_axeman.health)
+  eq(b:blow(e, u, false), math.max(1, b:atk(e) - b:armour(u)), "a blow from the walkway: no cover")
+  eq(b:blow(e, u, true), math.ceil(math.max(1, b:atk(e) - b:armour(u)) / 2), "from below: the wall's cover halves it")
+end)
+
+test("board: each band shows what it will do; orders change it at once; the round does exactly that", function()
+  local b = board({ name = "Test wall", walls = { { name = "Wall", slots = 2 } }, keep_health = 100, waves = 1,
+                    garrison = { { "aldo", 1, 1 } } })
+  b.phase = "orders"; b.points = 3
+  local aldo = b.units[1]
+  local axes = b:newBand("host_axeman", 4, 1)
+  axes.stage = "foot"
+  local bows = b:newBand("host_bowman", 4, 1)
+  b:plan()
+  eq(axes.intent.act, "hack"); eq(axes.intent.dmg, b:atk(axes))
+  eq(bows.intent.act, "shoot"); eq(bows.intent.target, aldo)
+  local f = b:forecast()
+  local wall0 = b.walls[1].hp
+  b:endRound()
+  eq(b.walls[1].hp, f.wall[1], "the forecast was right about the wall")
+  eq(b:hp(aldo), f.hp[aldo], "and about the vanguard")
+  eq(b:hp(axes), f.hp[axes], "and about the band")
+  truthy(b.walls[1].hp < wall0)
+  -- An order changes the intents at once: oil on the band at the foot makes its blow smaller.
+  b.walls[1].fitting = { id = "oil_vats", def = D.fittings.oil_vats, charges = 1 }
+  local before = axes.intent.dmg
+  b.points = 3
+  truthy(b:useFitting(1))
+  truthy(axes.health <= 0 or axes.intent.dmg < before, "the oil weakened the axemen's next blow")
 end)
 
 test("board: the run is lost when the keep falls", function()
@@ -423,52 +456,51 @@ end)
 local ONE = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
               keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 } }, fittings = { "oil_vats", "ladder_poles" } }
 
-test("board: the vanguard fights the band at the foot, which throws up at it and hacks at the wall", function()
+test("board: the walkway strikes the band at the foot, which hacks at the wall; the vanguard keeps its ladders down", function()
   local b = board(ONE)
-  b.G.board_climb_chance = 1
   b.phase = "orders"; b.points = 3
   local band = b:newBand("host_spearman", 6, 1)
   band.stage = "foot"
   local aldo = b.units[1]
   eq(b:vanguard(1), aldo, "the company in the outer slot is the vanguard")
-  b:endRound()
-  truthy(band.health < band.max, "the vanguard struck the band at the foot")
-  truthy(aldo.health < aldo.max, "the band threw up at the vanguard")
-  truthy(b.walls[1].hp < b.walls[1].max_hp, "and hacked at the wall")
-  eq(band.stage, "foot", "a certain climb, but the vanguard holds: no foothold")
+  for _ = 1, 3 do if b.phase == "orders" and band.health > 0 then b:endRound() end end
+  truthy(band.health < band.max, "the walkway struck the band at the foot")
+  truthy(b.walls[1].hp < b.walls[1].max_hp, "and it hacked at the wall")
+  eq(band.stage, band.health > 0 and "foot" or band.stage, "the vanguard holds: no ladders go up")
 end)
 
-test("board: with the vanguard's slot empty the band at the foot climbs; a breach lets it climb past the vanguard", function()
+test("board: with the vanguard's slot empty the ladders go up in so many rounds; a breach lets them up past the vanguard", function()
   local b = board(ONE)
-  b.G.board_climb_chance = 1
   b.phase = "orders"; b.points = 3
   local aldo = b.units[1]
   b:place(aldo, 1, 2)
   eq(b:vanguard(1), nil, "nobody in the outer slot")
-  local band = b:newBand("host_spearman", 6, 1)
+  local band = b:newBand("host_spearman", 20, 1)
   band.stage = "foot"
+  b:plan()
+  eq(band.ladder, D.globals.board_climb_rounds)
+  for k = 1, D.globals.board_climb_rounds - 1 do b:endRound(); eq(band.stage, "foot", "the ladders are not up yet") end
   b:endRound()
   eq(band.stage, "wall", "it won a foothold")
   local b2 = board(ONE)
-  b2.G.board_climb_chance = 1
   b2.phase = "orders"; b2.points = 3
   b2.walls[1].hp = 0
   truthy(b2:breached(1))
-  local e1 = b2:newBand("host_spearman", 6, 1)
+  local e1 = b2:newBand("host_spearman", 20, 1)
   e1.stage = "foot"
   local b3, b4 = board(ONE, 5), board(ONE, 5)
   b4.walls[1].hp = 0
   local x3, x4 = b3:newBand("host_spearman", 6, 1), b4:newBand("host_spearman", 6, 1)
-  near(b3:strikeDamage(x3, b3.units[1], R.weapon(b3, x3)), b4:strikeDamage(x4, b4.units[1], R.weapon(b4, x4)) * D.globals.board_wall_cover,
-    1e-9, "a breach takes the wall's cover away")
-  b2:endRound()
+  eq(b4:blow(x4, b4.units[1], true), math.max(1, b4:atk(x4) - b4:armour(b4.units[1])), "a breach takes the wall's cover away")
+  truthy(b3:blow(x3, b3.units[1], true) < b4:blow(x4, b4.units[1], true))
+  for _ = 1, D.globals.board_climb_rounds do b2:endRound() end
   eq(e1.stage, "wall", "through the breach, past the vanguard")
 end)
 
 test("board: a wave is a column; when the band at the foot falls, the next steps up", function()
   local b = board(ONE)
   b:startWave()
-  truthy(b:bandsLeft() >= 15, "a long column of small bands: " .. b:bandsLeft())
+  truthy(b:bandsLeft() >= 5 and b:bandsLeft() <= 14, "a short column you can keep in your head: " .. b:bandsLeft())
   b.enemies = {}
   local first, second, third = b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1)
   first.stage = "foot"
@@ -485,7 +517,6 @@ test("board: only bowmen near the head of the column can reach the wall's defend
   local bands = {}
   for i = 1, D.globals.board_enemy_reach + 2 do bands[i] = b:newBand(i <= D.globals.board_enemy_reach + 1 and "host_spearman" or "host_bowman", 5, 1) end
   bands[1].stage = "foot"
-  b.G.board_throw = 0
   b:endRound()
   for _, e in ipairs(b.events) do
     truthy(not (e.kind == "strike" and e.from == bands[#bands]), "a bowman band past the reach did not shoot")
@@ -493,11 +524,11 @@ test("board: only bowmen near the head of the column can reach the wall's defend
   near(aldo.health, aldo.max, 1e-9, "nobody in reach could hurt the vanguard")
 end)
 
-test("board: ladder poles halve the climb chance; fittings come from stock, only before a wave", function()
+test("board: ladder poles hold the ladders off a round longer; fittings come from stock, only before a wave", function()
   local b = board(ONE)
-  local base = b:climbChance(1)
+  local base = b:climbRounds(1)
   truthy(b:cycleFitting(1)); eq(b.walls[1].fitting.id, "ladder_poles")
-  near(b:climbChance(1), base * D.fittings.ladder_poles.climb_mult, 1e-9)
+  eq(b:climbRounds(1), base + D.fittings.ladder_poles.climb_rounds)
   truthy(b:cycleFitting(2)); eq(b.walls[2].fitting.id, "oil_vats", "the only poles are on wall 1")
   truthy(b:cycleFitting(2)); eq(b.walls[2].fitting, nil, "nothing else in stock")
   b:startWave()
@@ -572,16 +603,36 @@ test("board: companies on the killing ground hold crossing bands; the archers be
 end)
 
 test("board: the wall covers its defenders from below; a champion strikes harder", function()
-  local b1, b2 = board(FIELD, 5), board(FIELD, 5)
-  local e1, e2 = b1:newBand("host_spearman", 5, 2), b2:newBand("host_spearman", 5, 2)
-  local w = R.weapon(b1, e1)
-  local onWall = b1:strikeDamage(e1, b1.units[1], w)
-  local inField = b2:strikeDamage(e2, { side = "ally", field = true, wall = 2, def = b2.units[1].def, status = {}, buffs = {} }, w)
-  near(onWall, inField * D.globals.board_wall_cover, 1e-9, "the same blow, with and without the wall")
-  local b3, b4 = board(FIELD, 6), board(FIELD, 6)
-  local plain, led = b3:newBand("host_axeman", 4, 2), b4:newBand("host_axeman", 4, 2)
+  local b1 = board(FIELD, 5)
+  local e1 = b1:newBand("host_spearman", 5, 2)
+  local onWall = b1:blow(e1, b1.units[1], true)
+  local inField = b1:blow(e1, { side = "ally", field = true, wall = 2, def = b1.units[1].def, status = {}, buffs = {} }, true)
+  eq(onWall, math.ceil(inField / 2), "the same blow, with and without the wall")
+  local b3 = board(FIELD, 6)
+  local plain, led = b3:newBand("host_axeman", 4, 2), b3:newBand("host_axeman", 4, 2)
   led.champion = "Test"
-  near(b4:strikeDamage(led, nil, R.weapon(b4, led)), b3:strikeDamage(plain, nil, R.weapon(b3, plain)) * (1 + D.globals.board_champion_bonus), 1e-9)
+  eq(b3:atk(led), math.ceil(b3:atk(plain) * (1 + D.globals.board_champion_bonus)))
+end)
+
+test("board: the captains' orders: brace, rally, sally; and mending a wall", function()
+  local b = board(ONE)
+  b.phase = "orders"; b.points = 9
+  local aldo = b.units[1]
+  local band = b:newBand("host_axeman", 4, 1)
+  band.stage = "foot"
+  aldo.recruit = D.recruits.tam
+  local armour = b:armour(aldo)
+  truthy(b:useAbility(aldo)); eq(b:armour(aldo), armour + D.abilities.brace.armour)
+  aldo.used = false; aldo.recruit = D.recruits.bram
+  local hp = band.health
+  local atk = b:atk(aldo)
+  truthy(b:useAbility(aldo)); eq(hp - band.health, atk * 2, "the sally strikes at double ATK")
+  aldo.used = false; aldo.recruit = D.recruits.hesk
+  aldo.health = aldo.max - 30
+  truthy(b:useAbility(aldo)); eq(aldo.health, aldo.max - 30 + D.abilities.rally.men)
+  b.walls[1].hp = 50
+  truthy(b:repair(1)); eq(b.walls[1].hp, 50 + D.globals.board_repair)
+  truthy(not b:repair(1), "once a round")
 end)
 
 test("board: waves come from the host, and from wave 2 a champion may lead the strongest band", function()
@@ -713,8 +764,8 @@ test("run: the barracks doubles rest, the drill yard banks drill, the infirmary 
   local plain = Board.new(r:boardOptions()); for _, x in ipairs(plain.units) do x.drill = nil end
   local u2; for _, x in ipairs(plain.units) do if x.rid == "aldo" then u2 = x end end
   local e2 = plain:newBand("host_spearman", 5, 1)
-  near(b:strikeDamage(u, e, R.weapon(b, u)),
-       plain:strikeDamage(u2, e2, R.weapon(plain, u2)) * (1 + D.globals.run_drill_bonus * D.globals.run_drill_max), 1e-9)
+  eq(b:atk(u), math.ceil(math.ceil(u.health / u.def.board.per) * (1 + D.globals.run_drill_bonus * D.globals.run_drill_max) - 1e-9))
+  truthy(b:atk(u) > plain:atk(u2))
   local start = u.health
   u.health = start - 60
   b.phase = "won"
@@ -749,9 +800,10 @@ test("run: gear changes how hard a company strikes and how much it takes on the 
   local geared = Board.new(r:boardOptions())
   local u1, u2 = plain.units[1], geared.units[1]
   local e1, e2 = plain:newBand("host_spearman", 5, 1), geared:newBand("host_spearman", 5, 1)
-  near(geared:strikeDamage(u2, e2, R.weapon(geared, u2)), plain:strikeDamage(u1, e1, R.weapon(plain, u1)) * 1.25, 1e-9)
+  eq(geared:atk(u2), math.ceil(plain:atk(u1) * 1.25 - 1e-9))
   e1.stage, e2.stage = "wall", "wall"
-  near(geared:strikeDamage(e2, u2, R.weapon(geared, e2)), plain:strikeDamage(e1, u1, R.weapon(plain, e1)) * 0.8, 1e-9)
+  eq(geared:armour(u2), plain:armour(u1) + D.gear.mail.armour)
+  eq(geared:blow(e2, u2, false), math.max(1, plain:blow(e1, u1, false) - D.gear.mail.armour))
 end)
 
 test("run: a siege's losses carry over; the next siege is fiercer; three sieges win the run", function()

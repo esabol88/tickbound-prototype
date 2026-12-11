@@ -6,7 +6,7 @@ Writes art/people16/<name>.png. Run: python tools/drawpeople16.py [outdir]"""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # figure16, beside this file
-from figure16 import build, four_way, paint
+from figure16 import build, four_way, paint, shift
 
 # ---------------------------------------------------------------------------------------------------------
 # Heads: rows 0-7, front, back and right. Letters: H hair, h its shade, S skin, s shade, e eyes, M/m iron,
@@ -345,6 +345,78 @@ PASSING = [
     "....oBBBBo......",
     "....obbbbbo.....",
 ]
+# Builds: the same clothes on a broader or a slighter frame, so people differ by shape as well as colour.
+BROAD_FRONT = [
+    ".oAAUUUUUUUUAAo.",
+    "oAAUUUuUUuUUUAAo",
+    "oSoUUULLLLUUUoSo",
+    ".ooUUUUUUUUUUoo.",
+    "..oUUUuUUuUUUo..",
+    "..oTTTo..oTTTo..",
+    "..oBBBo..oBBBo..",
+    "..obbbo..obbbo..",
+]
+BROAD_BACK = [l.replace("u", "U") if i in (0, 1) else l for i, l in enumerate(BROAD_FRONT)]
+BROAD_RIGHT = [
+    "....oUUUUUUo....",
+    "...oUUUUAAUo....",
+    "...oUUUUASUo....",
+    "...oUULLLLLo....",
+    "...oUUUUUUUo....",
+    "....oTTToTTo....",
+    "....oBBBooBBo...",
+    "....obbbbobbbo..",
+]
+BROAD_STRIDE = [
+    "...oUULLLLLo....",
+    "...oUUUUUUUUo...",
+    "..ooTTTo.oTTo...",
+    "..oBBBo...oBBo..",
+    ".obbbbo...obbbo.",
+]
+BROAD_PASS = [
+    "...oUULLLLLo....",
+    "...oUUUUUUUo....",
+    "....oTTTTTo.....",
+    "....oBBBBBo.....",
+    "....obbbbbbo....",
+]
+SLIGHT_FRONT = [
+    "...oAUUUUUUAo...",
+    "..oAAUuUUuUAAo..",
+    "..oSoULLLLUoSo..",
+    "...ooUUUUUUoo...",
+    "....oUuUUuUo....",
+    "....oTo..oTo....",
+    "....oBo..oBo....",
+    "....obo..obo....",
+]
+SLIGHT_BACK = [l.replace("u", "U") if i in (0, 1) else l for i, l in enumerate(SLIGHT_FRONT)]
+SLIGHT_RIGHT = [
+    ".....oUUUUo.....",
+    "....oUUAAUo.....",
+    "....oUUASUo.....",
+    "....oULLLLo.....",
+    "....oUUUUUo.....",
+    ".....oToTo......",
+    ".....oBooBo.....",
+    ".....obbobbo....",
+]
+SLIGHT_STRIDE = [
+    "....oULLLLo.....",
+    "....oUUUUUUo....",
+    "...ooTo.oTo.....",
+    "...oBo...oBo....",
+    "..obbo...obbo...",
+]
+SLIGHT_PASS = [
+    "....oULLLLo.....",
+    "....oUUUUUo.....",
+    ".....oTTTo......",
+    ".....oBBBo......",
+    ".....obbbbo.....",
+]
+
 # A long coat or robe to the ankles: the legs show only below it.
 ROBE_FRONT = [
     "..oAUUUUUUUUAo..",
@@ -509,15 +581,30 @@ PEOPLE = {
 
 REACH = {(12, 9): "S", (13, 9): "S", (14, 9): "o", (12, 8): "o", (13, 8): "o", (12, 10): "o", (13, 10): "o"}
 
-def sheet(head, robe, kind, colours):
+# Who is built how (everyone else is of middling build). stooped: the old lean their heads forward.
+BUILD = {"bram": "broad", "hild": "broad", "hesk": "broad", "host_axeman": "broad", "corran": "broad",
+         "tam": "slight", "sella": "slight", "host_bowman": "slight", "bearer": "slight"}
+STOOPED = {"hesk", "corran", "bearer"}
+
+def sheet(head, robe, kind, colours, name=None):
     hf, hb, hr = HEADS[head]
+    build_ = BUILD.get(name)
+    legs = (3, 6, 9, 12)
     if robe:
         front, back, right = hf + ROBE_FRONT, hb + ROBE_FRONT, hr + ROBE_RIGHT
         stride, passing = ROBE_STRIDE, ROBE_PASS
+    elif build_ == "broad":
+        front, back, right = hf + BROAD_FRONT, hb + BROAD_BACK, hr + BROAD_RIGHT
+        stride, passing, legs = BROAD_STRIDE, BROAD_PASS, (2, 6, 9, 13)
+    elif build_ == "slight":
+        front, back, right = hf + SLIGHT_FRONT, hb + SLIGHT_BACK, hr + SLIGHT_RIGHT
+        stride, passing, legs = SLIGHT_STRIDE, SLIGHT_PASS, (4, 6, 9, 11)
     else:
         front, back, right = hf + BODY_FRONT, hb + BODY_BACK, hr + BODY_RIGHT
         stride, passing = STRIDE, PASSING
-    rows = four_way(front, back, right, stride, passing, (3, 6, 9, 12), 9, "S", REACH, "s")
+    if name in STOOPED:  # the head a pixel forward over the chest in the side view
+        right = shift(right, 1, range(0, 8))
+    rows = four_way(front, back, right, stride, passing, legs, 9, "S", REACH, "s")
     marks = gear(kind)
     rows = [[paint(g, marks[r]) for g in frames] for r, frames in enumerate(rows)]
     pal = dict(BASE_PAL); pal.update(colours)
@@ -530,5 +617,5 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "art/people16"
     os.makedirs(out, exist_ok=True)
     for name, (head, robe, kind, colours) in PEOPLE.items():
-        sheet(head, robe, kind, colours).save(os.path.join(out, name + ".png"))
+        sheet(head, robe, kind, colours, name).save(os.path.join(out, name + ".png"))
     print("wrote", len(PEOPLE), "sheets to", out + ":", ", ".join(PEOPLE))

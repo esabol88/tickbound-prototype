@@ -38,6 +38,23 @@ def eyes_shut(grid, skin):
     """Every eye pixel ('e') becomes skin shade."""
     return [l.replace("e", skin) for l in grid]
 
+def bob(grid):
+    """The body a pixel higher, mid-step (the legs passing under it): rows 1-12 move up a row; the hem stays,
+    so the body stretches rather than floats."""
+    if grid[0].strip("."): return grid  # nothing above the head to rise into
+    g = list(grid)
+    for y in range(0, 12):
+        g[y] = grid[y + 1]
+    return g
+
+def dip(grid):
+    """The body a pixel lower, putting its weight into a blow: rows 0-11 move down a row onto the hem."""
+    g = list(grid)
+    for y in range(12, 0, -1):
+        g[y] = grid[y - 1]
+    g[0] = "." * 16
+    return g
+
 def four_way(front, back, right, stride, passing, legs, arm_row, hand, reach, shade, top=11):
     """The seven frames for each direction from three idle poses.
     stride, passing: the side view's rows from `top` down while walking. legs: (left x0, x1, right x0, x1) of
@@ -47,12 +64,65 @@ def four_way(front, back, right, stride, passing, legs, arm_row, hand, reach, sh
     def fb(g, hurt_eyes):
         hurt = shift(g, 1, range(0, top))
         if hurt_eyes: hurt = eyes_shut(hurt, shade)
-        return [g, lift(g, rx0, rx1), g, lift(g, lx0, lx1), g, arms_out(g, arm_row, hand), hurt]
+        return [g, bob(lift(g, rx0, rx1)), g, bob(lift(g, lx0, lx1)), g, dip(arms_out(g, arm_row, hand)), hurt]
     side_stride = right[:top] + stride
-    side_pass = right[:top] + passing
-    lunge = paint(shift(right, 1, range(0, top)), reach)[:top] + stride
+    side_pass = bob(right[:top] + passing)
+    lunge = dip(paint(shift(right, 2, range(0, top)), {(x + 1, y): c for (x, y), c in reach.items() if x + 1 < 16})[:top] + stride)
     hurt = eyes_shut(shift(right, -1, range(0, top)), shade)
     return [fb(front, True), fb(back, False), [right, side_stride, side_pass, side_stride, side_pass, lunge, hurt]]
+
+# Light comes from the upper left. Each colour's step darker and step lighter in Mini Medieval's ramps.
+RAMPS = [
+    ["181229", "2a2942", "3a3550", "534664", "6f6e72", "8c8a86", "aea47e", "dacea4", "fff1a9"],
+    ["2a2942", "57525e", "6f6e72"], ["534664", "66636c", "8c8a86"],
+    ["402e2b", "764032", "a15c34", "c78539", "ebb85b", "fff1a9"],
+    ["3a1b40", "7a2849", "b74132", "e67146", "ebb85b"], ["7a2849", "c23753", "e67a84"],
+    ["2a2942", "24505f", "2a7d75", "6dba79"], ["4c5a29", "56642e", "7e9432", "c9c03d"],
+    ["2a2942", "349c58", "6dba79"],
+]
+DARKER, LIGHTER = {}, {}
+for ramp in RAMPS:
+    for i, c in enumerate(ramp):
+        if i > 0: DARKER.setdefault(c, ramp[i - 1])
+        if i + 1 < len(ramp): LIGHTER.setdefault(c, ramp[i + 1])
+
+def _hex(p): return "%02x%02x%02x" % p[:3]
+def _rgba(h): return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+
+def finish(img, size=16):
+    """The finishing pass every figure gets, frame by frame:
+    - selective outline: on the lit sides (top and left) the outer outline takes the darker shade of the colour
+      it bounds instead of the night outline, so figures sit in the light rather than being cut out of it;
+    - a rim of light: the first pixel inside that edge (from the top) steps one shade lighter."""
+    px = img.load()
+    W, H = img.size
+    o = _rgba(OUTLINE)
+    src = img.copy().load()
+    def clear(x, y, fx, fy):
+        if x < fx or y < fy or x >= fx + size or y >= fy + size: return True
+        return src[x, y][3] == 0
+    for fy in range(0, H, size):
+        for fx in range(0, W, size):
+            for y in range(fy, fy + size):
+                for x in range(fx, fx + size):
+                    p = src[x, y]
+                    if p[3] == 0: continue
+                    if p[:3] == o[:3]:
+                        # an outer outline pixel on the top or left of a shape
+                        for dx, dy, ox, oy in ((0, 1, 0, -1), (1, 0, -1, 0)):
+                            if clear(x + ox, y + oy, fx, fy) and not clear(x + dx, y + dy, fx, fy):
+                                inner = src[x + dx, y + dy]
+                                d = DARKER.get(_hex(inner))
+                                if inner[:3] != o[:3] and d and d != OUTLINE:
+                                    px[x, y] = _rgba(d)
+                                break
+                    elif y - 1 >= fy:
+                        # just under the top edge: the outline above it has clear air above that
+                        up = src[x, y - 1]
+                        if up[3] and up[:3] == o[:3] and clear(x, y - 2, fx, fy):
+                            l = LIGHTER.get(_hex(p))
+                            if l: px[x, y] = _rgba(l)
+    return img
 
 def build(rows, pal):
     """rows: three lists of seven grids. pal: letter -> hex colour ('.' is clear; 'o' and 'e' default to
@@ -70,4 +140,4 @@ def build(rows, pal):
                     if ch != ".":
                         h = pal[ch]
                         px[c * 16 + x, r * 16 + y] = (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
-    return img
+    return finish(img)
