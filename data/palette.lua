@@ -16,6 +16,7 @@ return {
   },
   -- Fixed-colour detail pixels in sprites (letters in data/sprites.lua): { ramp, tone }.
   fixed = { a = { "sea", 3 }, r = { "blood", 3 }, g = { "gold", 3 } },
-  -- Log text colours: {c1} names, {c2} verbs and numbers, {white} plain.
-  ui = { c1 = { "gold", 3 }, c2 = { "sea", 3 }, white = { "bone", 3 }, quiet = { "stone", 3 }, warn = { "blood", 3 } },
+  -- Text colours: two, plain and quiet, and one accent, gold, for names and headings; red only for danger.
+  -- {c2} (numbers, once sea blue) is plain text now, to keep the screen calm.
+  ui = { c1 = { "gold", 3 }, c2 = { "bone", 3 }, white = { "bone", 3 }, quiet = { "stone", 3 }, warn = { "blood", 3 } },
 }

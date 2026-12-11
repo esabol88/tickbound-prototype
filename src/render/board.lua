@@ -448,15 +448,15 @@ local HOLLERS = { "holler", "holler_down", "hey", "hey" }
 function Render:boardAmbience(b, busy)
   local s = self.sound
   if not s then return end
-  s:ambience("wind", 0.7)
+  s:ambience("wind", 0.12) -- far down: the men and the drums are the siege's sound
   local fighting = b.phase == "orders" or (busy and b.phase ~= "deploy")
   local over = b.phase == "won" or b.phase == "lost"
-  s:ambience("crowd", over and 0 or (fighting and 0.45 or 0.2))
+  s:ambience("crowd", over and 0 or (fighting and 0.5 or 0.18))
   if not over then
     self.hollerT = (self.hollerT or 30) - 1
     if self.hollerT <= 0 then
       self.hollerT = love.math.random(fighting and 10 or 30, fighting and 45 or 110)
-      local v = (fighting and 0.18 or 0.1) * (0.6 + 0.4 * love.math.random())
+      local v = (fighting and 0.4 or 0.22) * (0.6 + 0.4 * love.math.random())
       if s.bus.amb > 0 then self:sfx(HOLLERS[love.math.random(#HOLLERS)], v) end
     end
   end
@@ -478,7 +478,8 @@ function Render:boardAmbience(b, busy)
     if self.drumT >= every then
       self.drumT = 0
       self.drumN = self.drumN % 6 + 1
-      if self.drumN == 1 or self.drumN == 3 or self.drumN == 4 then self:sfx("drum", self.drumN == 1 and 0.32 or 0.22) end
+      if self.drumN == 1 then self:sfx("drum", 0.75)
+      elseif self.drumN == 3 or self.drumN == 4 then self:sfx("drum_hi", 0.5) end
     end
   end
 end
@@ -2310,19 +2311,23 @@ function Render:drawPrompt(ui)
   local x, w = 40, 376
   local textX = p.portrait and x + 58 or x + 12
   local textW = x + w - 12 - textX
-  local titleN = count(p.title or "", textW)
+  -- The title in the heading font, the text under it, then the options; room to breathe between them.
+  local hf = self.headFont
+  local hlh = hf:getHeight() * hf:getLineHeight() / s
+  local _, tw = hf:getWrap((p.title or ""):gsub("{%w+}", ""), textW * s)
+  local titleH = math.max(1, #tw) * hlh
   local textN = (p.text and p.text ~= "") and count(p.text, textW) or 0
-  local headH = math.max(p.portrait and 46 or 0, 8 + (titleN + textN) * lh + (textN > 0 and 4 or 0) + 6)
+  local headH = math.max(p.portrait and 46 or 0, 8 + titleH + textN * lh + (textN > 0 and 5 or 0) + 8)
   -- Each option: its label, then its detail, wrapped.
   local rows, rowsH = {}, 0
   for i, o in ipairs(p.options) do
     local label = ("%d  %s"):format(i, o.label)
     local ln = count(label, w - 24)
     local dn = (o.detail and o.detail ~= "") and count(o.detail, w - 34) or 0
-    rows[i] = { ln = ln, dn = dn, h = math.ceil(4 + (ln + dn) * lh + 2) }
-    rowsH = rowsH + rows[i].h + 2
+    rows[i] = { ln = ln, dn = dn, h = math.ceil(5 + (ln + dn) * lh + 4) }
+    rowsH = rowsH + rows[i].h + 3
   end
-  local h = 8 + headH + rowsH + 6
+  local h = 8 + headH + rowsH + 8
   local y = p.low and (CH - h - 8) or math.max(4, math.floor((CH - h) / 2)) -- low: keep the map in view
   self.promptBox = { x = x, y = y, w = w, h = h }
   self:box(x, y, w, h)
@@ -2362,9 +2367,11 @@ function Render:drawPrompt(ui)
     end
   end
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.printf(self:coloured("{c1}" .. (p.title or "")), self:wx(textX), self:wy(y + 8), textW * s)
+  love.graphics.setFont(hf)
+  love.graphics.printf(self:coloured("{c1}" .. (p.title or "")), self:wx(textX), self:wy(y + 9), textW * s)
+  love.graphics.setFont(f)
   if textN > 0 then
-    love.graphics.printf(self:coloured(p.text), self:wx(textX), self:wy(y + 8 + titleN * lh + 4), textW * s)
+    love.graphics.printf(self:coloured(p.text), self:wx(textX), self:wy(y + 9 + titleH + 5), textW * s)
   end
   self.promptRects = {}
   local ry = y + 8 + headH
@@ -2380,11 +2387,11 @@ function Render:drawPrompt(ui)
       love.graphics.polygon("fill", ax, ay - 3 * s, ax + 3 * s, ay, ax, ay + 3 * s)
     end
     love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
-    local label = ("%s%d{white}  %s"):format(o.disabled and "{quiet}" or "{c2}", i, o.disabled and ("{quiet}" .. o.label) or o.label)
-    love.graphics.printf(self:coloured(label), self:wx(r.x + 6), self:wy(r.y + 3), (r.w - 8) * s)
+    local label = ("{quiet}%d{white}  %s"):format(i, o.disabled and ("{quiet}" .. o.label) or o.label)
+    love.graphics.printf(self:coloured(label), self:wx(r.x + 7), self:wy(r.y + 4), (r.w - 10) * s)
     if row.dn > 0 then
-      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 16), self:wy(r.y + 3 + row.ln * lh), (r.w - 18) * s)
+      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 17), self:wy(r.y + 4 + row.ln * lh), (r.w - 20) * s)
     end
-    ry = ry + row.h + 2
+    ry = ry + row.h + 3
   end
 end

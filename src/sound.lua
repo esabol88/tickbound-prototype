@@ -94,7 +94,7 @@ end
 
 function Sound.new(defs)
   local self = setmetatable({ sources = {}, defs = defs, live = {}, volume = 1, muted = false,
-    bus = { fx = 1, amb = 1 }, amb = {}, failed = {} }, Sound)
+    bus = { fx = 1, amb = 1, music = 0.55 }, amb = {}, failed = {}, tracks = {} }, Sound)
   for name, def in pairs(defs) do
     local list = (def.file or def.files) and fileSources(def)
     if not list then
@@ -115,7 +115,8 @@ function Sound:cycleMode()
   self.mode = ((self.mode or 0) + 1) % 3
   self.muted = self.mode == 2
   self.bus.amb = self.mode == 0 and 1 or 0
-  if self.muted then love.audio.stop(); self.live, self.amb = {}, {} end
+  self.bus.music = self.mode == 0 and 0.55 or 0
+  if self.muted then love.audio.stop(); self.live, self.amb, self.tracks = {}, {}, {} end
   return ({ "Sound on.", "Sound effects only.", "Sound off." })[self.mode + 1]
 end
 
@@ -153,7 +154,32 @@ function Sound:ambience(name, level)
   a.goal = level
 end
 
+-- The music (tools/audio.py renders audio/music/<name>.ogg): one track for each setting. Changing it fades
+-- the old one out and the new one in, over two seconds or so (update). nil: silence.
+function Sound:music(name)
+  if name == self.track then return end
+  self.track = name
+  for n, m in pairs(self.tracks) do if n ~= name then m.goal = 0 end end
+  if not name or self.muted then return end
+  local m = self.tracks[name]
+  if not m then
+    local path = "audio/music/" .. name .. ".ogg"
+    if not love.filesystem.getInfo(path) then return end
+    local ok, src = pcall(love.audio.newSource, path, "stream")
+    if not ok then return end
+    src:setLooping(true); src:setVolume(0); src:play()
+    m = { src = src, level = 0 }
+    self.tracks[name] = m
+  end
+  m.goal = 1
+end
+
 function Sound:update()
+  for name, m in pairs(self.tracks) do
+    m.level = m.level + ((m.goal or 0) - m.level) * 0.02
+    m.src:setVolume(self.volume * self.bus.music * m.level)
+    if (m.goal or 0) <= 0 and m.level < 0.01 then m.src:stop(); self.tracks[name] = nil end
+  end
   for name, a in pairs(self.amb) do
     a.level = a.level + ((a.goal or 0) - a.level) * 0.03
     local def = self.defs[name] or {}

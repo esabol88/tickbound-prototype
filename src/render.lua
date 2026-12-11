@@ -187,21 +187,21 @@ function Render:resize(w, h)
   if self.scale >= 1 then self.scale = math.floor(self.scale * 4) / 4 end
   self.ox = math.floor((w - CW * self.scale) / 2)
   self.oy = math.floor((h - CH * self.scale) / 2)
-  -- Pixel fonts from DawnLike (art/fonts; credits in the README), sized to a whole multiple of their pixel
-  -- grid where the scale allows, so their pixels stay square.
-  local function pixelFont(file, px, mult)
-    local f = love.graphics.newFont("art/fonts/" .. file, math.max(px, math.floor(px * mult * self.scale + 0.5)), "mono")
-    f:setFilter("nearest", "nearest")
+  -- The font: Atkinson Hyperlegible (OFL, art/fonts; credits in the README), drawn smooth at full resolution
+  -- over the pixel art. Three sizes: body, heading, title; and one display size for the start menu.
+  local s = self.scale
+  local function font(file, size)
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(8, math.floor(size * s + 0.5)), "normal")
+    f:setFilter("linear", "linear")
     return f
   end
-  self.font = pixelFont("SDS_8x8.ttf", 8, 0.75)
-  self.font:setLineHeight(1.25)
-  self.smallFont = pixelFont("SDS_8x8.ttf", 8, 0.75)
-  self.smallFont:setLineHeight(1.25)
-  self.headFont = pixelFont("SDS_8x8.ttf", 8, 1)
-  self.bigFont = pixelFont("SDS_8x8.ttf", 8, 3)
-  self.midFont = pixelFont("SDS_8x8.ttf", 8, 1.5)   -- the war board's headings
-  self.titleFont = pixelFont("SDS_8x8.ttf", 8, 2)   -- and its main button
+  self.font = font("AtkinsonHyperlegible-Regular.ttf", 6.75)
+  self.smallFont = self.font
+  self.font:setLineHeight(1.15)
+  self.headFont = font("AtkinsonHyperlegible-Bold.ttf", 8)
+  self.midFont = font("AtkinsonHyperlegible-Bold.ttf", 12)   -- titles: the war board's headings
+  self.titleFont = self.midFont                              -- and its main button
+  self.bigFont = font("AtkinsonHyperlegible-Bold.ttf", 24)   -- the start menu
 end
 
 ---------------------------------------------------------------------------

@@ -1,5 +1,13 @@
 -- sfxr-style parameter sets, rendered to sound at load (src/sound.lua).
 -- wave: square | saw | sine | noise. freq in Hz, slide in Hz per second, dur in seconds.
+-- Recordings and rendered sounds (tools/audio.py): files = n("audio/sfx/holler", 14) lists holler1.ogg to
+-- holler14.ogg. A file that is missing is skipped, and an entry with none falls back to its synth voice.
+local function n(prefix, count, from, step)
+  local out = {}
+  for k = from or 1, count, step or 1 do out[#out + 1] = ("%s%d.ogg"):format(prefix, k) end
+  return out
+end
+
 return {
   step        = { wave = "noise",  freq = 900,  slide = -600,  dur = 0.05, attack = 0.005, vol = 0.15 },
   hit         = { wave = "noise",  freq = 400,  slide = -300,  dur = 0.12, attack = 0.002, vol = 0.45 },
@@ -41,10 +49,10 @@ return {
     { wave = "noise", freq = 0, lp = 220, dur = 0.20, attack = 0.004, decay = 16, vol = 0.70 },
     { wave = "sine",  freq = 75, slide = -40, dur = 0.16, attack = 0.003, decay = 18, vol = 0.45 },
     { wave = "noise", freq = 0, lp = 1400, hp = 300, dur = 0.08, attack = 0.002, decay = 40, vol = 0.12, delay = 0.05 } } },
-  grunt = { variants = 4, max = 4, pitch = { 0.8, 1.25 }, layers = {
+  grunt = { variants = 4, max = 4, pitch = { 0.85, 1.15 }, files = n("audio/sfx/grunt", 8), layers = {
     { wave = "saw", freq = 150, slide = -120, dur = 0.20, attack = 0.015, decay = 9, vol = 0.30, lp = 700, vib = { 30, 8 } },
     { wave = "noise", freq = 0, lp = 1200, hp = 400, dur = 0.18, attack = 0.02, decay = 12, vol = 0.10 } } },
-  shout = { variants = 2, max = 2, layers = { -- a crowd's cry as the charge begins
+  shout = { variants = 2, max = 2, pitch = { 0.92, 1.05 }, files = n("audio/sfx/shout", 3), layers = { -- the charge's cry
     { wave = "saw", freq = 190, slide = 25, dur = 0.70, attack = 0.08, decay = 3, vol = 0.18, lp = 900, vib = { 6, 9 } },
     { wave = "saw", freq = 236, slide = 15, dur = 0.65, attack = 0.10, decay = 3, vol = 0.14, lp = 900, vib = { 5, 11 } },
     { wave = "saw", freq = 151, slide = 30, dur = 0.70, attack = 0.06, decay = 3, vol = 0.14, lp = 800, vib = { 7, 7 } },
@@ -99,27 +107,29 @@ return {
   horn_lost = { pitch = { 1, 1 }, layers = {
     { wave = "saw", freq = 196, slide = -30, dur = 2.0, attack = 0.20, vol = 0.22, lp = 900, vib = { 4, 2 } },
     { wave = "saw", freq = 233, slide = -35, dur = 1.9, attack = 0.25, vol = 0.14, lp = 900, vib = { 4, 2 } } } },
-  drum = { variants = 2, max = 3, pitch = { 0.95, 1.05 }, layers = { -- the host's drums, far off
+  drum = { variants = 2, max = 3, pitch = { 0.95, 1.05 }, files = n("audio/sfx/drum", 3), layers = { -- the host's war drums
     { wave = "sine",  freq = 72, slide = -38, dur = 0.40, attack = 0.003, decay = 9, vol = 0.55 },
     { wave = "noise", freq = 0, lp = 160, dur = 0.15, attack = 0.003, decay = 25, vol = 0.30 } } },
-  wind = { bus = "amb", loop = true, layers = { -- under everything on the war board
+  drum_hi = { max = 3, pitch = { 0.95, 1.05 }, files = n("audio/sfx/drum_hi", 2), layers = { -- the smaller drum
+    { wave = "sine", freq = 110, slide = -50, dur = 0.30, attack = 0.003, decay = 12, vol = 0.45 } } },
+  wind = { bus = "amb", loop = true, layers = { -- under everything on the war board: kept far down (boardAmbience)
     { wave = "noise", freq = 0, lp = 380, hp = 60, dur = 8.0, attack = 0.5, vol = 0.85, trem = { 0.25, 0.55 } },
     { wave = "noise", freq = 0, lp = 900, hp = 500, dur = 8.0, attack = 1.0, vol = 0.22, trem = { 0.375, 0.85 } } } },
   -- The men behind the fighting, under everything while a siege is on: a murmur that loops, and single shouts
   -- over it at random (boardAmbience). Kept low.
-  crowd = { bus = "amb", loop = true, layers = {
+  crowd = { bus = "amb", loop = true, files = { "audio/sfx/crowd.ogg" }, layers = {
     { wave = "noise", freq = 0, lp = 900, hp = 250, dur = 8.0, attack = 0.5, vol = 0.30, trem = { 0.5, 0.5 } },
     { wave = "saw", freq = 132, dur = 8.0, attack = 0.5, vol = 0.035, lp = 650, vib = { 0.7, 14 }, trem = { 0.625, 0.9 } },
     { wave = "saw", freq = 171, dur = 8.0, attack = 0.5, vol = 0.030, lp = 700, vib = { 1.1, 18 }, trem = { 0.875, 0.95 } },
     { wave = "saw", freq = 205, dur = 8.0, attack = 0.5, vol = 0.025, lp = 750, vib = { 0.9, 22 }, trem = { 0.375, 0.95 } },
     { wave = "saw", freq = 117, dur = 8.0, attack = 0.5, vol = 0.030, lp = 600, vib = { 1.3, 10 }, trem = { 1.125, 0.9 } } } },
-  holler = { variants = 3, max = 3, pitch = { 0.7, 1.35 }, layers = { -- a cry rising
+  holler = { variants = 3, max = 3, pitch = { 0.9, 1.1 }, files = n("audio/sfx/holler", 14, 1, 2), layers = { -- a cry
     { wave = "saw", freq = 210, slide = 160, dur = 0.55, attack = 0.08, decay = 3.5, vol = 0.20, lp = 1000, vib = { 7, 10 } },
     { wave = "noise", freq = 0, lp = 1600, hp = 400, dur = 0.50, attack = 0.08, decay = 4, vol = 0.10 } } },
-  holler_down = { variants = 3, max = 3, pitch = { 0.7, 1.3 }, layers = { -- a long call, falling
+  holler_down = { variants = 3, max = 3, pitch = { 0.9, 1.1 }, files = n("audio/sfx/holler", 14, 2, 2), layers = {
     { wave = "saw", freq = 290, slide = -170, dur = 0.80, attack = 0.06, decay = 2.5, vol = 0.18, lp = 950, vib = { 5, 12 } },
     { wave = "noise", freq = 0, lp = 1500, hp = 400, dur = 0.70, attack = 0.06, decay = 3, vol = 0.09 } } },
-  hey = { variants = 3, max = 3, pitch = { 0.75, 1.35 }, layers = { -- a short bark
+  hey = { variants = 3, max = 3, pitch = { 0.9, 1.1 }, files = n("audio/sfx/hey", 10), layers = { -- a short bark
     { wave = "saw", freq = 240, slide = -120, dur = 0.22, attack = 0.02, decay = 8, vol = 0.22, lp = 1100, vib = { 12, 8 } },
     { wave = "noise", freq = 0, lp = 1800, hp = 500, dur = 0.18, attack = 0.02, decay = 10, vol = 0.10 } } },
   -- The board's controls: quiet.

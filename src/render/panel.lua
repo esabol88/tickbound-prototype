@@ -151,16 +151,15 @@ function Render:drawSidebar(sb)
   local tw = math.floor((w - 4) / 2)
   for i, st in ipairs(sb.stores) do
     local cx = x + ((i - 1) % 2) * (tw + 4)
-    local cy = y + math.floor((i - 1) / 2) * 20
-    self:frame("row", cx, cy, tw, 18, true)
-    if IC[st.id] then self:screenTile(IC[st.id], cx + 2, cy + 1, 16) end
+    local cy = y + math.floor((i - 1) / 2) * 17
+    if IC[st.id] then self:screenTile(IC[st.id], cx, cy + 1, 16) end
     love.graphics.setFont(self.smallFont); rgb(cream)
-    love.graphics.print(st.name, self:wx(cx + 20), self:wy(cy + 6))
+    love.graphics.print(st.name, self:wx(cx + 19), self:wy(cy + 5))
     love.graphics.setFont(self.font)
     if st.n > 0 then rgb(P.uiRGB.c2) else rgb(P.uiRGB.quiet) end
     love.graphics.printf(tostring(st.n), self:wx(cx), self:wy(cy + 5), (tw - 5) * s, "right")
   end
-  y = y + math.ceil(#sb.stores / 2) * 20 + 3
+  y = y + math.ceil(#sb.stores / 2) * 17 + 3
   -- The fortress: a slot for each room, its piece drawn when restored, faint while a ruin.
   y = self:sideHeading("Fortress", y, ("%d / %d rooms"):format(sb.working, #sb.rooms))
   local TL = self.game.D.tiles.terrain
@@ -307,14 +306,16 @@ function Render:drawLogAndFloaters(ui)
   local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight()
   local y = self:wy(CH - 6)
   local width = (PANEL_W - 14) * s
-  for k = #g.log, math.max(1, #g.log - 14), -1 do
+  -- Only the last few messages, a little space between them, the older ones quieter.
+  for k = #g.log, math.max(1, #g.log - 5), -1 do
     local text = self:coloured(g.log[k])
     local _, wrapped = self.smallFont:getWrap(g.log[k]:gsub("{%w+}", ""), width)
     y = y - #wrapped * lh
     if y < self:wy(self.logTop or 180) then break end
-    local fade = k == #g.log and 1 or 0.75
+    local fade = k == #g.log and 1 or (k >= #g.log - 2 and 0.7 or 0.45)
     love.graphics.setColor(1, 1, 1, fade)
     love.graphics.printf(text, self:wx(PANEL_X + 7), y, width)
+    y = y - 4 * s
   end
 
   -- Floating text over actors.

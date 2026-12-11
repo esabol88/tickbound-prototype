@@ -284,7 +284,7 @@ function Render:drawTitle(ui)
   love.graphics.rectangle("fill", self:wx(16), self:wy(334), 260 * s, s)
   self:keyHints({ { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }, 146, 340)
   love.graphics.setFont(self.smallFont)
-  local credits = "Art: Mini Medieval by VEXED\nFonts: DawnLike by DragonDePlatino (CC-BY 4.0)"
+  local credits = "Art: Mini Medieval by VEXED\nFont: Atkinson Hyperlegible by the Braille Institute (OFL)"
   love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
   love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
   love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)
