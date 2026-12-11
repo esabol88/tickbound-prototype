@@ -61,7 +61,7 @@ return {
 -- board: on the war board, per = men (or a band's health) for each point of ATK; armour comes off every blow.
   host_spearman = actor { name = "clan spearman", board = { per = 5, armour = 1 }, sprite = "soldier", tile = "host_spearman", ramp = "blood",
     health = 10, might = 7, dodge = 0.05, phys_def = 6, melee = "host_spear", xp = 6 },
-  host_axeman = actor { name = "clan axeman", board = { per = 3 }, sprite = "axeman", tile = "host_axeman", ramp = "ember",
+  host_axeman = actor { name = "clan axeman", board = { per = 3, hacks = true }, sprite = "axeman", tile = "host_axeman", ramp = "ember",
     health = 12, might = 10, dodge = 0.05, phys_def = 2, melee = "host_axe", xp = 8 },
   host_bowman = actor { name = "clan bowman", board = { per = 4 }, sprite = "bowman", tile = "host_bowman", ramp = "ember", brain = "brain_hold",
     health = 8, might = 6, dodge = 0.1, melee = "fists", ranged = "host_bow", xp = 6 },

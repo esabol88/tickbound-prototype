@@ -187,9 +187,39 @@ ICONS = {
         "...o....",
         "........",
     ],
+    "bow": [
+        "..oo....",
+        "..oWo.o.",
+        "...oWomo",
+        "....oWmo",
+        "....oWmo",
+        "...oWomo",
+        "..oWo.o.",
+        "..oo....",
+    ],
+    "axe": [
+        "..ooo...",
+        ".oMMMo..",
+        "oMMmWo..",
+        "oMmoWo..",
+        ".ooWo...",
+        "..oWo...",
+        ".oWo....",
+        ".oo.....",
+    ],
+    "ladder": [
+        "oWo.oWo.",
+        "oWoooWo.",
+        "oWWWWWo.",
+        "oWoooWo.",
+        "oWo.oWo.",
+        "oWWWWWo.",
+        "oWoooWo.",
+        "oWo.oWo.",
+    ],
 }
 NAMES = ["sword", "heart", "armour", "crest", "chevron", "fight", "banner", "tower", "keep", "flag", "flag_blue",
-         "diamond"]
+         "diamond", "bow", "axe", "ladder"]
 
 def rgb(h):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)

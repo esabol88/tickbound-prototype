@@ -113,6 +113,7 @@ return {
   board_champion_bonus   = 0.5,    -- extra damage of a band led by a champion
   board_wall_health      = 100,    -- a wall's own health; the band at its foot hacks at it (0 = breached)
   board_wall_damage      = 1,      -- a band's blow against the wall, x its strike against a company
+  board_archer_reach     = 3,      -- your archers reach the ladders and this many bands queued on the ground
   board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
   run_sieges             = 3,      -- sieges in a run; survive them all to win

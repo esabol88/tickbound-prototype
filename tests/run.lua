@@ -24,6 +24,7 @@ local function near(a, b, tol, msg)
   if math.abs(a - b) > (tol or 1e-6) then error((msg or "") .. " expected ~" .. tostring(b) .. ", got " .. tostring(a), 2) end
 end
 local function truthy(v, msg) if not v then error(msg or "expected true", 2) end end
+local function falsy(v, msg) if v then error(msg or "expected false", 2) end end
 
 -- A fresh game on an empty test room: the player at (2,2), nothing else.
 local ROOM = {
@@ -456,17 +457,70 @@ end)
 local ONE = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
               keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 } }, fittings = { "oil_vats", "ladder_poles" } }
 
-test("board: the walkway strikes the band at the foot, which hacks at the wall; the vanguard keeps its ladders down", function()
+test("board: the vanguard and the band on the ladders fight each other; axemen hack the wall; no ladders go up", function()
   local b = board(ONE)
   b.phase = "orders"; b.points = 3
   local band = b:newBand("host_spearman", 6, 1)
   band.stage = "foot"
   local aldo = b.units[1]
   eq(b:vanguard(1), aldo, "the company in the outer slot is the vanguard")
+  b:plan()
+  eq(band.intent.act, "fight"); eq(band.intent.target, aldo, "spearmen on the ladders fight the company next to them")
   for _ = 1, 3 do if b.phase == "orders" and band.health > 0 then b:endRound() end end
-  truthy(band.health < band.max, "the walkway struck the band at the foot")
-  truthy(b.walls[1].hp < b.walls[1].max_hp, "and it hacked at the wall")
+  truthy(band.health < band.max, "the vanguard struck the band on the ladders")
+  truthy(aldo.health < aldo.max, "and was struck back")
   eq(band.stage, band.health > 0 and "foot" or band.stage, "the vanguard holds: no ladders go up")
+  local b2 = board(ONE)
+  b2.phase = "orders"; b2.points = 3
+  local axes = b2:newBand("host_axeman", 6, 1); axes.stage = "foot"
+  b2:plan()
+  eq(axes.intent.act, "hack", "axemen hack at the wall instead")
+  b2:endRound()
+  truthy(b2.walls[1].hp < b2.walls[1].max_hp)
+end)
+
+test("board: a round plays one company at a time; archers shoot enemy bowmen first; idle companies say why", function()
+  local AB = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
+               keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 }, { "mirel", 1, 2 } } }
+  local b = board(AB)
+  b.phase = "orders"; b.points = 3
+  local spears = b:newBand("host_spearman", 6, 1)
+  local bows = b:newBand("host_bowman", 6, 1)
+  eq(b:frontWall(), 1, "the wall the bands are coming at")
+  eq(b:archerTarget(1), bows, "the archers pick out the enemy bowmen, though spearmen lead the column")
+  b.events = {}
+  b:endRound()
+  local beats, idle, strikesInBeat = {}, nil, {}
+  for _, e in ipairs(b.events) do
+    if e.kind == "strike" then strikesInBeat[e.beat] = (strikesInBeat[e.beat] or 0) + 1 end
+    if e.kind == "idle" and e.unit == b.units[1] then idle = e end
+  end
+  for _, n in pairs(strikesInBeat) do eq(n, 1, "one blow to a beat") end
+  truthy(bows.health < bows.max, "the bowmen were shot")
+  truthy(idle and idle.text:find("ladders"), "Aldo waits, with nobody on the ladders, and says so")
+end)
+
+test("board: melee strikes only what is next to it; swapping a fresh company into the outer place rotates the fight", function()
+  local AT = { name = "Test wall", walls = { { name = "Wall", slots = 2 }, { name = "Second wall", slots = 2 } },
+               keep_health = 100, waves = 1, garrison = { { "aldo", 1, 1 }, { "tam", 1, 2 } } }
+  local b = board(AT)
+  b.phase = "orders"; b.points = 3
+  local aldo, tam = b.units[1], b.units[2]
+  local band = b:newBand("host_spearman", 30, 1); band.stage = "foot"
+  b:plan()
+  b.events = {}
+  b:endRound()
+  local struck = {}
+  for _, e in ipairs(b.events) do if e.kind == "strike" and e.from.side == "ally" then struck[e.from] = true end end
+  truthy(struck[aldo], "the company in the outer place strikes the band on the ladders")
+  falsy(struck[tam], "the company behind it cannot reach")
+  truthy(b:move(tam, 1, 1), "a swap into the outer place, for an order")
+  eq(tam.slot, 1); eq(aldo.slot, 2)
+  b.events = {}
+  b:endRound()
+  struck = {}
+  for _, e in ipairs(b.events) do if e.kind == "strike" and e.from.side == "ally" then struck[e.from] = true end end
+  truthy(struck[tam]); falsy(struck[aldo])
 end)
 
 test("board: with the vanguard's slot empty the ladders go up in so many rounds; a breach lets them up past the vanguard", function()
@@ -521,7 +575,9 @@ test("board: only bowmen near the head of the column can reach the wall's defend
   for _, e in ipairs(b.events) do
     truthy(not (e.kind == "strike" and e.from == bands[#bands]), "a bowman band past the reach did not shoot")
   end
-  near(aldo.health, aldo.max, 1e-9, "nobody in reach could hurt the vanguard")
+  local hurtBy = {}
+  for _, e in ipairs(b.events) do if e.kind == "strike" and e.to == aldo then hurtBy[e.from] = true end end
+  for k = 2, #bands do falsy(hurtBy[bands[k]], "only the band next to the vanguard, on the ladders, struck it") end
 end)
 
 test("board: ladder poles hold the ladders off a round longer; fittings come from stock, only before a wave", function()

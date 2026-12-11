@@ -162,8 +162,8 @@ end
 -- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
 local function boardAction(action)
   local b = board
-  if render:boardBusy() then -- a round is still playing: Space and the button show the rest at once
-    if action == "go" or action == "skip" then render:skipBeats() end
+  if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
+    if action == "skip" then render:skipBeats() elseif action == "go" then render:nextBeat() end
     return
   end
   if action == "go" then
@@ -552,7 +552,7 @@ function love.keypressed(key)
       ui.bw = U.clamp(ui.bw + (key == "up" and 1 or -1), 1, #b.walls); clampSlot()
     elseif key == "return" or key == "kpenter" then
       local here = b:unitAt(ui.bw, ui.bs, ui.bf)
-      if render:boardBusy() then
+      if render:boardBusy() then render:skipBeats()
       elseif ui.held then
         if ui.held ~= here then
           local ok, why = b:move(ui.held, ui.bw, ui.bs, ui.bf)
