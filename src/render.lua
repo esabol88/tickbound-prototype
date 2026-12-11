@@ -341,7 +341,7 @@ function Render:tileQuad(t, frame, dc, dr)
   local q = self.quads[key]
   if not q then
     local img = self.sheets[t[1]]
-    if not img then img = self:loadSheet("art/minimed/" .. TL.sheets[t[1]]); self.sheets[t[1]] = img end
+    if not img then img = self:loadSheet(TL.sheets[t[1]]:match("^art/") and TL.sheets[t[1]] or "art/minimed/" .. TL.sheets[t[1]]); self.sheets[t[1]] = img end
     q = { img = img, quad = love.graphics.newQuad(c * 8, r * 8, 8, 8, img:getDimensions()) }
     self.quads[key] = q
   end
@@ -533,6 +533,27 @@ function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, 
   end
 end
 
+-- The frame of a four-way figure (art/hero, tools/drawhero.py): row 0 facing down, 1 up, 2 right (left
+-- mirrored); columns 0-1 idle, 2-5 walk, 6 lunge, 7 hurt. Returns the tile and whether to mirror it.
+function Render:heroTile(t, a)
+  local row, flip = 0, false
+  if a.facing == 1 then row = 1 elseif a.facing == 2 then row = 2 elseif a.facing == 4 then row, flip = 2, true end
+  local col
+  -- Hurt: for a moment after a new hit. Timed by animation frames, since the crypt's clock stops when you do.
+  if a.since_hurt < (a.lastHurt or math.huge) then a.hurtUntil = self.game.frame + 12 end
+  a.lastHurt = a.since_hurt
+  if (a.hurtUntil or 0) > self.game.frame then col = 7
+  elseif math.abs(a.ox) + math.abs(a.oy) > 0.1 then col = 6
+  elseif a.move_fraction < 1 or (a.walkPose or 0) > self.game.frame then
+    col = 2 + math.floor(self.game.frame / 5) % 4
+    if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
+  else col = math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
+  self.heroTiles = self.heroTiles or {}
+  local key = t[1] .. row .. ":" .. col
+  if not self.heroTiles[key] then self.heroTiles[key] = { t[1], t[2] + col, t[3] + row } end
+  return self.heroTiles[key], flip
+end
+
 function Render:actorSprite(a)
   local base = a.def.sprite
   if self.sprites[base .. "_1"] then
@@ -610,7 +631,9 @@ function Render:draw(ui)
     if a.awareness == "asleep" then hop = 1 end
     local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     local frame = math.floor((g.frame + a.uid * 7) / 10)
-    self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, a.face_left,
+    local flip = a.face_left
+    if tile and tile.hero then tile, flip = self:heroTile(tile, a); frame = 0 end
+    self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
       a.flash > 0 and not self.calm, alpha, frame)
   end
   love.graphics.setShader()

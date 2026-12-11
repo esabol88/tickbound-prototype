@@ -17,6 +17,7 @@
 local sheets = {
   units = "base/Units.png", monsters = "base/Monsters.png", animals = "base/Animals.png", icons = "ui/Icons.png",
   ores = "base/Ores.png",
+  hero = "art/hero/captain.png", -- our own art (tools/drawhero.py), not the pack's
   over = "base/Overworld.png", walls = "base/Walls.png", items = "base/Items.png", misc = "base/Misc.png",
   interior = "kingdom/Interior.png", furniture = "kingdom/Furniture.png", deco = "kingdom/Decorations.png",
   fixtures = "kingdom/Fixtures.png", court = "kingdom/Units.png", kmisc = "kingdom/Misc.png",
@@ -79,7 +80,7 @@ return {
   },
   -- By sprite name (data/actors.lua, data/items.lua, corpses).
   sprites = {
-    player = unit(36),
+    player = { "hero", 0, 0, hero = true }, -- four directions: src/render.lua heroTile
     soldier = unit(33),
     axeman = unit(52),
     bowman = unit(18),

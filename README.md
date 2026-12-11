@@ -65,6 +65,8 @@ item that does not exist.
 - Tiles, figures, portraits and frames: Mini Medieval by VEXED (https://v3x3d.itch.io/): the base pack v2.4.1,
   Kingdom Interior v1.2, Cave Interior v1.0 and User Interface v1.1, bought for this project. Paid assets: keep
   them out of any public copy of this repository.
+- The hero (`art/hero/captain.png`): our own, drawn pixel by pixel in Mini Medieval's colours by
+  `tools/drawhero.py` (edit the frames there and run it again). Four directions: idle, walk, lunge, hurt.
 - Fonts: [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) v1.81 by
   DragonDePlatino, CC-BY 4.0 (`art/fonts/DawnLike-README.txt`).
 
