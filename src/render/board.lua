@@ -231,6 +231,7 @@ function Render:setBoard(b)
   self.boardFloaters, self.boardFlash, self.boardPos, self.boardLunge, self.boardArrows = {}, {}, {}, {}, {}
   self.boardShown, self.boardFade, self.beatQueue, self.beat, self.boardOil = {}, {}, {}, nil, nil
   self.boardFrame, self.lastFocus, self.buttons, self.cards = 0, nil, {}, {}
+  self.heardPhase, self.drumT, self.drumN = nil, 0, 0
   self:focusWall(b, 1)
   self.camX, self.camY = self.camGoalX, self.camGoalY
   for u, p in pairs(self:boardTargets(b)) do self.boardPos[u] = { x = p.x, y = p.y }; self.boardShown[u] = u.health end
@@ -316,6 +317,8 @@ function Render:startBeat(b, bt)
   self:caption(b, bt)
   if kind == "clash" and ranged > 0 and melee == 0 then kind = "volley" end
   if kind == "clash" and bt.melee and Render.HD then kind = "cut" end
+  bt.cut = kind == "cut" and self:cutState(b, bt, self.lastCut) or nil
+  self.lastCut = bt.cut -- a cutaway right after this one, between the same two, carries on from it
   bt.type, bt.age = kind, 0
   local T = BEAT[kind]
   bt.dur, bt.land = T.dur, T.land
@@ -345,7 +348,139 @@ function Render:startBeat(b, bt)
     end
   end
   if focus and (focus < self.camX + 70 or focus > self.camX + PANEL_X - 70) then self:focusX(b, focus) end
+  self:boardCues(b, bt)
   self.beat = bt
+end
+
+---------------------------------------------------------------------------
+-- Sound (data/sounds.lua). The rules make no sound: each beat lists what it sounds like, with the frame each
+-- sound plays on (bt.cues), and tickBoard plays them as the beat's age passes them. Frames are ticks (40 a second).
+---------------------------------------------------------------------------
+function Render:sfx(name, vol, pitch)
+  if self.sound then self.sound:play(name, 0, vol, pitch) end
+end
+
+-- key: the sound that tells what happened; it still plays when Space jumps to the end of the beat.
+local function cue(bt, at, name, vol, pitch, key)
+  bt.cues[#bt.cues + 1] = { at = math.max(0, math.floor(at)), name = name, vol = vol, pitch = pitch, key = key }
+end
+
+function Render:boardCues(b, bt)
+  bt.cues = {}
+  local rnd = love.math.random
+  local land = bt.land
+  local edge, champ, wallHit, hacks, shots, hurt, oilOn = false, false, 0, 0, 0, 0, nil
+  for _, e in ipairs(bt.events) do
+    if e.kind == "strike" then
+      edge = edge or e.edge; champ = champ or e.from.champion
+      if e.ranged then shots = shots + 1 end
+    elseif e.kind == "wall" and e.from then wallHit = wallHit + (e.amount or 0); hacks = hacks + 1
+    elseif e.kind == "hit" then hurt = hurt + e.amount
+    elseif e.kind == "oil" then oilOn = e end
+  end
+  local kind = bt.type
+  if kind == "cut" and bt.cut then
+    local c, m = bt.cut, bt.melee
+    local allyHits = m.from == c.ally
+    local fighters = allyHits and (c.nA - c.downA) or (c.nB - c.downB)
+    if c.carryOn then
+      cue(bt, land - 12, "grunt", 0.6) -- they strike back from where they stand
+    else
+      cue(bt, 1, "shout", 0.7, allyHits and 1 or 0.85)
+      for f = 4, land - 4, 5 do cue(bt, f + rnd(0, 2), "tramp", 0.35 + 0.3 * f / land) end
+    end
+    local n = U.clamp(math.ceil(fighters / 2), 2, 6)
+    for i = 0, n - 1 do
+      cue(bt, land + i * 2 + (i > 0 and rnd(0, 2) or 0), i % 3 == 2 and "shield" or "clash", 0.8 - i * 0.07, nil, i == 0)
+    end
+    if edge then cue(bt, land, "edge", 0.9, nil, true) end
+    if champ then cue(bt, land + 1, "heavy", 0.9, nil, true) end
+    local falls = math.min(6, c.fallA + c.fallB)
+    for i = 1, falls do
+      cue(bt, land + 4 + i * 4 + rnd(0, 2), "fall", 0.75)
+      if i <= 2 then cue(bt, land + 5 + i * 5, "grunt", 0.45) end
+    end
+  elseif kind == "volley" then
+    for i = 0, math.min(6, shots * 3) - 1 do cue(bt, i * 2, "bow", 0.6 - i * 0.05) end
+    cue(bt, 3, "flight", 0.7)
+    for i = 0, 5 do cue(bt, land - 2 + i * 2 + rnd(0, 1), "arrow_hit", 0.6 - i * 0.06, nil, i == 0) end
+    if edge then cue(bt, land, "edge", 0.6) end
+    for i = 1, math.min(3, hurt) do cue(bt, land + 4 + i * 5, "fall", 0.55) end
+  elseif kind == "clash" then
+    if hacks > 0 then
+      cue(bt, land - 2, "hack", 0.75, nil, true); cue(bt, land + 8, "hack", 0.6)
+      if wallHit > 0 then cue(bt, land + 3, "stone", 0.6) end
+    end
+    if bt.melee then
+      cue(bt, land, "clash", 0.8, nil, true); cue(bt, land + 3, "shield", 0.6)
+      if edge then cue(bt, land, "edge", 0.8) end
+      if champ then cue(bt, land, "heavy", 0.8) end
+      for i = 1, math.min(4, hurt) do cue(bt, land + 4 + i * 4, "fall", 0.65) end
+    end
+  elseif kind == "keep" then
+    cue(bt, land, "keep_hit", 0.9, nil, true); cue(bt, land + 2, "stone", 0.5)
+  elseif kind == "oil" then
+    cue(bt, 0, "slosh", 0.8, nil, true); cue(bt, land, "hiss", 0.8)
+    if oilOn and oilOn.to then cue(bt, land + 8, "scream", 0.6); for i = 1, math.min(3, hurt) do cue(bt, land + 14 + i * 6, "fall", 0.5) end end
+  end
+  -- Ladders, climbers, the host on the move, the ladders pushed off.
+  for _, e in ipairs(bt.events) do
+    if e.what == "ladder_set" then cue(bt, 6, "wood", 0.7, nil, true); cue(bt, 14, "wood", 0.55); cue(bt, 20, "creak", 0.6)
+    elseif e.what == "ladder" then cue(bt, 4, "creak", 0.6, nil, true); cue(bt, 12, "wood", 0.45)
+    elseif e.what == "climb" then cue(bt, 2, "creak", 0.6, nil, true); cue(bt, 10, "tramp", 0.5); cue(bt, 16, "tramp", 0.5); cue(bt, 22, "wood", 0.5)
+    elseif e.what == "push" then cue(bt, 4, "grunt", 0.5); cue(bt, 8, "creak", 0.6, nil, true); cue(bt, 24, "wood", 0.7); cue(bt, 26, "fall", 0.6)
+    elseif e.what == "cross" then for f = 0, 36, 6 do cue(bt, f + rnd(0, 2), "tramp", 0.45) end end
+  end
+  if bt.brokenText then cue(bt, math.min(bt.dur - 8, land + 26), "broken", 0.9, nil, true) end
+  table.sort(bt.cues, function(a, c) return a.at < c.at end)
+end
+
+function Render:playCues(bt, all)
+  for _, q in ipairs(bt.cues or {}) do
+    if not q.done and (bt.age >= q.at or (all and q.key)) then q.done = true; self:sfx(q.name, q.vol, q.pitch) end
+  end
+  if all then for _, q in ipairs(bt.cues or {}) do q.done = true end end
+end
+
+-- Under the board: wind, the men behind the fighting yelling (low, louder while a wave is on), the host's drums
+-- while a wave is on (quicker as it goes on), and the horns.
+local HOLLERS = { "holler", "holler_down", "hey", "hey" }
+function Render:boardAmbience(b, busy)
+  local s = self.sound
+  if not s then return end
+  s:ambience("wind", 0.7)
+  local fighting = b.phase == "orders" or (busy and b.phase ~= "deploy")
+  local over = b.phase == "won" or b.phase == "lost"
+  s:ambience("crowd", over and 0 or (fighting and 0.45 or 0.2))
+  if not over then
+    self.hollerT = (self.hollerT or 30) - 1
+    if self.hollerT <= 0 then
+      self.hollerT = love.math.random(fighting and 10 or 30, fighting and 45 or 110)
+      local v = (fighting and 0.18 or 0.1) * (0.6 + 0.4 * love.math.random())
+      if s.bus.amb > 0 then self:sfx(HOLLERS[love.math.random(#HOLLERS)], v) end
+    end
+  end
+  if not busy then
+    local key = b.phase .. b.wave
+    if self.heardPhase and key ~= self.heardPhase then
+      local was = self.heardPhase:match("^%a+")
+      if b.phase == "orders" and was ~= "orders" then self:sfx("horn_start", 0.9); self.waveRound = b.round
+      elseif b.phase == "won" then self:sfx("horn_victory", 0.9)
+      elseif b.phase == "lost" then self:sfx("horn_lost", 0.9)
+      elseif was == "orders" then self:sfx("horn_won", 0.9) end
+    end
+    self.heardPhase = key
+  end
+  if b.phase == "orders" or (busy and b.phase ~= "deploy") then
+    -- two beats and a rest: DUM .. DUM DUM ....
+    local every = math.max(10, 18 - (b.round - (self.waveRound or b.round)))
+    self.drumT = self.drumT + 1
+    if self.drumT >= every then
+      self.drumT = 0
+      self.drumN = self.drumN % 6 + 1
+      if self.drumN == 1 or self.drumN == 3 or self.drumN == 4 then self:sfx("drum", self.drumN == 1 and 0.32 or 0.22) end
+    end
+  end
 end
 
 -- Space while a round plays: show the rest at once.
@@ -396,14 +531,16 @@ end
 function Render:nextBeat()
   local bt = self.beat
   if not bt then return end
-  if bt.waiting then self.beat = nil; return end
+  if bt.waiting then self.beat = nil; self:sfx("ui_tick"); return end
+  self:playCues(bt, true)
   if not bt.landed then bt.landed = true; self:landBeat(bt) end
   bt.age = bt.dur
   if bt.caption then bt.waiting = true else self.beat = nil end
 end
 
 function Render:skipBeats()
-  self.beat, self.beatQueue = nil, {}
+  if self.beat or #(self.beatQueue or {}) > 0 then self:sfx("clash", 0.5) end -- the rest of the round, at once
+  self.beat, self.beatQueue, self.lastCut = nil, {}, nil
   self.boardArrows, self.boardLunge, self.boardOil = {}, {}, nil
 end
 
@@ -425,12 +562,14 @@ function Render:tickBoard(b, ui)
   local runOn = self.spaceHeld > 24
   if bt then
     bt.age = bt.age + (runOn and 3 or 1)
+    self:playCues(bt)
     if not bt.landed and bt.age >= math.max(1, bt.land) then bt.landed = true; self:landBeat(bt) end
     if bt.age >= bt.dur then
       if bt.caption and not runOn then bt.waiting = true else self.beat = nil end
     end
   end
   local busy = self:boardBusy()
+  self:boardAmbience(b, busy)
   if not busy then
     -- Between rounds the picture agrees with the rules exactly.
     for u in pairs(self.boardShown) do
@@ -886,12 +1025,22 @@ end
 -- A siege ladder from its foot (fx, fy) to its top (tx, ty), in canvas pixels, on the art's 2 px grid: two
 -- outlined wooden rails and a rung every 10 px, so it reads as a ladder and not as two lines.
 -- Where a band's ladder stands, in canvas pixels: foot (fx, fy), top (tx, ty); nil when the band has none.
+-- The bands the picture still shows at a wall: the rules drop a band the moment the round resolves, but the
+-- picture keeps it (and its ladder) until the blow that kills it lands.
+function Render:bandsShownAt(b, wi)
+  local out = {}
+  for _, e in ipairs(b.enemies) do
+    if e.wall == wi and (e.health > 0 or self:shown(e) > 0 or self.boardFade[e]) then out[#out + 1] = e end
+  end
+  return out
+end
+
 function Render:ladderEnds(b, e)
-  local p = self.boardPos[e]
+  local p = (self.boardGoal and self.boardGoal[e]) or self.boardPos[e]
   if not p or self:stageOf(e) == "ground" or not b.walls[e.wall] then return nil end
   local L = self:passLayout(b)
   local w, k = L.walls[e.wall], 0
-  for i, o in ipairs(b:enemiesAt(e.wall)) do if o == e then k = i end end
+  for i, o in ipairs(self:bandsShownAt(b, e.wall)) do if o == e then k = i end end
   local x1, top = self:V(w.x1, w.top)
   local fx, fy = self:V(math.min(p.x + 4, w.x1 + 34) + (k - 1) * 10, L.ground(e.wall - 1))
   return fx, fy, x1 + 2, top - 6
@@ -978,7 +1127,7 @@ function Render:drawPass(b, ui)
       end
     end
     -- Ladders under bands at the foot or on the wall, leaning on the parapet.
-    for _, e in ipairs(b:enemiesAt(wi)) do
+    for _, e in ipairs(self:bandsShownAt(b, wi)) do
       local fx, fy, tx, ty = self:ladderEnds(b, e)
       if fx then self:ladder(fx, fy, tx, ty) end
     end
@@ -1512,17 +1661,37 @@ end
 -- the right, a figure for each pip. They charge, they meet, and a man falls for every pip the blow took. It
 -- holds with the caption.
 local CUT_H = 96
+-- What the cutaway shows, fixed when its beat starts: a figure for every pip each side has (counted before the
+-- blow lands), the men already down from the blow just before (when it carries on from it), and how many fall now.
+function Render:cutState(b, bt, prev)
+  local m = bt.melee
+  local ally = m.from.side == "ally" and m.from or m.to
+  local band = ally == m.from and m.to or m.from
+  if not (ally and band and ally.side == "ally" and band.side ~= "ally") then return nil end
+  local carryOn = prev and prev.ally == ally and prev.band == band and prev.round == b.round
+  local c = { ally = ally, band = band, round = b.round, carryOn = carryOn }
+  if carryOn then
+    c.nA, c.nB, c.downA, c.downB = prev.nA, prev.nB, prev.downA + prev.fallA, prev.downB + prev.fallB
+  else
+    c.nA = U.clamp(math.ceil(self:shown(ally) / b:pipSize(ally) - 1e-9), 1, 12)
+    c.nB = U.clamp(math.ceil(self:shown(band) / b:pipSize(band) - 1e-9), 1, 10)
+    c.downA, c.downB = 0, 0
+  end
+  c.fallA = (m.to == ally) and math.max(0, math.min(c.nA - c.downA, m.pips)) or 0
+  c.fallB = (m.to == band) and math.max(0, math.min(c.nB - c.downB, m.pips)) or 0
+  return c
+end
+
 function Render:drawCutaway(b)
   local bt = self.beat
   self.cutBox = nil
   if not (bt and bt.type == "cut" and bt.melee) then return end
-  local m = bt.melee
-  local ally = m.from.side == "ally" and m.from or m.to
-  local band = ally == m.from and m.to or m.from
-  if not (ally and band and ally.side == "ally" and band.side ~= "ally") then return end
+  local c = bt.cut
+  if not c then return end
+  local ally, band, m = c.ally, c.band, bt.melee
   local x0, x1 = 16, PANEL_X - 16
   local y0 = VIEW_BOT - CUT_H - 6
-  local slide = math.min(1, bt.age / 8)
+  local slide = c.carryOn and 1 or math.min(1, bt.age / 8)
   local yTop = math.floor(y0 + (1 - slide) * 30)
   plate(x0 - 3, yTop - 3, x1 - x0 + 6, CUT_H + 6, "night", 2)
   local shader = love.graphics.getShader()
@@ -1534,13 +1703,7 @@ function Render:drawCutaway(b)
   hex("56642e"); love.graphics.rectangle("fill", x0, yTop + skyH, x1 - x0, CUT_H - skyH)
   hex("7e9432"); love.graphics.rectangle("fill", x0, yTop + skyH, x1 - x0, 2)
   hex("402e2b"); love.graphics.rectangle("fill", x0, yTop + CUT_H - 6, x1 - x0, 6)
-  -- One figure for every pip each side had when the blow fell, and one falls for every pip it took.
-  bt.preAlly = bt.preAlly or self:shown(ally)
-  bt.preBand = bt.preBand or self:shown(band)
-  local nA = U.clamp(math.ceil(bt.preAlly / b:pipSize(ally) - 1e-9), 1, 12)
-  local nB = U.clamp(math.ceil(bt.preBand / b:pipSize(band) - 1e-9), 1, 10)
-  local fallA = (m.to == ally) and math.min(nA, m.pips) or 0
-  local fallB = (m.to == band) and math.min(nB, m.pips) or 0
+  local nA, nB = c.nA, c.nB
   local land = bt.land
   local t = math.min(1, bt.age / land)
   local ease = 1 - (1 - t) * (1 - t)
@@ -1549,19 +1712,26 @@ function Render:drawCutaway(b)
   local kindA, kindB = self:troopKind(ally) or "spear", self:troopKind(band) or "clan_spear"
   local frameNo = math.floor(self.boardFrame / 8)
   local clashed = bt.age >= land
-  local function side(n, kind, ramp, isAlly, fall)
+  -- Only the side that strikes charges; the other stands where the fighting is. Men already down stay down.
+  local function side(n, kind, ramp, isAlly, down, fall)
     local dir = isAlly and 1 or -1
+    local attacking = (m.from == ally) == isAlly
+    -- a counter-blow carries on where the first ended: the strikers lunge from where they stand
+    local e = (attacking and not c.carryOn) and ease or 1
+    local lunge = (attacking and c.carryOn) and dir * 8 * math.sin(math.min(1, bt.age / land) * math.pi) or 0
     local startX = isAlly and (x0 + 60) or (x1 - 28)
     local files = math.ceil(n / 2)
     local reach = (mid - dir * 10) - (startX + dir * 20 * (files - 1)) -- the front files meet in the middle
     for i = n, 1, -1 do -- figures 1 and 2 are the front file; the back rank stands a step behind and higher
       local rank, file = (i - 1) % 2, math.floor((i - 1) / 2)
-      local fx = startX + dir * 20 * (files - 1 - file) + reach * ease - dir * 10 * rank
+      local home = startX + dir * 20 * (files - 1 - file) + reach - dir * 10 * rank -- where it stands in the fighting
+      local fx = home - reach * (1 - e) + lunge
       local fy = gy - rank * 8
-      if clashed and i <= fall then
-        self:troop(kind, 1, ramp, fx - dir * 6, gy + 1 - rank * 8, not isAlly, 0.65, false, 1, 2, isAlly and -math.pi / 2 or math.pi / 2)
+      if i <= down or (clashed and i <= down + fall) then -- the fallen lie where the fighting is, and stay there
+        self:troop(kind, 1, ramp, home - dir * 6, gy + 1 - rank * 8, not isAlly, 0.65, false, 1, 2, isAlly and -math.pi / 2 or math.pi / 2)
       else
-        local fr = clashed and (bt.age < bt.dur and ((frameNo + i) % 2 == 0 and 3 or 1) or 1) or ((frameNo + i) % 2 + 1)
+        local fr = clashed and (bt.age < bt.dur and attacking and ((frameNo + i) % 2 == 0 and 3 or 1) or 1)
+          or (attacking and ((frameNo + i) % 2 + 1) or 1)
         self:troop(kind, fr, ramp, fx, fy, not isAlly, rank > 0 and 0.8 or false, clashed and bt.age < land + 6, 1, 2)
       end
     end
@@ -1570,10 +1740,10 @@ function Render:drawCutaway(b)
   self:standard(x0 + 14, gy, 52, ally, 1)
   self:figure(ally, clashed and 5 or 0, x0 + 30, gy, false, 1, false, 2)
   if band.champion then self:standard(x1 - 14, gy, 52, band, 1, true) end
-  side(nB, kindB, band.def.ramp, false, fallB)
-  side(nA, kindA, ally.def.ramp, true, fallA)
+  side(nB, kindB, band.def.ramp, false, c.downB, c.fallB)
+  side(nA, kindA, ally.def.ramp, true, c.downA, c.fallA)
   love.graphics.setShader(shader)
-  self.cutBox = { y0 = yTop, y1 = yTop + CUT_H, lx = x0 + 22, rx = x1 - 6, y = yTop + 3,
+  self.cutBox = { y0 = yTop, y1 = yTop + CUT_H, lx = x0 + 22, rx = x1 - 6, y = yTop + 3, allyStrikes = m.from == ally,
                   left = ("%s's %s"):format(ally.recruit.short or ally.name:match("^%S+"), ally.def.name),
                   right = b:bandName(band) }
 end
@@ -1625,9 +1795,9 @@ function Render:drawBoardText(b, ui)
     if not (cut and l.y > cut.y0 - 8) then put(self.smallFont, l.text, l.x, l.y, l.colour or "fff1a9") end
   end
   if cut then
-    put(self.font, cut.left, cut.lx, cut.y, "fff1a9")
+    put(self.font, cut.left, cut.lx, cut.y, cut.allyStrikes and "fff1a9" or "8c8a86")
     local rw = self:textW(self.font, cut.right)
-    put(self.font, cut.right, cut.rx - rw, cut.y, "e67a84")
+    put(self.font, cut.right, cut.rx - rw, cut.y, cut.allyStrikes and "8c8a86" or "e67a84")
   end
   love.graphics.setScissor()
   local cb = self.captionBox

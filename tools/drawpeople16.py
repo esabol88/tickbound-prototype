@@ -536,7 +536,7 @@ BASE_PAL = {"S": "c78539", "s": "a15c34", "e": "181229", "M": "8c8a86", "m": "53
 # The people: head, robe or not, gear, and colours.
 # ---------------------------------------------------------------------------------------------------------
 PEOPLE = {
-    # Captains (data/recruits.lua), as in their portraits.
+    # Captains (data/recruits.lua), as in their portraits: the same skin (fair, tan or dark), hair and colours.
     "aldo": ("kettle", False, "spear", {"M": "8c8a86", "m": "57525e", "H": "764032", "Z": "764032",
              "U": "24505f", "u": "2a2942", "A": "8c8a86", "L": "764032", "T": "534664", "t": "2a2942",
              "B": "764032", "b": "402e2b"}),
@@ -544,14 +544,14 @@ PEOPLE = {
              "U": "ebb85b", "u": "c78539", "A": "8c8a86", "L": "764032",
              "T": "534664", "t": "2a2942", "B": "402e2b", "b": "2a2942", "C": "dacea4", "c": "aea47e",
              "R": "b74132"}),
-    "mirel": ("tied", True, "longbow", {"H": "2a2942", "h": "534664", "R": "b74132", "r": "7a2849",
+    "mirel": ("tied", True, "longbow", {"S": "ebb85b", "s": "c78539", "H": "2a2942", "h": "534664", "R": "b74132", "r": "7a2849",
               "U": "24505f", "u": "2a2942", "A": "b74132", "L": "402e2b", "B": "402e2b", "b": "2a2942"}),
-    "tam": ("straw", False, "pike", {"Y": "ebb85b", "y": "c78539", "H": "764032", "U": "aea47e", "u": "6f6e72",
+    "tam": ("straw", False, "pike", {"S": "ebb85b", "s": "c78539", "Y": "ebb85b", "y": "c78539", "H": "764032", "U": "aea47e", "u": "6f6e72",
             "A": "aea47e", "L": "764032", "T": "56642e", "t": "4c5a29", "B": "764032", "b": "402e2b"}),
-    "bram": ("knit", False, "axe", {"G": "56642e", "g": "4c5a29", "Z": "764032", "z": "402e2b", "U": "7a2849",
+    "bram": ("knit", False, "axe", {"S": "a15c34", "s": "764032", "G": "56642e", "g": "4c5a29", "Z": "402e2b", "z": "2a2942", "U": "7a2849",
              "u": "402e2b", "A": "7a2849", "L": "402e2b", "T": "534664", "t": "2a2942", "B": "764032",
              "b": "402e2b"}),
-    "sella": ("hood", False, "bow", {"D": "764032", "d": "402e2b", "H": "a15c34", "U": "56642e", "u": "4c5a29",
+    "sella": ("hood", False, "bow", {"D": "764032", "d": "402e2b", "H": "b74132", "U": "56642e", "u": "4c5a29",
               "A": "764032", "L": "402e2b", "T": "764032", "t": "402e2b", "B": "402e2b", "b": "2a2942"}),
     # Folk (data/folk.lua).
     "hild": ("hair", False, "hammer", {"H": "b74132", "h": "7a2849", "S": "ebb85b", "s": "c78539",

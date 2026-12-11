@@ -160,6 +160,8 @@ local function selectUnit(u)
 end
 
 -- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
+local function sfx(name) if sound then sound:play(name) end end
+
 local function boardAction(action)
   local b = board
   if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
@@ -173,19 +175,23 @@ local function boardAction(action)
     local here = b:unitAt(ui.bw, ui.bs, ui.bf)
     if here then
       local ok, why = b:useAbility(here, action == "ability2" and 2 or 1)
+      sfx(ok and "ui_place" or "ui_refuse")
       if not ok then b:msg("No order given: " .. why .. ".") end
     end
   elseif action == "second" then
     local here = b:unitAt(ui.bw, ui.bs, ui.bf)
     if here then
       local ok, why = b:cycleSecond(here)
+      sfx(ok and "ui_place" or "ui_refuse")
       if not ok then b:msg("No second: " .. why .. ".") end
     end
   elseif action == "repair" and not ui.bf then
     local ok, why = b:repair(ui.bw)
+    sfx(ok and "wood" or "ui_refuse")
     if not ok then b:msg("Not mended: " .. why .. ".") end
   elseif action == "fitting" and not ui.bf then
     local ok, why = b:useFitting(ui.bw)
+    if not ok then sfx("ui_refuse") end
     if not ok then b:msg("Nothing used: " .. why .. ".") end
   elseif action:match("^choice") and b.phase == "event" then
     b:choose(tonumber(action:sub(7)))
@@ -270,9 +276,11 @@ function love.mousereleased(x, y, button)
   if not p or not p.wall then render.lastFocus = ui.bw; return end
   if d.kind == "unit" and p.kind == "slot" then
     local ok, why = board:move(d.unit, p.wall, p.slot, p.field)
+    if why ~= "already there" then sfx(ok and "ui_place" or "ui_refuse") end
     if ok then selectUnit(d.unit) elseif why ~= "already there" then board:msg("Cannot move there: " .. why .. ".") end
   elseif d.kind == "fitting" and p.wall ~= d.wall then
     local ok, why = board:moveFitting(d.wall, p.wall)
+    sfx(ok and "ui_place" or "ui_refuse")
     if not ok then board:msg(why .. ".") end
   end
   render.lastFocus = ui.bw -- after a drag, keep looking where it ended
@@ -300,6 +308,7 @@ function love.load(args)
   game = Game.new({ mode = "dungeon", seed = os.time() })
   render = Render.new(game)
   sound = Sound.new(game.D.sounds)
+  render.sound = sound
   ui.overlay = "title"
 end
 
@@ -425,6 +434,10 @@ end
 ---------------------------------------------------------------------------
 function love.update(dt)
   if not game or not render then return end
+  if sound then
+    if not (board and not ui.overlay) then sound:ambience("wind", 0); sound:ambience("crowd", 0) end -- the war board's alone
+    sound:update()
+  end
   -- A fade: out, then the chosen act runs while the screen is dark, then back in.
   if ui.fade then
     local f = ui.fade
@@ -507,7 +520,12 @@ function love.keypressed(key)
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
-  if key == "f4" then Render.setHD(not Render.HD); return end -- the 16 px art, or the old 8 px look
+  if key == "f4" then Render.setHD(not Render.HD); return end
+  if key == "f5" and sound then -- sound: on, effects only, off
+    local t = sound:cycleMode()
+    if board then board:msg(t) elseif game then game:msg(t) end
+    return
+  end -- the 16 px art, or the old 8 px look
   if key == "f3" then
     render.calm = not render.calm
     game:msg(render.calm and "Calm mode on: no shake or flashes." or "Calm mode off.")
@@ -562,10 +580,11 @@ function love.keypressed(key)
       elseif ui.held then
         if ui.held ~= here then
           local ok, why = b:move(ui.held, ui.bw, ui.bs, ui.bf)
+          sfx(ok and "ui_place" or "ui_refuse")
           if not ok then b:msg("Cannot move there: " .. why .. ".") end
         end
         ui.held = nil
-      elseif here then ui.held = here end
+      elseif here then ui.held = here; sfx("ui_pick") end
     elseif key == "f" and not render:boardBusy() then
       local ok, why = b:cycleFitting(ui.bw)
       if not ok then b:msg(why .. ".") end

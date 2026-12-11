@@ -824,13 +824,13 @@ function Board:endRound()
             if climber.ladder <= 0 then
               climber.stage, climber.ladder = "wall", nil
               self:msg(("{warn}The %s win a foothold on the %s.{white}"):format(self:bandPlural(climber), self.walls[wi].name:lower()))
-              self:emit("move", { unit = climber, text = ("The %s %s onto the wall."):format(self:bandPlural(climber), self:size(climber) == 1 and "climbs" or "climb") })
+              self:emit("move", { unit = climber, what = "climb", text = ("The %s %s onto the wall."):format(self:bandPlural(climber), self:size(climber) == 1 and "climbs" or "climb") })
             else
-              self:emit("move", { unit = climber, text = ("The %s's ladders go higher: up in %d."):format(self:bandPlural(climber), climber.ladder) })
+              self:emit("move", { unit = climber, what = "ladder", text = ("The %s's ladders go higher: up in %d."):format(self:bandPlural(climber), climber.ladder) })
             end
           else
             local v = self:vanguard(wi)
-            self:emit("idle", { unit = v, text = ("%s's men push the ladders off."):format(v.recruit.short or v.name:match("^%S+")) })
+            self:emit("idle", { unit = v, what = "push", text = ("%s's men push the ladders off."):format(v.recruit.short or v.name:match("^%S+")) })
           end
         end
         if not front(foot) and not fieldHeld then
@@ -838,7 +838,7 @@ function Board:endRound()
           if nextUp then
             nextUp.stage = "foot"; nextUp.ladder = self:climbRounds(wi)
             self:newBeat()
-            self:emit("move", { unit = nextUp, text = ("The %s %s ladders against the wall."):format(self:bandPlural(nextUp), self:size(nextUp) == 1 and "sets" or "set") })
+            self:emit("move", { unit = nextUp, what = "ladder_set", text = ("The %s %s ladders against the wall."):format(self:bandPlural(nextUp), self:size(nextUp) == 1 and "sets" or "set") })
           end
         end
       end
@@ -869,7 +869,7 @@ function Board:endRound()
   for _, u in ipairs(self.units) do u.braced = nil end
   for _, u in ipairs(self.roster) do u.braced = nil end
   self:newBeat()
-  self:emit("move", { text = #advancing > 0 and "The host crosses the killing ground." or nil }) -- everyone walks to where they now stand
+  self:emit("move", { what = #advancing > 0 and "cross" or nil, text = #advancing > 0 and "The host crosses the killing ground." or nil }) -- everyone walks to where they now stand
   if self.keep.health <= 0 then
     self.phase = "lost"
     self:msg(("{warn}The keep has fallen{white} in wave %d. Press R to try again."):format(self.wave))

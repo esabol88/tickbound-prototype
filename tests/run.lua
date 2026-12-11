@@ -1478,5 +1478,37 @@ test("smoke: 300 random player actions in the crypt, the arena and the siege", f
   end
 end)
 
+test("every sound the war board asks for exists, and each sound is well formed", function()
+  local function source(path)
+    if love and love.filesystem and love.filesystem.read then return love.filesystem.read(path) end
+    local root = (debug.getinfo(1, "S").source:match("^@(.*)tests[/\\]run%.lua$")) or ""
+    local f = assert(io.open(root .. path, "r")); local t = f:read("*a"); f:close(); return t
+  end
+  local used = {}
+  for _, path in ipairs({ "src/render/board.lua", "main.lua" }) do
+    local text = source(path)
+    for line in text:gmatch("[^\n]+") do -- every quoted name after cue(bt, ...), sfx(...) or ambience(...)
+      for _, call in ipairs({ "cue%(bt,", "sfx%(", "ambience%(" }) do
+        local rest = line:match(call .. "(.*)")
+        if rest and not line:match("function") then
+          for name in rest:gmatch('"([%w_]+)"') do used[name] = true end
+        end
+      end
+    end
+  end
+  for _, name in ipairs({ "horn_start", "horn_won", "horn_victory", "horn_lost", "drum", "wind", "ui_pick", "ui_place", "ui_refuse", "fall", "crowd" }) do
+    truthy(used[name], "the board never uses " .. name)
+  end
+  for _, name in ipairs({ "holler", "holler_down", "hey" }) do used[name] = true end
+  for name in pairs(used) do truthy(D.sounds[name], "no sound called " .. name) end
+  local WAVES = { square = true, saw = true, sine = true, noise = true }
+  for name, def in pairs(D.sounds) do
+    for _, v in ipairs(def.layers or { def }) do
+      truthy(def.file or def.files or WAVES[v.wave], name .. ": wave " .. tostring(v.wave))
+      truthy(def.file or def.files or (type(v.dur) == "number" and v.dur > 0 and type(v.freq) == "number"), name .. ": dur and freq")
+    end
+  end
+end)
+
 out(("%d passed, %d failed"):format(passed, failed))
 return failed == 0, table.concat(lines, "\n")
