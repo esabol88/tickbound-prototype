@@ -576,9 +576,11 @@ function love.keypressed(key)
     elseif key == "return" or key == "kpenter" or key == "space" then choose(ui.prompt.sel)
     elseif tonumber(key) then choose(tonumber(key))
     elseif key == "escape" then
-      -- Closing is the last option, unless that option does something (the end of a campaign).
-      local last = p.options[n]
-      if not last.act and not last.fade then ui.prompt, ui.overlay = nil, nil end
+      -- Esc closes a popup that has a choice doing nothing ("Not now", "Stay in the fortress"). A popup whose
+      -- every choice does something (a story's choice, the end of a campaign) has to be answered.
+      for _, o in ipairs(p.options) do
+        if not o.act and not o.fade and not o.disabled then ui.prompt, ui.overlay = nil, nil; break end
+      end
     end
     return
   end

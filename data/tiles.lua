@@ -23,6 +23,7 @@ local sheets = {
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
+  keepset16 = "art/tiles16/keepset.png", -- the keep's furnishings, its wreck, set dressing (tools/drawkeep16.py)
   uniter = "art/folk16/uniter.png",       -- the host's warlord (tools/drawfolk16.py)
   bellwarden = "art/folk16/bellwarden.png", steppe_khan = "art/folk16/steppe_khan.png", -- tools/drawfolk16.py
   -- The creatures at 16 px (tools/drawbeasts16.py).
@@ -215,6 +216,21 @@ end
 TL.terrain.oven.hd = TL.terrain.oven.hd or TL.terrain.forge_fire.hd
 TL.faces16 = {}
 for id, e in pairs(T16.faces) do TL.faces16[id] = hd(e) end
+-- The keep's furnishings and set dressing at 16 px (tools/drawkeep16.py writes data/keepset16.lua). New terrain
+-- has no 8 px art: F4's look shows its placeholder. Decor is drawn over a tile by src/render.lua (map decor).
+local KS = require("data.keepset16")
+local function ks(e)
+  local t = { "keepset16", e[1], e[2], size = 16 }
+  for k, v in pairs(e) do if type(k) == "string" then t[k] = v end end
+  return t
+end
+for id, e in pairs(KS.terrain) do
+  TL.terrain[id] = TL.terrain[id] or { blank = id:gsub("_", " "), ground = e.ground }
+  TL.terrain[id].hd = ks(e)
+end
+TL.terrain.steps = { "interior", 21, 10, ground = true, hd = TL.terrain.floor.hd } -- the flight is drawn as decor
+TL.decor = {}
+for id, e in pairs(KS.decor) do TL.decor[id] = ks(e) end
 TL.terrain.loose_stone.face.hd = TL.faces16.loose_stone
 TL.terrain.bricked_door.face.hd = TL.faces16.bricked_door
 return TL

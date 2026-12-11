@@ -101,41 +101,139 @@ fill(24, 86, 44, 94, "=")         # the market square
 put(CX, 90, "w")
 for (x, y) in [(25, 87), (43, 87), (25, 93), (43, 93)]: put(x, y, "*")
 
-# The Keep, wall to wall across the pass. Library, great hall, quarters; kitchen, south hall, the stair down.
-box(14, 96, 54, 110, inner=".")
-fill(CX - 1, 96, CX + 1, 96, ".")                    # the north door, into the great hall
-for x in range(15, 54): put(x, 103, "#"); put(x, 105, "#")
-for y in range(97, 103): put(23, y, "#"); put(45, y, "#")
-for y in range(106, 110): put(23, y, "#"); put(45, y, "#")
-for x in (19, CX, 49): put(x, 103, "+"); put(x if x != 19 else 18, 105, "+")
-fill(CX - 1, 110, CX + 1, 110, "G")                  # the south gate
-for y in range(97, 103):
-    if y != 100: put(15, y, "L")
-for x in range(16, 23, 2): put(x, 97, "L")
-put(15, 100, "L")
-put(53, 97, "Z")   # the keep stair, in the north-east corner: up to the first floor and the battlements
-for (x, y) in [(25, 97), (43, 97), (25, 102), (43, 102)]: put(x, y, "*")
-put(51, 107, ">")
-for (x, y) in [(16, 106), (17, 106), (21, 109)]: put(x, y, "o")
+# The Keep, wall to wall across the pass (bible: The keep). Its front faces south, away from the enemy: the
+# south gate opens into the entrance hall, and a long runner leads north through an arch into the great hall,
+# down its nave between two rows of pillars to the dais and the high seat, under the house's banners and its
+# great tapestry. The north wall is two stones thick; two doors in it open onto the market square. The wings:
+# the library (north-west) and the kitchen (south-west); the stair tower (north-east), its flight climbing into
+# the wall, and the cellar stair (south-east), its flight dropping under it.
+DECOR = []
+def dec(name, x, y, ruin=None): DECOR.append((name, x, y, ruin))
+def flight(kind, x, y):
+    """A stair two wide: its arch at (x, y) in the wall, three steps south of it (drawn as one piece)."""
+    put(x, y, kind); put(x + 1, y, kind)
+    for k in range(1, 4): put(x, y + k, "/"); put(x + 1, y + k, "/")
+    dec("stair_down" if kind in ("Y", ">") else "stair_up", x, y)
+
+box(14, 95, 54, 110, inner=".")
+fill(15, 96, 53, 96, "#")                             # the north wall's second course
+for x in (25, 43): put(x, 95, "."); put(x, 96, "+")   # the doors onto the square
+for y in range(97, 110): put(23, y, "#"); put(45, y, "#")
+fill(15, 104, 22, 104, "#"); fill(46, 104, 53, 104, "#")
+fill(24, 105, 44, 105, "#")
+fill(CX - 1, 105, CX + 1, 105, ".")                   # the arch from the entrance hall into the great hall
+for (x, y) in [(23, 100), (45, 100), (23, 107), (45, 107)]: put(x, y, "+")
+fill(CX - 1, 110, CX + 1, 110, "G")                   # the south gate
+
+# The great hall: the dais and the high seat, the nave, the pillars, tables down the aisles.
+fill(29, 97, 39, 99, "_")
+put(CX, 98, "H")
+for x in (31, 37): put(x, 98, "*")
+for x in range(29, 40): dec("dais_lip", x, 99)
+for y in (100, 102, 104):
+    put(27, y, "I"); put(41, y, "I")
+put(41, 102, "i")                                      # one pillar down
+for y in range(99, 102): put(25, y, "t")
+put(25, 103, "u")
+for y in range(99, 104): put(43, y, "t")
+put(26, 104, "n"); put(42, 99, "n")
+for (x, y) in [(24, 101), (44, 101)]: put(x, y, "*")
+put(24, 104, "z")                                      # an overturned brazier
+dec("tapestry_l", 33, 96); dec("tapestry_m", 34, 96); dec("tapestry_r_torn", 35, 96)
+for x in (29, 39): dec("banner", x, 96)
+for x in (27, 41): dec("window", x, 96)
+dec("banner_torn", 31, 96); dec("sconce", 37, 96)
+dec("cobweb_w", 24, 96); dec("cobweb_e", 44, 96)
+dec("shards", 26, 100); dec("cloth", 36, 99); dec("helm", 42, 104); dec("stain1", 38, 104); dec("papers2", 30, 103)
+# The runner, from the dais to the south gate.
+for y in range(100, 110):
+    row = "n" if y == 100 else ("s" if y == 109 else "")
+    for dx, side in ((-1, "w"), (0, ""), (1, "e")):
+        part = (row + side) or "c"
+        dec("rug_" + part, CX + dx, y)
+DECOR[:] = [d for d in DECOR if not (d[0] == "rug_c" and d[2] in (103,)) and not (d[0] == "rug_w" and d[2] == 106)
+            and not (d[0] == "rug_s" and d[2] == 109)]
+dec("rug_torn", CX, 103); dec("rug_torn2", CX - 1, 106); dec("rug_s_torn", CX, 109)
+
+# The library: cases along the walls (the west one may hide a stair), a lectern, a case pulled down.
+for y in range(97, 103): put(15, y, "L")
+for x in range(16, 23): put(x, 97, "L")
+put(18, 100, "l"); put(21, 102, "q")
+dec("books1", 17, 99); dec("papers1", 20, 99); dec("papers2", 21, 100); dec("books2", 19, 102); dec("candle", 17, 100)
+dec("cobweb_w", 15, 96); dec("cobweb_e", 22, 96)
+
+# The stair tower: the keep stair climbing into the north wall, stone knights either side of its foot.
+flight("Z", 51, 96)
+put(50, 99, "A"); put(53, 99, "a")
+for (x, y, c) in [(47, 97, "R"), (48, 97, "r"), (49, 97, "R"), (46, 102, "k"), (47, 103, "k"), (51, 103, "C"),
+                  (52, 103, "C"), (53, 103, "o")]:
+    put(x, y, c)
+put(47, 100, "*")
+dec("shield_mount", 47, 96); dec("shield_mount", 49, 96); dec("sconce", 53, 96); dec("sword", 48, 98)
+dec("cobweb_w", 46, 96)
+
+# The kitchen: a great hearth under its hood, the scullery table, stores.
+put(18, 105, "j")
+for (x, y, c) in [(15, 105, "o"), (15, 106, "o"), (22, 109, "o"), (21, 105, "C"), (22, 105, "C"), (19, 107, "t"),
+                  (19, 108, "t"), (15, 109, "h")]:
+    put(x, y, c)
+dec("chimney", 18, 104); dec("pans", 16, 104); dec("pans", 21, 104)
+dec("straw", 16, 108); dec("shards", 20, 106); dec("stain2", 21, 108); dec("bones3", 17, 109)
+
+# The entrance hall: the house's shields over the arch, racks by the gate, and the last stand at the gate.
+for (x, y, c) in [(24, 106, "k"), (25, 106, "R"), (43, 106, "r"), (44, 106, "k"), (28, 107, "I"), (40, 107, "I"),
+                  (26, 109, "n")]:
+    put(x, y, c)
+put(24, 109, "*"); put(44, 109, "*")
+for x in (26, 42): dec("shield_mount", x, 105)
+for x in (29, 39): dec("sconce", x, 105)
+for x in (31, 37): dec("banner_torn", x, 105)
+for (n, x, y) in [("bones1", 30, 108), ("skull1", 31, 109), ("helm", 29, 109), ("shield", 38, 108),
+                  ("sword", 40, 109), ("stain1", 36, 108), ("bones2", 27, 107), ("skull2", 42, 108)]:
+    dec(n, x, y)
+
+# The cellar stair: its flight drops north under the wall; stores about it.
+flight(">", 51, 104)
+for (x, y, c) in [(46, 105, "o"), (47, 105, "o"), (46, 106, "C"), (53, 109, "C"), (53, 108, "C"), (49, 109, "h")]:
+    put(x, y, c)
+put(48, 108, "*")
+dec("straw", 48, 106); dec("cobweb_w", 46, 104); dec("cobweb_e", 53, 104); dec("sconce", 48, 104)
 
 # The keep's first floor, up the keep stair: your quarters (west) and the war room (east), with the war table.
-box(FX0, 96, FX0 + 24, 106, inner=".")
+box(FX0, 95, FX0 + 24, 106, inner=".")
+fill(FX0 + 1, 96, FX0 + 23, 96, "#")
 for y in range(97, 106): put(FX0 + 10, y, "#")
 put(FX0 + 10, 101, "+")
-put(FX0 + 2, 98, "B")                                   # your bed
-for (x, y) in [(FX0 + 1, 105), (FX0 + 9, 97)]: put(x, y, "*")
-for x in range(FX0 + 5, FX0 + 9, 2): put(x, 97, "L")      # your books
-put(FX0 + 1, 103, "o")
-put(FX0 + 23, 97, "Y")                                  # the stairwell: down to the hall, up to the roof
+put(FX0 + 3, 97, "B"); put(FX0 + 3, 98, "f")            # your bed
+for x in (FX0 + 6, FX0 + 7): put(x, 97, "L")              # your books
+put(FX0 + 9, 97, "j")                                   # a hearth
+put(FX0 + 1, 97, "k")                                   # your father's harness, or someone's
+put(FX0 + 1, 104, "*"); put(FX0 + 9, 104, "*")
+put(FX0 + 1, 101, "h")
+dec("tapestry_l", FX0 + 2, 96); dec("tapestry_m", FX0 + 3, 96); dec("tapestry_r", FX0 + 4, 96)
+dec("window", FX0 + 8, 96); dec("chimney", FX0 + 9, 96)
+for dx in range(3):
+    for dy in range(3):
+        dec("rug_" + ({0: "n", 1: "", 2: "s"}[dy] + {0: "w", 1: "", 2: "e"}[dx] or "c"), FX0 + 5 + dx, 100 + dy)
+dec("books1", FX0 + 7, 98); dec("candle", FX0 + 2, 100)
+flight("Y", FX0 + 21, 96)                               # the stairwell: down to the hall, up to the roof
 put(FX0 + 16, 101, "T")                                 # the war table
 for (x, y) in [(FX0 + 11, 97), (FX0 + 11, 105), (FX0 + 23, 105)]: put(x, y, "*")
-for x in range(FX0 + 13, FX0 + 20, 2): put(x, 97, "L")    # maps and muster rolls
+for x in range(FX0 + 13, FX0 + 18): put(x, 97, "L")       # maps and muster rolls
+put(FX0 + 19, 97, "R")
+for dx in range(3):
+    for dy in range(3):
+        dec("rug_" + ({0: "n", 1: "", 2: "s"}[dy] + {0: "w", 1: "", 2: "e"}[dx] or "c"), FX0 + 15 + dx, 100 + dy)
+dec("maps", FX0 + 12, 96); dec("banner", FX0 + 18, 96); dec("shield_mount", FX0 + 11, 96)
+dec("papers1", FX0 + 14, 103); dec("papers2", FX0 + 18, 99)
 
 # The battlements, at the top of the stair: the keep's roof behind its parapet, looking north down the pass.
 box(TX0, 94, TX0 + 20, 106, inner="=")   # paved: the roof is open to the sky
-put(TX0 + 19, 95, "Y")
+flight("Y", TX0 + 17, 94)
 for (x, y) in [(TX0 + 1, 95), (TX0 + 1, 105), (TX0 + 19, 105), (TX0 + 10, 95)]: put(x, y, "*")
 for (x, y) in [(TX0 + 4, 104), (TX0 + 5, 104), (TX0 + 15, 104)]: put(x, y, "o")   # arrows and pitch, ready
+put(TX0 + 6, 104, "C")
+dec("straw", TX0 + 8, 100); dec("shards", TX0 + 13, 102)
 
 # The cellar under the Keep: a separate pocket in the east rock, reached by the stair (modes/fortress.lua).
 box(CX0, 97, CX0 + 11, 110, inner=".")    # cellar hall
@@ -143,9 +241,12 @@ box(CX0, 89, CX0 + 11, 97, inner=".")     # storeroom
 put(CX0 + 5, 97, "+")
 box(CX0, 84, CX0 + 11, 89, inner=".")     # the vault behind the sealed door
 put(CX0 + 5, 89, "D")
-put(CX0 + 1, 108, "<")
-for (x, y) in [(2, 91), (3, 91), (9, 91), (9, 92), (1, 95), (8, 99), (9, 99), (3, 101)]: put(CX0 + x, y, "o")
+flight("<", CX0 + 8, 97)                  # the stair up to the keep, climbing into the storeroom's wall
+for (x, y) in [(2, 91), (3, 91), (9, 91), (9, 92), (1, 95), (8, 96), (9, 96), (3, 101)]: put(CX0 + x, y, "o")
+for (x, y) in [(1, 105), (2, 105), (10, 109)]: put(CX0 + x, y, "C")
 put(CX0 + 11, 104, "v")             # a crack in the rock. Nothing points to it.
+dec("cobweb_w", CX0 + 1, 97); dec("cobweb_e", CX0 + 10, 89); dec("bones2", CX0 + 4, 106)
+dec("skull1", CX0 + 9, 108); dec("straw", CX0 + 6, 92); dec("stain2", CX0 + 5, 103)
 
 # Furniture of the rooms as restored (modes/fortress.lua ruins them until they are).
 FURN = {"S": [(54, 10)], "P": [(30, 68), (37, 68), (30, 71), (37, 71)],
@@ -179,6 +280,17 @@ cand("library_stair", "bookcase", (15, 100), (9, 99, 12, 101), (10, 100), opens=
 cand("kitchen_chute", "choked", (18, 110), (16, 111, 20, 113), (18, 112))
 put(18, 110, "#")
 cand("cellar_cell", "loose", (CX0, 101), (CX0 - 3, 100, CX0 - 2, 102), (CX0 - 3, 101), opens=[(CX0 - 1, 101)])
+
+# What the dead left in the streets, wall by wall, from sieges long ago: only on open ground.
+for (n, x, y) in [("skull1", 31, 12), ("bones1", 37, 26), ("helm", 30, 33), ("shield", 38, 47), ("bones2", 31, 56),
+                  ("sword", 36, 66), ("skull2", 30, 74), ("bones3", 38, 15), ("helm", 37, 41), ("ribs", 30, 59)]:
+    if g[y][x] in ':"=,': dec(n, x, y)
+# And in the ruined rooms, until each is restored.
+for (n, x, y, room) in [("helm", 13, 83, "barracks"), ("shield", 19, 80, "barracks"), ("cloth", 13, 91, "infirmary"),
+                        ("shards", 19, 92, "infirmary"), ("candle", 26, 82, "chapel"), ("books1", 29, 81, "chapel"),
+                        ("shards", 50, 83, "workshop"), ("straw", 55, 81, "workshop"), ("sword", 49, 89, "forge"),
+                        ("shards", 41, 82, "bakehouse"), ("straw", 39, 83, "bakehouse")]:
+    dec(n, x, y, room)
 
 rows = ["".join(r) for r in g]
 if "--preview" in sys.argv:
@@ -216,21 +328,30 @@ out.append("""]],
     ["D"] = "sealed_door", ["v"] = "crack", ["S"] = "signal_fire", ["P"] = "practice_post", ["b"] = "bunk",
     ["c"] = "cot", ["M"] = "memorial", ["K"] = "workbench", ["F"] = "forge_fire", ["O"] = "oven",
     ["Z"] = "keep_stair", ["Y"] = "keep_stair_down", ["T"] = "war_table",
+    ["I"] = "pillar", ["i"] = "pillar_broken", ["H"] = "high_seat", ["A"] = "statue", ["a"] = "statue_broken",
+    ["t"] = "long_table", ["u"] = "table_broken", ["n"] = "bench_broken", ["R"] = "weapon_rack", ["r"] = "rack_fallen",
+    ["k"] = "armour_stand", ["l"] = "lectern", ["C"] = "crate", ["z"] = "brazier_tipped", ["h"] = "chest_open",
+    ["q"] = "bookcase_toppled", ["f"] = "bed_foot", ["_"] = "dais", ["/"] = "steps", ["j"] = "cold_hearth",
   },
   start = { @FIRST3@, 99 },
-  -- The keep stair (bible: The keep's storeys): bump it on any floor to go to another; arrive beside it.
+  -- The keep stair (bible: The keep's storeys): a flight on each floor running into an arch in the wall. Bump
+  -- the arch (at: its west half) to go to another floor; arrive at the foot of that floor's flight.
   keep_stair = {
-    { name = "the great hall", at = { 53, 97 }, arrive = { 52, 98 } },
-    { name = "your quarters and the war room", at = { @FIRST23@, 97 }, arrive = { @FIRST22@, 98 } },
-    { name = "the battlements", at = { @TOP19@, 95 }, arrive = { @TOP18@, 96 } },
+    { name = "the great hall", at = { 51, 96 }, arrive = { 51, 100 } },
+    { name = "your quarters and the war room", at = { @FIRST21@, 96 }, arrive = { @FIRST21@, 100 } },
+    { name = "the battlements", at = { @TOP17@, 94 }, arrive = { @TOP17@, 98 } },
   },
   -- The upper floors: pockets of the map, like the cellar (Fortress.where names them).
   floors = {
-    { "The keep, first floor", @FIRST0@, 96, @FIRST24@, 106 },
+    { "The keep, first floor", @FIRST0@, 95, @FIRST24@, 106 },
     { "The battlements", @TOP0@, 94, @TOP20@, 106 },
   },
-  -- The keep's stair and the cellar's: where each one puts you.
-  stairs = { down = { 51, 107 }, down_to = { @CELL1@, 108 }, up = { @CELL1@, 108 }, up_to = { 50, 107 } },
+  -- The cellar stair and the cellar's stair up: where each one puts you.
+  stairs = { down = { 51, 104 }, down_to = { @CELL8@, 101 }, up = { @CELL8@, 97 }, up_to = { 51, 108 } },
+  -- Set dressing, drawn over the tiles (data/tiles.lua decor): { piece, x, y [, ruin = the room it goes with] }.
+  decor = {
+@DECOR@
+  },
   -- The walls' outer rows, north to south, and the gate tunnel's columns (barred when the wall before
   -- it is lost).
   walls = { @WALLS@ },
@@ -241,8 +362,8 @@ for (n, a, b) in ZONES: out.append('    { "%s", %d, %d },' % (n, a, b))
 out.append("""  },
   cellar = { @CELL0@, 84, @CELL11@, 110 },
   -- Where recruits and folk wait in the great hall, in the order they joined.
-  hall = { { 27, 98 }, { 30, 98 }, { 38, 98 }, { 41, 98 }, { 27, 100 }, { 30, 100 }, { 38, 100 }, { 41, 100 },
-           { 27, 102 }, { 41, 102 }, { 30, 102 }, { 38, 102 }, { 25, 99 }, { 43, 99 }, { 25, 101 } },
+  hall = { { 31, 100 }, { 37, 100 }, { 29, 100 }, { 39, 100 }, { 31, 102 }, { 37, 102 }, { 29, 102 }, { 39, 102 },
+           { 31, 104 }, { 37, 104 }, { 29, 104 }, { 39, 104 }, { 30, 103 }, { 38, 103 }, { 32, 101 } },
   -- Rooms (data/rooms.lua): the tiles ruined until it is restored (x0, y0, x1, y1), the heap you bump to
   -- restore it, and where its folk works once it is.
   rooms = {
@@ -257,13 +378,12 @@ out.append("""  },
   },
   -- The keep's ground floor, chamber by chamber, for the war table's plan: { name, x0, y0, x1, y1, what }.
   keep_rooms = {
-    { "The library", 15, 97, 22, 102, "Shelves of old books, most of them mouldering." },
-    { "The great hall", 24, 97, 44, 102, "Your captains gather here to wait for orders." },
-    { "The stair tower", 46, 97, 53, 102, "The keep stair: up to your quarters, the war room and the battlements." },
-    { "The passage", 15, 104, 53, 104, "The passage that runs the width of the keep." },
-    { "The kitchen", 15, 106, 22, 109, "Pots, a long table and a cold larder." },
-    { "The south hall", 24, 106, 44, 109, "The south gate opens from here onto the road home." },
-    { "The cellar stair", 46, 106, 53, 109, "Down to the cellar, under the keep." },
+    { "The library", 15, 97, 22, 103, "Shelves of old books, most of them mouldering." },
+    { "The great hall", 24, 97, 44, 104, "The high seat on its dais, under the banners. Your captains wait here." },
+    { "The stair tower", 46, 97, 53, 103, "The keep stair: up to your quarters, the war room and the battlements." },
+    { "The kitchen", 15, 105, 22, 109, "A great cold hearth, pans on the wall, a scullery table." },
+    { "The entrance hall", 24, 106, 44, 109, "The south gate opens from here onto the road home." },
+    { "The cellar stair", 46, 105, 53, 109, "Down to the cellar, under the keep." },
   },
   -- The pass's outline: { x0, x1 } for rows 0 to 110 (index y + 1), for the war table's plan.
   outline = { @OUTLINE@ },
@@ -280,14 +400,14 @@ out.append("""  },
   items = {},
 }""")
 text = "\n".join(out) + "\n"
-for k, dx in (("@CELL0@", 0), ("@CELL1@", 1), ("@CELL5@", 5), ("@CELL11@", 11)): text = text.replace(k, str(CX0 + dx))
+for k, dx in (("@CELL0@", 0), ("@CELL1@", 1), ("@CELL5@", 5), ("@CELL8@", 8), ("@CELL11@", 11)): text = text.replace(k, str(CX0 + dx))
 text = text.replace("@CAVEWELL@", "%d, 29" % (L(29) - 4))
-for k, dx in (("@FIRST0@", 0), ("@FIRST3@", 3), ("@FIRST22@", 22), ("@FIRST23@", 23), ("@FIRST24@", 24)): text = text.replace(k, str(FX0 + dx))
-for k, dx in (("@TOP0@", 0), ("@TOP18@", 18), ("@TOP19@", 19), ("@TOP20@", 20)): text = text.replace(k, str(TX0 + dx))
+for k, dx in (("@FIRST0@", 0), ("@FIRST3@", 3), ("@FIRST21@", 21), ("@FIRST24@", 24)): text = text.replace(k, str(FX0 + dx))
+for k, dx in (("@TOP0@", 0), ("@TOP17@", 17), ("@TOP20@", 20)): text = text.replace(k, str(TX0 + dx))
+text = text.replace("@DECOR@", "\n".join('    { "%s", %d, %d%s },' % (n, x, y, ', ruin = "%s"' % r if r else "")
+                                         for (n, x, y, r) in DECOR))
 # The pass's outline, row by row, for the war table's plan (only what lies inside it is drawn: never a hiding place).
 text = text.replace("@OUTLINE@", ", ".join("{ %d, %d }" % (L(y), R(y)) for y in range(0, 111)))
 text = text.replace("@WALLS@", ", ".join(str(w) for w in WALLS)).replace("@GATE@", "%d, %d" % (CX - 1, CX + 1))
-# down_to stands beside the cellar's stair, not on it.
-text = text.replace("down_to = { %d, 108 }" % (CX0 + 1), "down_to = { %d, 108 }" % (CX0 + 2))
 open(sys.argv[1], "w", newline="\n").write(text)
 print("wrote", sys.argv[1], W, "x", H)

@@ -522,8 +522,16 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
     local f = t.face or FACE.room
     if HD and f.hd then f = f.hd end
     self:drawTile(f, px, py, shift, memory, false, false, 1, 0, f.vary and h % f.vary or 0)
+    -- Old walls: here and there a crack, chipped stones, a stone fallen out (tools/drawkeep16.py).
+    local DC = HD and self.game.D.tiles.decor
+    if DC and not t.face and h % 5 == 0 then self:drawTile(DC["damage" .. (1 + math.floor(h / 5) % 6)], px, py, shift, memory) end
     self.tone = nil
     if not memory then self:faceShade(px, py); love.graphics.setShader(self.lit) end
+  elseif HD and self.game.D.tiles.decor then -- the wall's top, seen from above: capstones
+    local DC = self.game.D.tiles.decor
+    self.tone = LOOK.face
+    self:drawTile(DC[({ "walltop", "walltop2", "walltop3" })[h % 3 + 1]], px, py, shift, memory)
+    self.tone = nil
   else
     setLit(self.lit, shift, memory, false)
     love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
@@ -550,9 +558,48 @@ end
 local SHADOWED = { brazier = 18, signal_fire = 18, cold_brazier = 18, forge_fire = 26, oven = 26, cold_hearth = 26,
   shrine = 22, memorial = 20, bed = 28, bunk = 28, cot = 26, workbench = 28, practice_post = 14, bookcase = 28,
   false_bookcase = 28, barrels = 26, heap = 26, choked = 26, well = 26, war_table = 30, cache = 22, boulder = 26,
-  tent = 30, campfire = 22, stash_wood = 26, stash_stone = 24, stash_iron = 22, stash_pitch = 18, pine = 20 }
+  tent = 30, campfire = 22, stash_wood = 26, stash_stone = 24, stash_iron = 22, stash_pitch = 18, pine = 20,
+  pillar = 24, pillar_broken = 24, high_seat = 26, statue = 22, statue_broken = 22, long_table = 26,
+  table_broken = 26, weapon_rack = 28, rack_fallen = 28, armour_stand = 18, lectern = 16, crate = 24,
+  chest_open = 24, bookcase_toppled = 28, bed_foot = 28 }
+
+-- The map's set dressing (def.decor: { name, x, y [, ruin = room id] }, data/tiles.lua decor), by tile. A piece
+-- w x h cells wide lays its cells over the tiles from (x, y). Dressing tied to a ruin goes once it is restored.
+function Render:decorAt(x, y)
+  local W = self.game.world
+  if self.decorWorld ~= W then
+    self.decorWorld, self.decorIdx = W, {}
+    local DC = self.game.D.tiles.decor or {}
+    for _, d in ipairs(W.def.decor or {}) do
+      local t = DC[d[1]]
+      if t then
+        for j = 0, (t.h or 1) - 1 do
+          for i = 0, (t.w or 1) - 1 do
+            local k = W:idx(d[2] + i, d[3] + j)
+            self.decorIdx[k] = self.decorIdx[k] or {}
+            table.insert(self.decorIdx[k], { t = t, dc = i, dr = j, ruin = d.ruin })
+          end
+        end
+      end
+    end
+  end
+  return self.decorIdx[W:idx(x, y)]
+end
 
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
+  self:worldTerrain0(x, y, tr, px, py, shift, memory)
+  local list = HD and self.game.world:inBounds(x, y) and self:decorAt(x, y)
+  if list then
+    local run = self.game.run
+    for _, d in ipairs(list) do
+      if not (d.ruin and run and run.working and run:working(d.ruin)) then
+        self:drawTile(d.t, px, py, shift, memory, false, false, 1, 0, d.dc, d.dr)
+      end
+    end
+  end
+end
+
+function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
   local TL = self.game.D.tiles.terrain
   local t = TL[tr.id]
   if not t then return self:sprite(tr.sprite, px, py, tr.ramp, shift, memory) end
@@ -597,7 +644,18 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
     self:occlusion(x, y, px, py)
     if not t.ground and SHADOWED[tr.id] then self:dropShadow(px, py, SHADOWED[tr.id]) end
   end
-  if not t.ground then self:drawTile(t, px, py, shift, memory, false, false, 1, frame) end
+  if not t.ground then
+    local h = HD and t.hd
+    local dc
+    if h and h.vary then dc = cellHash(x, y) % h.vary end -- furniture in variants (bookcases)
+    if h and h.run then -- a run of the same piece north and south (a long table): its ends and middle
+      local W = self.game.world
+      local n = W:inBounds(x, y - 1) and W:terrain(x, y - 1).id == tr.id
+      local s2 = W:inBounds(x, y + 1) and W:terrain(x, y + 1).id == tr.id
+      dc = (n and s2) and 2 or n and 3 or s2 and 1 or 0
+    end
+    self:drawTile(t, px, py, shift, memory, false, false, 1, frame, dc)
+  end
 end
 
 -- A creature, item or corpse in the world: its tile if it has one, else its tone-keyed sprite.
@@ -734,6 +792,25 @@ function Render:draw(ui)
     self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
       a.flash > 0 and not self.calm, alpha, frame, outline)
   end
+  -- Tall pieces (a brazier's flame, a pillar's capital) rise into the tile north of them: whoever stands there
+  -- is behind them, so draw those tops again over the figures.
+  love.graphics.setShader(self.lit)
+  for _, a in ipairs(list) do
+    local x, y = a.x, a.y + 1
+    if W:inBounds(x, y) and W:isVisible(x, y) and not self:wallStyle(x, y) then
+      local t = g.D.tiles.terrain[W:terrain(x, y).id]
+      local h = t and (HD and t.hd or t)
+      if h and h.above then
+        local px, py = self:toScreen(x, y)
+        self.tone, self.flat = nil, nil
+        setLit(self.lit, lightShift(W:lightAt(x, y)), false, false, nil)
+        local img, quad = self:tileQuad(h, math.floor(g.frame / 12), h.vary and cellHash(x, y) % h.vary or nil, -1)
+        love.graphics.setColor(1, 1, 1, 0.55) -- see-through, so no one vanishes behind a pillar
+        local k = T / (h.size or 8)
+        love.graphics.draw(img, quad, px, py - T, 0, k, k)
+      end
+    end
+  end
   love.graphics.setShader()
   self:drawMotes(false) -- smoke, lit like the room
   self:lightPass(x0, y0, VIEW_W + 3, VIEW_H + 3) -- the light, the grade and the vignette (src/render/atmos.lua)
@@ -842,4 +919,5 @@ require("src.render.panel")
 require("src.render.menus")
 require("src.render.board")
 require("src.render.atmos")
+require("src.render.vista")
 return Render

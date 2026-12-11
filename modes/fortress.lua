@@ -620,6 +620,21 @@ local FLAVOUR = {
     "Prayers, in a hand that grows shakier page by page.", "Accounts of a siege long ago. The last pages are blank." },
   well = { "The water is far down, and very cold." },
   barrels = { "Salt meat, and wine gone to vinegar." },
+  high_seat = { "The lord's seat. The arms of the chair are worn pale where hands rested on them for a hundred years.",
+    "Someone has sat here since the last lord. There is a ring in the dust where a cup stood." },
+  statue = { "A knight in stone, both hands on the pommel of a sword. The name on the plinth is worn away." },
+  statue_broken = { "A pair of stone legs on a plinth. The rest lies where it fell." },
+  pillar_broken = { "The pillar snapped at its waist. The upper drums lie where they rolled." },
+  long_table = { "Plates left on the linen, and the linen left to rot. Whoever ate here got up in a hurry." },
+  table_broken = { "Split down the middle, as if something heavy came down on it." },
+  weapon_rack = { "Spears and swords, still racked. Rust has them now." },
+  rack_fallen = { "Someone took the rack down in a hurry and took what was on it." },
+  armour_stand = { "A mail coat, gone the colour of old blood with rust." },
+  lectern = { "A book of hours left open. The last page anyone read is spotted with damp." },
+  crate = { "Nails, and the straw that packed something long since taken." },
+  brazier_tipped = { "Kicked over. The coals are long cold." },
+  chest_open = { "Empty. The lock was forced." },
+  bookcase_toppled = { "Pulled over on its face. The books under it are pulp." },
 }
 
 ---------------------------------------------------------------------------
@@ -629,12 +644,15 @@ local FLAVOUR = {
 function Fortress.stairPrompt(game, tx, ty)
   local p = { title = "The keep stair", text = "Worn stone steps, a rail of old oak beside them.", options = {} }
   for _, sp in ipairs(game.world.def.keep_stair) do
-    if not (sp.at[1] == tx and sp.at[2] == ty) then
+    if math.max(math.abs(sp.at[1] - tx), math.abs(sp.at[2] - ty)) > 1 then -- the flight's arch is two tiles wide
       p.options[#p.options + 1] = { label = "To " .. sp.name, fade = true, act = function()
         local w = game.world
         w:moveActor(game.player, sp.arrive[1], sp.arrive[2])
         game.player.dx, game.player.dy = sp.arrive[1], sp.arrive[2]
         w:refresh(game.player)
+        if sp == game.world.def.keep_stair[#game.world.def.keep_stair] then
+          game:msg("The wind is cold up here. Lean on the north parapet to look out over the pass.")
+        end
       end }
     end
   end
@@ -654,6 +672,17 @@ function Fortress.battlementsView(game)
     if d <= 2 then text = text .. " Dust hangs over the road. The host is close." end
   end
   return text
+end
+
+-- The lookout (bible: The keep's storeys): leaning on the north parapet, the whole pass laid out below, drawn as
+-- a scene (src/render/vista.lua): the walls as the run has them, the sky of this watch, the host if it is close.
+function Fortress.lookout(game)
+  local run = game.run
+  local reached = math.max(run.lost or 0, (run.reached or 1) - 1)
+  return { layout = "vista", title = "From the battlements", text = Fortress.battlementsView(game),
+    vista = { lost = run.lost or 0, scarred = reached, watch = run.watch or 0,
+              near = run.phase == "camp" and run.daysLeft and run:daysLeft() <= 2 or false },
+    options = { { label = "Go back" } } }
 end
 
 -- The war table: a plan of the fortress and a checklist of what is left to do. Hiding places and stories are
@@ -763,10 +792,12 @@ function Fortress.on_bump(game, other, tx, ty)
     return true
   end
   if room then game:msg(("{c1}%s{white}. %s"):format(run.D.rooms[room].name, run.D.rooms[room].text)); return true end
-  if id == "bed" then game.prompt = bedPrompt(game); return true end
+  if id == "bed" or id == "bed_foot" then game.prompt = bedPrompt(game); return true end
   if id == "keep_stair" or id == "keep_stair_down" then game.prompt = Fortress.stairPrompt(game, tx, ty); return true end
   if id == "war_table" then game.prompt = Fortress.warTable(game); return true end
   if id == "wall" and Fortress.where(game, tx, ty) == "The battlements" then
+    local roof = def.floors and def.floors[#def.floors]
+    if roof and ty == roof[3] then game.prompt = Fortress.lookout(game); return true end -- the north parapet
     game:msg(Fortress.battlementsView(game))
     return true
   end

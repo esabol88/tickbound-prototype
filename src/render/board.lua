@@ -2297,6 +2297,7 @@ function Render:drawPrompt(ui)
   local p, s, P = ui.prompt.p, self.scale, self.P
   if p.layout == "cards" then return self:drawCardPrompt(ui) end
   if p.layout == "wartable" then return self:drawWarTable(ui) end
+  if p.layout == "vista" then return self:drawVista(ui) end
   if not p.low then
     love.graphics.setColor(0, 0, 0, 0.45)
     love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
