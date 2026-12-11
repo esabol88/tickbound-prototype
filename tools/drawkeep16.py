@@ -136,18 +136,22 @@ def stair(down):
     for y in range(16):  # the opening: straight sides, round top
         half = 12 if y >= 6 else int(12 * (1 - ((6 - y) / 7.0) ** 2) ** 0.5)
         if y >= 1 and half > 0:
-            c.rect(16 - half, y, 15 + half, y, "v" if down else "o")
+            c.rect(16 - half, y, 15 + half, y, "o")
             c.px(16 - half - 1, y, "o"); c.px(15 + half + 1, y, "o")
             c.px(16 - half - 2, y, "H"); c.px(15 + half + 2, y, "n")
     c.put(13, 0, "oHHHHo")  # the keystone
     c.put(13, 1, "onnnno")
-    if not down:  # a few steps climbing on into the dark
-        for k, (ty, col) in enumerate(((13, "s"), (10, "m"), (7, "d"))):
+    if not down:  # steps climbing on into the light of the floor above
+        for y in range(1, 7):
+            half = 12 if y >= 6 else int(12 * (1 - ((6 - y) / 7.0) ** 2) ** 0.5)
+            if half > 0: c.rect(16 - half, y, 15 + half, y, ["h", "h", "g", "g", "k", "W"][y - 1])
+        for k, (ty, col, edge) in enumerate(((13, "s", "o"), (10, "x", "o"), (7, "W", "w"))):
             c.rect(5, ty, 26, ty + 1, col)
-            c.rect(5, ty + 2, 26, ty + 2, "o")
+            c.rect(5, ty, 26, ty, "g" if k == 2 else "k" if k == 1 else "S")
+            c.rect(5, ty + 2, 26, ty + 2, edge)
     else:
-        for ty in (9, 12):
-            c.rect(5, ty, 26, ty, "d")
+        for ty in (10, 13):
+            c.rect(6, ty, 25, ty, "d")
     # The flight: 48 rows under the arch, curbs at either side.
     top = 16
     steps = 8
@@ -170,6 +174,13 @@ def stair(down):
         c.rect(x0 + (0 if lit else 2), top, x0 + (0 if lit else 2), 63, "o")
         c.rect(x0 + 1, top, x0 + 1, 63, "W" if down else "L")
         for y in range(top + 3, 64, 8): c.px(x0 + 1, y, "w" if down else "n")
+    # A chevron carved in the bottom step: up or down.
+    rows = ["...o...", "..o.o..", ".o...o.", "o.....o"] if not down else ["o.....o", ".o...o.", "..o.o..", "...o..."]
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch == "o":
+                if down: c.px(13 + i, 56 + j, "o"); c.px(13 + i, 55 + j, "L")
+                else: c.px(13 + i, 55 + j, "o"); c.px(13 + i, 56 + j, "h")
     c.rect(0, 63, 31, 63, "o")
     if down:
         c.rect(3, 62, 28, 62, "L")  # the top step's edge, where the floor ends
@@ -922,9 +933,7 @@ def entries():
     terrain("rack_fallen", weapon_rack(True))
     terrain("armour_stand", armour_stand())
     terrain("lectern", lectern())
-    terrain("crate", crate())
     terrain("brazier_tipped", brazier_tipped())
-    terrain("chest_open", chest_open())
     terrain("bookcase_toppled", bookcase_toppled())
     bc = Canvas(3, 1)
     for v, kind in enumerate(("full", "half", "bare")):
@@ -941,6 +950,8 @@ def entries():
         for y in range(16):
             for x in range(16): dz.p[y][v * 16 + x] = cell.p[y][x]
     terrain("dais", dz, vary=2, ground=True)
+    import drawprops16  # barrels, crates, sacks, chests, bunks, the yard's furniture (tools/drawprops16.py)
+    drawprops16.entries(terrain, decor)
     # Decor.
     decor("walltop", walltop(1)); decor("walltop2", walltop(2)); decor("walltop3", walltop(3))
     for k, (kind, seed) in enumerate((("crack", 1), ("crack", 2), ("chipped", 3), ("hole", 4), ("crack", 5), ("hole", 6))):

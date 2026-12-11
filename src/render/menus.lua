@@ -4,18 +4,18 @@ local K = require("src.render.kit")
 local Render = K.Render
 local U, R, CW, CH, NIGHT, rgb, setLit = K.U, K.R, K.CW, K.CH, K.NIGHT, K.rgb, K.setLit
 
--- Frames from Mini Medieval's interface pack (art/minimed/ui/Frames.png): a box in the sheet (x, y, w, h in
--- pixels) with corners k pixels square, drawn stretched to any size over a fill. The corners keep their
--- pixels; the edges and the middle stretch. One pixel of the art is one canvas pixel.
+-- Frames from art/ui16/frames.png (tools/drawframes16.py): a box in the sheet (x, y, w, h in pixels) with corners k
+-- pixels square, drawn stretched to any size over a fill. The corners keep their pixels; the edges and the middle
+-- stretch. One pixel of the art is one canvas pixel.
 local FRAMES = {
-  window = { 45, 5, 30, 32, k = 6, fill = { 64, 46, 43 } },   -- popups and windows: wood with brass corners
-  panel = { 5, 5, 30, 32, k = 5, fill = { 40, 30, 36 } },     -- the side panel
-  row = { 6, 294, 12, 12, k = 4, fill = { 48, 35, 34 } },     -- an option, a button
-  chosen = { 54, 294, 12, 12, k = 4, fill = { 92, 64, 50 } }, -- the chosen option
+  window = { 0, 0, 32, 32, k = 7, fill = { 44, 34, 46 } },    -- popups and windows: iron, a gold rule, studs
+  panel = { 32, 0, 32, 32, k = 5, fill = { 38, 30, 40 } },    -- the side panel
+  row = { 64, 0, 12, 12, k = 4, fill = { 46, 37, 52 } },      -- an option, a button
+  chosen = { 76, 0, 12, 12, k = 4, fill = { 86, 60, 52 } },   -- the chosen option
 }
 
 function Render:guiQuad(sx, sy, sw, sh)
-  if not self.gui then self.gui = love.graphics.newImage("art/minimed/ui/Frames.png") end
+  if not self.gui then self.gui = love.graphics.newImage("art/ui16/frames.png") end
   local key = sx .. ":" .. sy .. ":" .. sw .. ":" .. sh
   self.guiQuads = self.guiQuads or {}
   local q = self.guiQuads[key]

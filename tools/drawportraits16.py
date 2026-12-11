@@ -206,8 +206,66 @@ FACES = {
         "oWWBBBWWWWBBBWWo",
         "oWWBBBBBBBBBBWWo",
     ]),
+    # Hild, the smith: red hair tied back, freckles, a soot smudge, a leather apron over a linen shirt.
+    "hild": (FAIR, {"H": "b74132", "h": "7a2849", "I": "349c58", "x": "402e2b", "X": "764032", "g": "6f6e72"}, [
+        "...oooooooooo...",
+        "..oHHHHHHHHhHo..",
+        ".oHHHhHHHHHHhHo.",
+        ".oHHHHHHHHHHHho.",
+        ".oHhSSSSSSSHhho.",
+        ".ohSSSSSSSSShho.",
+        ".ohSeeSSSSeesho.",
+        ".ohSWISSKSWIsho.",
+        ".ohSpSpSKspssho.",
+        "..oSSSSSSdgsso..",
+        "..oSSSSddSSsdo..",
+        "...oSSSSSSsdo...",
+        "....oSSSSSdo....",
+        ".ooXXoWWWWoXXoo.",
+        "oWWXXXXWWXXXXWWo",
+        "oWWXXXXXXXXXXWWo",
+    ]),
+    # Wenna, who keeps the herbs: a moss-green hood, a lined face, grey eyes, a shawl pinned at the throat.
+    "wenna": (TAN, {"D": "56642e", "d": "4c5a29", "E": "7e9432", "I": "57525e", "H": "aea47e", "g": "ebb85b"}, [
+        "...oooooooooo...",
+        "..oEDDDDDDDDdo..",
+        ".oEDDDDDDDDDDdo.",
+        ".oDDDoooooooDdo.",
+        ".oDDoHHHHHHHoDdo",
+        ".oDoHSSSSSSSHodo",
+        ".oDoSeeSSSSeesdo",
+        ".oDoSWISSKSWIsdo",
+        ".oDoSSsSSKsssodo",
+        ".oDDoSSSSSdsodo.",
+        ".oDDoSSdddSsodo.",
+        ".oDDDoSSSSsoDdo.",
+        "..oDDDooooodDdo.",
+        ".ooDDDDDgDDDDoo.",
+        "oDDdDDDDDDDDdDDo",
+        "oDDDdDDDDDDdDDDo",
+    ]),
+    # Corran, the old soldier: grey hair cropped short, a long grey beard, a scar through one brow, a worn coat.
+    "corran": (TAN, {"H": "8c8a86", "h": "6f6e72", "Z": "aea47e", "z": "8c8a86", "I": "24505f", "C": "6f6e72",
+                     "c": "534664", "r": "e67a84"}, [
+        "....oooooooo....",
+        "...oHHHHHHHHo...",
+        "..oHHhHHHHHhHo..",
+        ".oHHSSSSSSSShHo.",
+        ".oHSSSSSSrSSshdo",
+        ".oSSSSSSSrSSsdo.",
+        ".osSeeSSSSeesdo.",
+        ".osSWISSKSWIsdo.",
+        "..oSSSSSKsssso..",
+        "..oZZSSSSdsZZo..",
+        "..oZZZddddZZzo..",
+        "..oZZZZZZZZZzo..",
+        "...oZZZZZZZzo...",
+        ".ooCoZZZZZzoCoo.",
+        "oCCcCoZZZzoCcCCo",
+        "oCcCCCoZzoCCCcCo",
+    ]),
 }
-ORDER = ["aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "ruk", "hanna"]
+ORDER = ["aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "ruk", "hanna", "hild", "wenna", "corran"]
 
 def build():
     im = Image.new("RGBA", (16 * len(ORDER), 16), (0, 0, 0, 0))

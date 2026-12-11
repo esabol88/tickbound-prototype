@@ -178,7 +178,7 @@ for (x, y, c) in [(15, 105, "o"), (15, 106, "o"), (22, 109, "o"), (21, 105, "C")
                   (19, 108, "t"), (15, 109, "h")]:
     put(x, y, c)
 dec("chimney", 18, 104); dec("pans", 16, 104); dec("pans", 21, 104)
-dec("straw", 16, 108); dec("shards", 20, 106); dec("stain2", 21, 108); dec("bones3", 17, 109)
+dec("sacks", 16, 105); dec("straw", 16, 108); dec("shards", 20, 106); dec("stain2", 21, 108); dec("bones3", 17, 109)
 
 # The entrance hall: the house's shields over the arch, racks by the gate, and the last stand at the gate.
 for (x, y, c) in [(24, 106, "k"), (25, 106, "R"), (43, 106, "r"), (44, 106, "k"), (28, 107, "I"), (40, 107, "I"),
@@ -197,7 +197,7 @@ flight(">", 51, 104)
 for (x, y, c) in [(46, 105, "o"), (47, 105, "o"), (46, 106, "C"), (53, 109, "C"), (53, 108, "C"), (49, 109, "h")]:
     put(x, y, c)
 put(48, 108, "*")
-dec("straw", 48, 106); dec("cobweb_w", 46, 104); dec("cobweb_e", 53, 104); dec("sconce", 48, 104)
+dec("sacks2", 47, 106); dec("straw", 48, 106); dec("cobweb_w", 46, 104); dec("cobweb_e", 53, 104); dec("sconce", 48, 104)
 
 # The keep's first floor, up the keep stair: your quarters (west) and the war room (east), with the war table.
 box(FX0, 95, FX0 + 24, 106, inner=".")
@@ -246,7 +246,7 @@ for (x, y) in [(2, 91), (3, 91), (9, 91), (9, 92), (1, 95), (8, 96), (9, 96), (3
 for (x, y) in [(1, 105), (2, 105), (10, 109)]: put(CX0 + x, y, "C")
 put(CX0 + 11, 104, "v")             # a crack in the rock. Nothing points to it.
 dec("cobweb_w", CX0 + 1, 97); dec("cobweb_e", CX0 + 10, 89); dec("bones2", CX0 + 4, 106)
-dec("skull1", CX0 + 9, 108); dec("straw", CX0 + 6, 92); dec("stain2", CX0 + 5, 103)
+dec("skull1", CX0 + 9, 108); dec("straw", CX0 + 6, 92); dec("sacks", CX0 + 3, 105); dec("sacks2", CX0 + 4, 91); dec("stain2", CX0 + 5, 103)
 
 # Furniture of the rooms as restored (modes/fortress.lua ruins them until they are).
 FURN = {"S": [(54, 10)], "P": [(30, 68), (37, 68), (30, 71), (37, 71)],

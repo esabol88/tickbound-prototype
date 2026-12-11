@@ -577,7 +577,7 @@ function Render:decorAt(x, y)
           for i = 0, (t.w or 1) - 1 do
             local k = W:idx(d[2] + i, d[3] + j)
             self.decorIdx[k] = self.decorIdx[k] or {}
-            table.insert(self.decorIdx[k], { t = t, dc = i, dr = j, ruin = d.ruin })
+            table.insert(self.decorIdx[k], { t = t, dc = i, dr = j, ruin = d.ruin, name = d[1] })
           end
         end
       end
@@ -586,17 +586,30 @@ function Render:decorAt(x, y)
   return self.decorIdx[W:idx(x, y)]
 end
 
+-- Set dressing on the floor (rugs, straw, bones) lies under furniture; on walls (banners, cracks) it hangs over them.
+local WALL_DECOR = { walltop = true, walltop2 = true, walltop3 = true, stair_up = true, stair_down = true,
+  cobweb_w = true, cobweb_e = true, banner = true, banner_torn = true, sconce = true, shield_mount = true,
+  maps = true, pans = true, window = true, chimney = true }
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
-  self:worldTerrain0(x, y, tr, px, py, shift, memory)
   local list = HD and self.game.world:inBounds(x, y) and self:decorAt(x, y)
-  if list then
-    local run = self.game.run
+  local run = self.game.run
+  local function dressing(onWalls)
     for _, d in ipairs(list) do
-      if not (d.ruin and run and run.working and run:working(d.ruin)) then
+      local wall = d.wall
+      if wall == nil then
+        wall = WALL_DECOR[d.name] or (d.name or ""):match("^damage") or (d.name or ""):match("^tapestry") or false
+        d.wall = wall
+      end
+      if (wall and true or false) == onWalls and not (d.ruin and run and run.working and run:working(d.ruin)) then
         self:drawTile(d.t, px, py, shift, memory, false, false, 1, 0, d.dc, d.dr)
       end
     end
   end
+  self.underDecor = list and function() dressing(false) end or nil
+  self:worldTerrain0(x, y, tr, px, py, shift, memory)
+  if self.underDecor then self.underDecor() end -- no furniture here: the floor's dressing goes on top of the floor
+  self.underDecor = nil
+  if list then dressing(true) end
 end
 
 function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
@@ -654,6 +667,7 @@ function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
       local s2 = W:inBounds(x, y + 1) and W:terrain(x, y + 1).id == tr.id
       dc = (n and s2) and 2 or n and 3 or s2 and 1 or 0
     end
+    if self.underDecor then self.underDecor(); self.underDecor = nil end -- a rug under the table
     self:drawTile(t, px, py, shift, memory, false, false, 1, frame, dc)
   end
 end

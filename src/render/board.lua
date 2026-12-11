@@ -1331,7 +1331,8 @@ end
 -- A captain's 16 px face (tools/drawportraits16.py) in a frame of the company's colour, 36 canvas px square.
 -- False when the captain has no 16 px face.
 local PORTRAIT16 = { portrait_aldo = 0, portrait_mirel = 1, portrait_tam = 2, portrait_hesk = 3, portrait_bram = 4,
-                     portrait_sella = 5, portrait_dell = 6, portrait_ruk = 7, portrait_hanna = 8 }
+                     portrait_sella = 5, portrait_dell = 6, portrait_ruk = 7, portrait_hanna = 8,
+                     portrait_hild = 9, portrait_wenna = 10, portrait_corran = 11 }
 function Render:portrait16(u, x, y, alive, k)
   k = k or 2
   local size = 16 * k + 4
@@ -2044,21 +2045,20 @@ end
 -- A person's painted face (data/tiles.lua portraits) in its frame at canvas (x, y), 48 canvas pixels
 -- square. Returns false if they have none.
 function Render:portraitAt(id, x, y)
-  local face = id and self.game.D.tiles.portraits[id]
-  if not face then return false end
-  if not self.portraits then self.portraits = self:loadSheet("art/minimed/ui/Portraits.png") end
-  local img, s = self.portraits, self.scale
-  self.portraitQuads = self.portraitQuads or {}
-  local key = face[1] .. ":" .. face[2]
-  if not self.portraitQuads[key] then
-    self.portraitQuads[key] = love.graphics.newQuad(face[1] * 8, face[2] * 8, 24, 24, img:getDimensions())
-    self.portraitQuads.frame = self.portraitQuads.frame or love.graphics.newQuad(0, 0, 24, 24, img:getDimensions())
-  end
-  love.graphics.setColor(0.1, 0.07, 0.07, 1)
-  love.graphics.rectangle("fill", self:wx(x + 6), self:wy(y + 6), 36 * s, 36 * s)
+  -- Our 16 px faces (tools/drawportraits16.py), at three times their size in a frame: 48 canvas pixels square.
+  local col = id and (PORTRAIT16[id] or PORTRAIT16["portrait_" .. id])
+  if not col then return false end
+  local s = self.scale
+  self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
+  self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
+  self.portrait16Quad:setViewport(col * 16, 0, 16, 16, self.portrait16Img:getDimensions())
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  self:frame("row", x - 2, y - 2, 52, 52, true) -- the frame first: it paints its own middle
+  hex(NIGHT); love.graphics.rectangle("fill", self:wx(x), self:wy(y), 48 * s, 48 * s)
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(img, self.portraitQuads[key], self:wx(x), self:wy(y), 0, 2 * s, 2 * s)
-  love.graphics.draw(img, self.portraitQuads.frame, self:wx(x), self:wy(y), 0, 2 * s, 2 * s)
+  love.graphics.draw(self.portrait16Img, self.portrait16Quad, self:wx(x), self:wy(y), 0, 3 * s, 3 * s)
+  love.graphics.setShader(shader)
   return true
 end
 
@@ -2082,7 +2082,7 @@ function Render:drawCardPrompt(ui)
   self:frame("window", x, y, w, h, true)
   local cream = { 0.93, 0.88, 0.76 }
   -- Header.
-  local hasFace = p.portrait and self:portraitAt(p.portrait[3], x + 10, y + 8)
+  local hasFace = p.portrait and (self:portraitAt(p.portrait[1], x + 10, y + 8) or self:portraitAt(p.portrait[3], x + 10, y + 8))
   local tx = hasFace and x + 66 or x + 14
   love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
   love.graphics.print(p.name or p.title or "", self:wx(tx), self:wy(y + 12))
@@ -2154,7 +2154,7 @@ function Render:drawCardPrompt(ui)
         end
       end
     end
-    if sel then -- the pack's pointing hand
+    if sel then -- the pointer (tools/drawframes16.py)
       local bob = math.floor(self.game.frame / 12) % 2
       if (k - 1) % 2 == 0 then self:screenTile(IC.pointer, cx - 14 + bob, cy + ch / 2 - 8, 16) end
     end
@@ -2333,28 +2333,13 @@ function Render:drawPrompt(ui)
   self.promptBox = { x = x, y = y, w = w, h = h }
   self:box(x, y, w, h)
   if p.portrait then
-    -- Their painted face from the interface pack (data/tiles.lua portraits), in a portrait frame, at
-    -- twice its size; anyone without one keeps their tone-keyed face.
-    local face = p.portrait[3] and self.game.D.tiles.portraits[p.portrait[3]]
-    if face then
-      if not self.portraits then self.portraits = self:loadSheet("art/minimed/ui/Portraits.png") end
-      local img = self.portraits
-      self.portraitQuads = self.portraitQuads or {}
-      local key = face[1] .. ":" .. face[2]
-      if not self.portraitQuads[key] then
-        self.portraitQuads[key] = love.graphics.newQuad(face[1] * 8, face[2] * 8, 24, 24, img:getDimensions())
-        self.portraitQuads.frame = self.portraitQuads.frame or love.graphics.newQuad(0, 0, 24, 24, img:getDimensions())
-      end
-      love.graphics.setColor(FRAMES.window.fill[1] / 400, FRAMES.window.fill[2] / 400, FRAMES.window.fill[3] / 400, 1)
-      love.graphics.rectangle("fill", self:wx(x + 8 + 6), self:wy(y + 8 + 6), 36 * s, 36 * s)
-      love.graphics.setColor(1, 1, 1, 1)
-      love.graphics.draw(img, self.portraitQuads[key], self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
-      love.graphics.draw(img, self.portraitQuads.frame, self:wx(x + 8), self:wy(y + 8), 0, 2 * s, 2 * s)
-    elseif PORTRAIT16[p.portrait[1] or ""] then
-      -- No painted face: their 16 px face from the war board's roster (tools/drawportraits16.py), framed.
+    -- Their 16 px face (tools/drawportraits16.py) at twice its size in their company's colours; anyone
+    -- without one keeps their tone-keyed figure.
+    local pid = PORTRAIT16[p.portrait[1] or ""] or PORTRAIT16["portrait_" .. (p.portrait[3] or "")]
+    if pid then
       self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
       self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
-      self.portrait16Quad:setViewport(PORTRAIT16[p.portrait[1]] * 16, 0, 16, 16, self.portrait16Img:getDimensions())
+      self.portrait16Quad:setViewport(pid * 16, 0, 16, 16, self.portrait16Img:getDimensions())
       local r = self.P.ramp[p.portrait[2]] or self.P.ramp.stone
       hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 7), self:wy(y + 7), 42 * s, 42 * s)
       rgb(r[2]); love.graphics.rectangle("fill", self:wx(x + 8), self:wy(y + 8), 40 * s, 40 * s)

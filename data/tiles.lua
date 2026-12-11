@@ -23,6 +23,7 @@ local sheets = {
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
+  ui16 = "art/ui16/frames.png",          -- the interface frames and the recruit mark (tools/drawframes16.py)
   keepset16 = "art/tiles16/keepset.png", -- the keep's furnishings, its wreck, set dressing (tools/drawkeep16.py)
   uniter = "art/folk16/uniter.png",       -- the host's warlord (tools/drawfolk16.py)
   bellwarden = "art/folk16/bellwarden.png", steppe_khan = "art/folk16/steppe_khan.png", -- tools/drawfolk16.py
@@ -189,12 +190,8 @@ local TL = {
   -- Icons in the interface: each resource, and the mark for "someone may join you".
   icons = {
     wood = { "over", 8, 44 }, stone = { "ores", 1, 11 }, iron = { "ores", 1, 1 }, pitch = { "kmisc", 0, 1 },
-    recruit = { "icons", 7, 16 }, pointer = { "icons", 0, 0 },
-  },
-  -- Portraits in popups: { col, row } of a 16 px face in ui/Portraits.png (8 px cells), by person.
-  portraits = {
-    aldo = { 6, 37 }, mirel = { 3, 31 }, tam = { 0, 46 }, hesk = { 21, 37 }, bram = { 3, 52 },
-    sella = { 6, 31 }, hild = { 0, 52 }, wenna = { 9, 28 }, corran = { 18, 37 },
+    recruit = { "icons", 7, 16, hd = { "ui16", 11, 0 } }, -- 8 px cells of art/ui16/frames.png
+    pointer = { "icons", 0, 0, hd = { "ui16", 12, 0 } },
   },
 }
 
