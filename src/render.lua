@@ -463,6 +463,28 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   local open = function(dx, dy) return not self:joinsWall(x + dx, y + dy) end
   local h = cellHash(x, y)
   local F16 = HD and self.game.D.tiles.faces16 -- the 16 px walls (tools/drawtiles16.py)
+  if (style == "forest" or style == "forest_snow") and F16 then
+    -- Trees: a face of trunks where open ground lies to the south, else pine tops, darker deeper in. Where the
+    -- trees meet open ground the dark between them clears, so the ground is drawn under them first.
+    local sfx = style == "forest_snow" and "_snow" or ""
+    local side = (open(-1, 0) and 2 or 0) + (open(1, 0) and 4 or 0)
+    local piece
+    if open(0, 1) then piece = F16["forest_face" .. side .. sfx]
+    elseif self:rockDepth(x, y) >= 2 then piece = F16["forest_deep" .. sfx]
+    else piece = F16["forest" .. ((open(0, -1) and 1 or 0) + side) .. sfx] end
+    if piece ~= F16["forest_deep" .. sfx] and piece ~= F16["forest0" .. sfx] then
+      local g = self.game.D.tiles.terrain[self:groundAt(x, y)]
+      if g.hd then g = g.hd end
+      self.tone, self.flat = g.tone or LOOK.ground, g.flat or LOOK.flat
+      self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and h % g.vary or 0)
+      self.flat = nil
+    end
+    self.tone = LOOK.face
+    self:drawTile(piece, px, py, shift, memory, false, false, 1, 0, h % 3)
+    self.tone = nil
+    return
+  end
+  if style == "forest" or style == "forest_snow" then style = "rock" end -- the 8 px look has no trees for it
   if style == "rock" then
     local d = self:rockDepth(x, y)
     self.tone = LOOK.face

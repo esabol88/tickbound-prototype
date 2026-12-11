@@ -239,6 +239,65 @@ HEADS = {
     ]),
 }
 
+HEADS.update({
+    "warden": ([  # Hesk: an old iron helm with a rim over a mail hood, and a great pale beard
+        "................",
+        "....oooooooo....",
+        "...oMMMMMMMMo...",
+        "..oMMMMMNMMMMo..",
+        "..oNNNNNNNNNNo..",
+        "..oMSeSSSSeSMo..",
+        "..oMZZSSSSZZMo..",
+        "...oZZZZZZZZo...",
+    ], [
+        "................",
+        "....oooooooo....",
+        "...oMMMMMMMMo...",
+        "..oMMMMMNMMMMo..",
+        "..oNNNNNNNNNNo..",
+        "..oMMMMmMMMMMo..",
+        "...oMMMMmMMMo...",
+        "....ommmmmmo....",
+    ], [
+        "................",
+        "....ooooooo.....",
+        "...oMMMMMMMo....",
+        "..oMMMMMMNMMo...",
+        "..oNNNNNNNNNNo..",
+        "..oMMMMSSSeSo...",
+        "..oMMMSZZZZZZo..",
+        "...ooZZZZZZZo...",
+    ]),
+    "tied": ([  # Mirel: dark hair under a red band, tied back in a tail
+        "................",
+        "....oooooooo....",
+        "...oHHHHHHHHo...",
+        "..oHHHhHHHHhHo..",
+        "..oRRRRRRRRRRo..",
+        "..oSSeSSSSeSSo..",
+        "...oSSSSSSSSo...",
+        "....osSSSSso....",
+    ], [
+        "................",
+        "....oooooooo....",
+        "...oHHHHHHHHo...",
+        "..oHHHhHHHHhHo..",
+        "..oRRRRRRRRRRo..",
+        "..oHHHHhHHHHHo..",
+        "...oHHHHHHHHo...",
+        "....ooHHHHoo....",
+    ], [
+        "................",
+        "....ooooooo.....",
+        "...oHHHHHHHo....",
+        "..oHHHhHHHHHo...",
+        ".roRRRRRRRRRo...",
+        "rRoHHHSSSSeSo...",
+        ".o.oHHSSSSSSSo..",
+        "....oosSSSSo....",
+    ]),
+})
+
 # ---------------------------------------------------------------------------------------------------------
 # The body: rows 8-15. U tunic, u its shade, A sleeves, L belt, S hands, T legs, t shade, B boots, b shade.
 # ---------------------------------------------------------------------------------------------------------
@@ -377,6 +436,25 @@ def gear(kind):
         b = {(1, 11): "W", (2, 11): "W", (3, 11): "W", (1, 12): "w", (2, 12): "W", (3, 12): "w"}
         r = {(10, 11): "W", (11, 11): "W", (12, 11): "W", (10, 12): "w", (11, 12): "W", (12, 12): "w", (11, 10): "j"}
         return f, b, r
+    if kind == "sword":  # a sword held up, and a round shield with the guard's cross
+        f = column(14, 3, 9, "M"); f.update({(14, 2): "q", (13, 10): "L", (14, 10): "L", (15, 10): "L", (14, 11): "w"})
+        f.update({(0, 9): "C", (1, 9): "C", (2, 9): "C", (0, 10): "C", (1, 10): "R", (2, 10): "C", (0, 11): "R",
+                  (1, 11): "R", (2, 11): "R", (0, 12): "C", (1, 12): "R", (2, 12): "C", (1, 13): "c"})
+        b = {(5, 8): "c", (6, 8): "C", (7, 8): "C", (8, 8): "C", (9, 8): "C", (10, 8): "c", (5, 9): "C", (6, 9): "C",
+             (7, 9): "R", (8, 9): "R", (9, 9): "C", (10, 9): "C", (5, 10): "R", (6, 10): "R", (7, 10): "R", (8, 10): "R",
+             (9, 10): "R", (10, 10): "R", (5, 11): "c", (6, 11): "C", (7, 11): "R", (8, 11): "R", (9, 11): "C",
+             (10, 11): "c"}
+        b.update(column(1, 4, 9, "M")); b.update({(0, 10): "L", (1, 10): "L", (2, 10): "L", (1, 11): "w"})
+        r = column(13, 2, 8, "M"); r.update({(13, 1): "q", (12, 9): "L", (13, 9): "L", (14, 9): "L", (13, 10): "w"})
+        return f, b, r
+    if kind == "longbow":  # a bow as tall as she is, and the tail of her band
+        f = {(1, 1): "w", (1, 14): "w"}
+        f.update(column(0, 2, 13, "W")); f.update(column(1, 2, 13, "q"))
+        b = {(13, 6): "w", (14, 6): "w", (13, 7): "W", (14, 7): "W", (13, 8): "W", (14, 8): "w", (12, 9): "W",
+             (12, 5): "q", (7, 8): "R", (8, 8): "r", (7, 9): "R"}
+        r = {(12, 1): "w", (13, 2): "W", (12, 14): "w", (13, 13): "W"}
+        r.update(column(14, 3, 12, "W")); r.update(column(12, 2, 13, "q"))
+        return f, b, r
     return {}, {}, {}
 
 BASE_PAL = {"S": "c78539", "s": "a15c34", "e": "181229", "M": "8c8a86", "m": "534664", "W": "a15c34",
@@ -390,6 +468,12 @@ PEOPLE = {
     "aldo": ("kettle", False, "spear", {"M": "8c8a86", "m": "57525e", "H": "764032", "Z": "764032",
              "U": "24505f", "u": "2a2942", "A": "8c8a86", "L": "764032", "T": "534664", "t": "2a2942",
              "B": "764032", "b": "402e2b"}),
+    "hesk": ("warden", False, "sword", {"M": "8c8a86", "m": "534664", "N": "57525e", "Z": "dacea4", "z": "aea47e",
+             "U": "ebb85b", "u": "c78539", "A": "8c8a86", "L": "764032",
+             "T": "534664", "t": "2a2942", "B": "402e2b", "b": "2a2942", "C": "dacea4", "c": "aea47e",
+             "R": "b74132"}),
+    "mirel": ("tied", True, "longbow", {"H": "2a2942", "h": "534664", "R": "b74132", "r": "7a2849",
+              "U": "24505f", "u": "2a2942", "A": "b74132", "L": "402e2b", "B": "402e2b", "b": "2a2942"}),
     "tam": ("straw", False, "pike", {"Y": "ebb85b", "y": "c78539", "H": "764032", "U": "aea47e", "u": "6f6e72",
             "A": "aea47e", "L": "764032", "T": "56642e", "t": "4c5a29", "B": "764032", "b": "402e2b"}),
     "bram": ("knit", False, "axe", {"G": "56642e", "g": "4c5a29", "Z": "764032", "z": "402e2b", "U": "7a2849",

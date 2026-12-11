@@ -1159,7 +1159,7 @@ test("an expedition: each stretch crossed passes a watch; the haul reaches the s
   local home = { g.player.x, g.player.y }
   local fort = g.world
   E.leave(g, "south")
-  eq(g.mode.id, "expedition"); truthy(g.world.def.fixed); eq(g.trip.road, "south")
+  eq(g.mode.id, "expedition"); eq(g.world.w, Exp.W); eq(g.trip.road, "south")
   eq(g.G.think_radius, D.globals.think_radius, "creatures think out here")
   takeStash(g, "wood", 5)
   eq(g.trip.carried.wood, 5); eq(r.res.wood, 0, "not in the stores yet")

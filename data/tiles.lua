@@ -8,7 +8,7 @@
 --   vary = n               a ground tile with n variants side by side; each cell picks one
 --   on = "<tile>"          draw this ground tile first (else the ground of the nearest open neighbour)
 --   ground = true          an open floor: objects next to it stand on it
---   wall = "room" | "castle" | "rock"
+--   wall = "room" | "castle" | "rock" | "forest" | "forest_snow"
 --   hd = the same tile at 16 px (tools/drawroom16.py), drawn instead unless F4 shows the 8 px look
 --                          drawn by its neighbours: a border on top, and a face where open ground lies
 --                          to the south. face = { sheet, col, row } replaces the face (the hiding
@@ -33,6 +33,8 @@ local sheets = {
   stone_sentry16 = "art/beasts16/stone_sentry.png",
   -- Everyone else at 16 px (tools/drawpeople16.py).
   aldo16 = "art/people16/aldo.png",
+  hesk16 = "art/people16/hesk.png",
+  mirel16 = "art/people16/mirel.png",
   tam16 = "art/people16/tam.png",
   bram16 = "art/people16/bram.png",
   sella16 = "art/people16/sella.png",
@@ -109,6 +111,8 @@ local TL = {
     snow = { "over", 0, 0, vary = 4, ground = true },
     trail = { "over", 12, 38, vary = 2, ground = true },
     pine = { blank = "pine" },
+    forest = { wall = "forest" },
+    forest_snow = { wall = "forest_snow" },
     boulder = { "cmisc", 2, 7 },
     tent = { blank = "tent" },
     campfire = { "kmisc", 0, 29, frames = 2 },
@@ -144,9 +148,9 @@ local TL = {
   -- By recruit or folk id: each person's own figure.
   people = {
     aldo = hd16(unit(42), "aldo16"),     -- captain of spears
-    mirel = hd16(unit(19), "steppe_khan"),  -- master of bows (16 px: the steppe khan sheet)
+    mirel = hd16(unit(19), "mirel16"),   -- master of bows
     tam = hd16(unit(75), "tam16"),       -- farmer with a pike
-    hesk = hd16(unit(34), "bellwarden"),     -- keeper of the guard, an old swordsman (16 px: the bellwarden)
+    hesk = hd16(unit(34), "hesk16"),     -- keeper of the guard, an old swordsman
     bram = hd16(unit(64), "bram16"),     -- woodcutter
     sella = hd16(unit(20), "sella16"),   -- hunter
     hild = hd16(unit(63), "hild16"),     -- smith
@@ -164,8 +168,7 @@ local TL = {
     stone_sentry = { "stone_sentry16", 0, 0, hero = true, size = 16 },
     bearer = hd16({ "monsters", 0, 8, frames = 2, step = 2 }, "bearer16"),
   },
-  -- People at 16 px, drawn from pose sheets (tools/drawfolk16.py). For now Hesk wears the bellwarden and
-  -- Mirel the steppe khan (people, above), until they have people of their own.
+  -- People at 16 px, drawn from pose sheets (tools/drawfolk16.py), not yet anyone in the game.
   folk16 = {
     bellwarden = { "bellwarden", 0, 0, hero = true, size = 16 },
     steppe_khan = { "steppe_khan", 0, 0, hero = true, size = 16 },

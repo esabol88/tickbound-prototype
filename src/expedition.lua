@@ -1,8 +1,8 @@
 -- Beyond the fortress (bible: Exploration): expeditions out of the north and south gates, and the delve below
 -- the cellar. No LOVE calls, so the tests run it headless; modes/expedition.lua plays it.
 --
--- An expedition is a grid of single screens, Exp.W x Exp.H tiles, the size of the view, so the camera never
--- moves. Screen (0, 0) lies just outside the gate; the road leads away from the fortress ("forward": north for
+-- An expedition is a grid of screens, each Exp.W x Exp.H tiles of woods, bigger than the view and walled by
+-- trees, so you find your way through them as through the fortress. Screen (0, 0) lies just outside the gate; the road leads away from the fortress ("forward": north for
 -- the north gate, south for the south gate) and sometimes branches sideways. Each screen is generated the first
 -- time you enter it on a trip and kept until you go home; the next trip finds the land changed. Crossing from one
 -- screen to the next passes time (G.trip_screen_watches). How far a screen is from the gate sets its danger and
@@ -13,12 +13,12 @@
 -- (G.delve_floor_watches); climbing back is free. G.delve_floors_max gives it a bottom; 0 means it has none.
 --
 -- What you find, you carry; it reaches the stores only if you come home on your feet. A screen's or floor's map
--- is a def like maps/*.lua (rows, legend, start, actors, items), plus: fixed (the camera stays put), exits
+-- is a def like maps/*.lua (rows, legend, start, actors, items), plus: exits
 -- (which edges lead on), stash ({ ["x,y"] = { res, n } }) and, in the north, scout (a tent holding the host's
 -- marching orders).
 local Exp = {}
 
-Exp.W, Exp.H = 14, 11 -- a screen: the view at the game's zoom (src/render.lua VIEW_W x VIEW_H)
+Exp.W, Exp.H = 40, 30 -- a screen: about three views across and nearly three down; the camera follows you
 Exp.DELVE_W, Exp.DELVE_H = 40, 26
 
 local DIRS = { n = { 0, -1 }, e = { 1, 0 }, s = { 0, 1 }, w = { -1, 0 } }
@@ -66,19 +66,19 @@ Exp.gen = gen
 -- out (four stretches) brings home about what one company brings from a day's task (data/tasks.lua).
 Exp.ROADS = {
   north = {
-    name = "The road north", forward = "n", ground = "snow", alt = "snow", path = "trail", edge = "rock",
-    obstacles = { { "boulder", 4 }, { "pine", 3 } }, density = 0.15,
+    name = "The road north", forward = "n", ground = "snow", alt = "snow", path = "trail", forest = "forest_snow",
+    obstacles = { { "boulder", 5 }, { "pine", 2 } }, density = 0.035,
     creatures = { { "bog_hound", 3, 0 }, { "host_bowman", 3, 1 }, { "host_spearman", 3, 1 },
                   { "war_hound", 4, 2 }, { "host_axeman", 4, 2 }, { "stone_sentry", 8, 6 } },
-    budget = { 2, 2.5 }, max_creatures = 7,
+    budget = { 3, 3.5 }, max_creatures = 10,
     stashes = { { "iron", 4 }, { "pitch", 3 }, { "stone", 2 } }, stash_n = { 2, 3, 0.6 },
     camps_from = 2, scout_from = 3,
   },
   south = {
-    name = "The lowland road", forward = "s", ground = "grass", alt = "weeds", path = "trail", edge = "pine",
-    obstacles = { { "pine", 6 }, { "boulder", 2 }, { "water", 1 } }, density = 0.14,
+    name = "The lowland road", forward = "s", ground = "grass", alt = "weeds", path = "trail", forest = "forest",
+    obstacles = { { "pine", 5 }, { "boulder", 2 } }, density = 0.03, ponds = 2,
     creatures = { { "marsh_rat", 1, 0 }, { "bog_hound", 3, 1 }, { "marsh_spitter", 3, 2 }, { "cultist", 5, 5 } },
-    budget = { 1, 1.5 }, max_creatures = 7,
+    budget = { 2, 2 }, max_creatures = 10,
     stashes = { { "wood", 6 }, { "stone", 3 } }, stash_n = { 2, 4, 0.5 },
     ruins_chance = 0.3,
   },
@@ -178,36 +178,6 @@ function Grid:def(fields)
   return def
 end
 
--- Walk from a to b one step at a time, mostly toward b, now and then sideways, marking the path to keep.
-local function carve(g, r, a, b, path)
-  local x, y = a[1], a[2]
-  local guard = 0
-  while (x ~= b[1] or y ~= b[2]) and guard < 400 do
-    guard = guard + 1
-    g:set(x, y, path); g.keep[g:i(x, y)] = true
-    local dx, dy = b[1] - x, b[2] - y
-    local alongX = math.abs(dx) > math.abs(dy)
-    if r.chance(0.3) then alongX = not alongX end
-    if alongX and dx ~= 0 then x = x + (dx > 0 and 1 or -1)
-    elseif dy ~= 0 then y = y + (dy > 0 and 1 or -1)
-    else x = x + (dx > 0 and 1 or -1) end
-    x = math.max(1, math.min(g.w - 2, x)); y = math.max(1, math.min(g.h - 2, y))
-  end
-  g:set(x, y, path); g.keep[g:i(x, y)] = true
-end
-
--- A rough round patch of one terrain, never over kept cells.
-local function blob(g, r, id, cx, cy, rad)
-  for y = cy - rad, cy + rad do
-    for x = cx - rad, cx + rad do
-      if x > 0 and y > 0 and x < g.w - 1 and y < g.h - 1 and not g.keep[g:i(x, y)] then
-        local d = (x - cx) ^ 2 + (y - cy) ^ 2
-        if d <= rad * rad + (r.chance(0.5) and 1 or 0) then g:set(x, y, id) end
-      end
-    end
-  end
-end
-
 -- Spend a danger budget on creatures that may appear this far out.
 local function creatures(r, list, budget, maxN, dist)
   local out = {}
@@ -241,125 +211,307 @@ end
 
 local function cap(s) return (s:gsub("^%l", string.upper)) end
 
+-- A winding walk from a to b, mostly toward b, now and then sideways. Returns its cells; changes nothing.
+local function walk(g, r, a, b, wander)
+  local x, y, out, guard = a[1], a[2], {}, 0
+  while (x ~= b[1] or y ~= b[2]) and guard < 600 do
+    guard = guard + 1
+    out[#out + 1] = { x, y }
+    local dx, dy = b[1] - x, b[2] - y
+    local alongX = math.abs(dx) > math.abs(dy)
+    if r.chance(wander) then alongX = not alongX end
+    if alongX and dx ~= 0 then x = x + (dx > 0 and 1 or -1)
+    elseif dy ~= 0 then y = y + (dy > 0 and 1 or -1)
+    else x = x + (dx > 0 and 1 or -1) end
+    x = math.max(2, math.min(g.w - 3, x)); y = math.max(2, math.min(g.h - 3, y))
+  end
+  out[#out + 1] = { x, y }
+  return out
+end
+
 -- One screen of a trip. trip = { road, seed, max }; terrain = data/terrain.lua. Returns a map def.
+-- A screen is laid out like the fortress, with trees for walls: clearings for rooms, joined by winding paths,
+-- some of them doubling back, and nooks that lead nowhere but may hold something. The trail runs from the way
+-- in toward the road on, but it fades in the clearings and here and there along the way.
 function Exp.screen(trip, terrain, sx, sy)
   local road = Exp.ROADS[trip.road]
   local W, H = Exp.W, Exp.H
   local dist = Exp.distance(trip.road, sx, sy)
   local r = gen(hash(trip.seed, sx, sy, 7))
-  local g = newGrid(W, H, road.ground)
-  -- Ground: patches of the second ground, then the border.
-  for _ = 1, r.int(2, 4) do blob(g, r, road.alt, r.int(1, W - 2), r.int(1, H - 2), r.int(1, 2)) end
-  for x = 0, W - 1 do g:set(x, 0, road.edge); g:set(x, H - 1, road.edge) end
-  for y = 0, H - 1 do g:set(0, y, road.edge); g:set(W - 1, y, road.edge) end
-  -- The ways out, and paths from each to a meeting place in the middle.
-  local exits, inner = {}, {}
-  local hub = { r.int(4, W - 5), r.int(3, H - 4) }
+  local WALL = road.forest
+  local g = newGrid(W, H, WALL)
+  local function walkable(x, y) local id = g:get(x, y); return id and terrain[id].walkable end
+  -- Clearings: rough ovals, kept apart.
+  local nodes = {}
+  local want, tries = r.int(9, 12), 0
+  while #nodes < want and tries < 400 do
+    tries = tries + 1
+    local rx, ry = r.int(2, 4), r.int(2, 3)
+    local cx, cy = r.int(rx + 3, W - rx - 4), r.int(ry + 3, H - ry - 4)
+    local ok = true
+    for _, n in ipairs(nodes) do
+      if math.abs(cx - n.x) < rx + n.rx + 3 and math.abs(cy - n.y) < ry + n.ry + 3 then ok = false; break end
+    end
+    if ok then nodes[#nodes + 1] = { x = cx, y = cy, rx = rx, ry = ry, clearing = true } end
+  end
+  for _, n in ipairs(nodes) do
+    for y = n.y - n.ry - 1, n.y + n.ry + 1 do
+      for x = n.x - n.rx - 1, n.x + n.rx + 1 do
+        local e = ((x - n.x) / (n.rx + 0.5)) ^ 2 + ((y - n.y) / (n.ry + 0.5)) ^ 2
+        if e <= 1 + r.float() * 0.35 and x > 1 and y > 1 and x < W - 2 and y < H - 2 then g:set(x, y, road.ground) end
+      end
+    end
+  end
+  -- The ways out: a gap in the trees, and a short path in to a node of its own.
+  local exits, inner, exitNode = {}, {}, {}
+  local function keepAs(x, y, id) g:set(x, y, id); g.keep[g:i(x, y)] = true end
   for _, d in ipairs(ORDER) do
     local at = Exp.edge(trip, sx, sy, d)
     if at then
       local cells, inside = gap(d, at)
-      exits[d] = at
-      inner[d] = inside
-      for _, c in ipairs(cells) do g:set(c[1], c[2], road.path); g.keep[g:i(c[1], c[2])] = true end
-      carve(g, r, inside, hub, road.path)
-      -- The gap is two wide: carve the second lane a step in too.
-      local c2 = cells[2]
-      local in2 = { c2[1] + (inside[1] - cells[1][1]), c2[2] + (inside[2] - cells[1][2]) }
-      g:set(in2[1], in2[2], road.path); g.keep[g:i(in2[1], in2[2])] = true
+      exits[d], inner[d] = at, inside
+      local v = DIRS[OPP[d]] -- inward
+      for k, c in ipairs(cells) do
+        for step = 0, 2 do keepAs(c[1] + v[1] * step, c[2] + v[2] * step, road.path) end
+      end
+      local n = { x = cells[1][1] + v[1] * 3, y = cells[1][2] + v[2] * 3, exit = d }
+      keepAs(n.x, n.y, road.path)
+      nodes[#nodes + 1] = n
+      exitNode[d] = n
     end
   end
-  -- Ruins by the lowland road: a broken square of wall with rubble inside.
-  if road.ruins_chance and r.chance(road.ruins_chance) then
-    local rx, ry = r.int(2, W - 7), r.int(2, H - 6)
-    for y = ry, ry + 3 do
-      for x = rx, rx + 4 do
-        if not g.keep[g:i(x, y)] then
-          local edge = y == ry or y == ry + 3 or x == rx or x == rx + 4
-          if edge then g:set(x, y, r.chance(0.6) and "wall" or "rubble") else g:set(x, y, "rubble") end
+  -- Join the nodes: the shortest web that reaches them all, and a few more paths so some ways loop round.
+  local function far(a, b) return (a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 end
+  local links, inTree = {}, { [1] = true }
+  local linked = {}
+  local function link(i, j)
+    local key = math.min(i, j) .. ":" .. math.max(i, j)
+    if linked[key] then return end
+    linked[key] = true
+    links[#links + 1] = { i, j }
+  end
+  for _ = 2, #nodes do
+    local best, bi, bj = math.huge
+    for i in pairs(inTree) do
+      for j = 1, #nodes do
+        if not inTree[j] then
+          local f = far(nodes[i], nodes[j])
+          if f < best then best, bi, bj = f, i, j end
+        end
+      end
+    end
+    inTree[bj] = true
+    link(bi, bj)
+  end
+  for i, n in ipairs(nodes) do
+    if n.clearing and r.chance(0.3) then
+      local order = {}
+      for j = 1, #nodes do if j ~= i then order[#order + 1] = j end end
+      table.sort(order, function(a, b) return far(n, nodes[a]) < far(n, nodes[b]) end)
+      if order[2] then link(i, order[2]) end
+    end
+  end
+  -- The trail follows the links from the way in to the road on.
+  local entryNode = exitNode[OPP[road.forward]] or exitNode[road.forward]
+  local goalNode = exitNode[road.forward]
+  local onTrail = {}
+  if entryNode and goalNode and entryNode ~= goalNode then
+    local adj = {}
+    for k, l in ipairs(links) do
+      adj[l[1]] = adj[l[1]] or {}; adj[l[2]] = adj[l[2]] or {}
+      table.insert(adj[l[1]], { l[2], k }); table.insert(adj[l[2]], { l[1], k })
+    end
+    local idx = {}
+    for i, n in ipairs(nodes) do idx[n] = i end
+    local from, q, k = { [idx[entryNode]] = false }, { idx[entryNode] }, 1
+    while q[k] do
+      local i = q[k]; k = k + 1
+      for _, e in ipairs(adj[i] or {}) do
+        if from[e[1]] == nil then from[e[1]] = { i, e[2] }; q[#q + 1] = e[1] end
+      end
+    end
+    local i = idx[goalNode]
+    while from[i] do onTrail[from[i][2]] = true; i = from[i][1] end
+  end
+  for k, l in ipairs(links) do
+    local a, b = nodes[l[1]], nodes[l[2]]
+    local wide = r.chance(0.35)
+    for _, c in ipairs(walk(g, r, { a.x, a.y }, { b.x, b.y }, 0.3)) do
+      local was = g:get(c[1], c[2])
+      local id = road.ground
+      if onTrail[k] and (was == WALL or was == road.path) and r.chance(0.85) then id = road.path end
+      if was == road.path then id = road.path end
+      keepAs(c[1], c[2], id)
+      if wide and g:get(c[1] + 1, c[2]) == WALL and c[1] + 1 < W - 2 then g:set(c[1] + 1, c[2], road.ground) end
+    end
+  end
+  -- Nooks: a short winding way into the trees from a clearing, ending in a pocket.
+  local nooks = {}
+  for _ = 1, r.int(2, 4) do
+    local cl = {}
+    for _, n in ipairs(nodes) do if n.clearing then cl[#cl + 1] = n end end
+    if #cl == 0 then break end
+    local n = r.pick(cl)
+    local d = DIRS[r.pick(ORDER)]
+    local len = r.int(5, 9)
+    local tx = math.max(3, math.min(W - 4, n.x + d[1] * (n.rx + len) + r.int(-2, 2)))
+    local ty = math.max(3, math.min(H - 4, n.y + d[2] * (n.ry + len) + r.int(-2, 2)))
+    local wasOpen = g:get(tx, ty) ~= WALL
+    for _, c in ipairs(walk(g, r, { n.x, n.y }, { tx, ty }, 0.4)) do
+      if g:get(c[1], c[2]) == WALL then keepAs(c[1], c[2], road.ground) end
+    end
+    if not wasOpen and g:get(tx, ty) == road.ground then -- a pocket of its own, off every way through
+      local through = 0
+      for _, d in ipairs(ORDER) do if g:get(tx + DIRS[d][1], ty + DIRS[d][2]) ~= WALL then through = through + 1 end end
+      if through == 1 then g.keep[g:i(tx, ty)] = nil; nooks[#nooks + 1] = { tx, ty } end
+    end
+  end
+  -- Soften the woods' edge: lone trees standing out come down, narrow bays fill in.
+  local copy = {}
+  for i = 1, #g.t do copy[i] = g.t[i] end
+  for y = 2, H - 3 do
+    for x = 2, W - 3 do
+      local i = g:i(x, y)
+      if not g.keep[i] then
+        local walls = 0
+        for dy = -1, 1 do for dx = -1, 1 do
+          if (dx ~= 0 or dy ~= 0) and copy[g:i(x + dx, y + dy)] == WALL then walls = walls + 1 end
+        end end
+        if copy[i] == WALL and walls <= 2 then g.t[i] = road.ground
+        elseif copy[i] ~= WALL and walls >= 7 then g.t[i] = WALL end
+      end
+    end
+  end
+  -- The ground's own look: patches of the second ground in the open.
+  for _ = 1, r.int(4, 8) do
+    local n = r.pick(nodes)
+    local cx, cy, rad = n.x + r.int(-2, 2), n.y + r.int(-2, 2), r.int(1, 2)
+    for y = cy - rad, cy + rad do
+      for x = cx - rad, cx + rad do
+        if g:get(x, y) == road.ground and (x - cx) ^ 2 + (y - cy) ^ 2 <= rad * rad + 1 then g:set(x, y, road.alt) end
+      end
+    end
+  end
+  -- Ponds and old ruins in the lowland woods; lone trees and stones in the open.
+  local clearings = {}
+  for _, n in ipairs(nodes) do if n.clearing then clearings[#clearings + 1] = n end end
+  if road.ponds and #clearings > 0 then
+    for _ = 1, r.int(0, road.ponds) do
+      local n = r.pick(clearings)
+      local cx, cy = n.x + r.int(-1, 1), n.y + r.int(-1, 1)
+      for y = cy - 1, cy + 1 do
+        for x = cx - 2, cx + 2 do
+          local i = g:i(x, y)
+          if not g.keep[i] and walkable(x, y) and r.chance(0.8) then g:set(x, y, "water") end
         end
       end
     end
   end
-  -- Obstacles scattered and in clumps, never on the paths.
-  for _ = 1, r.int(2, 3) do
-    blob(g, r, r.weighted(road.obstacles), r.int(2, W - 3), r.int(2, H - 3), r.int(1, 2))
+  if road.ruins_chance and #clearings > 0 and r.chance(road.ruins_chance) then
+    local n = r.pick(clearings)
+    local rx, ry = n.x - 2, n.y - 2
+    for y = ry, ry + 4 do
+      for x = rx, rx + 4 do
+        local i = g:i(x, y)
+        if g:inside(x, y) and not g.keep[i] and g.t[i] ~= WALL then
+          local edge = y == ry or y == ry + 4 or x == rx or x == rx + 4
+          if edge then g:set(x, y, r.chance(0.55) and "wall" or "rubble") else g:set(x, y, "rubble") end
+        end
+      end
+    end
   end
-  for y = 1, H - 2 do
-    for x = 1, W - 2 do
+  for y = 2, H - 3 do
+    for x = 2, W - 3 do
       local i = g:i(x, y)
-      if not g.keep[i] and r.chance(road.density) then g.t[i] = r.weighted(road.obstacles) end
+      if not g.keep[i] and walkable(x, y) and g.t[i] ~= "water" and r.chance(road.density) then
+        g.t[i] = r.weighted(road.obstacles)
+      end
     end
   end
-  -- Keep the cells beside every gap clear, so a way in is never a dead end.
-  for d, c in pairs(inner) do
-    for _, dd in ipairs(ORDER) do
-      local x, y = c[1] + DIRS[dd][1], c[2] + DIRS[dd][2]
-      if x > 0 and y > 0 and x < W - 1 and y < H - 1 and not terrain[g:get(x, y)].walkable then g:set(x, y, road.path) end
-    end
-  end
-  local entry = inner[OPP[road.forward]] or inner[road.forward] or hub
-  local reach = g:reach(terrain, hub[1], hub[2])
+  local entry = inner[OPP[road.forward]] or inner[road.forward]
+  local reach = g:reach(terrain, entry[1], entry[2])
   local taken = {}
   local stash, fields = {}, {}
-  -- The host's camps on the north road: a tent or two and a fire; one may hold their marching orders.
-  if road.camps_from and dist >= road.camps_from and r.chance(0.6) then
-    local spots = openCells(g, terrain, reach, entry, 3, taken)
+  -- The host's camps in the northern woods: a fire in a clearing, tents round it; one may hold their orders.
+  if road.camps_from and dist >= road.camps_from and r.chance(0.7) then
+    local spots = {}
+    for _, n in ipairs(clearings) do
+      for y = n.y - n.ry, n.y + n.ry do
+        for x = n.x - n.rx, n.x + n.rx do
+          local open = true
+          for dy = -1, 1 do for dx = -1, 1 do if not walkable(x + dx, y + dy) then open = false end end end
+          if open and not g.keep[g:i(x, y)] and reach[g:i(x, y)]
+            and math.max(math.abs(x - entry[1]), math.abs(y - entry[2])) >= 8 then spots[#spots + 1] = { x, y } end
+        end
+      end
+    end
     if #spots > 0 then
       local c = r.pick(spots)
-      local fx, fy = c[1], c[2]
-      if not g.keep[g:i(fx, fy)] then
-        g:set(fx, fy, "campfire"); taken[g:i(fx, fy)] = true
-        for _, d in ipairs({ { -2, 0 }, { 2, 0 }, { 0, -2 } }) do
-          local tx, ty = fx + d[1], fy + d[2]
-          if tx > 0 and ty > 0 and tx < W - 1 and ty < H - 1 and not g.keep[g:i(tx, ty)] and r.chance(0.7) then
-            g:set(tx, ty, "tent"); taken[g:i(tx, ty)] = true
-            if not fields.scout and dist >= road.scout_from and r.chance(0.35) then fields.scout = { tx, ty } end
-          end
+      g:set(c[1], c[2], "campfire"); taken[g:i(c[1], c[2])] = true
+      for _, d in ipairs({ { -2, 0 }, { 2, 0 }, { 0, -2 }, { 0, 2 } }) do
+        local tx, ty = c[1] + d[1], c[2] + d[2]
+        if walkable(tx, ty) and not g.keep[g:i(tx, ty)] and r.chance(0.6) then
+          g:set(tx, ty, "tent"); taken[g:i(tx, ty)] = true
+          if not fields.scout and dist >= road.scout_from and r.chance(0.4) then fields.scout = { tx, ty } end
         end
       end
     end
   end
-  -- Things to carry home: on cells off the paths, beside ground you can reach.
+  -- Things to carry home: in the nooks first, then off the paths at the woods' edge.
+  reach = g:reach(terrain, entry[1], entry[2])
   local nStash = dist == 0 and r.int(0, 1) or r.weighted({ { 0, 1 }, { 1, 3 }, { 2, 1 } })
+  local pockets = {}
+  for _, c in ipairs(nooks) do if reach[g:i(c[1], c[2])] then pockets[#pockets + 1] = c end end
   for _ = 1, nStash do
-    reach = g:reach(terrain, hub[1], hub[2]) -- again: the camp and the last stash stand in the way now
-    local cand = {}
-    for y = 1, H - 2 do
-      for x = 1, W - 2 do
-        local i = g:i(x, y)
-        if not g.keep[i] and not taken[i] then
-          for _, d in ipairs(ORDER) do
-            local ni = g:i(x + DIRS[d][1], y + DIRS[d][2])
-            if reach[ni] and terrain[g.t[ni]].walkable then cand[#cand + 1] = { x, y }; break end
+    local c
+    if #pockets > 0 then c = table.remove(pockets, r.int(1, #pockets))
+    else
+      local cand = {}
+      for y = 2, H - 3 do
+        for x = 2, W - 3 do
+          local i = g:i(x, y)
+          if not g.keep[i] and not taken[i] and walkable(x, y) then
+            local byTrees, byWay = false, false
+            for _, d in ipairs(ORDER) do
+              local nx, ny = x + DIRS[d][1], y + DIRS[d][2]
+              if g:get(nx, ny) == WALL then byTrees = true end
+              if reach[g:i(nx, ny)] and walkable(nx, ny) then byWay = true end
+            end
+            if byTrees and byWay then cand[#cand + 1] = { x, y } end
           end
         end
       end
+      if #cand == 0 then break end
+      c = r.pick(cand)
     end
-    if #cand == 0 then break end
-    local c = r.pick(cand)
     local res = r.weighted(road.stashes)
     local n = r.int(road.stash_n[1], road.stash_n[2]) + math.floor(dist * road.stash_n[3])
     g:set(c[1], c[2], "stash_" .. res); taken[g:i(c[1], c[2])] = true
     stash[c[1] .. "," .. c[2]] = { res, n }
+    reach = g:reach(terrain, entry[1], entry[2])
   end
-  -- Ground you can reach now that everything stands where it will; creatures go there, away from the way in.
-  -- A stash walled in by the ones placed after it goes back to bare ground.
-  reach = g:reach(terrain, hub[1], hub[2])
+  -- A stash walled in by what was placed after it goes back to bare ground; ground nobody can reach grows over.
   for key in pairs(stash) do
     local x, y = key:match("(%d+),(%d+)"); x, y = tonumber(x), tonumber(y)
     local near = false
     for _, d in ipairs(ORDER) do if reach[g:i(x + DIRS[d][1], y + DIRS[d][2])] then near = true end end
     if not near then stash[key] = nil; g:set(x, y, road.ground) end
   end
+  reach = g:reach(terrain, entry[1], entry[2])
+  for y = 1, H - 2 do
+    for x = 1, W - 2 do
+      local i = g:i(x, y)
+      if walkable(x, y) and not reach[i] then g.t[i] = WALL end
+    end
+  end
   local def = g:def({
     name = ("%s, %s"):format(road.name, dist == 0 and "outside the gate" or (dist == 1 and "one stretch out"
       or ("%d stretches out"):format(dist))),
-    fixed = true, open = true, ambient_light = 1, exits = exits, ground = road.ground, stash = stash, scout = fields.scout,
+    ambient_light = 1, exits = exits, ground = road.ground, stash = stash, scout = fields.scout,
     road = trip.road, sx = sx, sy = sy, distance = dist,
     start = entry,
   })
-  local spots = openCells(g, terrain, reach, entry, 4, taken)
+  local spots = openCells(g, terrain, reach, entry, 8, taken)
   local kinds = creatures(r, road.creatures, road.budget[1] + dist * road.budget[2], road.max_creatures, dist)
   for _, kind in ipairs(kinds) do
     if #spots == 0 then break end
@@ -367,9 +519,11 @@ function Exp.screen(trip, terrain, sx, sy)
     def.actors[#def.actors + 1] = { kind, spots[k][1], spots[k][2] }
     table.remove(spots, k)
   end
-  if #spots > 0 and r.chance(0.15 + dist * 0.02) then
-    local c = r.pick(spots)
-    def.items[#def.items + 1] = { "healing_draught", c[1], c[2] }
+  for _ = 1, 2 do
+    if #spots > 0 and r.chance(0.12 + dist * 0.02) then
+      local c = #pockets > 0 and table.remove(pockets, r.int(1, #pockets)) or r.pick(spots)
+      def.items[#def.items + 1] = { "healing_draught", c[1], c[2] }
+    end
   end
   return def
 end

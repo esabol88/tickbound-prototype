@@ -1,6 +1,6 @@
 """The captains' faces at 16x16 for the war board's roster: head and shoulders, facing out, in Mini Medieval's
 colours with no tint (the company's colour is the portrait's frame, drawn by the renderer). Each matches the
-captain's figure where there is one: Hesk the bellwarden, Mirel the steppe khan (tools/drawfolk16.py).
+captain's figure (tools/drawpeople16.py).
 One row, in the order of ORDER; the renderer reads them by recruit portrait name ("portrait_" .. id).
 Writes art/board16/portraits.png. Run: python tools/drawportraits16.py [png]"""
 import os
@@ -13,9 +13,10 @@ def rgb(h):
 BASE = {"o": "181229", "e": "181229", "S": "c78539", "s": "a15c34", "d": "402e2b", "m": "a15c34"}
 
 FACES = {
-    # Old Hesk, keeper of the guard: the bellwarden's iron cap, bushy grey brows, a great pale beard, fur mantle.
-    "hesk": ({"M": "6f6e72", "N": "534664", "H": "8c8a86", "S": "ebb85b", "s": "c78539", "L": "fff1a9",
-              "l": "aea47e", "F": "a15c34", "f": "764032"}, [
+    # Old Hesk, keeper of the guard: an old rimmed helm, bushy grey brows, a great pale beard, mail on the
+    # shoulders over the guard's gold.
+    "hesk": ({"M": "8c8a86", "N": "57525e", "H": "aea47e", "L": "dacea4", "l": "aea47e", "F": "8c8a86",
+              "f": "57525e", "G": "ebb85b"}, [
         "................",
         ".....oooooo.....",
         "....oMMMMMMo....",
@@ -31,16 +32,16 @@ FACES = {
         "...oLLLLLLLLo...",
         ".ooFFoLLLLoFFoo.",
         "oFFfFFoLLoFFfFFo",
-        "oFFFFfFooFfFFFFo",
+        "oFfFFGGooGGFFfFo",
     ]),
-    # Mirel Ashdown, master of bows: the khan's dark hair and topknot, a lean face, the red scarf, a dark coat.
-    "mirel": ({"H": "2a2942", "h": "534664", "R": "b74132", "r": "7a2849", "K": "534664", "k": "2a2942",
+    # Mirel Ashdown, master of bows: dark hair under a red band, a lean face, the red scarf, a dark teal coat.
+    "mirel": ({"H": "2a2942", "h": "534664", "R": "b74132", "r": "7a2849", "K": "24505f", "k": "2a2942",
                "d": "2a2942"}, [
-        ".......oo.......",
-        ".....ooHHoo.....",
+        "................",
+        ".....oooooo.....",
         "....oHHhHHHo....",
         "...oHHHHHHHHo...",
-        "..oHHHHHHHHHHo..",
+        "..oRRRRRRRRRRo..",
         "..oHHSSSSSSHHo..",
         "..oHSddSSddSHo..",
         "..oHSeSSSSeSHo..",

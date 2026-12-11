@@ -75,9 +75,10 @@ item that does not exist.
   soldiers (`tools/drawtroops16.py`) and the captains' faces (`tools/drawportraits16.py`); the start menu's wordmark and icons
   (`tools/drawtitle.py`; the wordmark is set in Bookman Old Style Bold from the system's fonts, a placeholder);
   the bellwarden, the steppe khan and the Uniter, from their pose sheets
-  (`tools/drawfolk16.py`; for now Hesk and Mirel wear them); the other captains, the folk, the host's
+  (`tools/drawfolk16.py`; not yet in the game); the captains, the folk, the host's
   warriors, the cultist and the lantern bearer, all on one body dressed per person (`tools/drawpeople16.py`);
-  the hounds, the rat, the spitter and the stone sentry (`tools/drawbeasts16.py`). `tools/figure16.py` holds
+  the hounds, the rat, the spitter and the stone sentry (`tools/drawbeasts16.py`); the woods beyond the gates,
+  drawn as walls of pines (`tools/drawtiles16.py`). `tools/figure16.py` holds
   what the figures share. Anything not yet drawn at 16 px still shows its 8 px Mini Medieval tile.
 - Fonts: [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) v1.81 by
   DragonDePlatino, CC-BY 4.0 (`art/fonts/DawnLike-README.txt`).

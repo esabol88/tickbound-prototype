@@ -714,6 +714,79 @@ PINE = [
     "......owxo......",
     ".....oooooo.....",
 ]
+# The forest beyond the gates, drawn as walls are (src/render.lua, wall style "forest"): a mass of pine tops seen
+# from above, darker deeper in, and a face of trunks under low boughs where open ground lies to the south.
+# The tops sit two to a row in rows offset like bricks and wrap at the cell's edges, so the mass has no seams.
+CONE = [  # one pine top, 8 wide: l light side, m middle, s shadow side
+    "...ls...",
+    "..llms..",
+    "..lmms..",
+    ".llmmss.",
+    ".lmmmms.",
+    "llmmmmss",
+    "lmmmmmms",
+    "lmmmmmss",
+    "lmmmmsss",
+    ".mmmsss.",
+]
+FOREST = {
+    "green": {"l": "7e9432", "m": "56642e", "s": "24505f", "bg": "2a2942", "cap": None},
+    "deep": {"l": "56642e", "m": "24505f", "s": "2a2942", "bg": "181229", "cap": None},
+    "snow": {"l": "7e9432", "m": "56642e", "s": "24505f", "bg": "2a2942", "cap": ("fff1a9", "dacea4")},
+    "snow_deep": {"l": "56642e", "m": "24505f", "s": "2a2942", "bg": "181229", "cap": ("dacea4", "aea47e")},
+}
+
+def _cone(g, pal, x0, y0, r, wrap=True, cut=16):
+    for dy, line in enumerate(CONE):
+        y = y0 + dy
+        if wrap: y %= 16
+        elif y < 0 or y >= cut: continue
+        for dx, ch in enumerate(line):
+            if ch == ".": continue
+            c = pal[ch]
+            if pal["cap"] and dy < 4 and ch != "s": c = pal["cap"][0] if ch == "l" or dy < 2 else pal["cap"][1]
+            elif ch == "m" and r.random() < 0.08: c = pal["l"]
+            g[y][(x0 + dx) % 16] = rgb(c)
+
+def _clear(g, bg, rows=range(0), cols=range(0)):
+    for y in rows:
+        for x in cols:
+            if g[y][x] == rgb(bg): g[y][x] = None
+
+def canopy(seed, kind, edge=False, mask=0):
+    """The forest's top. edge: open ground to the north, so the tips stand against it. mask: 2 open to the west,
+    4 to the east; the dark between the trees clears on those sides too."""
+    pal, r = FOREST[kind], random.Random(seed)
+    g = fill(rgb(pal["bg"]))
+    sh = r.randrange(0, 3)
+    for y0, xs in ((-8, (4 + sh, 12 + sh)), (0, (0 + sh, 8 + sh)), (8, (4 + sh, 12 + sh))):
+        if edge and y0 < 0: continue
+        for x0 in xs: _cone(g, pal, x0, y0, r)
+    if edge: _clear(g, pal["bg"], range(6), range(16))  # the ground shows between the tips
+    if mask & 2: _clear(g, pal["bg"], range(16), range(4))
+    if mask & 4: _clear(g, pal["bg"], range(16), range(12, 16))
+    return g
+
+def forest_face(seed, kind, mask=0):
+    """The forest's edge seen from the open ground to its south: boughs over trunks, the ground between them."""
+    pal, r = FOREST[kind], random.Random(seed)
+    g = fill(rgb(pal["bg"]))
+    sh = r.randrange(0, 3)
+    for x0 in (4 + sh, 12 + sh): _cone(g, pal, x0, -8, r)
+    for x0 in (0 + sh, 8 + sh): _cone(g, pal, x0, 1, r, wrap=False, cut=12)
+    for y in range(11, 16):
+        for x in range(16): g[y][x] = None
+    for x0 in (0 + sh, 8 + sh):  # the trunks, and the boughs' undersides over them
+        for dx in range(1, 7): g[11][(x0 + dx) % 16] = rgb(pal["s"])
+        for y in range(11, 15):
+            g[y][(x0 + 3) % 16] = rgb("764032"); g[y][(x0 + 4) % 16] = rgb("402e2b")
+        g[15][(x0 + 2) % 16] = rgb("181229"); g[15][(x0 + 3) % 16] = rgb("181229"); g[15][(x0 + 4) % 16] = rgb("181229")
+    for x in range(16):  # the shade under the boughs
+        if g[12][x] is None: g[12][x] = rgb(pal["bg"])
+    if mask & 2: _clear(g, pal["bg"], range(16), range(4))
+    if mask & 4: _clear(g, pal["bg"], range(16), range(12, 16))
+    return g
+
 BOULDER = [
     "................",
     "................",
@@ -872,6 +945,16 @@ def entries():
     add("faces", "castle_top", [castle_top(-1), castle_top(0), castle_top(1)], middle=1)
     add("faces", "rock1", [rock(70, 1), rock(71, 1)], vary=2)
     add("faces", "rock2", [rock(72, 2), rock(73, 2)], vary=2)
+    for kind in ("green", "snow"):
+        deep = kind == "green" and "deep" or "snow_deep"
+        sfx = "" if kind == "green" else "_snow"
+        # By the sides open to the ground: 1 north, 2 west, 4 east (faces have ground to the south already).
+        for m in range(8):
+            if m & 1: continue
+            add("faces", "forest_face%d%s" % (m, sfx), [forest_face(120 + s, kind, m) for s in range(3)], vary=3)
+        for m in range(8):
+            add("faces", "forest%d%s" % (m, sfx), [canopy(130 + s, kind, m & 1 == 1, m) for s in range(3)], vary=3)
+        add("faces", "forest_deep" + sfx, [canopy(150 + s, deep) for s in range(3)], vary=3)
     add("faces", "loose_stone", [loose_wall(80)])
     add("faces", "bricked_door", [bricked_wall()])
     for k, side in enumerate("nesw"):

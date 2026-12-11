@@ -97,6 +97,11 @@ return {
   -- bump it to take what it holds.
   snow = tile { name = "snow", sprite = "floor", ramp = "bone", burns_into = "snow", noise_mult = 0.8 },
   trail = tile { name = "a trail", sprite = "floor", ramp = "ember", burns_into = "trail" },
+  -- The woods the roads wind through: a wall of trees, drawn as one (src/render.lua, wall style "forest").
+  forest = tile { name = "the pinewood", sprite = "grass", ramp = "moss", burns_into = "forest", walkable = false,
+    flyable = false, blocks_sight = true },
+  forest_snow = tile { name = "the snowbound pines", sprite = "grass", ramp = "moss", burns_into = "forest_snow",
+    walkable = false, flyable = false, blocks_sight = true },
   pine = tile { name = "a pine", sprite = "grass", ramp = "moss", burns_into = "ash", walkable = false,
     flyable = false, blocks_sight = true, flammable = 0.3 },
   boulder = tile { name = "a boulder", sprite = "heap", ramp = "stone", burns_into = "boulder", walkable = false },
