@@ -1457,6 +1457,7 @@ end
 -- Where each living unit should stand, in world pixels: { x = centre, y = feet }.
 function Render:boardTargets(b)
   local L, t = self:passLayout(b), {}
+  local BAND_DX = HD and 44 or 12 -- bands at one place stand this far apart (16 px figures need the room)
   for _, u in ipairs(b.units) do
     local x, y = self:slotXY(b, u.wall, u.slot, u.field)
     t[u] = { x = x, y = y }
@@ -1465,16 +1466,19 @@ function Render:boardTargets(b)
     local nG, nF, nT = 0, 0, 0
     for _, e in ipairs(b:enemiesAt(wi)) do
       if wi > #b.walls then
-        t[e] = { x = L.keep.x1 + 30 + nG * 12, y = L.ground(#b.walls) - nG * 6 }; nG = nG + 1
+        t[e] = { x = L.keep.x1 + 30 + nG * BAND_DX, y = L.ground(#b.walls) - nG * 6 }; nG = nG + 1
       else
         local w, gy = L.walls[wi], L.ground(wi - 1)
         -- Several bands at one place stand in depth: each further back is higher up and a little aside.
-        if e.stage == "wall" then t[e] = { x = w.x1 + 16 + nT * 10, y = w.top - nT * 4 }; nT = nT + 1 -- over the parapet
-        elseif e.stage == "foot" then t[e] = { x = w.x1 + 24 + nF * 12, y = gy - nF * 6 }; nF = nF + 1
+        if e.stage == "wall" then -- over the parapet (16 px: cresting it at the ladder's top, clear of the walk's companies)
+          if HD then t[e] = { x = w.x1 + 24 + nT * 10, y = math.floor((w.top + gy) / 2) + 24 }
+          else t[e] = { x = w.x1 + 16 + nT * BAND_DX, y = w.top - nT * 4 } end
+          nT = nT + 1
+        elseif e.stage == "foot" then t[e] = { x = w.x1 + 24 + nF * BAND_DX, y = gy - nF * 6 }; nF = nF + 1
         else
           local f = b.walls[wi].field
           local x = (f and #b:unitsIn(wi) > 0) and (w.x1 + FIELD_X + f.size * SLOT_W + 26) or (w.x1 + 170)
-          t[e] = { x = x + nG * 14, y = gy - nG * 6 }; nG = nG + 1
+          t[e] = { x = x + nG * BAND_DX, y = gy - nG * 6 }; nG = nG + 1
         end
       end
     end
@@ -1669,12 +1673,116 @@ function Render:lungeOffset(u)
   return dir * math.sin(math.min(1, l.t / l.life) * math.pi) * 14
 end
 
+-- The board's soldiers (tools/drawtroops16.py): one row per kind, columns stand, step, strike. Their tabards
+-- and sashes are painted in key colours, swapped here for the unit's ramp (one image per ramp, made once).
+local TROOP_ROW = { spear = 0, bow = 1, axe = 2, clan_spear = 3, clan_bow = 4, clan_axe = 5, hound = 6, champion = 7 }
+local TROOP_KIND = { soldier = "spear", bowman = "bow", axeman = "axe", hound = "hound" }
+function Render:troopKind(u, champ)
+  if champ then return "champion" end
+  local k = TROOP_KIND[u.def.sprite]
+  if not k then return nil end
+  if u.side ~= "ally" and k ~= "hound" then k = "clan_" .. k end
+  return k
+end
+function Render:troopImage(ramp)
+  self.troopImg = self.troopImg or {}
+  if not self.troopImg[ramp] then
+    local d = love.image.newImageData("art/board16/troops.png")
+    local r = self.P.ramp[ramp] or self.P.ramp.stone
+    local key = { [140] = r[1], [200] = r[2], [255] = r[3] }
+    d:mapPixel(function(_, _, R, G, B, A)
+      local c = A > 0 and G == 0 and R == B and key[math.floor(R * 255 + 0.5)]
+      if c then return c[1], c[2], c[3], A end
+      return R, G, B, A
+    end)
+    local img = love.graphics.newImage(d)
+    img:setFilter("nearest", "nearest")
+    self.troopImg[ramp] = img
+  end
+  return self.troopImg[ramp]
+end
+-- One soldier, feet at (x, y) canvas, frame 1 stand, 2 step, 3 strike; facing right unless flip.
+function Render:troop(kind, frame, ramp, x, y, flip, dim, hit, alpha)
+  local img, qx, qy = self:troopImage(ramp), (frame - 1) * 16, TROOP_ROW[kind] * 16
+  self.troopQuad = self.troopQuad or love.graphics.newQuad(0, 0, 16, 16, 1, 1)
+  self.troopQuad:setViewport(qx, qy, 16, 16, img:getDimensions())
+  local dx, sx = math.floor(x - 16), 2
+  if flip then dx, sx = dx + 32, -2 end
+  local v = dim and 0.85 or 1
+  love.graphics.setColor(v, v, v * 1.05, alpha)
+  love.graphics.draw(img, self.troopQuad, dx, math.floor(y - 32), 0, sx, 2)
+  if hit then
+    love.graphics.setBlendMode("add")
+    love.graphics.setColor(1, 1, 1, 0.6 * alpha)
+    love.graphics.draw(img, self.troopQuad, dx, math.floor(y - 32), 0, sx, 2)
+    love.graphics.setBlendMode("alpha")
+  end
+end
+
 -- A company: a crowd of its men, one figure per 25 (up to 4), under its recruit's crest. A band: a crowd
 -- of its fighters, one figure per fighter (up to 12), facing the defenders, any champion at their head.
 -- (x, y) = canvas position of the feet, centred on the slot.
+-- The 16 px crowd: a company shows one figure per 34 men (up to 3) in one rank; a band at most 6 figures (one per
+-- two fighters) in two clean ranks of 3, the rear rank a step back and up; a champion stands alone in front of
+-- his band. Returns the canvas y of the crowd's top, for labels.
+function Render:crowd16(b, u, x, y, alpha)
+  local shown, hitT, ally = self:shown(u), self.boardFlash[u], u.side == "ally"
+  if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
+  local n = 0
+  if shown > 0 then
+    n = ally and U.clamp(math.ceil(shown / 34), 1, 3) or U.clamp(math.ceil(math.ceil(shown / u.def.health) / 2), 1, 6)
+  end
+  local perRow, spacing = math.min(math.max(n, 1), 3), 16
+  local back = ally and -1 or 1 -- the rear rank stands away from the enemy
+  local kind = self:troopKind(u)
+  local frameNo = math.floor(self.boardFrame / 24)
+  local striking = self.boardLunge[u] ~= nil
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  local fx0, fy0, tx, ty = nil, nil, nil, nil
+  if not ally and u.stage == "wall" then fx0, fy0, tx, ty = self:ladderEnds(b, u) end
+  if fx0 then
+    -- Climbing: the leader (the champion, if any) stands on the parapet; the rest are on the rungs below him.
+    local dx = self:lungeOffset(u)
+    local climbers = math.min(n, 4)
+    local champ = u.champion ~= nil
+    for j = climbers, 0, -1 do
+      local isLead = j == 0
+      if isLead or j <= climbers - (champ and 0 or 1) then
+        local kind = (isLead and champ) and "champion" or self:troopKind(u)
+        local f = j / 4.5
+        local px = isLead and (tx - 8) or (tx + (fx0 - tx) * f + 6)
+        local py = isLead and (ty + 6) or (ty + (fy0 - ty) * f + 8)
+        if isLead or j >= 1 then
+          self:troop(kind, striking and 3 or ((frameNo + j) % 2 + 1), (isLead and champ) and "blood" or u.def.ramp,
+            px + dx, py, true, false, hitT ~= nil and (j + hitT) % 2 == 0, alpha)
+        end
+      end
+    end
+    love.graphics.setShader(shader)
+    return ty - 26
+  end
+  for i = n, 1, -1 do
+    local row, col = math.floor((i - 1) / perRow), (i - 1) % perRow
+    if not ally then col = perRow - 1 - col end
+    local fx = x - (perRow - 1) * spacing / 2 + col * spacing + row * 8 * back
+    self:troop(kind, striking and 3 or ((frameNo + i) % 2 + 1), u.def.ramp, fx, y - row * 8, not ally, row > 0,
+      hitT ~= nil and (i + hitT) % 3 == 0, alpha)
+  end
+  if not ally and u.champion and n > 0 then
+    local fx = x - (perRow - 1) * spacing / 2 - 22
+    self:troop("champion", striking and 3 or (frameNo % 2 + 1), "blood", fx, y, true, false, hitT ~= nil, alpha)
+  end
+  love.graphics.setShader(shader)
+  local top = y - 32 - (n > perRow and 8 or 0)
+  if ally and u.recruit.crest then self:crest(u, x, top - 18, alpha) end
+  return top
+end
+
 function Render:crowd(b, u, x, y, alpha)
   alpha = alpha or 1
   x = x + self:lungeOffset(u)
+  if HD and self:troopKind(u) then return self:crowd16(b, u, x, y, alpha) end
   local shown = self:shown(u)
   if self.boardFade[u] then alpha = alpha * self.boardFade[u] / 24 end
   local hitT = self.boardFlash[u]
@@ -1689,9 +1797,9 @@ function Render:crowd(b, u, x, y, alpha)
     local row = math.floor((i - 1) / perRow) -- 0 = front row; rows behind stand higher and dimmer
     local col = (i - 1) % perRow
     if not ally then col = perRow - 1 - col end -- a band's front is on the left, toward the defenders
+    local champ = lead == 1 and i == 1
     local fx = x - (perRow - 1) * spacing / 2 + col * spacing + row * 4
     local fy = y - 24 - row * 5
-    local champ = lead == 1 and i == 1
     local name = champ and "champion" or u.def.sprite
     local frame = name .. "_" .. ((math.floor(self.boardFrame / 24) + i) % 2 + 1)
     if not self.sprites[frame] then frame = self:frameName(name) end
@@ -1803,33 +1911,130 @@ function Render:legalSlots(b, u)
   return ok
 end
 
+-- The board's scenery (tools/drawboard16.py): 16 px pieces in side view, drawn at twice size.
+local BOARD_PIECES = { "stone", "coping", "merlon", "lip", "broken", "grass1", "grass2", "grass3", "earth1", "earth2",
+                       "keep", "keep_window", "keep_top", "stake", "banner" }
+local BP = 32                          -- one piece on the canvas
+function Render:piece(name, x, y, flip)
+  if not self.boardArt then
+    self.boardArt = { img = self:loadSheet("art/board16/pass.png"), quads = {} }
+    local w, h = self.boardArt.img:getDimensions()
+    for i, n in ipairs(BOARD_PIECES) do self.boardArt.quads[n] = love.graphics.newQuad((i - 1) * 16, 0, 16, 16, w, h) end
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+  local img, q = self.boardArt.img, self.boardArt.quads[name]
+  if flip then love.graphics.draw(img, q, math.floor(x) + BP, math.floor(y), 0, -2, 2)
+  else love.graphics.draw(img, q, math.floor(x), math.floor(y), 0, 2, 2) end
+end
+-- Fill a canvas rectangle with pieces on a grid anchored at (ax, ay), picking among `names` by cell.
+function Render:pieces(names, x0, y0, x1, y1, ax, ay)
+  if x1 <= x0 or y1 <= y0 then return end
+  local sx, sy, sw, sh = love.graphics.getScissor()
+  love.graphics.intersectScissor(math.floor(x0), math.floor(y0), math.ceil(x1 - x0), math.ceil(y1 - y0))
+  local i0, j0 = math.floor((x0 - ax) / BP), math.floor((y0 - ay) / BP)
+  for j = j0, math.floor((y1 - ay) / BP) do
+    for i = i0, math.floor((x1 - ax) / BP) do
+      local n = type(names) == "string" and names or names[(i * 7 + j * 13) % #names + 1]
+      self:piece(n, ax + i * BP, ay + j * BP)
+    end
+  end
+  if sx then love.graphics.setScissor(sx, sy, sw, sh) else love.graphics.setScissor() end
+end
+
+-- The sky over the pass and the mountains either side of it, in Mini Medieval's dusk colours, at the art's
+-- pixel size (2 canvas px). The sky lightens in steps toward the horizon, dithered where two steps meet; two
+-- ridges drift at different speeds behind the pass, the far one with snow on its peaks.
+-- Values step down from the horizon glow to the far ridge to the near one, so each layer stands off the next.
+local SKY = { { 0x18, 0x12, 0x29 }, { 0x3a, 0x35, 0x50 }, { 0x53, 0x46, 0x64 }, { 0x57, 0x52, 0x5e } }
+local FAR, SNOW, NEAR = { 0x2a, 0x29, 0x42 }, { 0x6f, 0x6e, 0x72 }, { 0x1d, 0x18, 0x30 }
+local function c255(c) love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1) end
+local function tri(x) local f = x - math.floor(x); return 1 - math.abs(f * 2 - 1) end
+local function ridge(x, seed) -- jagged peaks: triangle waves of three lengths, summed
+  return tri(x / 173 + seed) * 0.55 + tri(x / 71 + seed * 1.7) * 0.3 + tri(x / 29 + seed * 2.3) * 0.15
+end
+function Render:drawPassSky(bottom)
+  local top, horizon = MAP_H, MAP_H + 190
+  local band = (horizon - top) / #SKY
+  for k, c in ipairs(SKY) do
+    c255(c); love.graphics.rectangle("fill", 0, top + (k - 1) * band, PANEL_X, band + 1)
+    if k > 1 then -- a dithered seam: every other pixel of the band above, for two pixel rows
+      c255(SKY[k - 1])
+      local y = math.floor(top + (k - 1) * band)
+      for x = 0, PANEL_X, 4 do love.graphics.rectangle("fill", x, y, 2, 2); love.graphics.rectangle("fill", x + 2, y + 2, 2, 2) end
+    end
+  end
+  c255(SKY[#SKY]); love.graphics.rectangle("fill", 0, horizon, PANEL_X, bottom - horizon)
+  for layer = 1, 2 do
+    local speed, base, height, seed = 0.15, horizon + 10, 120, 0.37
+    if layer == 2 then speed, base, height, seed = 0.35, horizon + 70, 110, 0.81 end
+    local shift = self.camX * speed
+    for x = 0, PANEL_X, 2 do
+      local wx = math.floor((x + shift) / 2) * 2
+      local h = math.floor(ridge(wx, seed) * height / 2) * 2
+      local y = base - h
+      c255(layer == 1 and FAR or NEAR); love.graphics.rectangle("fill", x, y, 2, bottom - y)
+      if layer == 1 and h > height * 0.72 then -- snow on the high peaks, ragged at its foot
+        c255(SNOW); love.graphics.rectangle("fill", x, y, 2, math.max(2, (h - height * 0.72) * 0.8 + (wx % 6 == 0 and 2 or 0)))
+      end
+    end
+  end
+end
+
+-- A siege ladder from its foot (fx, fy) to its top (tx, ty), in canvas pixels, on the art's 2 px grid: two
+-- outlined wooden rails and a rung every 10 px, so it reads as a ladder and not as two lines.
+-- Where a band's ladder stands, in canvas pixels: foot (fx, fy), top (tx, ty); nil when the band has none.
+function Render:ladderEnds(b, e)
+  local p = self.boardPos[e]
+  if not p or e.stage == "ground" or not b.walls[e.wall] then return nil end
+  local L = self:passLayout(b)
+  local w, k = L.walls[e.wall], 0
+  for i, o in ipairs(b:enemiesAt(e.wall)) do if o == e then k = i end end
+  local x1, top = self:V(w.x1, w.top)
+  local fx, fy = self:V(math.min(p.x + 4, w.x1 + 34) + (k - 1) * 10, L.ground(e.wall - 1))
+  return fx, fy, x1 + 2, top - 6
+end
+
+function Render:ladder(fx, fy, tx, ty)
+  local OUT, RAIL, RUNG = { 0x18, 0x12, 0x29 }, { 0x76, 0x40, 0x32 }, { 0xa1, 0x5c, 0x34 }
+  local function col(c) love.graphics.setColor(c[1] / 255, c[2] / 255, c[3] / 255, 1) end
+  local len = math.max(2, fy - ty)
+  local function at(y, off) return math.floor((fx + (tx - fx) * (fy - y) / len + off) / 2) * 2 end
+  local W = 8 -- between the rails
+  for pass = 1, 2 do -- the outline first, then the wood over it
+    col(pass == 1 and OUT or RAIL)
+    for y = math.floor(ty / 2) * 2, fy, 2 do
+      for _, off in ipairs({ 0, W }) do
+        local x = at(y, off)
+        if pass == 1 then love.graphics.rectangle("fill", x - 2, y - 2, 6, 6) else love.graphics.rectangle("fill", x, y, 2, 2) end
+      end
+    end
+    for y = math.floor((fy - 6) / 2) * 2, ty + 4, -10 do
+      local x0, x1 = at(y, 0), at(y, W)
+      if pass == 1 then love.graphics.rectangle("fill", x0, y - 2, x1 - x0 + 2, 6)
+      else col(RUNG); love.graphics.rectangle("fill", x0 + 2, y, x1 - x0 - 2, 2); col(RAIL) end
+    end
+  end
+end
+
 function Render:drawPass(b, ui)
   local P, L = self.P, self:passLayout(b)
   local bottom = VIEW_BOT
   love.graphics.setScissor(0, MAP_H * 1, PANEL_X, BOARD_VIEW_H) -- scissor in canvas pixels
   -- Sky, and the mountains either side of the pass (they drift slower than the pass).
-  rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", 0, MAP_H, PANEL_X, BOARD_VIEW_H)
-  rgb(P.ramp.slate[2], 0.6)
-  local PEAKS = { 60, 110, 40, 90, 130, 70, 100, 50, 120, 80 }
-  local base = MAP_H + 150
-  for i = 0, 12 do
-    local h = PEAKS[(i + math.floor(self.camX * 0.3 / 48)) % #PEAKS + 1]
-    local x = i * 48 - (self.camX * 0.3) % 48
-    love.graphics.rectangle("fill", x, base - h, 48, bottom - base + h)
-  end
+  self:drawPassSky(bottom)
   -- Ground, one zone at a time, rising toward the keep; range stakes on the killing grounds.
   for k = 0, L.n do
     local z = L.zone[k]
     local x0 = self:V(z[1], 0)
     local x1, gy = self:V(z[2], L.ground(k))
     if k == L.n then x0 = self:V(0, 0) end
-    rgb(P.ramp.moss[1]); love.graphics.rectangle("fill", x0, gy, x1 - x0, bottom - gy)
-    rgb(P.ramp.moss[2]); love.graphics.rectangle("fill", x0, gy, x1 - x0, 2)
+    local ax = -self.camX
+    self:pieces({ "grass1", "grass2", "grass3" }, x0, gy - 4, x1, gy + 28, ax, gy - 4)
+    self:pieces({ "earth1", "earth2" }, x0, gy + 28, x1, bottom, ax, gy + 28)
     if k > 0 and k < L.n then
-      rgb(P.ramp.bone[1])
       for sx = z[2] - 20, z[1] + 30, -40 do
         local px, py = self:V(sx, L.ground(k))
-        love.graphics.rectangle("fill", px, py - 6, 2, 6)
+        self:piece("stake", px - 16, py - 30)
       end
     end
   end
@@ -1837,45 +2042,34 @@ function Render:drawPass(b, ui)
   do
     local x0, top = self:V(L.keep.x0, L.ground(L.n) - 110)
     local x1 = self:V(L.keep.x1, 0)
-    rgb(P.ramp.stone[1]); love.graphics.rectangle("fill", x0, top, x1 - x0, bottom - top)
-    rgb(P.ramp.stone[2])
-    for x = x0, x1 - 8, 14 do love.graphics.rectangle("fill", x, top - 8, 8, 8) end
-    love.graphics.rectangle("fill", x0 + 34, top + 30, 10, 16)
-    bar(self, x0, top - 14, x1 - x0, (self.keepShown or b.keep.health) / b.keep.max, "gold")
+    self:pieces("keep_top", x0, top - BP, x1, top, x0, top - BP)
+    self:pieces("keep", x0, top, x1, bottom, x0, top)
+    self:piece("keep_window", x0 + 24, top + 16)
+    rgb(P.rgb.black); love.graphics.rectangle("fill", x1 - 2, top - BP + 16, 2, bottom - top + BP)
+    bar(self, x0, top - 40, x1 - x0, (self.keepShown or b.keep.health) / b.keep.max, "gold")
   end
   -- Walls: a solid block from the walkway down, a parapet on the outer edge, courses of stone.
   for wi = 1, L.n do
     local w = L.walls[wi]
     local x0, top = self:V(w.x0, w.top)
     local x1 = self:V(w.x1, 0)
-    rgb(P.ramp.stone[1]); love.graphics.rectangle("fill", x0, top, x1 - x0, bottom - top)
-    rgb(P.ramp.stone[2])
-    for y = top + 8, bottom, 10 do
-      for x = x0 + ((y / 10) % 2) * 9, x1 - 10, 18 do love.graphics.rectangle("fill", x + 2, y, 10, 3) end
+    -- Stone from the walk down, the walk's coping on top, the parapet on the outer (right) edge and a kerb on
+    -- the inner. A wall lost in an earlier siege is broken along the top and flies the host's banner.
+    local lost = b.walls[wi].lost
+    self:pieces(lost and "broken" or "coping", x0, top, x1, top + BP, x0, top)
+    self:pieces("stone", x0, top + BP, x1, bottom, x0, top)
+    rgb(P.rgb.black)
+    love.graphics.rectangle("fill", x0, top, 2, bottom - top)
+    love.graphics.rectangle("fill", x1 - 2, top, 2, bottom - top)
+    if lost then self:piece("banner", x0 + (x1 - x0) / 2 - 8, top - BP + 6)
+    else
+      self:piece("merlon", x1 - BP, top - 26)
+      self:piece("lip", x0, top - 28)
     end
-    rgb(P.ramp.stone[3]); love.graphics.rectangle("fill", x0, top, x1 - x0, 2)
-    rgb(P.ramp.stone[2]); love.graphics.rectangle("fill", x1 - 6, top - 10, 6, 10)
-    love.graphics.rectangle("fill", x0, top - 4, 4, 4)
-    if b.walls[wi].lost then
-      -- A wall lost in an earlier siege: breached, and flying the host's banner.
-      rgb(P.ramp.slate[1])
-      for k = 0, 2 do
-        local bx = x0 + (x1 - x0) * (0.2 + 0.3 * k)
-        love.graphics.rectangle("fill", bx, top - 10, 10 + 4 * k, 14 + 6 * ((k + wi) % 2))
-      end
-      local px = x0 + (x1 - x0) * 0.5
-      rgb(P.ramp.bone[1]); love.graphics.rectangle("fill", px, top - 30, 2, 30)
-      rgb(P.ramp.blood[2]); love.graphics.rectangle("fill", px + 2, top - 30, 12, 8)
-    end
-    -- Ladders under bands at the foot or on the wall.
-    rgb(P.ramp.bone[2])
+    -- Ladders under bands at the foot or on the wall, leaning on the parapet.
     for _, e in ipairs(b:enemiesAt(wi)) do
-      local p = self.boardPos[e]
-      if p and e.stage ~= "ground" then
-        local gx, gy = self:V(math.min(p.x + 4, w.x1 + 34), L.ground(wi - 1))
-        love.graphics.line(gx, gy, x1 + 1, top - 4)
-        love.graphics.line(gx + 5, gy, x1 + 5, top - 4)
-      end
+      local fx, fy, tx, ty = self:ladderEnds(b, e)
+      if fx then self:ladder(fx, fy, tx, ty) end
     end
   end
   -- Slots. Empty ones are faint outlines; the selected one pulses; where the selected or dragged company
@@ -1902,7 +2096,13 @@ function Render:drawPass(b, ui)
         elseif legal[key] and not here and mover then
           rgb(P.uiRGB.c2, 0.8); love.graphics.rectangle("line", x + 2.5, y + 4.5, SLOT_W - 9, SLOT_H - 7)
         elseif not here then
-          rgb(P.ramp.stone[2], field and 0.35 or 0.5); love.graphics.rectangle("line", x + 4.5, y + 12.5, SLOT_W - 13, SLOT_H - 15)
+          -- An empty place: four faint corners, not a box, so the scenery shows through.
+          rgb(P.uiRGB.white, field and 0.25 or 0.35)
+          local bx, by, bw, bh = x + 4, y + 12, SLOT_W - 12, SLOT_H - 14
+          for _, c in ipairs({ { bx, by, 1, 1 }, { bx + bw - 1, by, -1, 1 }, { bx, by + bh - 1, 1, -1 }, { bx + bw - 1, by + bh - 1, -1, -1 } }) do
+            love.graphics.rectangle("fill", math.min(c[1], c[1] + 4 * c[3]) + (c[3] < 0 and 1 or 0), c[2], 4, 1)
+            love.graphics.rectangle("fill", c[1], math.min(c[2], c[2] + 4 * c[4]) + (c[4] < 0 and 1 or 0), 1, 4)
+          end
         end
       end
     end
@@ -2051,6 +2251,33 @@ function Render:rosterOrder(b)
   return order
 end
 
+-- A captain's 16 px face (tools/drawportraits16.py) in a frame of the company's colour, 36 canvas px square.
+-- False when the captain has no 16 px face.
+local PORTRAIT16 = { portrait_aldo = 0, portrait_mirel = 1, portrait_tam = 2, portrait_hesk = 3, portrait_bram = 4,
+                     portrait_sella = 5 }
+function Render:portrait16(u, x, y, alive)
+  local col = PORTRAIT16[u.recruit.portrait or ""]
+  if not col then return false end
+  self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
+  self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
+  self.portrait16Quad:setViewport(col * 16, 0, 16, 16, self.portrait16Img:getDimensions())
+  local shader = love.graphics.getShader()
+  love.graphics.setShader()
+  local r = self.P.ramp[u.def.ramp] or self.P.ramp.stone
+  local a = alive and 1 or 0.35
+  rgb(r[2], a); love.graphics.rectangle("fill", x, y, 36, 36)
+  rgb(r[1], a); love.graphics.rectangle("fill", x + 2, y + 2, 32, 32)
+  love.graphics.setColor(1, 1, 1, a)
+  love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, 2, 2)
+  if self.boardFlash[u] then
+    love.graphics.setBlendMode("add"); love.graphics.setColor(1, 1, 1, 0.5)
+    love.graphics.draw(self.portrait16Img, self.portrait16Quad, x + 2, y + 2, 0, 2, 2)
+    love.graphics.setBlendMode("alpha")
+  end
+  love.graphics.setShader(shader)
+  return true
+end
+
 function Render:drawRoster(b, ui)
   local P = self.P
   rgb(P.ramp.slate[1]); love.graphics.rectangle("fill", 0, VIEW_BOT, PANEL_X, ROSTER_H)
@@ -2073,8 +2300,10 @@ function Render:drawRoster(b, ui)
     rgb(edge); love.graphics.rectangle("line", c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1)
     local alive = u.health > 0
     love.graphics.setShader(self.shader)
-    self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), c.x + 3, c.y + 3, u.def.ramp, 0, false,
-      false, self.boardFlash[u] ~= nil, alive and 1 or 0.3, 3)
+    if not (HD and self:portrait16(u, c.x + 2, c.y + 3, alive)) then
+      self:sprite(u.recruit.portrait or self:frameName(u.def.sprite), c.x + 3, c.y + 3, u.def.ramp, 0, false,
+        false, self.boardFlash[u] ~= nil, alive and 1 or 0.3, 3)
+    end
     if alive and u.recruit.crest then
       if c.compact then self:crest(u, c.x + 34, c.y + 28, 1) else self:crest(u, c.x + c.w - 9, c.y + 4, 1) end
     end
@@ -2136,13 +2365,15 @@ function Render:drawBoardText(b, ui)
   -- In the scene: only the names of the walls and the keep, and champions over their bands.
   for wi = 1, L.n do
     local x, y = self:V(L.walls[wi].x0, L.walls[wi].top + 30)
-    if x > -40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name
+    local xr = self:V(L.walls[wi].x1, 0)
+    x = math.max(x, math.min(0, xr - 80)) -- keep the name on screen while its wall is
+    if xr > 40 and x < PANEL_X - 40 and y < VIEW_BOT - 12 and y > MAP_H then say("{quiet}" .. b.walls[wi].name
       .. (b.walls[wi].lost and " {warn}(lost){quiet}" or ""), x + 4, y) end
   end
   for _, e in ipairs(b.enemies) do
     local p = self.boardPos[e]
     if e.champion and p and self:shown(e) > 0 then
-      local x, y = self:V(p.x - 30, p.y - 44)
+      local x, y = self:V(p.x - 30, p.y - (HD and 58 or 44)) -- above the band, clear of the figures
       if x > 0 and x < PANEL_X - 60 and y > MAP_H then say("{warn}" .. e.champion, x, y) end
     end
   end
