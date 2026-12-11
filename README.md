@@ -69,7 +69,9 @@ item that does not exist.
   `tools/drawhero.py` (edit the frames there and run it again). Four directions: idle, walk, lunge, hurt.
 - The 16 px set, the game's look from now on (F4 shows the old 8 px look). Our own, in Mini Medieval's colours,
   drawn as text grids by scripts: the hero (`tools/drawhero16.py`); the keep's floor, walls, door, bed and
-  brazier (`tools/drawroom16.py`); the bellwarden and the steppe khan, from their pose sheets
+  brazier (`tools/drawroom16.py`); the world's ground, walls, objects, items and resource icons, with
+  grass edges that spill onto the ground beside them (`tools/drawtiles16.py`, which also writes
+  `data/tiles16.lua`); the bellwarden, the steppe khan and the Uniter, from their pose sheets
   (`tools/drawfolk16.py`; for now Hesk and Mirel wear them). `tools/figure16.py` holds what the figures
   share. Anything not yet drawn at 16 px still shows its 8 px Mini Medieval tile.
 - Fonts: [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) v1.81 by

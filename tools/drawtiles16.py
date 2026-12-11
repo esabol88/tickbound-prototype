@@ -1,0 +1,798 @@
+"""The world's tiles at 16x16, in Mini Medieval's colours: ground and walls made as patterns, objects and items
+drawn by hand as text grids. Writes art/tiles16/world.png and data/tiles16.lua (where each tile sits, read by
+data/tiles.lua). The keep's own pieces are in tools/drawroom16.py.
+Run: python tools/drawtiles16.py [png] [lua]"""
+import os
+import random
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image
+import drawroom16 as room
+
+def rgb(h):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
+
+def blank():
+    return [[None] * 16 for _ in range(16)]
+
+def speckle(g, r, colour, n, size=1, ys=(0, 16)):
+    for _ in range(n):
+        x, y = r.randrange(16), r.randrange(*ys)
+        for dx in range(size):
+            g[y][(x + dx) % 16] = colour
+
+def fill(colour):
+    return [[colour] * 16 for _ in range(16)]
+
+# ---------------------------------------------------------------------------------------------------------
+# Ground: quiet, so figures stand out. Every pattern wraps at the cell's edges, so cells tile without seams.
+# ---------------------------------------------------------------------------------------------------------
+def grass(seed, weeds=False):
+    r = random.Random(seed)
+    g = fill(rgb("56642e"))
+    speckle(g, r, rgb("4c5a29"), 18)
+    for _ in range(6):  # tufts: a blade or two, light on top
+        x, y = r.randrange(16), r.randrange(1, 16)
+        g[y][x] = rgb("7e9432"); g[y - 1][x] = rgb("7e9432")
+        g[y][(x + 1) % 16] = rgb("677a30")
+    if weeds:
+        for _ in range(3):
+            x, y = r.randrange(1, 15), r.randrange(3, 16)
+            for k in range(3): g[y - k][x] = rgb("7e9432")
+            g[y - 2][x - 1] = rgb("7e9432"); g[y - 3][x + 1] = rgb("7e9432")
+        for _ in range(2):
+            x, y = r.randrange(16), r.randrange(16)
+            g[y][x] = rgb("c9c03d")
+    return g
+
+def gravel(seed):
+    r = random.Random(seed)
+    g = fill(rgb("5e5862"))
+    speckle(g, r, rgb("55505b"), 20)
+    for _ in range(9):  # pebbles: light top, dark underside
+        x, y = r.randrange(16), r.randrange(15)
+        w = r.choice((1, 2))
+        for dx in range(w):
+            g[y][(x + dx) % 16] = rgb("6f6a72")
+            g[y + 1][(x + dx) % 16] = rgb("4a4552")
+    return g
+
+def road(seed):
+    r = random.Random(seed)
+    g = fill(rgb("6e4a34"))
+    speckle(g, r, rgb("65432f"), 24)
+    speckle(g, r, rgb("7a5439"), 14)
+    for _ in range(4):
+        x, y = r.randrange(16), r.randrange(15)
+        g[y][x] = rgb("7d7470"); g[y + 1][x] = rgb("4f3a2c")
+    return g
+
+def water(seed):
+    r = random.Random(seed)
+    g = fill(rgb("24505f"))
+    speckle(g, r, rgb("214a58"), 20)
+    for _ in range(4):  # ripples: short light strokes
+        x, y = r.randrange(16), r.randrange(16)
+        for dx in range(r.choice((2, 3))):
+            g[y][(x + dx) % 16] = rgb("2a7d75")
+    g[r.randrange(16)][r.randrange(16)] = rgb("6f9e93")
+    return g
+
+def swamp(seed):
+    r = random.Random(seed)
+    g = fill(rgb("3c4a2c"))
+    speckle(g, r, rgb("35422a"), 20)
+    for _ in range(3):  # pools
+        x, y = r.randrange(16), r.randrange(16)
+        for dy in range(2):
+            for dx in range(r.choice((3, 4))):
+                g[(y + dy) % 16][(x + dx) % 16] = rgb("24505f")
+    for _ in range(4):  # reeds
+        x, y = r.randrange(16), r.randrange(3, 16)
+        for k in range(3): g[y - k][x] = rgb("7e9432")
+    return g
+
+# Scatter: drawn over gravel, so clear around the pieces.
+def rubble(seed, planks=False, stones=5):
+    r = random.Random(seed)
+    g = blank()
+    for _ in range(stones):
+        x, y = r.randrange(1, 13), r.randrange(2, 13)
+        w, h = r.choice((2, 3)), r.choice((2, 2, 3))
+        for dy in range(h):
+            for dx in range(w):
+                g[y + dy][x + dx] = rgb("6f6e72") if dy == 0 else rgb("534664")
+        for dx in range(w): g[y + h][x + dx] = rgb("2a2942")
+    if planks:
+        for _ in range(2):
+            x, y = r.randrange(1, 8), r.randrange(3, 13)
+            for dx in range(6):
+                g[y][x + dx] = rgb("a15c34"); g[y + 1][x + dx] = rgb("764032")
+    return g
+
+def ash(seed, patches=4):
+    r = random.Random(seed)
+    g = blank()
+    for _ in range(patches):
+        x, y = r.randrange(1, 12), r.randrange(1, 13)
+        for dy in range(r.choice((2, 3))):
+            for dx in range(r.choice((3, 4, 5))):
+                g[y + dy][x + dx] = r.choice((rgb("3b3644"), rgb("443e4c"), rgb("2a2942")))
+    g[r.randrange(4, 12)][r.randrange(4, 12)] = rgb("e67146")
+    return g
+
+def fringe(seed, side):
+    """Grass spilling over the edge of the next cell: ragged, 1-4 px deep along `side` (n, e, s, w), clear
+    elsewhere. The renderer lays it on ground beside grass, so grass meets stone without a square edge."""
+    r = random.Random(seed)
+    g = blank()
+    for i in range(16):
+        depth = r.choice((1, 1, 2, 2, 3, 4))
+        for k in range(depth):
+            colour = rgb("56642e") if k < depth - 1 else rgb("4c5a29")
+            if k == depth - 1 and r.random() < 0.3: colour = rgb("7e9432")
+            x, y = {"n": (i, k), "s": (i, 15 - k), "w": (k, i), "e": (15 - k, i)}[side]
+            g[y][x] = colour
+    return g
+
+# ---------------------------------------------------------------------------------------------------------
+# Walls
+# ---------------------------------------------------------------------------------------------------------
+CASTLE = {"m": rgb("2a2942"), "A": rgb("6f6e72"), "a": rgb("66636c"), "L": rgb("8c8a86"), "d": rgb("3a3550"),
+          "o": rgb("181229")}
+
+def castle_face(end):
+    """The face of a curtain wall: big blocks under a row of merlons. end: -1 left end, 0 middle, 1 right end."""
+    g = blank()
+    for y in range(16):
+        for x in range(16):
+            g[y][x] = CASTLE["A"]
+    for x in range(16):  # merlons and the gaps between them
+        if x % 8 in (5, 6, 7):
+            for y in range(0, 3): g[y][x] = None
+        else:
+            g[0][x] = CASTLE["L"]
+    for y0, joint in ((3, (3, 11)), (8, (7, 15)), (13, (3, 11))):
+        for x in range(16): g[y0][x] = CASTLE["m"]
+        for j in joint:
+            for y in range(y0 + 1, min(16, y0 + 5)): g[y][j] = CASTLE["m"]
+        for x in range(16):
+            if y0 + 1 < 16 and g[y0 + 1][x] != CASTLE["m"]: g[y0 + 1][x] = CASTLE["L"]
+    for x in range(16): g[15][x] = CASTLE["d"]
+    if end == -1:
+        for y in range(16):
+            if g[y][0]: g[y][0] = CASTLE["o"]
+    if end == 1:
+        for y in range(16):
+            if g[y][15]: g[y][15] = CASTLE["o"]
+    return g
+
+def castle_top(end):
+    """The wall walk seen from above: flagstones, with a lip along the far edge."""
+    g = fill(rgb("534664"))
+    for x in range(16):
+        g[0][x] = CASTLE["L"]; g[1][x] = CASTLE["A"]
+        g[8][x] = CASTLE["m"]
+    for y in range(2, 16):
+        g[y][5 if y < 8 else 11] = CASTLE["m"]
+    if end == -1:
+        for y in range(16): g[y][0] = CASTLE["o"]
+    if end == 1:
+        for y in range(16): g[y][15] = CASTLE["o"]
+    return g
+
+def rock(seed, depth):
+    """Cave rock: depth 1 is the face you can see, 2 is deeper and darker."""
+    r = random.Random(seed)
+    base = rgb("4a4155") if depth == 1 else rgb("312b42")
+    g = fill(base)
+    light, dark = (rgb("5c5266"), rgb("2a2942")) if depth == 1 else (rgb("3b3450"), rgb("231f36"))
+    for _ in range(5):  # facets: a light edge over a dark seam
+        x, y = r.randrange(16), r.randrange(1, 15)
+        for dx in range(r.choice((3, 4, 5))):
+            g[y][(x + dx) % 16] = light
+            g[y + 1][(x + dx) % 16] = dark
+    speckle(g, r, dark, 10)
+    return g
+
+def loose_wall(seed):
+    g = room.wall_face(seed)
+    r = random.Random(seed)
+    for _ in range(3):  # stones standing proud, and cracks
+        x, y = r.randrange(1, 12), r.choice((1, 6, 11))
+        for dx in range(3):
+            g[y][x + dx] = rgb("8c8a86"); g[y + 1][x + dx] = rgb("6f6e72"); g[y + 2][x + dx] = rgb("6f6e72")
+    for y in range(2, 13):
+        g[y][8 + (y % 3) - 1] = rgb("181229")
+    return g
+
+def bricked_wall():
+    g = room.wall_face(7)
+    for y in range(2, 14):  # an arch filled with newer, lighter brick
+        half = 5 if y > 4 else 3 + (y - 2)
+        for x in range(8 - half, 8 + half):
+            g[y][x] = rgb("8a6a55") if (x + (y // 2) * 2) % 4 else rgb("5e4a42")
+        if y % 2 == 0:
+            for x in range(8 - half, 8 + half): g[y][x] = rgb("5e4a42")
+    for y in range(2, 14):
+        half = 5 if y > 4 else 3 + (y - 2)
+        g[y][8 - half - 1] = rgb("181229"); g[y][8 + half] = rgb("181229")
+    for x in range(5, 11): g[1][x] = rgb("181229")
+    return g
+
+# ---------------------------------------------------------------------------------------------------------
+# Objects and items, by hand. '.' is clear; letters from PAL.
+# ---------------------------------------------------------------------------------------------------------
+PAL = dict(room.PAL)
+PAL.update({
+    "o": "181229",
+    "I": "534664", "i": "2a2942", "N": "6f6e72", "n": "8c8a86",   # iron dark, darker; stone, light stone
+    "K": "aea47e", "q": "fff1a9",                                 # bone / pale, highlight
+    "M": "c23753", "u": "e67a84", "z": "3a1b40",                  # arcane glow, its light, deep violet
+    "E": "56642e", "j": "7e9432",                                 # green (straw, moss), light
+    "D": "24505f", "l": "2a7d75",                                 # water
+    "A": "c9c03d",                                                # straw yellow
+})
+
+def lock(grid):
+    g = [list(l) for l in grid]
+    for (x, y), ch in {(7, 7): "o", (8, 7): "o", (6, 8): "o", (7, 8): "g", (8, 8): "g", (9, 8): "o",
+                       (6, 9): "o", (7, 9): "g", (8, 9): "x", (9, 9): "o", (7, 10): "o", (8, 10): "o",
+                       (7, 6): "F", (8, 6): "F"}.items():
+        g[y][x] = ch
+    return ["".join(l) for l in g]
+
+SEALED = [  # black iron, riveted, with a violet glimmer in its seams
+    "oNNNNNNNNNNNNNNo",
+    "oNooooooooooooNo",
+    "oNoiiiiIiiiiioNo",
+    "oNoiNiiIiiiNioNo",
+    "oNoiiiiIiiiiioNo",
+    "oNoIIIIMIIIIIoNo",
+    "oNoiiiiIiiiiioNo",
+    "oNoiiiizziiiioNo",
+    "oNoiiiizMiiiioNo",
+    "oNoiiiiIiiiiioNo",
+    "oNoIIIIIIIMIIoNo",
+    "oNoiNiiIiiiNioNo",
+    "oNoiiiiIiiiiioNo",
+    "oNoiiiiIiiiiioNo",
+    "oNooooooooooooNo",
+    "oIIIIIIIIIIIIIIo",
+]
+GATE = [  # a portcullis over the road: iron bars, the road showing between
+    "oooooooooooooooo",
+    "oNNNNNNNNNNNNNNo",
+    "ooIooIooIooIooIo",
+    ".oIo.oIo.oIo.oI.",
+    ".oIo.oIo.oIo.oI.",
+    "oooooooooooooooo",
+    "oIIIIIIIIIIIIIIo",
+    "ooIooIooIooIooIo",
+    ".oIo.oIo.oIo.oI.",
+    ".oIo.oIo.oIo.oI.",
+    "oooooooooooooooo",
+    "oIIIIIIIIIIIIIIo",
+    "ooIooIooIooIooIo",
+    ".oIo.oIo.oIo.oI.",
+    ".oIo.oIo.oIo.oI.",
+    ".oNo.oNo.oNo.oN.",
+]
+BUNK = [  # a narrow bunk, grey blanket
+    "................",
+    "...oooooooooo...",
+    "...oWWWWWWWWo...",
+    "...owwwwwwwwo...",
+    "...oxKKKKKKxo...",
+    "...oxKKKKKpxo...",
+    "...oxppppppxo...",
+    "...oxNNNNNNxo...",
+    "...oxNNNNNIxo...",
+    "...oxNNINNNxo...",
+    "...oxNNNNNIxo...",
+    "...oxNINNNNxo...",
+    "...oxIIIIIIxo...",
+    "...oWWWWWWWWo...",
+    "...owoooooowo...",
+    "...oo......oo...",
+]
+COT = [  # canvas slung on a low frame
+    "................",
+    "................",
+    "....oooooooo....",
+    "...oWoooooooWo..",
+    "...oKKKKKKKKo...",
+    "...oKKKKKKKpo...",
+    "...oKpKKKKKKo...",
+    "...oKKKKKKKpo...",
+    "...oKKKKpKKKo...",
+    "...oKKKKKKKKo...",
+    "...oKKpKKKKpo...",
+    "...oKKKKKKKKo...",
+    "...oWoooooooWo..",
+    "....wo.....ow...",
+    "....oo.....oo...",
+    "................",
+]
+WORKBENCH = [  # a heavy table with a saw, a hammer and shavings
+    "................",
+    "................",
+    "..oooooooooooo..",
+    ".oWWWWWWWWWWWWo.",
+    ".oWNNNNNoWWgWWo.",
+    ".oWWWWWWWWWxWWo.",
+    ".oWWKWWWWWWxWWo.",
+    ".owwwwwwwwwwwwo.",
+    ".oooooooooooooo.",
+    "..oWo......oWo..",
+    "..owo......owo..",
+    "..owo......owo..",
+    "..owo.KK...owo..",
+    "..oxo......oxo..",
+    "..ooo......ooo..",
+    "................",
+]
+POST = [  # a straw man on a post, for drill
+    "......oooo......",
+    ".....oAAAAo.....",
+    ".....oAjAAo.....",
+    "......oAAo......",
+    "..ooooooooooooo.",
+    "..oAAAAWWAAAAAo.",
+    "..oooooWWooooo..",
+    "......oAAo......",
+    "......oAjAo.....",
+    "......oAAAo.....",
+    "......oWWo......",
+    "......oWWo......",
+    "......owwo......",
+    ".....owwwwo.....",
+    "....oxxxxxxo....",
+    "....oooooooo....",
+]
+BOOKCASE = [
+    "oooooooooooooooo",
+    "oWWWWWWWWWWWWWWo",
+    "oWoooooooooooooW",
+    "oWoRuDKgCRlKAoWo".replace("C", "R"),
+    "oWoRuDKgRRlKAoWo",
+    "oWoRrDKgRclKjoWo".replace("c", "r"),
+    "oWwwwwwwwwwwwwWo",
+    "oWoooooooooooooW",
+    "oWoKAlRgDuRKoWWo",
+    "oWoKAlRgDuRKoWWo",
+    "oWoKAlrgDuRKoWWo",
+    "oWwwwwwwwwwwwwWo",
+    "oWoooooooooooooW",
+    "oWogRKDoooooooWo",
+    "oWwwwwwwwwwwwwWo",
+    "oxxxxxxxxxxxxxxo",
+]
+BARRELS = [
+    "................",
+    "...oooo.........",
+    "..oWWWWo..oooo..",
+    ".oIIIIIIooWWWWo.",
+    ".oWWWwWWoIIIIIIo",
+    ".oWWWwWWoWWWwWWo",
+    ".oWWWwWWoWWWwWWo",
+    ".oIIIIIIoWWWwWWo",
+    ".oWWWwWWoIIIIIIo",
+    ".oWWWwWWoWWWwWWo",
+    ".oWWWwWWoWWWwWWo",
+    ".oIIIIIIoWWWwWWo",
+    ".owwwwwwoIIIIIIo",
+    "..oooooo.owwwwwo",
+    "..........oooooo",
+    "................",
+]
+HEAP = [  # a mound of fallen stone
+    "................",
+    "................",
+    "................",
+    "......oooo......",
+    ".....onnNNo.....",
+    "...ooNNNNINoo...",
+    "..onnNIoNNNnNo..",
+    "..oNNNNNNnnNIo..",
+    ".onNINnnNNINNNo.",
+    ".oNNNNNNNINNNIo.",
+    "onnNIoNNnnNNNNNo",
+    "oNNNNNNINNNoINIo",
+    "oNINNnnNNNINNNNo",
+    "oIIIIIIIIIIIIIIo",
+    ".oooooooooooooo.",
+    "................",
+]
+WELL = [  # a ring of stones round dark water, a beam and a bucket
+    "..oooooooooooo..",
+    "..oWWWWWWWWWWo..",
+    "..oowoooooowoo..",
+    "...ow......wo...",
+    "...ow..oo..wo...",
+    "..oowooWWoowoo..",
+    ".onnNNNoWoNNnno.",
+    "onNNoooooooNNNNo",
+    "oNNoDDDDDDDoNNIo",
+    "oNNoDDlDDDDoNNNo",
+    "onNoDDDDDlDoNnNo",
+    "oNNoooooooooNNIo",
+    "oNNNNnnNNNNNNNNo",
+    "oIIIIIIIIIIIIIIo",
+    ".oooooooooooooo.",
+    "................",
+]
+STAIRS_DOWN = [  # steps going down into the dark
+    "oooooooooooooooo",
+    "onnnnnnnnnnnnnno",
+    "oNNNNNNNNNNNNNNo",
+    "oooooooooooooooo",
+    "oNNNNNNNNNNNNNNo",
+    "oIIIIIIIIIIIIIIo",
+    "oooooooooooooooo",
+    "oIIIIIIIIIIIIIIo",
+    "oiiiiiiiiiiiiiio",
+    "oooooooooooooooo",
+    "oiiiiiiiiiiiiiio",
+    "ooooooooooooooooo"[:16],
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+    "oooooooooooooooo",
+]
+STAIRS_UP = [  # steps rising toward the light
+    "oooooooooooooooo",
+    "oiiiiiiiiiiiiiio",
+    "oooooooooooooooo",
+    "oIIIIIIIIIIIIIIo",
+    "oIIIIIIIIIIIIIIo",
+    "oooooooooooooooo",
+    "oNNNNNNNNNNNNNNo",
+    "oNNNNNNNNNNNNNNo",
+    "oooooooooooooooo",
+    "onnnnnnnnnnnnnno",
+    "onnnnnnnnnnnnnno",
+    "oooooooooooooooo",
+    "oKKKKKKKKKKKKKKo",
+    "oKKKKKKKKKKKKKKo",
+    "oqqqqqqqqqqqqqqo",
+    "oooooooooooooooo",
+]
+CRACK = [  # a split in the rock, dark inside
+    "................",
+    "........oo......",
+    ".......oio......",
+    ".......oio......",
+    "......oiio......",
+    "......oiiio.....",
+    ".....oiiiio.....",
+    ".....oiiiiio....",
+    "......oiiiio....",
+    "......oiiio.....",
+    ".....oiiio......",
+    ".....oiio.......",
+    "......oio.......",
+    "......oo........",
+    "................",
+    "................",
+]
+CACHE = [  # a small iron-bound chest
+    "................",
+    "................",
+    "................",
+    "................",
+    "...oooooooooo...",
+    "..oWWWWWWWWWWo..",
+    "..oIwwwwwwwwIo..",
+    "..oooooooooooo..",
+    "..oWWWWggWWWWo..",
+    "..oIWWWgxWWWIo..",
+    "..oWWWWWWWWWWo..",
+    "..oIwwwwwwwwIo..",
+    "..oxxxxxxxxxxo..",
+    "...oooooooooo...",
+    "................",
+    "................",
+]
+WEB = [
+    "o.......o.......",
+    ".K.....K........",
+    "..K...K.........",
+    "...KKKKKK.......",
+    "..KK.K..K.......",
+    ".K.K.K.K........",
+    "K..KKKKK........",
+    "...K.K.K........",
+    "..K..K..K.......",
+    ".K...K...K......",
+    "K....K....K.....",
+    ".....K..........",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+SHRINE = [  # a stone plinth holding a violet flame
+    "................",
+    "......u.........",
+    ".....uMu........",
+    ".....MuMu.......",
+    "....uMMMu.......",
+    "....oMuMMo......",
+    "...ozMMMMzo.....",
+    "..ooooooooooo...",
+    "..onnnnnnnnno...",
+    "..oNNNNNNNNNo...",
+    "...oNNzzzNNo....",
+    "...oNNNNNNNo....",
+    "...oNNNNNNNo....",
+    "..oIIIIIIIIIo...",
+    "..ooooooooooo...",
+    "................",
+]
+MEMORIAL = [  # a standing stone cut with lines of names
+    "................",
+    ".....oooooo.....",
+    "....oKKKKKKo....",
+    "...oKqqKKKKKo...",
+    "...oKKKKKKKKo...",
+    "...oKpppppKKo...",
+    "...oKKKKKKKpo...",
+    "...oKppppKKKo...",
+    "...oKKKKKKKpo...",
+    "...oKpppppKKo...",
+    "...oKKKKKKKpo...",
+    "...oKppKpppKo...",
+    "...opKKKKKKpo...",
+    "..oIIIIIIIIIIo..",
+    "..oooooooooooo..",
+    "................",
+]
+COLD_BRAZIER = [l.replace("y", "N").replace("Y", "n").replace("c", "I") for l in room.BRAZIER[0]]
+HEARTH = [  # a stone hearth, ash in it
+    "................",
+    "..oooooooooooo..",
+    "..onnnnnnnnnno..",
+    "..oNNNNNNNNNNo..",
+    "..oNNooooooNNo..",
+    "..oNoiiiiiioNo..",
+    "..oNoiiiiiioNo..",
+    "..oNoiiiiiioNo..",
+    "..oNoiiiiiioNo..",
+    "..oNoiNNINioNo..",
+    "..oNoNIINNNoNo..",
+    "..oNNNNNNNNNNo..",
+    "..oIIIIIIIIIIo..",
+    "..oooooooooooo..",
+    "................",
+    "................",
+]
+def forge(frame):
+    g = [list(l) for l in HEARTH]
+    flame = {0: [(6, 7), (7, 6), (8, 7), (9, 6), (7, 8), (8, 8), (6, 8), (9, 8)],
+             1: [(6, 6), (7, 7), (8, 6), (9, 7), (7, 8), (8, 8), (6, 8), (9, 8)]}[frame]
+    for x, y in flame: g[y][x] = "Y"
+    for x in range(5, 11): g[9][x] = "y"
+    g[8][7] = "Z"
+    return ["".join(l) for l in g]
+PIT = [  # the signal fire's stone ring and logs (its flame is the cell above)
+    "................",
+    "....oooooooo....",
+    "..oonnNNNNnnoo..",
+    ".onNNcyYyYcyNNo.",
+    ".oNcYYZZZZYYcNo.",
+    ".oNWWcYZZYcWWNo.",
+    ".oNwWWcyycWWwNo.",
+    ".oNNwwWWWWwwNNo.",
+    "..oNNNNNNNNNNo..",
+    "...oIIIIIIIIo...",
+    "....oooooooo....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+# Items, small and central.
+POTION = [
+    "................", "................", "................", "......oooo......", ".......KK.......",
+    "......oNNo......", ".....oRRRRo.....", "....oRkRRRRo....", "....oRRRRRRo....", "....oRRRRrRo....",
+    ".....orrrro.....", "......oooo......", "................", "................", "................",
+    "................",
+]
+RATION = [
+    "................", "................", "................", "................", "....oooooooo....",
+    "...oSSSSSSsSo...", "..oSGSSSSSSssSo.".replace("G", "S")[:16], "..osSSSSSSSSsso.", "..oKKKKKKKKKKKo.",
+    "..oKpKKKKKKpKKo.", "..oKKKKKKKKKKKo.", "...oooooooooooo.", "................", "................",
+    "................", "................",
+]
+KEY = [
+    "................", "................", "................", "................", "...ooo..........",
+    "..oNnNo.........", "..oN.Nooooooooo.", "..oN.NNNNNNNNNNo", "..oNnNoooooNoNo.", "...ooo.....oNoo.",
+    "...........ooo..", "................", "................", "................", "................",
+    "................",
+]
+BLADE = [
+    "................", "..............oo", ".............oqo", "............oqNo", "...........oqNo.",
+    "..........oqNo..", ".........oqNo...", "........oqNo....", "...o...oqNo.....", "...ogooqNo......",
+    "....ogqNo.......", "....oxgo........", "...oxooGo.......".replace("G", "g"), "..oxo..oo.......",
+    "..oo............", "................",
+]
+AXE = [
+    "................", "................", "........ooo.....", ".......oNnNo....", "......oNnNNNo...",
+    "......oNNWoNo...", ".......ooWooo...", "........oWo.....", ".......oWo......", "......oWo.......",
+    ".....oWo........", "....oWo.........", "...owo..........", "..oxo...........", "..oo............",
+    "................",
+]
+SHIELD = [
+    "................", "................", "....oooooooo....", "...oWWWWWWWWo...", "..oWRRRRRRRRWo..",
+    "..oWRRRRgRRRWo..", "..oWRRRggRRRWo..", "..oWRRggggRRWo..", "..oWRRRggRRRWo..", "...oWRRgRRRWo...",
+    "...oWRRRRRRWo...", "....oWRRRRWo....", ".....oWRRWo.....", "......oWWo......", ".......oo.......",
+    "................",
+]
+COAT = [  # a mail coat
+    "................", "................", "....oo....oo....", "...oNNo..oNNo...", "..oNnNNooNNnNo..",
+    ".oNNNNNNNNNNNNo.", ".oNnoNNNNNNonNo.", ".oNNoNnNNnNoNNo.", "..oo.NNNNNN.oo..".replace(".", "o", 1)[:16],
+    "....oNnNNnNo....", "....oNNNNNNo....", "....oNnNNnNo....", "....oNNNNNNo....", "....oIIIIIIo....",
+    ".....oooooo.....", "................",
+]
+CORPSE = [  # someone fallen, face down, in a dark cloak
+    "................", "................", "................", "................", "................",
+    "................", "...ooo..........", "..oHHHooooooo...", ".oHHHoiiiiiiioo.", ".oSHoIiIIIIiiiBo",
+    "..oooiiIiiiIiiBo", "....oRiiiiiiooo.", "...oRRRoooooo...", "....ooo.........", "................",
+    "................",
+]
+PAL.update({"H": "2a2942", "S": "c78539", "s": "a15c34", "B": "764032"})
+
+# Resource icons for the interface.
+LOGS = [
+    "................", "................", "................", "....oooooooooo..", "...oVVVVVVVVVoWo",
+    "...oVwVVVVVVVoxo", "..ooooooooooooo.", ".oVVVVVVVVVoWo..", ".oVVVwVVVVVoxo..", ".ooooooooooooo..",
+    "....oVVVVVVVVVoW", "....oVVwVVVVVox".ljust(16, "o")[:16], "....ooooooooooo.", "................",
+    "................", "................",
+]
+PAL.update({"V": "a15c34"})
+STONES = [
+    "................", "................", "................", "................", "......oooo......",
+    ".....onnNNo.....", "....onNNNNIo....", "..oooNNNNNIooo..", ".onnNoIIIIIonNo.", ".oNNNNo..oNNNIo.",
+    ".oNNNIo..oNNIIo.", ".oIIIIo..oIIIo..", "..oooo....ooo...", "................", "................",
+    "................",
+]
+INGOT = [
+    "................", "................", "................", "................", "................",
+    "......oooooooo..", ".....onnnnnnNo..", "....onnnnnnNNo..", "...onnnnnnNNo...", "..oooooooooNo...",
+    "..oNNNNNNNoNo...", "..oNNNNNNNoo....", "..oIIIIIIIo.....", "...ooooooo......", "................",
+    "................",
+]
+PITCHPOT = [
+    "................", "................", "................", ".....oooooo.....", "....oiiiiiio....",
+    "...oiiNiiiiio...", "...ooooooooo....".ljust(16, ".")[:16], "...oIIIIIIIIo...", "..oIiiiiiiiiIo..",
+    "..oIiiiiiiiiIo..", "..oIiNiiiiiiIo..", "..oIiiiiiiiiIo..", "...oIIIIIIIIo...", "....oooooooo....",
+    "................", "................",
+]
+
+def grid(rows):
+    rows = [r.ljust(16, ".")[:16] for r in rows]
+    assert len(rows) == 16, len(rows)
+    return [[rgb(PAL[ch]) if ch != "." else None for ch in line] for line in rows]
+
+# ---------------------------------------------------------------------------------------------------------
+# The sheet: one entry per tile, in order. kind: terrain, sprites, icons or faces (walls, read by the renderer).
+# ---------------------------------------------------------------------------------------------------------
+def entries():
+    E = []
+    def add(kind, name, cells, **fields):
+        E.append((kind, name, cells, fields))
+    # The signal fire: its pit, with the flame in the cell above (two frames; the flame cells sit one row up).
+    add("terrain", "signal_fire", [grid(PIT), grid(PIT)], frames=2, above=True,
+        above_cells=[grid(room.FLAME[0]), grid(room.FLAME[1])])
+    add("terrain", "grass", [grass(s) for s in range(4)], vary=4, ground=True)
+    add("terrain", "weeds", [grass(10 + s, True) for s in range(4)], vary=4, ground=True)
+    add("terrain", "gravel", [gravel(20 + s) for s in range(4)], vary=4, ground=True)
+    add("terrain", "road", [road(30 + s) for s in range(2)], vary=2, ground=True)
+    add("terrain", "water", [water(40)], ground=True)
+    add("terrain", "swamp", [swamp(50)], ground=True)
+    # Scatter in four variants, one nearly bare, so a floor of it never shows a repeat.
+    add("terrain", "rubble", [rubble(60), rubble(63, stones=3), rubble(64, stones=1), rubble(65, stones=4)],
+        vary=4, ground=True)
+    add("terrain", "debris", [rubble(61, True), rubble(66, stones=1), rubble(67, True, 2), rubble(68, stones=2)],
+        vary=4, ground=True)
+    add("terrain", "ash", [ash(62), ash(69, 2), ash(70, 1), ash(71, 3)], vary=4, ground=True)
+    add("terrain", "door_locked", [grid(lock(room.DOOR))])
+    add("terrain", "sealed_door", [grid(SEALED)])
+    add("terrain", "gate", [grid(GATE)])
+    add("terrain", "bunk", [grid(BUNK)])
+    add("terrain", "cot", [grid(COT)])
+    add("terrain", "workbench", [grid(WORKBENCH)])
+    add("terrain", "practice_post", [grid(POST)])
+    add("terrain", "bookcase", [grid(BOOKCASE)])
+    add("terrain", "false_bookcase", [grid(BOOKCASE)])
+    add("terrain", "barrels", [grid(BARRELS)])
+    add("terrain", "heap", [grid(HEAP)])
+    add("terrain", "choked", [grid(HEAP)])
+    add("terrain", "well", [grid(WELL)])
+    add("terrain", "stairs_down", [grid(STAIRS_DOWN)])
+    add("terrain", "stairs_up", [grid(STAIRS_UP)])
+    add("terrain", "crack", [grid(CRACK)])
+    add("terrain", "cache", [grid(CACHE)])
+    add("terrain", "web", [grid(WEB)])
+    add("terrain", "shrine", [grid(SHRINE)])
+    add("terrain", "memorial", [grid(MEMORIAL)])
+    add("terrain", "cold_brazier", [grid(COLD_BRAZIER)])
+    add("terrain", "cold_hearth", [grid(HEARTH)])
+    add("terrain", "forge_fire", [grid(forge(0)), grid(forge(1))], frames=2)
+    add("terrain", "fire", [grid(room.FLAME[0]), grid(room.FLAME[1])], frames=2)
+    add("sprites", "potion", [grid(POTION)])
+    add("sprites", "ration", [grid(RATION)])
+    add("sprites", "key", [grid(KEY)])
+    add("sprites", "i_blade", [grid(BLADE)])
+    add("sprites", "i_axe", [grid(AXE)])
+    add("sprites", "i_shield", [grid(SHIELD)])
+    add("sprites", "i_coat", [grid(COAT)])
+    add("sprites", "corpse", [grid(CORPSE)])
+    add("icons", "wood", [grid(LOGS)])
+    add("icons", "stone", [grid(STONES)])
+    add("icons", "iron", [grid(INGOT)])
+    add("icons", "pitch", [grid(PITCHPOT)])
+    add("faces", "castle", [castle_face(-1), castle_face(0), castle_face(1)], middle=1)
+    add("faces", "castle_top", [castle_top(-1), castle_top(0), castle_top(1)], middle=1)
+    add("faces", "rock1", [rock(70, 1), rock(71, 1)], vary=2)
+    add("faces", "rock2", [rock(72, 2), rock(73, 2)], vary=2)
+    add("faces", "loose_stone", [loose_wall(80)])
+    add("faces", "bricked_door", [bricked_wall()])
+    for k, side in enumerate("nesw"):
+        add("faces", "fringe_" + side, [fringe(90 + k, side)])
+    return E
+
+COLS = 16
+
+def build():
+    E = entries()
+    # Place each entry's cells left to right in rows of COLS; an entry with cells above it takes two rows.
+    placed, col, row = [], 0, 1  # row 0 is kept for flames above row 1
+    for kind, name, cells, fields in E:
+        if col + len(cells) > COLS:
+            col, row = 0, row + (2 if row == 1 else 1)
+        placed.append((kind, name, cells, fields, col, row))
+        col += len(cells)
+    rows = row + 1
+    img = Image.new("RGBA", (16 * COLS, 16 * rows), (0, 0, 0, 0))
+    px = img.load()
+    def put(g, c, r):
+        for y in range(16):
+            for x in range(16):
+                if g[y][x]:
+                    px[c * 16 + x, r * 16 + y] = g[y][x]
+    for kind, name, cells, fields, c0, r0 in placed:
+        if fields.get("above_cells"):
+            assert r0 == 1, name + " must sit in row 1, under the row of flames"
+        for k, g in enumerate(cells):
+            put(g, c0 + k, r0)
+        for k, g in enumerate(fields.get("above_cells", [])):
+            put(g, c0 + k, r0 - 1)
+    return img, placed
+
+def lua(placed):
+    out = ["-- Written by tools/drawtiles16.py: where each 16 px tile sits in art/tiles16/world.png (16 px cells).",
+           "-- data/tiles.lua gives each one to its tile as hd; faces are walls, read by src/render.lua.",
+           "return {"]
+    groups = {}
+    for kind, name, cells, fields, c, r in placed:
+        f = {k: v for k, v in fields.items() if k != "above_cells"}
+        if "middle" in f: c += f.pop("middle")
+        extra = "".join(", %s = %s" % (k, ("true" if v is True else v)) for k, v in sorted(f.items()))
+        groups.setdefault(kind, []).append("    %s = { %d, %d%s }," % (name, c, r, extra))
+    for kind in ("terrain", "sprites", "icons", "faces"):
+        out.append("  %s = {" % kind)
+        out.extend(groups.get(kind, []))
+        out.append("  },")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+if __name__ == "__main__":
+    png = sys.argv[1] if len(sys.argv) > 1 else "art/tiles16/world.png"
+    lpath = sys.argv[2] if len(sys.argv) > 2 else "data/tiles16.lua"
+    img, placed = build()
+    img.save(png)
+    open(lpath, "w", encoding="utf-8", newline="\n").write(lua(placed))
+    print("wrote", png, "and", lpath, "-", len(placed), "tiles")

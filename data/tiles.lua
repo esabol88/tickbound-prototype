@@ -22,6 +22,8 @@ local sheets = {
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
+  world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
+  uniter = "art/folk16/uniter.png",       -- the host's warlord (tools/drawfolk16.py)
   bellwarden = "art/folk16/bellwarden.png", steppe_khan = "art/folk16/steppe_khan.png", -- tools/drawfolk16.py
   over = "base/Overworld.png", walls = "base/Walls.png", items = "base/Items.png", misc = "base/Misc.png",
   interior = "kingdom/Interior.png", furniture = "kingdom/Furniture.png", deco = "kingdom/Decorations.png",
@@ -36,7 +38,7 @@ local function court(col, row) return { "court", col, row, frames = 2, step = 9 
 -- A figure that has a 16 px four-way sheet (tools/drawfolk16.py) as well as its 8 px pack figure.
 local function hd16(t, sheet) t.hd = { sheet, 0, 0, hero = true, size = 16 }; return t end
 
-return {
+local TL = {
   sheets = sheets,
   -- By terrain id (data/terrain.lua).
   terrain = {
@@ -126,6 +128,7 @@ return {
   folk16 = {
     bellwarden = { "bellwarden", 0, 0, hero = true, size = 16 },
     steppe_khan = { "steppe_khan", 0, 0, hero = true, size = 16 },
+    uniter = { "uniter", 0, 0, hero = true, size = 16 }, -- the antagonist: not yet in the game
   },
   -- Icons in the interface: each resource, and the mark for "someone may join you".
   icons = {
@@ -138,3 +141,24 @@ return {
     sella = { 6, 31 }, hild = { 0, 52 }, wenna = { 9, 28 }, corran = { 18, 37 },
   },
 }
+
+-- The 16 px world tiles (tools/drawtiles16.py writes data/tiles16.lua): each becomes its tile's hd, drawn
+-- instead of the pack's unless F4 shows the 8 px look. Faces are walls; src/render.lua reads them as TL.faces16.
+local T16 = require("data.tiles16")
+local function hd(e)
+  local t = { "world16", e[1], e[2], size = 16 }
+  for k, v in pairs(e) do if type(k) == "string" then t[k] = v end end
+  return t
+end
+for _, group in ipairs({ "terrain", "sprites", "icons" }) do
+  for id, e in pairs(T16[group]) do
+    local t = TL[group][id]
+    assert(t, "data/tiles16.lua: no tile '" .. id .. "' in " .. group)
+    t.hd = hd(e)
+  end
+end
+TL.faces16 = {}
+for id, e in pairs(T16.faces) do TL.faces16[id] = hd(e) end
+TL.terrain.loose_stone.face.hd = TL.faces16.loose_stone
+TL.terrain.bricked_door.face.hd = TL.faces16.bricked_door
+return TL

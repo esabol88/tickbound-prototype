@@ -446,10 +446,12 @@ end
 function Render:drawWall(x, y, t, style, px, py, shift, memory)
   local open = function(dx, dy) return not self:joinsWall(x + dx, y + dy) end
   local h = cellHash(x, y)
+  local F16 = HD and self.game.D.tiles.faces16 -- the 16 px walls (tools/drawtiles16.py)
   if style == "rock" then
     local d = self:rockDepth(x, y)
     self.tone = LOOK.face
-    if d == 1 then self:drawTile({ "cave", 34 + h % 2, h % 4 }, px, py, shift, memory)
+    if F16 and d <= 2 then self:drawTile(d == 1 and F16.rock1 or F16.rock2, px, py, shift, memory, false, false, 1, 0, h % 2)
+    elseif d == 1 then self:drawTile({ "cave", 34 + h % 2, h % 4 }, px, py, shift, memory)
     elseif d == 2 then self:drawTile({ "cave", 37 + h % 2, h % 4 }, px, py, shift, memory) end
     self.tone = nil
     return
@@ -459,6 +461,7 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
     local piece = face and FACE.castle or FACE.castle_top
     local dc = (open(-1, 0) and -1) or (open(1, 0) and 1) or 0
     if not face and not open(0, 2) and self:wallStyle(x, y + 1) ~= "castle" then piece = nil end
+    if piece and F16 then piece = face and F16.castle or F16.castle_top end -- its ends sit beside it: dc picks them
     if piece then
       self.tone = LOOK.face
       self:drawTile(piece, px, py, shift, memory, false, false, 1, 0, dc, 0)
@@ -502,9 +505,21 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   if style then return self:drawWall(x, y, t, style, px, py, shift, memory) end
   local frame = math.floor(self.game.frame / 12)
   local function ground(g)
+    local base = g
     if HD and g.hd then g = g.hd end
     self.tone, self.flat = LOOK.ground, LOOK.flat
     self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and cellHash(x, y) % g.vary or 0)
+    -- Grass spills a ragged edge onto ground beside it (16 px only), so it meets stone without a square edge.
+    local F16 = HD and self.game.D.tiles.faces16
+    if F16 and not base.on and base ~= TL.grass and base ~= TL.weeds and TL.grass and base.ground then
+      local W = self.game.world
+      for _, d in ipairs({ { 0, -1, "n" }, { 1, 0, "e" }, { 0, 1, "s" }, { -1, 0, "w" } }) do
+        if W:inBounds(x + d[1], y + d[2]) then
+          local nid = W:terrain(x + d[1], y + d[2]).id
+          if nid == "grass" or nid == "weeds" then self:drawTile(F16["fringe_" .. d[3]], px, py, shift, memory) end
+        end
+      end
+    end
     self.tone, self.flat = nil, nil
   end
   if t.doorway then -- the gap a door leaves open, framed by the wall on either side
@@ -896,7 +911,7 @@ function Render:drawSidebar(sb)
     self:frame(rm.state == "built" and "chosen" or "row", cx, y, sw - 2, sw - 2, true)
     local t = TL[rm.tile]
     if t and not t.blank then
-      self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built")
+      self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built", nil, true)
       if rm.state ~= "built" then -- a ruin: its piece washed out to a shadow
         love.graphics.setColor(0.19, 0.14, 0.15, 0.8)
         love.graphics.rectangle("fill", self:wx(cx + 2), self:wy(y + 2), (sw - 6) * s, (sw - 6) * s)
@@ -1121,7 +1136,7 @@ end
 -- Interface pieces shared by the start menu and popups
 ---------------------------------------------------------------------------
 -- A tile drawn in window space at canvas (cx, cy), `size` canvas pixels square. outline: a figure's edge.
-function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha)
+function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha, noAbove)
   if HD and t.hd then t = t.hd; if t.size == 16 then outline = false end end
   if t.blank then return end
   local img, quad = self:tileQuad(t, frame)
@@ -1137,7 +1152,7 @@ function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha)
   local k = size / (t.size or 8) * self.scale
   if flip then love.graphics.draw(img, quad, self:wx(cx + size), self:wy(cy), 0, -k, k)
   else love.graphics.draw(img, quad, self:wx(cx), self:wy(cy), 0, k, k) end
-  if t.above then
+  if t.above and not noAbove then
     local img2, quad2 = self:tileQuad(t, frame, 0, -1)
     love.graphics.draw(img2, quad2, self:wx(cx), self:wy(cy - size), 0, k, k)
   end
