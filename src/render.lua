@@ -12,7 +12,8 @@ local PANEL_X = 448           -- the side panel's left edge
 local PANEL_W = CW - PANEL_X  -- 192
 -- A world tile on the canvas: Mini Medieval's 8 px tiles (data/tiles.lua) at ZOOM times their size. The
 -- view is as many tiles as fit left of the panel (Render.setZoom).
-local ZOOM = 3
+local ZOOM = 4
+local HD = true -- the 16 px art (data/tiles.lua hd, the 16 px hero) where there is some; F4 switches to the 8 px look
 local T, VIEW_W, VIEW_H, VIEW_Y
 local function setZoom(z)
   ZOOM = z
@@ -104,7 +105,8 @@ Render.LOOK = LOOK
 local NIGHT = { 18 / 255, 14 / 255, 35 / 255 }   -- Mini Medieval's dark: the void around every map
 local BORDER = { 174 / 255, 164 / 255, 126 / 255 } -- the light line on a wall's top
 local BORDER_SHADE = { 83 / 255, 70 / 255, 100 / 255 }
-local FACE = { room = { "interior", 28, 11 }, castle_top = { "walls", 2, 4 }, castle = { "walls", 2, 5 } }
+local FACE = { room = { "interior", 28, 11, hd = { "keep16", 4, 0, size = 16, vary = 2 } },
+               castle_top = { "walls", 2, 4 }, castle = { "walls", 2, 5 } }
 
 local function encode(rows)
   local id = love.image.newImageData(TS, TS)
@@ -342,7 +344,8 @@ function Render:tileQuad(t, frame, dc, dr)
   if not q then
     local img = self.sheets[t[1]]
     if not img then img = self:loadSheet(TL.sheets[t[1]]:match("^art/") and TL.sheets[t[1]] or "art/minimed/" .. TL.sheets[t[1]]); self.sheets[t[1]] = img end
-    q = { img = img, quad = love.graphics.newQuad(c * 8, r * 8, 8, 8, img:getDimensions()) }
+    local n = t.size or 8 -- most art is 8 px cells; a trial figure may be 16
+    q = { img = img, quad = love.graphics.newQuad(c * n, r * n, n, n, img:getDimensions()) }
     self.quads[key] = q
   end
   return q.img, q.quad
@@ -367,6 +370,7 @@ end
 
 -- Draw a tile at canvas (px, py), at twice the art's size. The lit shader must be set.
 function Render:drawTile(t, px, py, shift, memory, flip, flash, alpha, frame, dc, dr, outline)
+  if HD and t.hd then t = t.hd end -- the 16 px art, where there is some
   setLit(self.lit, shift, memory, flash, self.flat, outline)
   if t.blank then self:blankTile(px, py); return end
   local img, quad = self:tileQuad(t, frame, dc, dr)
@@ -378,11 +382,12 @@ function Render:drawTile(t, px, py, shift, memory, flip, flash, alpha, frame, dc
   end
   local tone = self.tone or 1
   love.graphics.setColor(tone, tone, tone, alpha or 1)
-  if flip then love.graphics.draw(img, quad, px + T, py, 0, -T / 8, T / 8)
-  else love.graphics.draw(img, quad, px, py, 0, T / 8, T / 8) end
+  local k = T / (t.size or 8)
+  if flip then love.graphics.draw(img, quad, px + T, py, 0, -k, k)
+  else love.graphics.draw(img, quad, px, py, 0, k, k) end
   if t.above then -- the cell above it, one tile up (a brazier's flame)
     img, quad = self:tileQuad(t, frame, dc, (dr or 0) - 1)
-    love.graphics.draw(img, quad, px, py - T, 0, T / 8, T / 8)
+    love.graphics.draw(img, quad, px, py - T, 0, k, k)
   end
 end
 
@@ -463,7 +468,9 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   end
   if open(0, 1) then
     self.tone = LOOK.face
-    self:drawTile(t.face or FACE.room, px, py, shift, memory)
+    local f = t.face or FACE.room
+    if HD and f.hd then f = f.hd end
+    self:drawTile(f, px, py, shift, memory, false, false, 1, 0, f.vary and h % f.vary or 0)
     self.tone = nil
   else
     setLit(self.lit, shift, memory, false)
@@ -472,7 +479,8 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   end
   -- The border: a light line with a shadow toward the ground, on each side that meets it.
   local function line(c, x0, y0, w, hgt) love.graphics.setColor(c[1], c[2], c[3], 1); love.graphics.rectangle("fill", x0, y0, w, hgt) end
-  local B, Sh = ZOOM, math.max(1, math.floor(ZOOM / 2)) -- one art pixel of light, half of shade
+  local B = HD and ZOOM / 2 or ZOOM -- one art pixel of light (16 px art has pixels half as big)
+  local Sh = math.max(1, math.floor(B / 2))  -- and half of shade
   if open(0, -1) then line(BORDER, px, py, T, B) end
   if open(-1, 0) then line(BORDER, px, py, B, T); line(BORDER_SHADE, px, py, Sh, T) end
   if open(1, 0) then line(BORDER, px + T - B, py, B, T); line(BORDER_SHADE, px + T - Sh, py, Sh, T) end
@@ -494,6 +502,7 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   if style then return self:drawWall(x, y, t, style, px, py, shift, memory) end
   local frame = math.floor(self.game.frame / 12)
   local function ground(g)
+    if HD and g.hd then g = g.hd end
     self.tone, self.flat = LOOK.ground, LOOK.flat
     self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and cellHash(x, y) % g.vary or 0)
     self.tone, self.flat = nil, nil
@@ -501,7 +510,7 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   if t.doorway then -- the gap a door leaves open, framed by the wall on either side
     ground(TL[self:groundAt(x, y)])
     setLit(self.lit, shift, memory, false)
-    local B = ZOOM
+    local B = HD and ZOOM / 2 or ZOOM
     love.graphics.setColor(BORDER[1], BORDER[2], BORDER[3], 1)
     if self:joinsWall(x - 1, y) then love.graphics.rectangle("fill", px, py, B, T) end
     if self:joinsWall(x + 1, y) then love.graphics.rectangle("fill", px + T - B, py, B, T) end
@@ -517,7 +526,7 @@ end
 
 -- A creature, item or corpse in the world: its tile if it has one, else its tone-keyed sprite.
 -- Mini Medieval figures face right, as the tone-keyed sprites do.
-function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, flash, alpha, frame)
+function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, flash, alpha, frame, outline)
   if tile then
     love.graphics.setShader(self.lit)
     if LOOK.backing and not tile.blank then
@@ -525,7 +534,8 @@ function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, 
       love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 0.9 * (alpha or 1))
       love.graphics.rectangle("fill", px + 1, py + 1, T - 2, T - 2)
     end
-    self:drawTile(tile, px, py, shift, memory, flip, flash, alpha, frame, nil, nil, LOOK.outline)
+    if outline == nil then outline = LOOK.outline end
+    self:drawTile(tile, px, py, shift, memory, flip, flash, alpha, frame, nil, nil, outline)
   else
     love.graphics.setShader(self.shader)
     self:sprite(spriteName, px, py, ramp, shift, memory, flip, flash, alpha, T / TS)
@@ -542,15 +552,17 @@ function Render:heroTile(t, a)
   -- Hurt: for a moment after a new hit. Timed by animation frames, since the crypt's clock stops when you do.
   if a.since_hurt < (a.lastHurt or math.huge) then a.hurtUntil = self.game.frame + 12 end
   a.lastHurt = a.since_hurt
-  if (a.hurtUntil or 0) > self.game.frame then col = 7
-  elseif math.abs(a.ox) + math.abs(a.oy) > 0.1 then col = 6
+  local walk0, lunge, hurt = 2, 6, 7 -- the 8 px sheet's columns
+  if t.size == 16 then walk0, lunge, hurt = 1, 5, 6 end -- the 16 px trial: one idle frame
+  if (a.hurtUntil or 0) > self.game.frame then col = hurt
+  elseif math.abs(a.ox) + math.abs(a.oy) > 0.1 then col = lunge
   elseif a.move_fraction < 1 or (a.walkPose or 0) > self.game.frame then
-    col = 2 + math.floor(self.game.frame / 5) % 4
+    col = walk0 + math.floor(self.game.frame / 5) % 4
     if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
-  else col = math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
+  else col = t.size == 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
   self.heroTiles = self.heroTiles or {}
   local key = t[1] .. row .. ":" .. col
-  if not self.heroTiles[key] then self.heroTiles[key] = { t[1], t[2] + col, t[3] + row } end
+  if not self.heroTiles[key] then self.heroTiles[key] = { t[1], t[2] + col, t[3] + row, size = t.size } end
   return self.heroTiles[key], flip
 end
 
@@ -632,9 +644,14 @@ function Render:draw(ui)
     local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
-    if tile and tile.hero then tile, flip = self:heroTile(tile, a); frame = 0 end
+    local outline
+    if tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end -- the 16 px figure, where there is one
+    if tile and tile.hero then
+      tile, flip = self:heroTile(tile, a); frame = 0
+      if tile.size == 16 then outline = false end -- drawn with its own outline
+    end
     self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
-      a.flash > 0 and not self.calm, alpha, frame)
+      a.flash > 0 and not self.calm, alpha, frame, outline)
   end
   love.graphics.setShader()
 
@@ -1105,6 +1122,7 @@ end
 ---------------------------------------------------------------------------
 -- A tile drawn in window space at canvas (cx, cy), `size` canvas pixels square. outline: a figure's edge.
 function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha)
+  if HD and t.hd then t = t.hd; if t.size == 16 then outline = false end end
   if t.blank then return end
   local img, quad = self:tileQuad(t, frame)
   setLit(self.lit, 0, false, false, nil, outline)
@@ -1116,7 +1134,7 @@ function Render:screenTile(t, cx, cy, size, frame, flip, outline, alpha)
   end
   love.graphics.setShader(self.lit)
   love.graphics.setColor(1, 1, 1, alpha or 1)
-  local k = size / 8 * self.scale
+  local k = size / (t.size or 8) * self.scale
   if flip then love.graphics.draw(img, quad, self:wx(cx + size), self:wy(cy), 0, -k, k)
   else love.graphics.draw(img, quad, self:wx(cx), self:wy(cy), 0, k, k) end
   if t.above then
@@ -2444,4 +2462,7 @@ end
 
 Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T
 function Render.setZoom(z) setZoom(z); Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T end
+-- The 16 px art at 4x (whole pixels, 2 canvas px each), or the 8 px look at 3x.
+function Render.setHD(on) HD = on; Render.HD = on; Render.setZoom(on and 4 or 3) end
+Render.HD = HD
 return Render

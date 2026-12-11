@@ -483,6 +483,7 @@ function love.keypressed(key)
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
+  if key == "f4" then Render.setHD(not Render.HD); return end -- the 16 px art, or the old 8 px look
   if key == "f3" then
     render.calm = not render.calm
     game:msg(render.calm and "Calm mode on: no shake or flashes." or "Calm mode off.")

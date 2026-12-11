@@ -198,11 +198,12 @@ function Data.load()
   for id, it in pairs(D.items) do
     if not TL.sprites[it.sprite] then fail("data/tiles.lua: item '%s' (sprite %s) has no tile", id, it.sprite) end
   end
-  for _, group in pairs({ TL.terrain, TL.sprites, TL.people }) do
+  for _, group in pairs({ TL.terrain, TL.sprites, TL.people, TL.folk16 or {} }) do
     for id, t in pairs(group) do
       if t.on and not TL.terrain[t.on] then fail("data/tiles.lua: '%s' stands on unknown tile '%s'", id, t.on) end
       if t[1] and not TL.sheets[t[1]] then fail("data/tiles.lua: '%s' names unknown sheet '%s'", id, t[1]) end
       if not (t[1] or t.blank or t.wall or t.doorway) then fail("data/tiles.lua: '%s' has no sheet, wall or blank", id) end
+      if t.hd and not TL.sheets[t.hd[1]] then fail("data/tiles.lua: '%s' has 16 px art on unknown sheet '%s'", id, t.hd[1]) end
     end
   end
 
