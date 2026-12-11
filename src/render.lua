@@ -20,6 +20,7 @@ local function setZoom(z)
   T = 8 * z
   VIEW_W, VIEW_H = PANEL_X / T, CH / T
   VIEW_Y = 0
+  Render.T, Render.VIEW_W, Render.VIEW_H = T, VIEW_W, VIEW_H -- for src/render/atmos.lua
 end
 setZoom(ZOOM)
 
@@ -285,6 +286,7 @@ function Render:tick()
     r.age = r.age + 1
     if r.age > 20 then table.remove(self.rings, k) end
   end
+  self:atmosTick() -- embers, smoke, dust and snow (src/render/atmos.lua)
   -- Fire flickers: a few embers from burning tiles in view.
   if love.math.random() < 0.3 then
     for i in pairs(g.world.fire) do
@@ -511,6 +513,7 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
       self.tone = LOOK.face
       self:drawTile(piece, px, py, shift, memory, false, false, 1, 0, dc, 0)
       self.tone = nil
+      if face and not memory then self:faceShade(px, py) end
       return
     end
   end
@@ -520,6 +523,7 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
     if HD and f.hd then f = f.hd end
     self:drawTile(f, px, py, shift, memory, false, false, 1, 0, f.vary and h % f.vary or 0)
     self.tone = nil
+    if not memory then self:faceShade(px, py); love.graphics.setShader(self.lit) end
   else
     setLit(self.lit, shift, memory, false)
     love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
@@ -542,6 +546,12 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   end
 end
 
+-- Furniture and fixtures that stand on the floor and cast a shadow, by the shadow's width in canvas pixels.
+local SHADOWED = { brazier = 18, signal_fire = 18, cold_brazier = 18, forge_fire = 26, oven = 26, cold_hearth = 26,
+  shrine = 22, memorial = 20, bed = 28, bunk = 28, cot = 26, workbench = 28, practice_post = 14, bookcase = 28,
+  false_bookcase = 28, barrels = 26, heap = 26, choked = 26, well = 26, war_table = 30, cache = 22, boulder = 26,
+  tent = 30, campfire = 22, stash_wood = 26, stash_stone = 24, stash_iron = 22, stash_pitch = 18, pine = 20 }
+
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   local TL = self.game.D.tiles.terrain
   local t = TL[tr.id]
@@ -553,6 +563,7 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
     local base = g
     if HD and g.hd then g = g.hd end
     self.tone, self.flat = g.tone or LOOK.ground, g.flat or LOOK.flat -- a tile may be less subdued (snow stays pale)
+    self.tone = self.tone * (1 + 0.08 * self:floorTone(x, y)) -- broad, faint patches (src/render/atmos.lua)
     self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and cellHash(x, y) % g.vary or 0)
     -- Grass spills a ragged edge onto ground beside it (16 px only), so it meets stone without a square edge.
     local F16 = HD and self.game.D.tiles.faces16
@@ -580,8 +591,13 @@ function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   end
   if t.on then ground(TL[t.on])
   elseif not t.ground then ground(TL[self:groundAt(x, y)]) end
-  if t.ground then ground(t) -- scatter on the ground (rubble, weeds) is ground too: as quiet as it
-  else self:drawTile(t, px, py, shift, memory, false, false, 1, frame) end
+  if t.ground then ground(t) end -- scatter on the ground (rubble, weeds) is ground too: as quiet as it
+  if not memory then -- the floor's marks, the shade along walls, the shadow under furniture (src/render/atmos.lua)
+    self:floorDecal(t.ground and tr.id or (t.on or self:groundAt(x, y)), x, y, px, py)
+    self:occlusion(x, y, px, py)
+    if not t.ground and SHADOWED[tr.id] then self:dropShadow(px, py, SHADOWED[tr.id]) end
+  end
+  if not t.ground then self:drawTile(t, px, py, shift, memory, false, false, 1, frame) end
 end
 
 -- A creature, item or corpse in the world: its tile if it has one, else its tone-keyed sprite.
@@ -674,6 +690,7 @@ function Render:draw(ui)
     if W:isSeen(c.x, c.y) then
       local px, py = self:toScreen(c.x, c.y)
       local vis = W:isVisible(c.x, c.y)
+      if vis then self:dropShadow(px, py, 22, 0.25); love.graphics.setShader(self.lit) end
       self:worldThing(TL.sprites[c.sprite], c.sprite, px, py, c.ramp, vis and lightShift(W:lightAt(c.x, c.y)) or 0, not vis)
     end
   end
@@ -683,6 +700,7 @@ function Render:draw(ui)
       local it = g.D.items[list[1].id]
       local px, py = self:toScreen(x, y)
       local vis = W:isVisible(x, y)
+      if vis then self:dropShadow(px, py, 16, 0.3); love.graphics.setShader(self.lit) end
       self:worldThing(TL.sprites[it.sprite], it.sprite, px, py, it.ramp, vis and lightShift(W:lightAt(x, y)) or 0, not vis)
     end
   end
@@ -700,7 +718,10 @@ function Render:draw(ui)
     local ramp = a.def.ramp
     if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
     local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
-    if a.awareness == "asleep" then hop = 1 end
+    if a.awareness == "asleep" then hop = 1
+    elseif a.move_fraction >= 1 and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time
+    -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).
+    self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
     local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
@@ -714,6 +735,9 @@ function Render:draw(ui)
       a.flash > 0 and not self.calm, alpha, frame, outline)
   end
   love.graphics.setShader()
+  self:drawMotes(false) -- smoke, lit like the room
+  self:lightPass(x0, y0, VIEW_W + 3, VIEW_H + 3) -- the light, the grade and the vignette (src/render/atmos.lua)
+  self:drawMotes(true) -- embers, dust and snow shine through it
 
   -- Particles and projectiles: plain squares in palette colours.
   for _, q in ipairs(self.particles) do
@@ -817,4 +841,5 @@ package.loaded["src.render.kit"] = { Render = Render, CW = CW, CH = CH, PANEL_X 
 require("src.render.panel")
 require("src.render.menus")
 require("src.render.board")
+require("src.render.atmos")
 return Render
