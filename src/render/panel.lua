@@ -171,7 +171,7 @@ function Render:drawSidebar(sb)
     local cx = sx + (i - 1) * sw
     self:frame(rm.state == "built" and "chosen" or "row", cx, y, sw - 2, sw - 2, true)
     local t = TL[rm.tile]
-    if t and not t.blank then
+    if t and (not t.blank or (Render.HD and t.hd)) then -- a piece drawn only at 16 px has a blank 8 px entry
       self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built", nil, true)
       if rm.state ~= "built" then -- a ruin: its piece washed out to a shadow
         love.graphics.setColor(0.19, 0.14, 0.15, 0.8)

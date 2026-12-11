@@ -98,7 +98,7 @@ local function firstEnabled(p, from, step)
   return from
 end
 local function showPrompt(p)
-  ui.prompt = { p = p, sel = firstEnabled(p, 1, 1) }
+  ui.prompt = { p = p, sel = p.sel or firstEnabled(p, 1, 1) }
   ui.overlay, ui.walk = "prompt", nil
 end
 local function handleResult(result)
@@ -543,7 +543,27 @@ function love.keypressed(key)
     -- A popup: up and down choose, Enter or Space picks, 1-9 pick directly, Esc closes it.
     local p, n = ui.prompt.p, #ui.prompt.p.options
     local cards = p.layout == "cards" -- cards stand two to a row: up and down move a row, left and right a card
-    if cards and (key == "left" or key == "a") then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
+    local DIRS = { left = { -1, 0 }, a = { -1, 0 }, right = { 1, 0 }, d = { 1, 0 }, up = { 0, -1 }, w = { 0, -1 },
+      down = { 0, 1 }, s = { 0, 1 } }
+    if p.layout == "wartable" and (DIRS[key] or tonumber(key)) then
+      -- The war table: the arrows go to the nearest chamber that way on the plan; numbers mean nothing here.
+      local dir, rects = DIRS[key], render and render.promptRects or {}
+      local from = rects[ui.prompt.sel]
+      if dir and from then
+        local fx, fy = from.x + from.w / 2, from.y + from.h / 2
+        local best, bestD
+        for i, r in ipairs(rects) do
+          local dx, dy = r.x + r.w / 2 - fx, r.y + r.h / 2 - fy
+          local along = dx * dir[1] + dy * dir[2]
+          local across = math.abs(dx * dir[2] - dy * dir[1])
+          if i ~= ui.prompt.sel and along > 0 and across <= along * 2 then
+            local d = along + across * 2
+            if not bestD or d < bestD then best, bestD = i, d end
+          end
+        end
+        if best then ui.prompt.sel = best end
+      elseif dir then ui.prompt.sel = 1 end
+    elseif cards and (key == "left" or key == "a") then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
     elseif cards and (key == "right" or key == "d") then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
     elseif cards and (key == "up" or key == "w") then
       local to = ui.prompt.sel == n and n - 1 or ui.prompt.sel - 2

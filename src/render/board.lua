@@ -2183,65 +2183,113 @@ function Render:drawCardPrompt(ui)
   self:keyHints({ { "Arrows", "Choose" }, { "Enter", "Confirm" }, { "Esc", "Back" } }, x + w - 132, y + h - 20)
 end
 
--- The war table (bible: The war table): the plan of the fortress on the left, drawn from the pass's outline
--- (so a hiding place in the rock is never on it), its walls, rooms coloured by state and the keep; the
--- checklist on the right; the options under it.
-local PLAN_ROOM = { ruin = "6f6e72", restored = "ebb85b", upgraded = "fff1a9", lost = "c23753", held = "7a2849", idle = "8c8a86" }
+-- The war table (bible: The war table): a schematic of the fortress turned on its side, the keep on the left
+-- and the host coming from the right, built of chambers: rooms (coloured by state, each with its piece), the
+-- walls across the pass and the keep's ground floor. Pointing at one (mouse or arrows) shows it in the panel
+-- on the right; choosing a ruin offers to restore it. Drawn from the pass's outline: never a hiding place.
+local CHAMBER = { ruin = "5d5560", restored = "c78539", upgraded = "ebb85b", lost = "7a2849", held = "c23753",
+  idle = "6f6e72", wall = "aea47e", keep = "534664" }
 function Render:drawWarTable(ui)
-  local p, s, P = ui.prompt.p, self.scale, self.P
-  love.graphics.setColor(0, 0, 0, 0.55)
+  local p, s = ui.prompt.p, self.scale
+  love.graphics.setColor(0, 0, 0, 0.6)
   love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
-  local X, Y, W, H = 12, 8, 616, 344
+  local X, Y, W, H = 8, 8, 624, 344
   self:box(X, Y, W, H)
+  self.promptBox = { x = X, y = Y, w = W, h = H }
   local f = self.smallFont
   love.graphics.setFont(f)
   local lh = f:getHeight() * f:getLineHeight() / s
-  local plan = p.plan
-  -- The plan: 2 canvas px a tile, rows 0 to 110, columns 0 to 68.
-  local k, px, py = 2, X + 14, Y + 14 + (H - 28 - 222) / 2
-  local function rect(x0, y0, x1, y1, c, a)
-    hex(c, a); love.graphics.rectangle("fill", self:wx(px + x0 * k), self:wy(py + y0 * k), (x1 - x0 + 1) * k * s, (y1 - y0 + 1) * k * s)
+  -- Turned on its side: world (x, y) lands at plan (110 - y, x), k canvas px a tile.
+  local k, px, py = 4, X + 12, Y + 30
+  local function place(x0, y0, x1, y1)
+    return px + (110 - y1) * k, py + x0 * k, (y1 - y0 + 1) * k, (x1 - x0 + 1) * k
   end
-  rect(-2, -2, 70, 112, "181229")
-  for y, o in ipairs(plan.outline) do rect(o[1], y - 1, o[2], y - 1, "3e3458") end
-  for _, w in ipairs(plan.walls) do
-    local o = plan.outline[w.y + 1]
-    rect(o[1], w.y, o[2], w.y + 1, w.lost and "c23753" or "aea47e")
+  local function fill(c, a, x, y, w, h)
+    hex(c, a); love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * s, h * s)
   end
-  local kp = plan.keep
-  rect(kp[1], kp[2], kp[3], kp[4], "aea47e"); rect(kp[1] + 1, kp[2] + 1, kp[3] - 1, kp[4] - 1, "534664")
-  for _, r in ipairs(plan.rooms) do
-    local q = r.rect
-    rect(q[1] - 1, q[2] - 1, q[3] + 1, q[4] + 1, "181229")
-    rect(q[1], q[2], q[3], q[4], PLAN_ROOM[r.state] or "6f6e72", (r.state == "ruin" or r.state == "idle") and 0.55 or 1)
-  end
-  -- North is the enemy: a red mark at the top of the pass.
-  rect(32, -2, 36, -1, "c23753")
-  -- The checklist.
-  local tx, tw = px + 70 * k + 16, X + W - 14 - (px + 70 * k + 16)
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.printf(self:coloured("{c1}" .. p.title), self:wx(tx), self:wy(Y + 10), tw * s)
-  local _, wrapped = f:getWrap(p.text, tw * s)
-  love.graphics.printf(self:coloured(p.text), self:wx(tx), self:wy(Y + 10 + lh + 2), tw * s)
-  local ly = Y + 10 + lh + 2 + #wrapped * lh + 6
-  for i, line in ipairs(p.lines) do
-    love.graphics.printf(self:coloured(line), self:wx(tx), self:wy(ly + (i - 1) * lh), tw * s)
+  love.graphics.print(self:coloured("{c1}" .. p.title .. "  {quiet}" .. p.text), self:wx(X + 12), self:wy(Y + 10))
+  -- The ground: the pass's floor, dark blue on darker, with a faint grid like a drafted plan.
+  fill("181229", 1, px - 4, py - 4, 111 * k + 8, 69 * k + 8)
+  for y, o in ipairs(p.outline) do
+    local x, yy, w, h = place(o[1], y - 1, o[2], y - 1)
+    fill("2a2942", 1, x, yy, w, h)
   end
-  if p.key then
-    love.graphics.printf(self:coloured(p.key), self:wx(tx), self:wy(Y + H - 14 - #p.options * 18 - lh), tw * s)
-  end
-  -- The options, at the foot of the checklist.
+  hex("3e3458", 0.5)
+  for gx = 0, 111, 5 do love.graphics.rectangle("fill", self:wx(px + gx * k), self:wy(py), s, 69 * k * s) end
+  for gy = 0, 69, 5 do love.graphics.rectangle("fill", self:wx(px), self:wy(py + gy * k), 111 * k * s, s) end
+  local kp = p.keep
+  local kx, ky, kw, kh = place(kp[1], kp[2], kp[3], kp[4])
+  fill("8c8a86", 1, kx - 1, ky - 1, kw + 2, kh + 2); fill("181229", 1, kx, ky, kw, kh)
+  -- The host: a red arrow on the right edge.
+  hex("c23753")
+  local ax, ay = px + 111 * k + 2, py + 69 * k / 2
+  love.graphics.polygon("fill", self:wx(ax + 6), self:wy(ay - 6), self:wx(ax + 6), self:wy(ay + 6), self:wx(ax), self:wy(ay))
+  -- The chambers.
   self.promptRects = {}
-  local ry = Y + H - 10 - #p.options * 18
+  local TL = self.game.D.tiles.terrain
+  local pulse = 0.6 + 0.4 * math.sin(self.game.frame / 8)
   for i, o in ipairs(p.options) do
-    local r = { x = tx, y = ry, w = tw, h = 16 }
-    self.promptRects[i] = r
-    local sel = i == ui.prompt.sel
-    self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
-    love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
-    love.graphics.printf(self:coloured(("{c2}%d{white}  %s"):format(i, o.label)), self:wx(r.x + 6), self:wy(r.y + 3), (r.w - 8) * s)
-    ry = ry + 18
+    local c = o.chamber
+    if c then
+      local q = c.rect
+      local x, y, w, h = place(q[1], q[2], q[3], q[4])
+      self.promptRects[i] = { x = x, y = y, w = w, h = h }
+      local selected = i == ui.prompt.sel
+      fill("181229", 1, x - 1, y - 1, w + 2, h + 2)
+      fill(CHAMBER[c.state] or "5d5560", c.state == "ruin" and 0.7 or 1, x, y, w, h)
+      if c.kind ~= "wall" then fill("ffffff", 0.08, x, y, w, 2) end   -- a lit top edge
+      if c.tile and TL[c.tile] and w >= 16 and h >= 16 then
+        local ix, iy = x + (w - 14) / 2, y + (h - 14) / 2
+        self:screenTile(TL[c.tile], ix, iy, 14, math.floor(self.game.frame / 10), false, c.state ~= "ruin", 1, true)
+        if c.state == "ruin" then fill("5d5560", 0.55, ix, iy, 14, 14) end -- a ruin: its piece washed out
+      end
+      if c.state == "lost" then
+        hex("c23753"); love.graphics.setLineWidth(s)
+        love.graphics.line(self:wx(x + 2), self:wy(y + 2), self:wx(x + w - 2), self:wy(y + h - 2))
+        love.graphics.setLineWidth(1)
+      end
+      if selected then
+        hex("fff1a9", pulse); love.graphics.setLineWidth(s)
+        love.graphics.rectangle("line", self:wx(x - 2), self:wy(y - 2), (w + 4) * s, (h + 4) * s)
+        love.graphics.setLineWidth(1)
+      end
+    end
   end
+  -- The panel: the chamber you are pointing at.
+  local tx = px + 111 * k + 18
+  local tw = X + W - 10 - tx
+  local ty = py
+  local sel = p.options[ui.prompt.sel]
+  local c = sel and sel.chamber
+  love.graphics.setColor(1, 1, 1, 1)
+  local function para(text, gap)
+    local _, wr = f:getWrap(text:gsub("{%w+}", ""), tw * s)
+    love.graphics.printf(self:coloured(text), self:wx(tx), self:wy(ty), tw * s)
+    ty = ty + #wr * lh + (gap or 4)
+  end
+  if c then
+    para("{c1}" .. c.name, 2)
+    para((c.state == "held" or c.state == "lost") and ("{warn}" .. c.said) or ("{c2}" .. c.said), 6)
+    for _, line in ipairs(c.lines) do para(line) end
+    if c.hint then para("{c1}" .. c.hint) end
+  else
+    para("Point at a chamber to see it. Choose a ruin to restore it.", 8)
+  end
+  -- The key, and the way out.
+  local ky2 = Y + H - 34 - 4 * lh
+  for n, e in ipairs({ { "c78539", "Restored" }, { "5d5560", "A ruin" }, { "7a2849", "Lost for good" }, { "c23753", "Held by the host" } }) do
+    local yy = ky2 + (n - 1) * lh
+    fill("181229", 1, tx, yy + 1, 8, 8); fill(e[1], 1, tx + 1, yy + 2, 6, 6)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.print(self:coloured("{quiet}" .. e[2]), self:wx(tx + 12), self:wy(yy + 1))
+  end
+  local n = #p.options
+  local r = { x = tx, y = Y + H - 26, w = tw, h = 16 }
+  self.promptRects[n] = r
+  self:frame(ui.prompt.sel == n and "chosen" or "row", r.x, r.y, r.w, r.h, true, 1)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.printf(self:coloured(p.options[n].label), self:wx(r.x + 6), self:wy(r.y + 3), (r.w - 8) * s)
 end
 
 function Render:drawPrompt(ui)

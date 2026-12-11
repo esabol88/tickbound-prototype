@@ -1076,6 +1076,35 @@ local function fortressGame(seed, every)
   return g, r
 end
 
+test("the war table: every room, wall and keep chamber, never a hiding place; a ruin restores from it", function()
+  local g, r = fortressGame(8, true)
+  local F = require("modes.fortress")
+  r.res = { wood = 99, stone = 99, iron = 99, pitch = 99 }
+  local p = F.warTable(g)
+  eq(p.layout, "wartable")
+  local rooms, walls, keep = 0, 0, 0
+  for _, o in ipairs(p.options) do
+    local c = o.chamber
+    if c then
+      if c.kind == "room" then rooms = rooms + 1 elseif c.kind == "wall" then walls = walls + 1 else keep = keep + 1 end
+      for cid, sd in pairs(g.world.def.secrets) do -- no chamber holds a hiding place's cache
+        local q = c.rect
+        truthy(not (sd.cache[1] >= q[1] and sd.cache[1] <= q[3] and sd.cache[2] >= q[2] and sd.cache[2] <= q[4] and c.kind ~= "keep"),
+          cid .. " is not on the table")
+      end
+    end
+  end
+  eq(rooms, 8); eq(walls, 6); eq(keep, #g.world.def.keep_rooms)
+  local i
+  for k, o in ipairs(p.options) do if o.chamber and o.chamber.room == "barracks" then i = k end end
+  local rp = p.options[i].act()
+  eq(rp.title, D.rooms.barracks.ruin)
+  local again = rp.options[1].act()
+  truthy(r.rooms.barracks, "restored from the table")
+  eq(again.layout, "wartable"); eq(again.sel, i)
+  eq(p.options[#p.options].act, nil) -- the last option just steps back
+end)
+
 test("fortress map: rooms, hall, bed and stairs in reach; every hiding place sealed until it is opened", function()
   local g, r = fortressGame(8, true)
   local def = g.world.def

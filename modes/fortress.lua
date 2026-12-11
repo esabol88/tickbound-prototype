@@ -382,7 +382,7 @@ local function heroPrompt(game, a)
   return p
 end
 
-local function restorePrompt(game, roomId)
+local function restorePrompt(game, roomId, back)
   local run = game.run
   local rm = run.D.rooms[roomId]
   local ok, why = run:canRestore(roomId)
@@ -393,7 +393,7 @@ local function restorePrompt(game, roomId)
       who and (" and someone who knows the work: " .. who.title) or "", rm.text)
   if run.lostRooms[roomId] then -- taken apart in a story: it never stands again (data/stories.lua lose_room)
     text = ("It will never be %s again: %s."):format(rm.name:lower(), run.lostRooms[roomId])
-    return { title = rm.ruin, text = text, options = { { label = "Go on" } } }
+    return { title = rm.ruin, text = text, options = { { label = back and "Back to the war table" or "Go on", act = back } } }
   end
   return {
     title = rm.ruin, text = text,
@@ -406,8 +406,9 @@ local function restorePrompt(game, roomId)
           run:restore(roomId)
           Fortress.applyRooms(game)
           Fortress.refresh(game)
+          if back then return back() end
         end },
-      { label = "Leave it for now" },
+      { label = back and "Back to the war table" or "Leave it for now", act = back },
     },
   }
 end
@@ -666,46 +667,60 @@ function Fortress.roomState(run, id)
   return "ruin", "a ruin"
 end
 
-function Fortress.warTable(game)
+-- The war table (bible: The war table): a schematic of the fortress, the host's side to the right, made of
+-- chambers you can point at and inspect: each room, each wall and the keep's ground floor. Choosing a ruined
+-- room offers to restore it. Hiding places and stories are never on it.
+local STATE_SAID = { ruin = "A ruin", restored = "Restored", upgraded = "Upgraded", lost = "Lost for good",
+  held = "Held by the host", idle = "Restored, but nobody is left to work it" }
+local NUMBER = { "first", "second", "third", "fourth", "fifth", "sixth" }
+function Fortress.warTable(game, sel)
   local run, def = game.run, game.world.def
-  local plan = { outline = def.outline, walls = {}, rooms = {}, keep = { 14, 96, 54, 110 } }
-  for k, y in ipairs(def.walls) do plan.walls[k] = { y = y, lost = k <= (run.lost or 0) } end
-  local byZone = {}
-  for id, place in pairs(def.rooms) do
-    local state, said = Fortress.roomState(run, id)
-    plan.rooms[#plan.rooms + 1] = { rect = place.rect, state = state }
-    local zi
-    for k, z in ipairs(def.zones) do if place.rect[2] >= z[2] and place.rect[2] <= z[3] then zi = k end end
-    byZone[zi or 0] = byZone[zi or 0] or {}
-    table.insert(byZone[zi or 0], { order = run.D.rooms[id].order or 99,
-      line = ("%s: %s"):format(run.D.rooms[id].name, said), state = state })
+  local chambers, done, total = {}, 0, 0
+  local function back(i) return function() return Fortress.warTable(game, i) end end
+  local ids = U.keys(def.rooms)
+  table.sort(ids, function(a, b) return (run.D.rooms[a].order or 99) < (run.D.rooms[b].order or 99) end)
+  for _, id in ipairs(ids) do
+    local rm, place = run.D.rooms[id], def.rooms[id]
+    local state = Fortress.roomState(run, id)
+    total = total + 1
+    if state == "restored" or state == "upgraded" then done = done + 1 end
+    local lines = { rm.text }
+    local who = rm.folk and run.D.folk[rm.folk]
+    if who and run:hasFolk(rm.folk) and run.rooms[id] then lines[#lines + 1] = who.name .. " works here." end
+    local hint
+    if state == "ruin" then
+      local ok, why = run:canRestore(id)
+      lines[#lines + 1] = "To restore: " .. costText(run, run:restoreCost(id))
+        .. (who and (", and someone who knows the work: " .. who.title) or "") .. "."
+      hint = ok and "Choose it to restore it." or (cap(why) .. ".")
+    elseif state == "lost" then lines = { ("It will never be %s again: %s."):format(rm.name:lower(), run.lostRooms[id]) } end
+    chambers[#chambers + 1] = { kind = "room", name = state == "ruin" and rm.ruin or rm.name, state = state,
+      said = STATE_SAID[state], rect = place.rect, tile = state == "ruin" and rm.ruin_site or rm.site,
+      lines = lines, hint = hint, room = id }
   end
-  local COLOUR = { ruin = "{quiet}", restored = "{c2}", upgraded = "{c1}", lost = "{warn}", held = "{warn}", idle = "{quiet}" }
-  local lines, done, total = {}, 0, 0
-  for k, z in ipairs(def.zones) do
-    local wallLine
-    if k >= 2 and k <= 7 then
-      local wi = k - 1
-      wallLine = ("The %s wall: %s"):format(({ "first", "second", "third", "fourth", "fifth", "sixth" })[wi],
-        wi <= (run.lost or 0) and "{warn}lost to the host{white}" or "held")
-    end
-    local rs = byZone[k]
-    if wallLine or rs then
-      lines[#lines + 1] = "{c1}" .. z[1]
-      if wallLine then lines[#lines + 1] = "  " .. wallLine end
-      table.sort(rs or {}, function(a, b) return a.order < b.order end)
-      for _, r in ipairs(rs or {}) do
-        lines[#lines + 1] = "  " .. COLOUR[r.state] .. r.line .. "{white}"
-        total = total + 1
-        if r.state == "restored" or r.state == "upgraded" then done = done + 1 end
-      end
-    end
+  for k, y in ipairs(def.walls) do
+    local lost = k <= (run.lost or 0)
+    local o = def.outline[y + 1]
+    chambers[#chambers + 1] = { kind = "wall", name = ("The %s wall"):format(NUMBER[k]), state = lost and "held" or "wall",
+      said = lost and "Lost to the host" or "Held", rect = { o[1], y, o[2], y + 1 },
+      lines = { lost and "The host's fires burn on it now." or
+        (k == (run.lost or 0) + 1 and "The host comes here first." or "Behind the walls in front of it.") } }
   end
-  return { layout = "wartable", title = "The war table",
-    text = ("A plan of the fortress, drawn and redrawn in charcoal. %d of %d rooms restored."):format(done, total),
-    plan = plan, lines = lines,
-    key = "{c1}gold{white}: restored   {quiet}grey{white}: a ruin   {warn}red{white}: lost, or held by the host",
-    options = { { label = "Step back from the table" } } }
+  for _, kr in ipairs(def.keep_rooms) do
+    chambers[#chambers + 1] = { kind = "keep", name = kr[1], state = "keep", said = "The keep",
+      rect = { kr[2], kr[3], kr[4], kr[5] }, lines = { kr[6] } }
+  end
+  local options = {}
+  for i, c in ipairs(chambers) do
+    options[i] = { label = c.name, chamber = c, act = function()
+      if c.room and c.state == "ruin" then return restorePrompt(game, c.room, back(i)) end
+      return Fortress.warTable(game, i)
+    end }
+  end
+  options[#options + 1] = { label = "Step back" }
+  return { layout = "wartable", title = "The war table", sel = sel,
+    text = ("%d of %d rooms restored; %d of 6 walls held."):format(done, total, 6 - (run.lost or 0)),
+    outline = def.outline, keep = { 14, 96, 54, 110 }, options = options }
 end
 
 ---------------------------------------------------------------------------

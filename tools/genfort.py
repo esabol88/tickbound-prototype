@@ -255,6 +255,16 @@ out.append("""  },
     forge = { rect = { 47, 88, 57, 93 }, site = { 52, 90 }, worker = { 53, 91 } },
     bakehouse = { rect = { 38, 80, 43, 83 }, site = { 40, 81 }, worker = { 41, 82 } },
   },
+  -- The keep's ground floor, chamber by chamber, for the war table's plan: { name, x0, y0, x1, y1, what }.
+  keep_rooms = {
+    { "The library", 15, 97, 22, 102, "Shelves of old books, most of them mouldering." },
+    { "The great hall", 24, 97, 44, 102, "Your captains gather here to wait for orders." },
+    { "The stair tower", 46, 97, 53, 102, "The keep stair: up to your quarters, the war room and the battlements." },
+    { "The passage", 15, 104, 53, 104, "The passage that runs the width of the keep." },
+    { "The kitchen", 15, 106, 22, 109, "Pots, a long table and a cold larder." },
+    { "The south hall", 24, 106, 44, 109, "The south gate opens from here onto the road home." },
+    { "The cellar stair", 46, 106, 53, 109, "Down to the cellar, under the keep." },
+  },
   -- The pass's outline: { x0, x1 } for rows 0 to 110 (index y + 1), for the war table's plan.
   outline = { @OUTLINE@ },
   -- Places a story can send the player to (data/stories.lua { on = "go", place = id }): bump the tile.
