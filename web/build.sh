@@ -27,6 +27,9 @@ node -e '
   fs.writeFileSync(f, s);' "$out/love.js"
 cp "$here/index.html" "$out/index.html"
 cp "$here/touch.js" "$out/touch.js"
+cp "$here/manifest.json" "$out/manifest.json"
+cp "$here/icon-192.png" "$out/icon-192.png"
+cp "$here/icon-512.png" "$out/icon-512.png"
 # The game's files go in a script (game-data.js) in place of game.data, so the build also runs where only
 # common file types are served (a claude.ai artifact). game.js reads them from there.
 node -e '
