@@ -20,25 +20,41 @@
   #loading b { font-size: 28px; letter-spacing: 4px; color: #ebb85c; }
   #bar { width: 220px; height: 6px; background: #2b2340; border-radius: 3px; overflow: hidden; }
   #bar i { display: block; height: 100%; width: 0; background: #ebb85c; transition: width .2s; }
-  #turn { display: none; position: fixed; inset: 0; z-index: 30; background: #120e23ee; align-items: center;
-    justify-content: center; text-align: center; padding: 24px; font-size: 18px; }
+  #turn { display: none; position: fixed; inset: 0; z-index: 30; background: #120e23ee;
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; font-size: 18px; gap: 20px; cursor: pointer; }
+  #turn button { font: 15px system-ui, sans-serif; padding: 10px 24px;
+    background: #2b2340; color: #ebb85c; border: 1px solid #ebb85c44; border-radius: 4px; cursor: pointer; }
   @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
   #build { position: fixed; left: 6px; bottom: 4px; font-size: 11px; opacity: .45; z-index: 5; pointer-events: none; }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="canvas" width="1280" height="720" oncontextmenu="event.preventDefault()" tabindex="0"></canvas></div>
+<div id="stage"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas></div>
 <div id="loading"><b>SCYLD</b><span id="status">Loading…</span><div id="bar"><i></i></div></div>
-<div id="turn">Turn your phone sideways to play.</div>
+<div id="turn" onclick="this.style.display='none'">
+  <div>Turn your phone sideways to play.</div>
+  <button onclick="event.stopPropagation();document.getElementById('turn').style.display='none'">Play in portrait anyway</button>
+</div>
 <div id="build"></div>
 <script>
-  // Fit the 1280 x 720 game into the screen, keeping its shape.
+  // Set the canvas to the actual viewport size before love.js loads, so LÖVE sees the real pixel dimensions.
+  // This avoids CSS down-scaling, which makes everything tiny on a phone.
+  var loveStarted = false;
   function fit() {
     var c = document.getElementById('canvas');
     var w = window.innerWidth, h = window.innerHeight;
-    var s = Math.min(w / c.width, h / c.height);
-    c.style.width = Math.floor(c.width * s) + 'px';
-    c.style.height = Math.floor(c.height * s) + 'px';
+    if (!loveStarted) {
+      // Before LÖVE starts: canvas = viewport (no CSS scaling; LÖVE computes font sizes from the real window).
+      c.width = w; c.height = h;
+      c.style.width = w + 'px'; c.style.height = h + 'px';
+    } else {
+      // After LÖVE starts the canvas size is fixed (LÖVE can't resize in-browser without a restart).
+      // CSS-scale to fit the current viewport on orientation change.
+      var s = Math.min(w / c.width, h / c.height);
+      c.style.width = Math.round(c.width * s) + 'px';
+      c.style.height = Math.round(c.height * s) + 'px';
+    }
   }
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
@@ -65,6 +81,7 @@
       if (m) document.querySelector('#bar i').style.width = (100 * m[1] / m[2]) + '%';
       if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
       if (Module.remainingDependencies === 0) {
+        loveStarted = true;
         document.getElementById('loading').style.display = 'none';
         document.getElementById('canvas').style.visibility = 'visible';
         fit();
