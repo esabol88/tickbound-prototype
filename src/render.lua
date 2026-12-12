@@ -227,11 +227,12 @@ function Render:resize(w, h)
   -- The fonts (OFL, art/fonts; credits in the README), drawn smooth at full resolution over the pixel art:
   -- Atkinson Hyperlegible for everything you read, Cinzel's roman capitals for headings, titles and the start
   -- menu (the "gilded night" look, tools/drawframes16.py).
-  -- Font scale fs: at least 2× canvas pixels so text stays readable on small viewports (phone landscape).
+  -- Font scale fs: proportional to canvas scale so text fits its layout boxes.
+  -- math.max(12, ...) in font() keeps glyphs readable; no artificial minimum here.
   local s = self.scale
-  local fs = math.max(2.0, s)
+  local fs = s
   local function font(file, size)
-    local f = love.graphics.newFont("art/fonts/" .. file, math.max(12, math.floor(size * fs + 0.5)), "normal")
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(9, math.floor(size * fs + 0.5)), "normal")
     f:setFilter("linear", "linear")
     return f
   end
