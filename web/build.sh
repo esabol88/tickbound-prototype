@@ -41,4 +41,12 @@ node -e '
   fs.writeFileSync(f, s);' "$out"
 # What was built, shown small in the corner of the page.
 ( cd "$root"; echo "$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo local) $(git rev-parse --short HEAD 2>/dev/null) $(date -u +%Y-%m-%d)" ) > "$out/build.txt"
+# Cache-bust the script tags so phones pick up the new build immediately.
+VER=$(cd "$root" && git rev-parse --short HEAD 2>/dev/null || date +%s)
+node -e "
+  const fs = require('fs'), f = process.argv[1], v = process.argv[2];
+  let s = fs.readFileSync(f, 'utf8');
+  s = s.replace(/src=\"(touch\.js|game-data\.js|game\.js|love\.js)\"/g, 'src=\"\$1?v=' + v + '\"');
+  fs.writeFileSync(f, s);
+" "$out/index.html" "$VER"
 echo "Built $out ($(du -sh "$out" | cut -f1))"
