@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the web version of Scyld with love.js, for a phone or any browser.
-#   web/build.sh [out_dir]        public build: leaves out the paid Mini Medieval pack
-#   WITH_PACK=1 web/build.sh ...  private build: keeps the pack (never publish this one)
+#   web/build.sh [out_dir]
 # Needs Node. The build goes to web/dist unless out_dir is given.
+# Mini Medieval is CC BY 4.0 (see art/minimed/license.txt) and is included in public builds.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
@@ -12,7 +12,6 @@ trap 'rm -rf "$stage"' EXIT
 
 mkdir -p "$stage/game"
 for p in main.lua conf.lua src data maps modes art audio tests; do cp -r "$root/$p" "$stage/game/"; done
-if [ "${WITH_PACK:-0}" != "1" ]; then rm -rf "$stage/game/art/minimed"; fi
 
 rm -rf "$out"
 npx --yes love.js@11.4.1 -c -t "Scyld" -m 67108864 "$stage/game" "$out" >/dev/null
