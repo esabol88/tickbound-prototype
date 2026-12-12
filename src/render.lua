@@ -229,9 +229,16 @@ function Render:resize(w, h)
     self.ox = 0
     self.oy = PH
     self.worldQuad = love.graphics.newQuad(0, 0, PANEL_X, CH, CW, CH)
+  elseif h < 480 then
+    -- Phone landscape: game world fills the height on the left; stats panel drawn in window space on the right.
+    local s = h / CH
+    self.scale = s
+    self.ox = 0
+    self.oy = math.floor((h - CH * s) / 2)
+    self.worldQuad = love.graphics.newQuad(0, 0, PANEL_X, CH, CW, CH)
   else
     local rawScale = math.min(w / CW, h / CH)
-    -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens (phone landscape).
+    -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens.
     self.scale = rawScale >= 1 and math.floor(rawScale * 4) / 4 or rawScale
     self.ox = math.floor((w - CW * self.scale) / 2)
     self.oy = math.floor((h - CH * self.scale) / 2)
@@ -271,6 +278,17 @@ function Render:resize(w, h)
     self.portLabelFont = pfont("AtkinsonHyperlegible-Regular.ttf", math.max(8, math.floor(PH * 0.22)))
     self.portFont      = pfont("AtkinsonHyperlegible-Regular.ttf", math.max(10, math.floor(h / 60)))
     self.portHeadFont  = pfont("Cinzel-Bold.ttf",                  math.max(11, math.floor(h / 55)))
+  elseif self.worldQuad then
+    -- Landscape phone: window-space fonts for the right-side panel.
+    local lfs = math.max(9, math.floor(h / 32))
+    local function lfont(file, size)
+      local f = love.graphics.newFont("art/fonts/" .. file, size, "normal")
+      f:setFilter("linear", "linear")
+      return f
+    end
+    self.landLabelFont = lfont("AtkinsonHyperlegible-Regular.ttf", lfs - 2)
+    self.landFont      = lfont("AtkinsonHyperlegible-Regular.ttf", lfs)
+    self.landHeadFont  = lfont("Cinzel-Bold.ttf",                  lfs + 1)
   end
 end
 
