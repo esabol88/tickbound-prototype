@@ -219,16 +219,19 @@ function Render:capsPrint(font, text, X, Y, W, align)
 end
 
 function Render:resize(w, h)
-  self.scale = math.max(1, math.min(w / CW, h / CH))
-  if self.scale >= 1 then self.scale = math.floor(self.scale * 4) / 4 end
+  local rawScale = math.min(w / CW, h / CH)
+  -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens (phone portrait/landscape).
+  self.scale = rawScale >= 1 and math.floor(rawScale * 4) / 4 or rawScale
   self.ox = math.floor((w - CW * self.scale) / 2)
   self.oy = math.floor((h - CH * self.scale) / 2)
   -- The fonts (OFL, art/fonts; credits in the README), drawn smooth at full resolution over the pixel art:
   -- Atkinson Hyperlegible for everything you read, Cinzel's roman capitals for headings, titles and the start
   -- menu (the "gilded night" look, tools/drawframes16.py).
+  -- Font scale fs: at least 2× canvas pixels so text stays readable on small viewports (phone landscape).
   local s = self.scale
+  local fs = math.max(2.0, s)
   local function font(file, size)
-    local f = love.graphics.newFont("art/fonts/" .. file, math.max(8, math.floor(size * s + 0.5)), "normal")
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(12, math.floor(size * fs + 0.5)), "normal")
     f:setFilter("linear", "linear")
     return f
   end
