@@ -9,9 +9,80 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
 - Play: `love .` from this folder (LÖVE 11.4 or 11.5).
 - Tests: `lovec . --test` (exit code 0 = all pass). Without LÖVE, run `luajit tests/check.lua` from this
   folder (any LuaJIT or Lua 5.1); it also exits with 0 when every test passes and 1 when any fails.
+- Bot: `lovec . --bot [runs] [strategy]` plays whole campaigns headlessly (`tests/bot.lua`) and prints how each
+  went: sieges held, walls lost, captains fallen, rooms and stores. Strategies: `idle`, `builder`, `gatherer`.
+- Smoke: `lovec . --smoke` opens the game and draws every screen a few frames (`tests/smoke.lua`); exit 0 if
+  nothing failed to draw.
 
-Title screen: **1** The Crypt (explore, find the iron key, clear every enemy), **2** Arena (waves; death ends the run) **3** Siege (hold two walls and a keep against three waves; **T** falls back between waves) or **4** War board (the pass seen from the side, six walls from the keep on the left to the plain on the right, with a killing ground in front of each wall after the first. One figure stands for each unit: a company is its captain under the company's standard, a band one clan soldier (a champion's band its champion under a red flag); the roster along the bottom shows each recruit's portrait, in the order their companies stand. Strength is a row of pips, not numbers: a blow takes 1 pip, or 2 with an edge (each kind has an edge against one kind of foe: spears against the band on the ladders, archers against bowmen, pikes against hounds, axes against bands crossing the killing ground; the host's axemen against walls, its bowmen and hounds against anyone in the open). Armour turns edges aside; a champion's blows take a pip more; a forged weapon, or 3 days of drill, gives an edge against every foe. A company that loses its last pip breaks, and its captain is carried off wounded; broken again before the end of the next siege, the captain dies (the infirmary heals wounds between sieges). Before a wave a company may take another as its second (S): their pips add up, the second's order becomes its own (S during a wave), and both captains share its fate. Before a wave, drag a company or its card anywhere, and drag fittings between walls. During a wave, a company may step once a round to the slot next to it (outlined in blue), or swap with the company there, for 1 order. Melee strikes only what is next to it: on the walk only the company in the outer place (the vanguard) reaches the band on the ladders, and that band fights it back (axemen hack the wall instead), so rotate a fresh company into the outer place when the vanguard tires; on the killing ground only the company nearest the enemy fights. Plan, then watch: give your orders, then Fight plays the round one action at a time, each held with its caption until you press Space ("Mirel's archers shoot the clan bowman: 2 pips (arrows against bowmen).", "Aldo waits: no one is on the ladders."); a melee blow also shows the two crowds it stands for, side on, a figure for each pip, and a man falls for each pip it took: your archers (enemy bowmen first), the killing ground, the walk (the band on the ladders), then the host, front to back, and its moves. Hold Space to run on; Enter skips the rest of the round. Each band's pips carry a mark for what it will do (bow, axe, sword, with x2 for a blow with an edge; a ladder with the rounds until it is up); point at a band for the words. During a wave the roster shows only the companies at the wall under attack. Keys: arrows choose, Enter picks up and places, A uses a captain's order, S its second's (before a wave: chooses a second), M mends the wall, F cycles a wall's fitting, O uses it, Space starts the wave or fights the round. Every action has its sound, made by the synth in `src/sound.lua` from `data/sounds.lua` (any entry can name a recording to use instead): the clash and the men falling in the cutaway, volleys, ladders, the axes on the wall, oil, the keep, a company breaking, the host's drums, the wind, and a horn when a wave starts and when it is beaten. F5: sound on, effects only, off) or **5** Campaign (three sieges on the war board, and the days between them, which you play on foot in the fortress. The fortress fills a mountain pass: the keep and the inner town behind the sixth wall, and the ground between the walls running north to the first. It starts as a ruin: bump a heap of stone in a ruined room to see what it could become, and restore it with resources and, for some rooms, someone who knows the work (a smith, a herbwoman, an old sergeant, each found on a task). Restored rooms make things or help your companies. Your recruits wait in the great hall: bump one to send them and their company on a task; the screen fades and they are gone until it ends. Bump your bed to sleep and end the day. The host returns on a random day inside the window shown in the panel; the sentries see it 2 days before (3 with the watchtower), and riders call everyone home. A siege starts from the fortress as you left it, and its dead and wounded stay that way. Every wall the host takes stays lost for the rest of the run: on the board no one can stand on it and the next siege starts at the first wall still held; in the fortress its ground is scarred, the gate of the first held wall is barred, and the rooms behind it (the watchtower, the drill yard) and any hiding places there are lost with it. The fortress also hides things: each run chooses which of its hiding places are real (`maps/fortress.lua` secrets, `data/finds.lua`). If the keep falls, you walk through the burning rooms you built) or **6** the chronicle of every fortress held or lost (kept in the LÖVE save folder as `chronicle.lua`).
+## What's on the title screen
+
+- **C Continue**: the campaign under way, saved each morning (only shown when there is one).
+- **5 Campaign**: three sieges on the war board, and the days between them on foot in the fortress.
+- **6 The chronicle**: every fortress held or lost, kept in the LÖVE save folder as `chronicle.lua`.
+- **T Tests**: small modes that each test one system: **1** the Crypt (explore, find the iron key, clear every
+  enemy), **2** the Arena (waves; death ends the run), **3** the Siege on foot (two walls and a keep, three waves;
+  **T** falls back between waves), **4** the War board (one siege on its own).
+
 In game, press **F1** for the controls.
+
+### The campaign
+
+- The fortress fills a mountain pass: the keep and the inner town behind the sixth wall, and the ground between
+  the walls running north to the first. It starts as a ruin.
+- Bump a heap of stone in a ruined room to see what it could become, and restore it with resources and, for some
+  rooms, someone who knows the work (a smith, a herbwoman, an old sergeant, each found on a task). Restored rooms
+  make things or help your companies.
+- Your recruits wait in the great hall: bump one to send them and their company on a task; the screen fades and
+  they are gone until it ends. Bump your bed to sleep and end the day. On the first day the side panel says what
+  to try next.
+- The host returns on a random day inside the window shown in the panel; the sentries see it 2 days before (3 with
+  the watchtower), and riders call everyone home.
+- A siege starts from the fortress as you left it, and its dead and wounded stay that way. Every wall the host
+  takes stays lost for the rest of the run: on the board no one can stand on it and the next siege starts at the
+  first wall still held; in the fortress its ground is scarred, the gate of the first held wall is barred, and the
+  rooms behind it (the watchtower, the drill yard) and any hiding places there are lost with it.
+- The fortress hides things: each run chooses which of its hiding places are real (`maps/fortress.lua` secrets,
+  `data/finds.lua`).
+- If the keep falls, you walk through the burning rooms you built.
+
+### The war board
+
+- **The picture.** The pass seen from the side: six walls from the keep on the left to the plain on the right,
+  with a killing ground in front of each wall after the first. One figure stands for each unit: a company is its
+  captain under the company's standard, a band one clan soldier (a champion's band its champion under a red
+  flag). The roster along the bottom shows each recruit's portrait, in the order their companies stand; during a
+  wave it shows only the companies at the wall under attack.
+- **Strength** is a row of pips, not numbers. A blow takes 1 pip, or 2 with an edge. Each kind has an edge against
+  one kind of foe: spears against the band on the ladders, archers against bowmen, pikes against hounds, axes
+  against bands crossing the killing ground; the host's axemen against walls, its bowmen and hounds against anyone
+  in the open. Armour turns edges aside; a champion's blows take a pip more; a forged weapon, or 3 days of drill,
+  gives an edge against every foe.
+- **Breaking.** A company that loses its last pip breaks, and its captain is carried off wounded; broken again
+  before the end of the next siege, the captain dies (the infirmary heals wounds between sieges).
+- **Seconds.** Before a wave a company may take another as its second (S): their pips add up, the second's order
+  becomes its own (S during a wave), and both captains share its fate.
+- **Moving.** Before a wave, drag a company or its card anywhere, and drag fittings between walls. During a wave, a
+  company may step once a round to the slot next to it (outlined in blue), or swap with the company there, for 1
+  order.
+- **Melee strikes only what is next to it.** On the walk only the company in the outer place (the vanguard)
+  reaches the band on the ladders, and that band fights it back (axemen hack the wall instead), so rotate a fresh
+  company into the outer place when the vanguard tires. On the killing ground only the company nearest the enemy
+  fights.
+- **Plan, then watch.** Give your orders, then Fight plays the round one action at a time, each held with its
+  caption until you press Space ("Mirel's archers shoot the clan bowman: 2 pips (arrows against bowmen).", "Aldo
+  waits: no one is on the ladders."). A melee blow also shows the two crowds it stands for, side on, a figure for
+  each pip, and a man falls for each pip it took. Order: your archers (enemy bowmen first), the killing ground, the
+  walk (the band on the ladders), then the host, front to back, and its moves. Hold Space to run on; Enter skips
+  the rest of the round.
+- **Intents.** Each band's pips carry a mark for what it will do (bow, axe, sword, with x2 for a blow with an edge;
+  a ladder with the rounds until it is up); point at a band for the words.
+- **Keys.** Arrows choose, Enter picks up and places, A uses a captain's order, S its second's (before a wave:
+  chooses a second), M mends the wall, F cycles a wall's fitting, O uses it, Space starts the wave or fights the
+  round. F5: sound on, effects only, off.
+- **Sound.** Every action has its sound, made by the synth in `src/sound.lua` from `data/sounds.lua` (any entry
+  can name a recording to use instead): the clash and the men falling in the cutaway, volleys, ladders, the axes
+  on the wall, oil, the keep, a company breaking, the host's drums, the wind, and a horn when a wave starts and
+  when it is beaten.
 
 ## Where each rule lives
 
@@ -44,9 +115,9 @@ Only `main.lua`, `src/render.lua` (and `src/render/`) and `src/sound.lua` call `
   cost is more than 5 away from the bible's spell budget.
 - **Item:** a row in `data/items.lua`; the budget test checks its value.
 - **Terrain:** a row in `data/terrain.lua`, its tile in `data/tiles.lua` `terrain`, and a legend character in the map.
-- **World tiles:** `data/tiles.lua` names an 8×8 cell in a Mini Medieval sheet (`art/minimed/`), drawn at three
-  times its size (`ZOOM` in `src/render.lua`), with a dark outline round every figure and the ground's patterns
-  quietened so figures stand out. Walls and the mountain are drawn from their neighbours (a border on top, a face where open ground lies
+- **World tiles:** `data/tiles.lua` names a 16×16 cell (an entry's `hd`, or an entry on an `art/` sheet) in one of
+  our own sheets, drawn at twice its size (`ZOOM` in `src/render.lua`). A test fails if anything would still be
+  drawn from the old 8 px pack. Walls and the mountain are drawn from their neighbours (a border on top, a face where open ground lies
   south); objects stand on the ground next to them unless the tile says `on`. A tile with `blank` draws a marked
   placeholder: art we still have to make (the well, the shrine, the memorial, the crack, the key, the coat, the
   shield, the cold brazier).
@@ -62,12 +133,10 @@ item that does not exist.
 
 ## Credits
 
-- Tiles, figures, portraits and frames: Mini Medieval by VEXED (https://v3x3d.itch.io/): the base pack v2.4.1,
-  Kingdom Interior v1.2, Cave Interior v1.0 and User Interface v1.1, bought for this project. Paid assets: keep
-  them out of any public copy of this repository.
-- The hero (`art/hero/captain.png`): our own, drawn pixel by pixel in Mini Medieval's colours by
-  `tools/drawhero.py` (edit the frames there and run it again). Four directions: idle, walk, lunge, hurt.
-- The 16 px set, the game's look from now on (F4 shows the old 8 px look). Our own, in Mini Medieval's colours,
+- Colours: Mini Medieval by VEXED (https://v3x3d.itch.io/), the paid pack the prototype started with. Its files
+  are no longer in the repository (they were in its history before the overnight pass: keep the history out of
+  any public copy); our art still uses its palette.
+- All art is our own, the 16 px set, in Mini Medieval's colours,
   drawn as text grids by scripts: the hero (`tools/drawhero16.py`); the keep's floor, walls, door, bed and
   brazier (`tools/drawroom16.py`); the world's ground, walls, objects, items and resource icons, with
   grass edges that spill onto the ground beside them (`tools/drawtiles16.py`, which also writes
@@ -81,7 +150,7 @@ item that does not exist.
   the hounds, the rat, the spitter and the stone sentry (`tools/drawbeasts16.py`); the woods beyond the gates,
   drawn as walls of pines (`tools/drawtiles16.py`). `tools/figure16.py` holds
   what the figures share, including the finishing pass every figure gets (outlines that take the colour they
-  bound on the lit side, a rim of light along the top, a bob in the step and a dip into a blow). Anything not yet drawn at 16 px still shows its 8 px Mini Medieval tile.
+  bound on the lit side, a rim of light along the top, a bob in the step and a dip into a blow).
 - Font: [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible) by the Braille Institute of
   America, SIL Open Font License 1.1 (`art/fonts/AtkinsonHyperlegible-OFL.txt`).
 - Siege voices (`audio/sfx/`, rendered by `tools/audio.py`), both CC0 from OpenGameArt:

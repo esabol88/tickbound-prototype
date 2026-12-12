@@ -1,7 +1,7 @@
--- World tiles from Mini Medieval by VEXED (art/minimed: the base pack, Kingdom Interior, Cave Interior
--- and User Interface). The world view draws them in their own colours at three times their size, so a
--- world tile is 24 canvas pixels (ZOOM in src/render.lua). The war board still uses the tone-keyed sprites in
--- data/sprites.lua.
+-- World tiles. Every tile the game draws is our own 16 px art (the `hd` of each entry, or an entry on an art/
+-- sheet), drawn at twice its size: a world tile is 32 canvas pixels (ZOOM in src/render.lua). The entries'
+-- first fields still name cells of the old 8 px pack (Mini Medieval, removed): they are no longer drawn, and
+-- the test "every tile the game draws is our own 16 px art" keeps it that way.
 --
 -- A tile is { sheet, col, row } in 8 px cells; sheet names a key of `sheets` below. Other fields:
 --   frames = n, step = s   an animation of n frames, s cells apart (default 1) along the row
@@ -9,7 +9,7 @@
 --   on = "<tile>"          draw this ground tile first (else the ground of the nearest open neighbour)
 --   ground = true          an open floor: objects next to it stand on it
 --   wall = "room" | "castle" | "rock" | "forest" | "forest_snow"
---   hd = the same tile at 16 px (tools/drawroom16.py), drawn instead unless F4 shows the 8 px look
+--   hd = the same tile at 16 px (tools/drawroom16.py), the art that is drawn
 --                          drawn by its neighbours: a border on top, and a face where open ground lies
 --                          to the south. face = { sheet, col, row } replaces the face (the hiding
 --                          places' tells).
@@ -18,7 +18,7 @@
 local sheets = {
   units = "base/Units.png", monsters = "base/Monsters.png", animals = "base/Animals.png", icons = "ui/Icons.png",
   ores = "base/Ores.png",
-  -- Our own art, not the pack's. The 16 px set is the game's look; F4 shows the 8 px one.
+  -- Our own art, not the pack's. The 16 px set is the game's look.
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
@@ -196,7 +196,7 @@ local TL = {
 }
 
 -- The 16 px world tiles (tools/drawtiles16.py writes data/tiles16.lua): each becomes its tile's hd, drawn
--- instead of the pack's unless F4 shows the 8 px look. Faces are walls; src/render.lua reads them as TL.faces16.
+-- instead of the pack's. Faces are walls; src/render.lua reads them as TL.faces16.
 local T16 = require("data.tiles16")
 local function hd(e)
   local t = { "world16", e[1], e[2], size = 16 }
@@ -214,7 +214,7 @@ TL.terrain.oven.hd = TL.terrain.oven.hd or TL.terrain.forge_fire.hd
 TL.faces16 = {}
 for id, e in pairs(T16.faces) do TL.faces16[id] = hd(e) end
 -- The keep's furnishings and set dressing at 16 px (tools/drawkeep16.py writes data/keepset16.lua). New terrain
--- has no 8 px art: F4's look shows its placeholder. Decor is drawn over a tile by src/render.lua (map decor).
+-- has no 8 px art. Decor is drawn over a tile by src/render.lua (map decor).
 local KS = require("data.keepset16")
 local function ks(e)
   local t = { "keepset16", e[1], e[2], size = 16 }

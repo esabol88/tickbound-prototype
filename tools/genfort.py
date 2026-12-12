@@ -173,7 +173,7 @@ dec("shield_mount", 47, 96); dec("shield_mount", 49, 96); dec("sconce", 53, 96);
 dec("cobweb_w", 46, 96)
 
 # The kitchen: a great hearth under its hood, the scullery table, stores.
-put(18, 105, "j")
+put(17, 105, "Q"); put(18, 105, "J"); put(19, 105, "W")   # the great hearth, three tiles wide
 for (x, y, c) in [(15, 105, "o"), (15, 106, "o"), (22, 109, "o"), (21, 105, "C"), (22, 105, "C"), (19, 107, "t"),
                   (19, 108, "t"), (15, 109, "h")]:
     put(x, y, c)
@@ -217,7 +217,7 @@ for dx in range(3):
         dec("rug_" + ({0: "n", 1: "", 2: "s"}[dy] + {0: "w", 1: "", 2: "e"}[dx] or "c"), FX0 + 5 + dx, 100 + dy)
 dec("books1", FX0 + 7, 98); dec("candle", FX0 + 2, 100)
 flight("Y", FX0 + 21, 96)                               # the stairwell: down to the hall, up to the roof
-put(FX0 + 16, 101, "T")                                 # the war table
+put(FX0 + 15, 101, "U"); put(FX0 + 16, 101, "T"); put(FX0 + 17, 101, "V")   # the war table, three tiles long
 for (x, y) in [(FX0 + 11, 97), (FX0 + 11, 105), (FX0 + 23, 105)]: put(x, y, "*")
 for x in range(FX0 + 13, FX0 + 18): put(x, 97, "L")       # maps and muster rolls
 put(FX0 + 19, 97, "R")
@@ -228,12 +228,14 @@ dec("maps", FX0 + 12, 96); dec("banner", FX0 + 18, 96); dec("shield_mount", FX0 
 dec("papers1", FX0 + 14, 103); dec("papers2", FX0 + 18, 99)
 
 # The battlements, at the top of the stair: the keep's roof behind its parapet, looking north down the pass.
-box(TX0, 94, TX0 + 20, 106, inner="=")   # paved: the roof is open to the sky
+box(TX0, 94, TX0 + 20, 106, inner="-")   # flagged: the roof is open to the sky
 flight("Y", TX0 + 17, 94)
 for (x, y) in [(TX0 + 1, 95), (TX0 + 1, 105), (TX0 + 19, 105), (TX0 + 10, 95)]: put(x, y, "*")
 for (x, y) in [(TX0 + 4, 104), (TX0 + 5, 104), (TX0 + 15, 104)]: put(x, y, "o")   # arrows and pitch, ready
 put(TX0 + 6, 104, "C")
 dec("straw", TX0 + 8, 100); dec("shards", TX0 + 13, 102)
+dec("stain1", TX0 + 4, 97); dec("stain2", TX0 + 15, 99); dec("straw2", TX0 + 11, 104); dec("cloth", TX0 + 3, 101)
+dec("shield", TX0 + 17, 103); dec("helm", TX0 + 6, 96); dec("bones1", TX0 + 18, 97)   # the last watch kept here
 
 # The cellar under the Keep: a separate pocket in the east rock, reached by the stair (modes/fortress.lua).
 box(CX0, 97, CX0 + 11, 110, inner=".")    # cellar hall
@@ -285,6 +287,17 @@ cand("cellar_cell", "loose", (CX0, 101), (CX0 - 3, 100, CX0 - 2, 102), (CX0 - 3,
 for (n, x, y) in [("skull1", 31, 12), ("bones1", 37, 26), ("helm", 30, 33), ("shield", 38, 47), ("bones2", 31, 56),
                   ("sword", 36, 66), ("skull2", 30, 74), ("bones3", 38, 15), ("helm", 37, 41), ("ribs", 30, 59)]:
     if g[y][x] in ':"=,': dec(n, x, y)
+# The town as its people left it: stalls in the market, carts and stores along the streets (only on open ground,
+# never in the street itself).
+def town(c, x, y):
+    if g[y][x] in ':",=' and not (32 <= x <= 36): put(x, y, c)
+for (c, x, y) in [("m", 26, 88), ("m", 28, 88), ("m", 40, 88), ("m", 42, 88), ("m", 26, 92), ("m", 42, 92),
+                  ("y", 30, 93), ("o", 25, 91), ("C", 43, 90), ("y", 39, 58), ("C", 30, 58), ("o", 25, 65),
+                  ("y", 40, 73), ("C", 28, 74), ("o", 44, 78)]:
+    town(c, x, y)
+for (n, x, y) in [("sacks", 29, 88), ("sacks2", 41, 92), ("straw", 27, 90), ("shards", 39, 91), ("straw2", 31, 60),
+                  ("sacks", 38, 60), ("cloth", 29, 66), ("shards", 41, 67), ("straw", 26, 73), ("stain1", 38, 75)]:
+    if g[y][x] in ':",=': dec(n, x, y)
 # And in the ruined rooms, until each is restored.
 for (n, x, y, room) in [("helm", 13, 83, "barracks"), ("shield", 19, 80, "barracks"), ("cloth", 13, 91, "infirmary"),
                         ("shards", 19, 92, "infirmary"), ("candle", 26, 82, "chapel"), ("books1", 29, 81, "chapel"),
@@ -323,7 +336,7 @@ out.extend(rows)
 out.append("""]],
   legend = {
     ["^"] = "rock", ["#"] = "wall", ["."] = "floor", ["+"] = "door_closed", ["*"] = "brazier", [":"] = "gravel",
-    ['"'] = "grass", [","] = "weeds", ["="] = "road", ["%"] = "rubble", ["x"] = "debris", ["G"] = "gate", ["B"] = "bed",
+    ['"'] = "grass", [","] = "weeds", ["="] = "cobbles", ["%"] = "rubble", ["x"] = "debris", ["G"] = "gate", ["B"] = "bed",
     ["L"] = "bookcase", ["w"] = "well", [">"] = "stairs_down", ["<"] = "stairs_up", ["o"] = "barrels",
     ["D"] = "sealed_door", ["v"] = "crack", ["S"] = "signal_fire", ["P"] = "practice_post", ["b"] = "bunk",
     ["c"] = "cot", ["M"] = "memorial", ["K"] = "workbench", ["F"] = "forge_fire", ["O"] = "oven",
@@ -331,7 +344,8 @@ out.append("""]],
     ["I"] = "pillar", ["i"] = "pillar_broken", ["H"] = "high_seat", ["A"] = "statue", ["a"] = "statue_broken",
     ["t"] = "long_table", ["u"] = "table_broken", ["n"] = "bench_broken", ["R"] = "weapon_rack", ["r"] = "rack_fallen",
     ["k"] = "armour_stand", ["l"] = "lectern", ["C"] = "crate", ["z"] = "brazier_tipped", ["h"] = "chest_open",
-    ["q"] = "bookcase_toppled", ["f"] = "bed_foot", ["_"] = "dais", ["/"] = "steps", ["j"] = "cold_hearth",
+    ["q"] = "bookcase_toppled", ["f"] = "bed_foot", ["_"] = "dais", ["/"] = "steps", ["j"] = "cold_hearth", ["-"] = "roof_flags", ["m"] = "market_stall", ["y"] = "cart",
+    ["Q"] = "great_hearth_w", ["J"] = "great_hearth", ["W"] = "great_hearth_e", ["U"] = "war_table_w", ["V"] = "war_table_e",
   },
   start = { @FIRST3@, 99 },
   -- The keep stair (bible: The keep's storeys): a flight on each floor running into an arch in the wall. Bump

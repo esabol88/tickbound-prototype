@@ -308,13 +308,23 @@ function Expedition.trip(game)
   return lines
 end
 
-Expedition.help = {
+-- The delve's line shows only down there: the game never names the delve before it is found.
+local HELP = {
   "{c1}Beyond the fortress", "",
   "{c2}Arrows / WASD{white}  walk; walk into a creature to fight it. {c2}F{white} fire bolt  {c2}M{white} mend  {c2}V{white} shove.",
   "Walk off the edge of a screen through a gap to go on. Every stretch you cross takes a watch: four watches make a day.",
   "Walk into timber, stone, barrels and chests to take them. You carry them home; if you fall, you are carried home with nothing.",
-  "In the delve, a stair down takes a watch; climbing back is free. The floors stay as you leave them.", "",
+  "",
   "{c2}F1{white} this help",
 }
+function Expedition.help(game)
+  if not (game.trip and game.trip.kind == "delve") then return HELP end
+  local out = {}
+  for i, l in ipairs(HELP) do
+    out[#out + 1] = l
+    if i == #HELP - 2 then out[#out + 1] = "Below, a stair down takes a watch; climbing back is free. The floors stay as you leave them." end
+  end
+  return out
+end
 
 return Expedition

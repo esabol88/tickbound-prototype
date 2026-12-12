@@ -8,7 +8,7 @@ return {
              text = "Old pines on the north slope. Every company can swing an axe." },
   quarry = { name = "Quarry stone at the stony brook", short = "Stony brook", order = 2, days = 2, resource = "stone", per_men = 20, folk = "corran",
              text = "Smooth stones by the cartload, half a day's walk down the pass." },
-  pitch  = { name = "Boil pitch at the tar seep", short = "Tar seep", order = 3, days = 2, resource = "pitch", per_men = 20,
+  pitch  = { name = "Boil pitch at the tar seep", short = "Tar seep", order = 3, days = 2, resource = "pitch", per_men = 30,
              text = "Black tar oozing from the rocks. It stinks, and it burns." },
   mine   = { name = "Work the old mine", short = "Old mine", order = 4, days = 3, resource = "iron", per_men = 30, folk = "hild",
              text = "Abandoned workings with good ore still in the walls." },

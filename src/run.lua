@@ -15,7 +15,8 @@ function Run.new(opts)
   local r = setmetatable({}, Run)
   r.D = opts.data or Data.load()
   r.G = U.copy(r.D.globals)
-  r.def = require("maps." .. (opts.map or "war_slice"))
+  r.map = opts.map or "war_slice"
+  r.def = require("maps." .. r.map)
   r.seed = opts.seed or 20261210
   r.rng = RNG.new(r.seed)
   r.day, r.siege = 1, 1
@@ -48,6 +49,97 @@ function Run.new(opts)
   r:setWindow()
   r:dealStories()
   r:msg("The fortress is yours. Gather what you can: the host will come.")
+  return r
+end
+
+---------------------------------------------------------------------------
+-- Saving and continuing (main.lua saves each morning in the fortress). A save is the run as plain data: the
+-- game's data tables it points at (a recruit's sheet, ...) are written as their ids and joined up again on
+-- load, the generator keeps its place, and things rebuilt from the run on load (the delve's floors, the
+-- message sink) are left out. Returns a string of Lua that load() turns back into the table.
+---------------------------------------------------------------------------
+local SKIP = { D = true, def = true, rng = true, sink = true, delveFloors = true }
+local function dataIndex(D)
+  local idx = {}
+  for cat, t in pairs(D) do
+    if type(t) == "table" then
+      for id, v in pairs(t) do if type(v) == "table" then idx[v] = { cat, id } end end
+    end
+  end
+  return idx
+end
+local function plain(v, idx, seen)
+  if type(v) ~= "table" then
+    if type(v) == "function" or type(v) == "userdata" or type(v) == "thread" then return nil end
+    return v
+  end
+  if idx[v] then return { __data = idx[v][1], id = idx[v][2] } end
+  if seen[v] then error("Run:save: a table appears twice in the run", 0) end
+  seen[v] = true
+  local out = {}
+  for k, x in pairs(v) do
+    if type(k) == "string" or type(k) == "number" then out[k] = plain(x, idx, seen) end
+  end
+  seen[v] = nil
+  return out
+end
+local function lua(v, ind)
+  local t = type(v)
+  if t == "string" then return ("%q"):format(v)
+  elseif t == "number" then
+    if v ~= v or v == math.huge or v == -math.huge then return "0" end
+    return ("%.17g"):format(v)
+  elseif t == "boolean" then return tostring(v)
+  elseif t ~= "table" then return "nil" end
+  local keys = {}
+  for k in pairs(v) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b)
+    if type(a) == type(b) then return a < b end
+    return type(a) == "number"
+  end)
+  local inner, parts = ind .. " ", {}
+  for _, k in ipairs(keys) do
+    local key = type(k) == "number" and ("[%s]"):format(lua(k, "")) or ("[%q]"):format(k)
+    parts[#parts + 1] = inner .. key .. " = " .. lua(v[k], inner)
+  end
+  if #parts == 0 then return "{}" end
+  return "{\n" .. table.concat(parts, ",\n") .. "\n" .. ind .. "}"
+end
+
+Run.SAVE_VERSION = 1
+function Run:save()
+  local t = {}
+  local idx = dataIndex(self.D)
+  for k, v in pairs(self) do if not SKIP[k] then t[k] = plain(v, idx, {}) end end
+  t.rngState = { s = self.rng.s, calls = self.rng.calls }
+  t.saveVersion = Run.SAVE_VERSION
+  return "return " .. lua(t, "") .. "\n"
+end
+
+local function relink(v, D)
+  if type(v) ~= "table" then return v end
+  if v.__data then return D[v.__data] and D[v.__data][v.id] end
+  for k, x in pairs(v) do v[k] = relink(x, D) end
+  return v
+end
+-- A run from a save's text, or nil and why (an old or broken save).
+function Run.load(text, data)
+  local chunk, err = loadstring(text)
+  if not chunk then return nil, err end
+  setfenv(chunk, {})
+  local ok, t = pcall(chunk)
+  if not ok or type(t) ~= "table" then return nil, "the save is broken" end
+  if t.saveVersion ~= Run.SAVE_VERSION then return nil, "the save is from another version of the game" end
+  local D = data or Data.load()
+  local r = setmetatable(relink(t, D), Run)
+  r.D = D
+  r.def = require("maps." .. (r.map or "war_slice"))
+  r.rng = RNG.new(1)
+  r.rng.s, r.rng.calls = t.rngState.s, t.rngState.calls
+  r.rngState, r.saveVersion = nil, nil
+  for _, rc in ipairs(r.recruits) do
+    if not rc.recruit then return nil, "the save names a recruit this game does not have" end
+  end
   return r
 end
 
@@ -151,7 +243,7 @@ end
 -- When the host comes (bible: Run structure > Time between sieges)
 ---------------------------------------------------------------------------
 function Run:warningDays()
-  return self.G.run_warning_days + (self:working("watchtower") and 1 or 0)
+  return self.G.run_warning_days + (self:working("watchtower") and 1 or 0) + (self:upgraded("watchtower") and 1 or 0)
 end
 
 function Run:setWindow()
@@ -173,6 +265,7 @@ function Run:menMax(r) return math.ceil(r.max / self.G.health_per_man - 1e-9) en
 function Run:restOf(r)
   local rate = self.G.run_rest_heal * (self:working("barracks") and self.G.run_barracks_rest or 1)
     * (self:working("bakehouse") and self.G.run_bakehouse_rest or 1)
+    * (self:upgraded("barracks") and 1.5 or 1)
   return math.min(r.max - r.health, r.max * rate)
 end
 
@@ -233,6 +326,9 @@ function Run:recipeCost(recipeId, r)
   local lots = r and math.max(1, math.ceil(self:menMax(r) / rc.per_men - 1e-9)) or 1
   local cost = {}
   for res, n in pairs(rc.cost) do cost[res] = n * lots end
+  if rc.room == "forge" and self:upgraded("forge") then -- the great bellows
+    for res, n in pairs(cost) do cost[res] = math.max(1, math.ceil(n * 0.75)) end
+  end
   return self:scaledCost(cost)
 end
 
@@ -270,6 +366,30 @@ function Run:canRestore(roomId)
 end
 
 -- Restore a room. Who did it is remembered: their name goes into the fortress's history.
+-- Room upgrades (data/rooms.lua upgrade): a second tier for a room that works.
+function Run:upgraded(roomId) return self.upgrades ~= nil and self.upgrades[roomId] ~= nil and self:working(roomId) end
+function Run:upgradeCost(roomId) return self:scaledCost(self.D.rooms[roomId].upgrade.cost) end
+function Run:canUpgrade(roomId)
+  local rm = self.D.rooms[roomId]
+  if self.phase ~= "camp" then return false, "not now" end
+  if not rm or not rm.upgrade then return false, "nothing more to build here" end
+  if not self:working(roomId) then return false, "restore it first" end
+  if self.upgrades and self.upgrades[roomId] then return false, "already built" end
+  if not self:canAfford(self:upgradeCost(roomId)) then return false, "not enough resources" end
+  return true
+end
+function Run:upgrade(roomId)
+  local ok, why = self:canUpgrade(roomId)
+  if not ok then return false, why end
+  local up = self.D.rooms[roomId].upgrade
+  for res, n in pairs(self:upgradeCost(roomId)) do self.res[res] = self.res[res] - n end
+  self.upgrades = self.upgrades or {}
+  self.upgrades[roomId] = { day = self.day }
+  self:msg(("{c1}You %s.{white} %s"):format(up.built, up.text))
+  if roomId == "watchtower" and not self.warned and self:daysLeft() <= self:warningDays() then self:warn() end
+  return true
+end
+
 function Run:restore(roomId)
   local ok, why = self:canRestore(roomId)
   if not ok then return false, why end
@@ -379,7 +499,7 @@ function Run:craft(recipeId, rid)
     who.gear[g.slot] = m.gear
     self:msg(("The forge makes {c2}%s{white} for %s's company."):format(g.name:lower(), who.recruit.name))
   elseif m.repair_keep then
-    self.keep.health = math.min(self.keep.max, self.keep.health + m.repair_keep)
+    self.keep.health = math.min(self.keep.max, self.keep.health + m.repair_keep * (self:upgraded("workshop") and 2 or 1))
     self:msg("Masons repair the keep.")
   end
   return true
@@ -417,7 +537,9 @@ function Run:endDay()
       r.task.left = r.task.left - 1
     else
       r.health = r.health + self:restOf(r)
-      if self:working("drill_yard") then r.drill = math.min(self.G.run_drill_max, (r.drill or 0) + 1) end
+      if self:working("drill_yard") then
+        r.drill = math.min(self.G.run_drill_max, (r.drill or 0) + (self:upgraded("drill_yard") and 2 or 1))
+      end
     end
   end
   self:payUpkeep()
@@ -523,7 +645,7 @@ function Run:boardOptions()
   return { data = self.D, def = self.def, seed = self.seed * 7 + self.siege, units = units, fittings = self.stock,
            keep = self.keep, events_seen = self.events_seen, lost = self.lost,
            threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1) * (self.threatMod[self.siege] or 1),
-           notes = self.siegeNotes[self.siege],
+           notes = self.siegeNotes[self.siege], teach = self.siege == 1,
            label = ("Siege %d of %d"):format(self.siege, self.G.run_sieges) }
 end
 
@@ -551,7 +673,7 @@ function Run:afterSiege(b)
       -- The infirmary saves a share of the men lost: they were only wounded.
       local start = self.siegeStart and self.siegeStart[r.rid] or r.health
       if self:working("infirmary") and start > r.health then
-        local saved = (start - r.health) * self.G.run_infirmary_save
+        local saved = (start - r.health) * self.G.run_infirmary_save * (self:upgraded("infirmary") and 2 or 1)
         r.health = r.health + saved
         if saved >= self.G.health_per_man then
           self:msg(("The infirmary saves %d of %s's wounded."):format(math.floor(saved / self.G.health_per_man), r.recruit.name))
@@ -604,6 +726,33 @@ function Run:afterSiege(b)
     self.window[1], self.window[2]))
 end
 
+-- The run in a few sentences, for the end of the campaign and the chronicle: how long the pass held, who stood
+-- on the walls at the end, whose names went into the stone, what was rebuilt.
+local ORDINAL = { "first", "second", "third", "fourth", "fifth" }
+local function names(list)
+  if #list == 0 then return nil end
+  if #list == 1 then return list[1] end
+  return table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list]
+end
+function Run:epitaph()
+  local living, dead = {}, {}
+  for _, r in ipairs(self.recruits) do if r.recruit.company then living[#living + 1] = r.recruit.name end end
+  for _, f in ipairs(self.fallen) do dead[#dead + 1] = f.name end
+  local rooms = #self:history()
+  local out = {}
+  if self.phase == "won" then
+    out[#out + 1] = ("The pass held for %d days, through %d sieges."):format(self.day, self.G.run_sieges)
+    out[#out + 1] = names(living) and ("%s stood on the walls at the end."):format(names(living))
+      or "No captain was left standing at the end, but the walls were."
+  else
+    out[#out + 1] = ("The keep fell on day %d, in the %s siege."):format(self.day, ORDINAL[self.siege] or tostring(self.siege))
+    out[#out + 1] = names(living) and ("%s held it to the last."):format(names(living)) or "No one was left to hold it."
+  end
+  out[#out + 1] = names(dead) and ("Cut into the stone: %s."):format(names(dead)) or "No name was cut into the stone."
+  out[#out + 1] = rooms == 0 and "Nothing was rebuilt." or (rooms == 1 and "One room stood again." or ("%d rooms stood again."):format(rooms))
+  return table.concat(out, " ")
+end
+
 -- The record of this fortress, kept after the run ends (main.lua saves it; bible: Run structure > The chronicle).
 function Run:chronicleEntry()
   local built = {}
@@ -615,6 +764,7 @@ function Run:chronicleEntry()
   local survivors = {}
   for _, r in ipairs(self.recruits) do survivors[#survivors + 1] = r.recruit.name end
   return { held = self.phase == "won", days = self.day, siege = self.siege, sieges = self.G.run_sieges,
+           epitaph = self:epitaph(),
            built = built, fallen = fallen, survivors = survivors, seed = self.seed, secrets = #self.found,
            stories = U.copy(self.storyLog or {}), gone = U.copy(self.gone) }
 end

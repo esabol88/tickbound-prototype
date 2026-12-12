@@ -283,6 +283,150 @@ def hearth():
     return c
 
 
+def cells(c):
+    """The single-cell canvases of a canvas n cells wide, left to right (a piece that spans several tiles)."""
+    out = []
+    for v in range(len(c.p[0]) // 16):
+        cell = Canvas()
+        for y in range(16):
+            for x in range(16): cell.p[y][x] = c.p[y][v * 16 + x]
+        out.append(cell)
+    return out
+
+
+def war_table_wide():
+    """The war table, three tiles long: the whole pass on a map pinned to it, the six walls marked across the
+    valley, the road up the middle, carved markers for the companies and the host, candles at both ends."""
+    c = Canvas(3, 1)
+    W = 48
+    c.rect(0, 2, W - 1, 10, WOOD[1]); c.rect(0, 2, W - 1, 2, WOOD[0])
+    c.rect(2, 3, W - 3, 9, "A"); c.rect(2, 9, W - 3, 9, "H"); c.rect(W - 3, 3, W - 3, 9, "H")   # the map
+    for x in range(4, W - 4):                                                         # the valley, left to right
+        half = 2 + (x * 7 % 5 == 0)
+        c.rect(x, 6 - half, x, 6 + half, "H")
+    for x in range(4, W - 4): c.px(x, 6, "C")                                         # the road
+    for k in range(6): c.rect(8 + k * 6, 3, 8 + k * 6, 9, "w")                        # the six walls
+    c.rect(4, 4, 6, 8, "w"); c.px(5, 6, "W")                                          # the keep
+    for x, y, col in ((10, 5, "B"), (16, 7, "B"), (22, 5, "B"), (11, 4, "b"), (17, 6, "b")):   # the companies
+        c.px(x, y, col)
+    for x, y in ((37, 5), (40, 7), (42, 4), (39, 6), (43, 7)): c.px(x, y, "R")         # the host
+    c.px(38, 4, "c"); c.px(41, 6, "c")
+    c.rect(28, 7, 31, 8, "x")                                                         # a dagger pinning it
+    for x in (1, W - 2): c.px(x, 3, "g"); c.px(x, 2, "h")                             # candles
+    c.rect(0, 11, W - 1, 12, WOOD[2]); c.rect(0, 12, W - 1, 12, WOOD[3])
+    for x in (1, 23, W - 3): c.rect(x, 13, x + 1, 15, WOOD[1]); c.px(x + 1, 13, WOOD[3])
+    c.outline()
+    return c
+
+
+def great_hearth():
+    """The kitchen's great hearth, three tiles wide and cold: a broad arched mouth under a lintel of one long
+    stone, old ash, the black ends of logs, an iron crane with a pot still hanging from it."""
+    c = Canvas(3, 1)
+    W = 48
+    c.rect(0, 1, W - 1, 15, STONE[1])
+    for y in (4, 8, 12): c.rect(0, y, W - 1, y, STONE[2])
+    for y0, step in ((1, 7), (5, 9), (9, 8), (13, 7)):
+        for x in range(3 + y0 % 4, W - 2, step): c.rect(x, y0, x, y0 + 2, STONE[2])
+    c.rect(0, 0, W - 1, 2, STONE[0]); c.rect(0, 2, W - 1, 2, STONE[3])               # the lintel
+    for y in range(5, 15):                                                            # the mouth
+        half = 16 if y >= 8 else (12 if y == 5 else 14 if y == 6 else 15)
+        c.rect(24 - half, y, 23 + half, y, "o")
+        c.px(24 - half - 1, y, STONE[0]); c.px(23 + half + 1, y, STONE[3])
+    c.rect(10, 13, 37, 14, "s"); c.rect(12, 12, 35, 12, "d")                          # ash
+    c.rect(13, 12, 20, 12, "x"); c.px(13, 12, "w"); c.rect(24, 11, 31, 11, "x"); c.px(31, 11, "S")   # logs
+    c.rect(17, 11, 22, 11, "x"); c.px(22, 11, "S")
+    c.rect(11, 5, 11, 12, IRON[2]); c.rect(11, 6, 22, 6, IRON[2])                     # the crane
+    c.rect(22, 7, 22, 8, IRON[3])
+    c.rect(19, 9, 25, 11, IRON[3]); c.rect(20, 9, 24, 9, IRON[1]); c.rect(19, 9, 19, 11, IRON[2])   # the pot
+    c.outline()
+    return c
+
+
+def roof_flags(v):
+    """The keep's roof: big flags of pale stone open to the sky, joints dark with old rain, moss in the joints
+    and a crack here and there. Three variants, so the roof does not look stamped out."""
+    rnd = random.Random(40 + v)
+    c = Canvas()
+    c.rect(0, 0, 15, 15, "t")
+    rows = ((0, 7, 0 if v != 1 else 5), (8, 15, 9 if v != 2 else 3))   # two courses of flags, joints staggered
+    for y0, y1, off in rows:
+        c.rect(0, y1, 15, y1, "f")                                       # the bed joint under the course
+        for x in (off % 16, (off + 8) % 16):
+            c.rect(x, y0, x, y1, "f")                                    # head joints
+        for y in range(y0, y1):
+            for x in range(16):
+                if c.get(x, y) == COL["t"]:
+                    r = rnd.random()
+                    if r < 0.10: c.px(x, y, "p")
+                    elif r < 0.16: c.px(x, y, "F")
+        c.rect(0, y0, 15, y0, "F") if y0 else None                       # a lit top edge on each course
+    if v == 0:                                                           # moss in a joint
+        for x in range(3, 7): c.px(x, 15, "E")
+        c.px(4, 14, "E"); c.px(5, 14, "e")
+    if v == 2:                                                           # a crack across one flag
+        for x, y in ((2, 2), (3, 3), (4, 3), (5, 4), (6, 5), (7, 5)): c.px(x, y, "f")
+    return c
+
+
+def cobbles(v):
+    """The street and the market: rounded setts in rows, each lit on its upper left, dark between them, worn in
+    the middle of the way; grass in a gap now and then. Three variants."""
+    rnd = random.Random(70 + v)
+    c = Canvas()
+    c.rect(0, 0, 15, 15, "s")                                            # the joints
+    for row in range(4):
+        y0 = row * 4
+        off = (row % 2) * 2 + (v % 2)
+        x = -off
+        while x < 16:
+            w = 3 + (rnd.random() < 0.35)
+            for yy in range(y0, y0 + 3):
+                for xx in range(max(0, x), min(16, x + w)):
+                    lit = yy == y0 or xx == max(0, x)
+                    dark = yy == y0 + 2 or xx == x + w - 1
+                    c.px(xx, yy, "L" if lit and not dark else ("F" if dark and not lit else "n"))
+            x += w + 1
+    for _ in range(2 + v):                                               # chipped and worn setts
+        c.px(rnd.randrange(16), rnd.randrange(16), "p")
+    if v == 2:                                                           # grass in a gap
+        c.px(5, 7, "E"); c.px(6, 7, "e"); c.px(6, 6, "E")
+    return c
+
+
+def market_stall():
+    """A market stall left standing: a striped awning on two poles, a counter of planks, an empty basket."""
+    c = Canvas()
+    for x in range(1, 15):                                               # the awning, red and cream stripes
+        col = "R" if (x // 2) % 2 == 0 else "A"
+        c.rect(x, 1, x, 4, col)
+        c.px(x, 5, "r" if col == "R" else "H")                           # its scalloped edge, in shade
+    c.rect(1, 1, 14, 1, "u")                                             # light along the top
+    c.rect(2, 6, 2, 13, WOOD[3]); c.rect(13, 6, 13, 13, WOOD[3])         # the poles
+    c.rect(1, 9, 14, 10, WOOD[0]); c.rect(1, 11, 14, 12, WOOD[2])        # the counter
+    for x in (4, 8, 12): c.px(x, 11, WOOD[3])
+    c.rect(5, 7, 8, 8, WOOD[1]); c.rect(6, 7, 7, 7, WOOD[3])             # an empty basket
+    c.px(11, 8, "y")                                                     # a dropped turnip
+    c.rect(1, 13, 14, 14, WOOD[3])
+    c.outline()
+    return c
+
+
+def cart():
+    """A handcart tipped on one broken wheel, its load long gone."""
+    c = Canvas()
+    c.rect(2, 4, 12, 9, WOOD[1]); c.rect(2, 4, 12, 4, WOOD[0]); c.rect(2, 9, 12, 9, WOOD[2])   # the bed
+    for x in (5, 8, 11): c.rect(x, 5, x, 8, WOOD[2])
+    c.line(12, 6, 15, 3, WOOD[3]); c.line(12, 8, 15, 5, WOOD[3])        # the handles
+    for a in range(24):                                                  # the good wheel
+        t = a / 24 * 2 * math.pi
+        c.px(int(round(5 + 3.4 * math.cos(t))), int(round(11 + 3.4 * math.sin(t))), WOOD[3])
+    c.px(5, 11, IRON[1]); c.line(3, 11, 7, 11, WOOD[2]); c.line(5, 9, 5, 13, WOOD[2])
+    c.line(10, 12, 13, 14, WOOD[3]); c.line(11, 14, 14, 12, WOOD[2])     # the broken one, in pieces
+    c.outline()
+    return c
+
+
 def entries(terrain, decor):
     terrain("barrels", strip([barrels(v) for v in range(3)]), vary=3)
     terrain("crate", strip([crate(v) for v in range(3)]), vary=3)
@@ -294,6 +438,13 @@ def entries(terrain, decor):
     terrain("practice_post", practice_post())
     terrain("well", well())
     terrain("memorial", memorial())
-    terrain("war_table", war_table())
+    wt = cells(war_table_wide())
+    terrain("war_table_w", wt[0]); terrain("war_table", wt[1]); terrain("war_table_e", wt[2])
     terrain("cold_hearth", hearth())
+    gh = cells(great_hearth())
+    terrain("great_hearth_w", gh[0]); terrain("great_hearth", gh[1]); terrain("great_hearth_e", gh[2])
     decor("sacks", sacks(0)); decor("sacks2", sacks(1))
+    terrain("cobbles", strip([cobbles(v) for v in range(3)]), vary=3, ground=True)
+    terrain("market_stall", market_stall())
+    terrain("cart", cart())
+    terrain("roof_flags", strip([roof_flags(v) for v in range(3)]), vary=3, ground=True)

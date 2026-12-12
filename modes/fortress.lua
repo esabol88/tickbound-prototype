@@ -384,6 +384,7 @@ end
 
 local function restorePrompt(game, roomId, back)
   local run = game.run
+  run.firstRuin = true -- the first days' lesson (Fortress.firstStep)
   local rm = run.D.rooms[roomId]
   local ok, why = run:canRestore(roomId)
   local who = rm.folk and run.D.folk[rm.folk]
@@ -444,6 +445,36 @@ local function gearPrompt(game, recipeId)
 end
 
 -- What a restored room can make (the forge: gear; the workshop: fittings and repairs).
+-- A room's upgrade (data/rooms.lua upgrade) as a popup choice, or nil when there is none left to build.
+local function upgradeOption(game, roomId, reopen)
+  local run = game.run
+  local rm = run.D.rooms[roomId]
+  if not (rm.upgrade and run:working(roomId)) or (run.upgrades and run.upgrades[roomId]) then return nil end
+  local ok, why = run:canUpgrade(roomId)
+  local cost = run:upgradeCost(roomId)
+  return { label = ("Build %s"):format((rm.upgrade.name:gsub("^%u", string.lower))),
+    detail = (ok and (cap(costText(run, cost)) .. ".") or ("Needs " .. costText(run, cost) .. ".")) .. " " .. rm.upgrade.text,
+    disabled = not ok, fade = true, act = function()
+      run:upgrade(roomId)
+      Fortress.refresh(game)
+      if reopen then return reopen() end
+    end }
+end
+Fortress.upgradeOption = upgradeOption
+
+-- A restored room that makes nothing: what it does, and its upgrade if there is one.
+local function roomPrompt(game, roomId)
+  local run = game.run
+  local rm = run.D.rooms[roomId]
+  local text = rm.text
+  if run:upgraded(roomId) then text = text .. "\n\n" .. rm.upgrade.name .. ": " .. rm.upgrade.text end
+  local p = { title = rm.name, text = text, options = {} }
+  local up = upgradeOption(game, roomId)
+  if up then p.options[#p.options + 1] = up end
+  p.options[#p.options + 1] = { label = "Go on" }
+  return p
+end
+
 craftPrompt = function(game, roomId)
   local run = game.run
   local rm = run.D.rooms[roomId]
@@ -478,6 +509,8 @@ craftPrompt = function(game, roomId)
         return craftPrompt(game, roomId)
       end }
   end
+  local up = upgradeOption(game, roomId, function() return craftPrompt(game, roomId) end)
+  if up then p.options[#p.options + 1] = up end
   p.options[#p.options + 1] = { label = "Nothing today" }
   return p
 end
@@ -544,8 +577,7 @@ function Fortress.fall(game)
   end
   finale = function()
     return { title = "The fortress has fallen",
-      text = ("Day %d, siege %d of %d. %s It is written in the chronicle (6 on the title screen)."):format(run.day, run.siege,
-        run.G.run_sieges, #steps == 0 and "There was never time to rebuild anything." or ("You rebuilt %d of its rooms."):format(#steps)),
+      text = run:epitaph() .. " It is written in the chronicle (6 on the title screen).",
       options = { { label = "A new campaign", act = function() return "newrun" end },
                   { label = "Back to the title", act = function() return "title" end } } }
   end
@@ -682,7 +714,22 @@ function Fortress.lookout(game)
   return { layout = "vista", title = "From the battlements", text = Fortress.battlementsView(game),
     vista = { lost = run.lost or 0, scarred = reached, watch = run.watch or 0,
               near = run.phase == "camp" and run.daysLeft and run:daysLeft() <= 2 or false },
-    options = { { label = "Go back" } } }
+    options = Fortress.lookoutOptions(game) }
+end
+
+-- Waiting on the roof: the day goes on a watch at a time, until night (the last watch). Sleep ends the day.
+local WATCH = { "morning", "midday", "evening", "night" }
+function Fortress.lookoutOptions(game)
+  local run = game.run
+  local w, per = run.watch or 0, run.G.run_watches_per_day
+  local opts = {}
+  if run.phase == "camp" and w < per - 1 then
+    opts[#opts + 1] = { label = ("Wait until %s"):format(WATCH[w + 2] or "later"),
+      detail = "Watch the pass while the day goes on. The time is gone for today's work.",
+      act = function() run.watch = w + 1; return Fortress.lookout(game) end }
+  end
+  opts[#opts + 1] = { label = "Go back" }
+  return opts
 end
 
 -- The war table: a plan of the fortress and a checklist of what is left to do. Hiding places and stories are
@@ -762,9 +809,11 @@ function Fortress.on_start(game)
   if not run.secrets then Fortress.dealSecrets(game) end
   Fortress.applyRooms(game)
   Fortress.refresh(game)
-  game:msg("The fortress is a ruin. You wake in the keep. Your captains wait in the great hall: bump one to give "
-    .. "them a task. The pass runs north from here through six walls; walk it, and bump the heaps of stone in the "
-    .. "ruins to see what they could be. Sleep in your bed to end the day.")
+  if run.day > 1 then
+    game:msg(("Day %d. You wake in the keep, as you left it."):format(run.day))
+    return
+  end
+  game:msg("The fortress is a ruin. You wake in the keep. The panel says what to try first.")
 end
 
 function Fortress.on_bump(game, other, tx, ty)
@@ -791,10 +840,11 @@ function Fortress.on_bump(game, other, tx, ty)
     game.prompt = { title = "The hall of the fallen", text = namesOfTheFallen(run), options = { { label = "Go on" } } }
     return true
   end
+  if room and run.D.rooms[room].upgrade then game.prompt = roomPrompt(game, room); return true end
   if room then game:msg(("{c1}%s{white}. %s"):format(run.D.rooms[room].name, run.D.rooms[room].text)); return true end
   if id == "bed" or id == "bed_foot" then game.prompt = bedPrompt(game); return true end
   if id == "keep_stair" or id == "keep_stair_down" then game.prompt = Fortress.stairPrompt(game, tx, ty); return true end
-  if id == "war_table" then game.prompt = Fortress.warTable(game); return true end
+  if id == "war_table" or id == "war_table_w" or id == "war_table_e" then game.prompt = Fortress.warTable(game); return true end
   if id == "wall" and Fortress.where(game, tx, ty) == "The battlements" then
     local roof = def.floors and def.floors[#def.floors]
     if roof and ty == roof[3] then game.prompt = Fortress.lookout(game); return true end -- the north parapet
@@ -934,7 +984,24 @@ function Fortress.sidebar(game)
     where = Fortress.where(game, px, py), room = Fortress.roomHere(game, px, py),
     stores = stores, rooms = rooms, working = working,
     away = #away > 0 and ("Away: " .. table.concat(away, ", ")) or "Everyone is home.",
+    goal = Fortress.firstStep(game),
   }
+end
+
+-- The first days, taught by doing: the next thing to try, until each has been done once. Then nothing.
+function Fortress.firstStep(game)
+  local run = game.run
+  if run.siege > 1 or run.taught then return nil end
+  local sent = false
+  for _, r in ipairs(run.recruits) do if r.task then sent = true end end
+  if not (sent or run.firstSent) then
+    return "Find your captains in the great hall and walk into one. Send their company out for timber or stone."
+  end
+  run.firstSent = true
+  if not run.firstRuin then return "Walk north into the ruined rooms and bump a heap of stone to see what it could become." end
+  if run.day == 1 then return "Sleep in your bed in the keep to end the day. Your captains come back with what they found." end
+  run.taught = true
+  return nil
 end
 
 function Fortress.check_victory() return false end
@@ -946,12 +1013,14 @@ Fortress.help = {
   "{c2}Arrows / WASD{white}  walk. Hold a direction to keep walking. {c2}Click{white} a place to walk there.",
   "Walk into people and things to use them: talk to your captains, restore a ruin, open a door, sleep in your bed.",
   "{c2}1-9{white} or {c2}arrows{white} and {c2}Enter{white}  choose in a popup.   {c2}Esc{white}  close it.", "",
+  "{c1}The goal",
+  "Hold the fortress through three sieges. A wall the host takes stays taken; if the keep falls, the campaign ends.", "",
   "{c1}The days",
   "Every task and every night costs a day. The panel shows when the host may come; the sentries see it a few days before, and riders call everyone home.", "",
   "{c1}Beyond the walls",
   "Walk into the north gate or the south gate to go out. Every stretch of road takes a watch of the day. Bring home what you find; fall, and you lose it.", "",
   "{c2}F1{white} this help   {c2}F2{white} scanlines   {c2}F3{white} calm mode",
-  "{quiet}Esc on the map leaves for the title screen, and the campaign is lost.",
+  "{quiet}Esc on the map leaves for the title screen. The campaign is saved each morning: Continue picks it up.",
 }
 
 return Fortress

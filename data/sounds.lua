@@ -9,7 +9,10 @@ local function n(prefix, count, from, step)
 end
 
 return {
-  step        = { wave = "noise",  freq = 900,  slide = -600,  dur = 0.05, attack = 0.005, vol = 0.15 },
+  -- A boot on stone: a soft scuff, a little different each time.
+  step        = { variants = 3, max = 4, pitch = { 0.85, 1.15 }, layers = {
+    { wave = "noise", freq = 0, lp = 1400, hp = 180, dur = 0.07, attack = 0.004, decay = 45, vol = 0.22 },
+    { wave = "noise", freq = 0, lp = 320, dur = 0.05, attack = 0.002, decay = 60, vol = 0.18 } } },
   hit         = { wave = "noise",  freq = 400,  slide = -300,  dur = 0.12, attack = 0.002, vol = 0.45 },
   miss        = { wave = "sine",   freq = 900,  slide = 1200,  dur = 0.10, attack = 0.005, vol = 0.25 },
   hurt        = { wave = "square", freq = 220,  slide = -400,  dur = 0.15, attack = 0.002, vol = 0.30, duty = 0.3 },
@@ -112,6 +115,12 @@ return {
     { wave = "noise", freq = 0, lp = 160, dur = 0.15, attack = 0.003, decay = 25, vol = 0.30 } } },
   drum_hi = { max = 3, pitch = { 0.95, 1.05 }, files = n("audio/sfx/drum_hi", 2), layers = { -- the smaller drum
     { wave = "sine", freq = 110, slide = -50, dur = 0.30, attack = 0.003, decay = 12, vol = 0.45 } } },
+  -- The fortress on foot (main.lua placeAmbience): a still room's hum indoors, water dripping below ground.
+  room = { bus = "amb", loop = true, layers = {
+    { wave = "noise", freq = 0, lp = 220, hp = 40, dur = 8.0, attack = 0.5, vol = 0.55, trem = { 0.125, 0.25 } } } },
+  drip = { variants = 3, max = 3, pitch = { 0.8, 1.25 }, layers = {
+    { wave = "sine", freq = 1500, slide = -1100, dur = 0.09, attack = 0.002, decay = 30, vol = 0.22 },
+    { wave = "sine", freq = 2400, slide = -1800, dur = 0.05, attack = 0.002, decay = 50, vol = 0.08 } } },
   wind = { bus = "amb", loop = true, layers = { -- under everything on the war board: kept far down (boardAmbience)
     { wave = "noise", freq = 0, lp = 380, hp = 60, dur = 8.0, attack = 0.5, vol = 0.85, trem = { 0.25, 0.55 } },
     { wave = "noise", freq = 0, lp = 900, hp = 500, dur = 8.0, attack = 1.0, vol = 0.22, trem = { 0.375, 0.85 } } } },

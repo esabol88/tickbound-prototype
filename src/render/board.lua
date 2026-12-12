@@ -108,6 +108,16 @@ local EDGE_WORDS = { ladders = "the band on the ladders", bowmen = "bowmen", hou
                      crossing = "bands crossing the killing ground", open = "anyone in the open", wall = "walls" }
 local EDGE_WHY = { ladders = "spears against the ladders", bowmen = "arrows against bowmen", hounds = "pikes against hounds",
                    crossing = "axes against the crossing", open = "in the open", wall = "axes against the stones" }
+-- A captain's traits on the panel card: wounded, its edge, armoured.
+function Render:captainTraits(b, u)
+  local traits = {}
+  if u.wounded then traits[#traits + 1] = "{warn}Wounded{quiet}" end
+  local et = self:edgeText(b, u)
+  if et then traits[#traits + 1] = et end
+  if b:armoured(u) then traits[#traits + 1] = "Armoured" end
+  return "{quiet}" .. table.concat(traits, ". ")
+end
+
 function Render:edgeText(b, u)
   if u.side == "ally" and ((u.gear and u.gear.weapon) or (u.drill or 0) >= b.G.board_drill_edge) then
     return "Edge: every foe"
@@ -1459,8 +1469,13 @@ function Render:drawBoardPanel(b, ui)
   local u = b:unitAt(ui.bw, ui.bs, ui.bf)
   local wall = b.walls[ui.bw]
   local y = 51
-  plate(X, y, W, 58, "dark")
-  local c = { kind = "captain", x = X, y = y, w = W, h = 58, unit = u }
+  local ch = 58 -- grows when the captain's traits run to more lines than fit
+  if u then
+    local ty = b:maxPips(u) > 10 and 42 or 39
+    ch = math.max(58, ty + lines(self.smallFont, self:captainTraits(b, u), W - 50) + 5)
+  end
+  plate(X, y, W, ch, "dark")
+  local c = { kind = "captain", x = X, y = y, w = W, h = ch, unit = u }
   cards[#cards + 1] = c
   if u then
     if not (Render.HD and self:portrait16(u, X + 4, y + 6, u.health > 0, 2)) then
@@ -1475,7 +1490,7 @@ function Render:drawBoardPanel(b, ui)
   else
     self:uiIcon(ui.bf and "fight" or "tower", X + 8, y + 14)
   end
-  y = y + 62
+  y = y + ch + 4
   -- What it does there.
   if wall then
     local title, text, icon = self:roleOf(b, u, ui.bw, ui.bs, ui.bf)
@@ -1504,8 +1519,8 @@ function Render:drawBoardPanel(b, ui)
     local chip = spent and "Used" or (cost == 0 and "Free") or (cost == 1 and "1 order" or ("%d orders"):format(cost))
     local cwid = self:textW(self.smallFont, chip) + 6
     local kx = X + W - 14
-    plate(kx - cwid - 3, y + 3, cwid, 9, "night")
-    if key and not spent then plate(kx, y + 3, 10, 9, "gold") end
+    plate(kx - cwid - 3, y + 2, cwid, 11, "night")
+    if key and not spent then plate(kx, y + 2, 10, 11, "gold") end
     cards[#cards + 1] = { kind = "order", x = X, y = y, w = W, h = h, title = title, text = text, chip = chip,
                           chipX = kx - cwid, key = (not spent) and key or nil, keyX = kx, spent = spent }
     if live then self.buttons[#self.buttons + 1] = { x = X, y = y, w = W, h = h, action = action } end
@@ -1936,12 +1951,7 @@ function Render:drawBoardText(b, ui)
         local title = (u.recruit.title or u.def.name):gsub("^%l", string.upper)
         put(self.headFont, u.name, c.x + 46, c.y + 5, "fff1a9")
         put(self.smallFont, title, c.x + 46, c.y + 17, "aea47e")
-        local traits = {}
-        if u.wounded then traits[#traits + 1] = "{warn}Wounded{quiet}" end
-        local et = self:edgeText(b, u)
-        if et then traits[#traits + 1] = et end
-        if b:armoured(u) then traits[#traits + 1] = "Armoured" end
-        put(self.smallFont, "{quiet}" .. table.concat(traits, ". "), c.x + 46, c.y + (b:maxPips(u) > 10 and 42 or 39), nil, W - 50)
+        put(self.smallFont, self:captainTraits(b, u), c.x + 46, c.y + (b:maxPips(u) > 10 and 42 or 39), nil, W - 50)
       else
         put(self.headFont, ui.bf and "Killing ground" or (wall and wall.name or ""), c.x + 30, c.y + 12, "fff1a9")
         put(self.smallFont, ui.bf and ("before the " .. (wall and wall.name:lower() or "")) or ("Place %d on the walk"):format(ui.bs or 1),
@@ -1950,7 +1960,7 @@ function Render:drawBoardText(b, ui)
     elseif c.kind == "info" or c.kind == "order" then
       put(self.font, c.title, c.x + 26, c.y + 4, c.spent and "8c8a86" or "fff1a9")
       put(self.smallFont, c.text, c.x + 26, c.y + 15, c.spent and "8c8a86" or "dacea4", W - 30)
-      if c.chip then put(self.smallFont, c.chip, c.chipX - 1, c.y + 4, c.spent and "8c8a86" or "ebb85b") end
+      if c.chip then put(self.smallFont, c.chip, c.chipX, c.y + 4, c.spent and "8c8a86" or "ebb85b") end
       if c.key then put(self.smallFont, c.key, c.keyX + 3, c.y + 4, NIGHT) end
     elseif c.kind == "band" then
       local e = c.band

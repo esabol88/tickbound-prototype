@@ -102,7 +102,16 @@ function Render:drawSidebar(sb)
   love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
   love.graphics.print(("Day %d"):format(sb.day), self:wx(x), self:wy(y))
   love.graphics.setFont(self.smallFont); rgb(cream)
-  love.graphics.printf(("Siege %d of %d"):format(sb.siege, sb.sieges), self:wx(x), self:wy(y + 2), w * s, "right")
+  local label = ("Siege %d of %d"):format(sb.siege, sb.sieges)
+  love.graphics.printf(label, self:wx(x), self:wy(y + 2), w * s, "right")
+  -- The goal at a glance: a mark for each siege to hold, gold for those held, outlined for the one coming.
+  local lx = x + w - self.smallFont:getWidth(label) / s - 6 - sb.sieges * 7
+  for i = 1, sb.sieges do
+    local mx = lx + (i - 1) * 7
+    if i < sb.siege then love.graphics.setColor(0.92, 0.72, 0.36, 1); love.graphics.rectangle("fill", self:wx(mx), self:wy(y + 4), 5 * s, 5 * s)
+    elseif i == sb.siege then love.graphics.setColor(0.85, 0.25, 0.2, 1); love.graphics.rectangle("line", self:wx(mx) + s / 2, self:wy(y + 4) + s / 2, 4 * s, 4 * s)
+    else love.graphics.setColor(0.36, 0.3, 0.27, 1); love.graphics.rectangle("fill", self:wx(mx), self:wy(y + 4), 5 * s, 5 * s) end
+  end
   y = y + 14
   -- The track: one cell a day from when the wait began, to the last day the host may come.
   local first, last = sb.from, sb.window[2]
@@ -191,7 +200,20 @@ function Render:drawSidebar(sb)
   y = y + #wrapped * 9 + 3
   love.graphics.setColor(0.6, 0.45, 0.25, 1)
   love.graphics.rectangle("fill", self:wx(x), self:wy(y), w * s, s)
-  return y + 3
+  y = y + 3
+  -- The first days teach by doing: one thing to do next, until it is done (modes/fortress.lua firstSteps).
+  if sb.goal then
+    y = y + 4
+    local _, gw = self.smallFont:getWrap(sb.goal, (w - 12) * s)
+    local gh = #gw * 9 + 15
+    self:frame("row", x, y, w, gh, true)
+    love.graphics.setFont(self.smallFont); rgb(P.uiRGB.c1)
+    love.graphics.print("Next", self:wx(x + 6), self:wy(y + 3))
+    rgb({ 0.93, 0.88, 0.76 })
+    love.graphics.printf(sb.goal, self:wx(x + 6), self:wy(y + 12), (w - 12) * s)
+    y = y + gh + 3
+  end
+  return y
 end
 
 -- A mode's own panel (mode.panel returns lines): a line starting with "#" is a heading, in the larger

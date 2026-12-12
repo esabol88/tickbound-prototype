@@ -123,7 +123,7 @@ return {
   board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
   run_sieges             = 3,      -- sieges in a run; survive them all to win
-  run_first_threat       = 0.85,   -- the first siege's waves x this (later sieges grow by run_siege_growth)
+  run_first_threat       = 1.0,    -- the first siege's waves x this (later sieges grow by run_siege_growth)
   run_siege_growth       = 1.3,
   run_gap_min            = 6,      -- days until the host returns, at least
   run_gap_max            = 10,     -- and at most (the day is random within the window)

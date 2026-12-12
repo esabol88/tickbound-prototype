@@ -13,7 +13,7 @@ local PANEL_W = CW - PANEL_X  -- 192
 -- A world tile on the canvas: Mini Medieval's 8 px tiles (data/tiles.lua) at ZOOM times their size. The
 -- view is as many tiles as fit left of the panel (Render.setZoom).
 local ZOOM = 4
-local HD = true -- the 16 px art (data/tiles.lua hd, the 16 px hero) where there is some; F4 switches to the 8 px look
+local HD = true -- the 16 px art (data/tiles.lua hd, the 16 px hero): the game's only look now (the 8 px one is gone)
 local T, VIEW_W, VIEW_H, VIEW_Y
 local function setZoom(z)
   ZOOM = z
@@ -363,7 +363,17 @@ function Render:tileQuad(t, frame, dc, dr)
   local q = self.quads[key]
   if not q then
     local img = self.sheets[t[1]]
-    if not img then img = self:loadSheet(TL.sheets[t[1]]:match("^art/") and TL.sheets[t[1]] or "art/minimed/" .. TL.sheets[t[1]]); self.sheets[t[1]] = img end
+    if not img then
+      local path = TL.sheets[t[1]]
+      -- Only our own art ships (art/...). A tile still pointing at the old 8 px pack draws as nothing rather than
+      -- crash; the test "every tile the game draws is our own 16 px art" keeps that from happening.
+      if path:match("^art/") then img = self:loadSheet(path)
+      else
+        if not self.warnedSheet then print("render: no art for sheet " .. t[1] .. " (the old 8 px pack)"); self.warnedSheet = true end
+        img = love.graphics.newImage(love.image.newImageData(512, 512))
+      end
+      self.sheets[t[1]] = img
+    end
     local n = t.size or 8 -- most art is 8 px cells; a trial figure may be 16
     q = { img = img, quad = love.graphics.newQuad(c * n, r * n, n, n, img:getDimensions()) }
     self.quads[key] = q
@@ -557,7 +567,8 @@ end
 -- Furniture and fixtures that stand on the floor and cast a shadow, by the shadow's width in canvas pixels.
 local SHADOWED = { brazier = 18, signal_fire = 18, cold_brazier = 18, forge_fire = 26, oven = 26, cold_hearth = 26,
   shrine = 22, memorial = 20, bed = 28, bunk = 28, cot = 26, workbench = 28, practice_post = 14, bookcase = 28,
-  false_bookcase = 28, barrels = 26, heap = 26, choked = 26, well = 26, war_table = 30, cache = 22, boulder = 26,
+  false_bookcase = 28, barrels = 26, heap = 26, choked = 26, well = 26, war_table = 30, war_table_w = 30, war_table_e = 30,
+  great_hearth = 30, great_hearth_w = 30, great_hearth_e = 30, cache = 22, boulder = 26,
   tent = 30, campfire = 22, stash_wood = 26, stash_stone = 24, stash_iron = 22, stash_pitch = 18, pine = 20,
   pillar = 24, pillar_broken = 24, high_seat = 26, statue = 22, statue_broken = 22, long_table = 26,
   table_broken = 26, weapon_rack = 28, rack_fallen = 28, armour_stand = 18, lectern = 16, crate = 24,

@@ -69,6 +69,21 @@ function Render:lines(list, x, y, w)
       sy = sy + #wrapped * lh
     end
   end
+  return (sy - self:wy(y)) / self.scale -- the height the lines took, in canvas pixels
+end
+
+-- The height Render:lines would take, without drawing.
+function Render:linesHeight(list, w)
+  local lh = self.font:getHeight() * self.font:getLineHeight()
+  local h = 0
+  for _, l in ipairs(list) do
+    if l == "" then h = h + lh * 0.6
+    else
+      local _, wrapped = self.font:getWrap((l:gsub("{%w+}", "")), w * self.scale)
+      h = h + #wrapped * lh
+    end
+  end
+  return h / self.scale
 end
 
 ---------------------------------------------------------------------------
@@ -284,7 +299,7 @@ function Render:drawTitle(ui)
   love.graphics.rectangle("fill", self:wx(16), self:wy(334), 260 * s, s)
   self:keyHints({ { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }, 146, 340)
   love.graphics.setFont(self.smallFont)
-  local credits = "Art: Mini Medieval by VEXED\nFont: Atkinson Hyperlegible by the Braille Institute (OFL)"
+  local credits = "Font: Atkinson Hyperlegible by the Braille Institute (OFL)"
   love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
   love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
   love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)
@@ -311,6 +326,7 @@ function Render:drawOverlay(ui)
       lines[#lines + 1] = (e.held and "{c2}Held{white}" or "{warn}Fell{white}")
         .. (" in siege %d of %d, on day %d"):format(e.siege or 0, e.sieges or 0, e.days or 0)
         .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
+      if e.epitaph then lines[#lines + 1] = e.epitaph end
       local built = {}
       for _, b in ipairs(e.built or {}) do built[#built + 1] = ("%s (%s, day %d)"):format(b.room:gsub("^The ", ""), b.by, b.day) end
       lines[#lines + 1] = "{quiet}Built:{white} " .. (#built > 0 and table.concat(built, "; ") or "nothing")
@@ -324,8 +340,9 @@ function Render:drawOverlay(ui)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.printf(self:coloured(table.concat(lines, "\n")), self:wx(42), self:wy(26), 372 * self.scale)
   elseif o == "help" and g.mode.help then -- a mode may give its own help (lines)
-    self:box(40, 30, 376, 150)
-    self:lines(g.mode.help, 52, 40, 352)
+    local list = type(g.mode.help) == "function" and g.mode.help(g) or g.mode.help
+    self:box(40, 30, 376, math.min(320, math.ceil(self:linesHeight(list, 352)) + 20))
+    self:lines(list, 52, 40, 352)
   elseif o == "help" then
     self:box(40, 30, 376, 300)
     self:lines({ "{c1}Controls", "Arrows / WASD  step, or bump to attack, open, talk",

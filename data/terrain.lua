@@ -11,6 +11,12 @@ end
 
 return {
   floor = tile { name = "stone floor", sprite = "floor", ramp = "slate", burns_into = "floor" },
+  cobbles = tile { name = "cobbles", sprite = "floor", ramp = "slate", burns_into = "cobbles" },
+  market_stall = tile { name = "an empty market stall", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.4 },
+  cart = tile { name = "a broken handcart", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.4 },
+  roof_flags = tile { name = "the roof's flagstones", sprite = "floor", ramp = "slate", burns_into = "roof_flags" },
   wall = tile { name = "stone wall", sprite = "wall", ramp = "stone", burns_into = "wall",
     walkable = false, flyable = false, blocks_sight = true },
   door_closed = tile { name = "wooden door", sprite = "door_closed", ramp = "bone", burns_into = "ash",
@@ -51,6 +57,13 @@ return {
     walkable = false, flyable = false },
   cold_hearth = tile { name = "a cracked hearth", sprite = "brazier", ramp = "stone", burns_into = "cold_hearth",
     walkable = false, flyable = false },
+  -- The kitchen's great hearth, three tiles wide (tools/drawprops16.py).
+  great_hearth_w = tile { name = "the great hearth", sprite = "brazier", ramp = "stone", burns_into = "great_hearth_w",
+    walkable = false, flyable = false },
+  great_hearth = tile { name = "the great hearth", sprite = "brazier", ramp = "stone", burns_into = "great_hearth",
+    walkable = false, flyable = false },
+  great_hearth_e = tile { name = "the great hearth", sprite = "brazier", ramp = "stone", burns_into = "great_hearth_e",
+    walkable = false, flyable = false },
   workbench = tile { name = "a workbench", sprite = "workbench", ramp = "ember", burns_into = "ash",
     walkable = false, flammable = 0.3 },
   bunk = tile { name = "bunks", sprite = "bed", ramp = "bone", burns_into = "ash", walkable = false, flammable = 0.3 },
@@ -87,6 +100,11 @@ return {
   keep_stair_down = tile { name = "the keep stair", sprite = "stairs_down", ramp = "stone",
     burns_into = "keep_stair_down", walkable = false },
   war_table = tile { name = "the war table", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.3 },
+  -- Its ends: the table is three tiles long (tools/drawprops16.py); bumping any of them opens it.
+  war_table_w = tile { name = "the war table", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.3 },
+  war_table_e = tile { name = "the war table", sprite = "workbench", ramp = "ember", burns_into = "ash",
     walkable = false, flammable = 0.3 },
   sealed_door = tile { name = "a black iron door", sprite = "door_locked", ramp = "arcane", burns_into = "sealed_door",
     walkable = false, flyable = false, blocks_sight = true },

@@ -1,0 +1,71 @@
+-- The drawing smoke test: `lovec . --smoke`. The headless tests (tests/run.lua) never draw, so a mistake in the
+-- renderer only shows when someone plays. This opens the real game, walks it through every screen a few frames
+-- each (the title, the test modes, the campaign's fortress and its popups, beyond the gates, the war board from a
+-- run), and quits with 1 at the first error, 0 if everything drew.
+return function(GET)
+  local upd, drw = love.update, love.draw
+  local waiting, failed = 0, false
+  local function KEY(k) love.keypressed(k, k, false); if love.keyreleased then love.keyreleased(k, k) end end
+  local function WAIT(n) waiting = n or 1; coroutine.yield() end
+  local steps = 0
+  local function step(name) steps = steps + 1; print("  smoke  " .. name) end
+
+  local function script()
+    step("title"); WAIT(5)
+    for _, k in ipairs({ "1", "2", "3" }) do
+      -- Esc on the title quits the game, so each mode is left with Esc from inside it (back to the title).
+      step("test mode " .. k); KEY(k); WAIT(10)
+      for _ = 1, 5 do KEY("right"); WAIT(2) end
+      KEY("f1"); WAIT(3); KEY("f1"); WAIT(3)
+      KEY("escape"); WAIT(3)
+    end
+    step("war board"); KEY("4"); WAIT(10)
+    for _ = 1, 6 do KEY("space"); WAIT(30) end
+    KEY("escape"); WAIT(3)
+    step("campaign"); KEY("5"); WAIT(15)
+    local g = GET("game")
+    local F = require("modes.fortress")
+    local function show(name, p) step(name); g.prompt = p; WAIT(8); KEY("escape"); WAIT(3) end
+    KEY("f1"); WAIT(5); KEY("escape"); WAIT(3)
+    show("lookout", F.lookout(g))
+    show("war table", F.warTable(g))
+    for _, a in ipairs(g.world.actors) do
+      if a.rid then step("captain " .. a.rid); F.on_bump(g, a, a.x, a.y); WAIT(8); KEY("escape"); WAIT(3); break end
+    end
+    step("walk"); for _, k in ipairs({ "down", "down", "left", "left", "up", "right" }) do KEY(k); WAIT(2) end
+    local X = require("modes.expedition")
+    for _, road in ipairs({ "north", "south" }) do
+      step("beyond the " .. road .. " gate"); X.leave(g, road); WAIT(10)
+      for _ = 1, 3 do X.cross(g, require("src.expedition").ROADS[road].forward); WAIT(70) end
+      KEY("f1"); WAIT(3); KEY("f1"); WAIT(3)
+      X.home(g, "safe"); WAIT(10)
+    end
+    step("the delve"); X.delve(g); WAIT(10); X.toFloor(g, 2, "down"); WAIT(10); X.toFloor(g, 3, "down"); WAIT(10)
+    KEY("f1"); WAIT(3); KEY("f1"); WAIT(3)
+    X.home(g, "safe"); WAIT(10)
+    step("days"); g.run:endDay(); WAIT(5); g.run:endDay(); WAIT(5)
+    step("siege from the run")
+    g.run.arrival = g.run.day + 1
+    g.run:endDay(); WAIT(10)
+    for _ = 1, 4 do KEY("space"); WAIT(20) end
+  end
+
+  local co = coroutine.create(script)
+  local function fail(err)
+    if failed then return end
+    failed = true
+    print("SMOKE FAILED: " .. tostring(err))
+    love.event.quit(1)
+  end
+  love.errorhandler = function(msg) print("SMOKE FAILED: " .. tostring(msg) .. "\n" .. debug.traceback()); return nil end
+  love.update = function() local ok, err = xpcall(function() upd(1 / 60) end, debug.traceback); if not ok then fail(err) end end
+  love.draw = function()
+    local ok, err = xpcall(drw, debug.traceback)
+    if not ok then fail(err); return end
+    if failed then return end
+    if waiting > 0 then waiting = waiting - 1; return end
+    if coroutine.status(co) == "dead" then print(("smoke: %d screens drew without an error"):format(steps)); love.event.quit(0); return end
+    local ok2, err2 = coroutine.resume(co)
+    if not ok2 then fail(err2) end
+  end
+end

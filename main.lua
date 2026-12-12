@@ -14,7 +14,11 @@ local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu 
 -- The start menu: each entry's key, name, one line under it, a longer description, and what it starts. The main
 -- page lists the campaign, the chronicle, the tests and Quit; the tests open a page of their own (page = "tests").
 -- Shortcut keys work from either page.
+local SAVE = "campaign.lua" -- the campaign under way, saved each morning (src/run.lua Run:save)
 local TITLE_MENU = {
+  { key = "c", name = "Continue", icon = "campaign", sub = "The campaign you left", heading = "Continue",
+    text = { "Wake in the fortress on the morning you last saw, as you left it." }, act = "continue",
+    show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
   { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
     text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
              "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
@@ -43,10 +47,18 @@ local TITLE_MENU = {
 local function titlePage(page)
   ui.titlePage = page
   ui.titleMenu = {}
-  for _, e in ipairs(TITLE_MENU) do if e.page == page then ui.titleMenu[#ui.titleMenu + 1] = e end end
+  for _, e in ipairs(TITLE_MENU) do
+    if e.page == page and (not e.show or e.show()) then ui.titleMenu[#ui.titleMenu + 1] = e end
+  end
   ui.titleSel = 1
 end
-titlePage(nil)
+-- Back to the start menu: a campaign under way is saved first, so Continue is there.
+local saveRunHook -- saveRun, once it is defined below
+local function showTitle()
+  if saveRunHook then saveRunHook() end
+  titlePage(ui.titlePage)
+  ui.overlay = "title"
+end
 local DIRKEYS = {
   up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
   right = { 1, 0 }, d = { 1, 0 }, kp6 = { 1, 0 },
@@ -88,6 +100,34 @@ local function newRun()
 end
 local function startSiege() newBoard(run:boardOptions()) end
 
+-- Saving: each morning in the fortress, and when the game closes there. The save goes when the campaign ends.
+local savedDay
+local function saveRun()
+  if not (run and run.phase == "camp" and not board) then return end
+  local ok, text = pcall(run.save, run)
+  if ok then love.filesystem.write(SAVE, text); savedDay = run.day end
+end
+saveRunHook = saveRun
+local function dropSave()
+  if love.filesystem.getInfo(SAVE) then love.filesystem.remove(SAVE) end
+  savedDay = nil
+end
+local function continueRun()
+  local text = love.filesystem.read(SAVE)
+  local r, why = text and Run.load(text)
+  if not r then
+    dropSave()
+    titlePage(nil)
+    return
+  end
+  board, run = nil, r
+  game = Game.new({ mode = "fortress", seed = os.time(), run = run })
+  modeId = "dungeon"
+  savedDay = run.day
+  render:setGame(game)
+  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
+end
+
 -- Popups from the fortress (game.prompt) and what their choices return.
 local function firstEnabled(p, from, step)
   local n = #p.options
@@ -105,7 +145,7 @@ local function handleResult(result)
   if type(result) == "table" then showPrompt(result)
   elseif result == "siege" then startSiege()
   elseif result == "newrun" then newRun()
-  elseif result == "title" then board, run = nil, nil; ui.overlay = "title" end
+  elseif result == "title" then saveRun(); board, run = nil, nil; showTitle() end
 end
 local function choose(i)
   local o = ui.prompt and ui.prompt.p.options[i]
@@ -135,6 +175,7 @@ local function endSiege()
   run:afterSiege(board)
   board = nil
   if run.chronicle then saveToChronicle(run.chronicle) end
+  if run.phase ~= "camp" then dropSave() end
   if run.phase == "lost" then
     -- One last walk through the fortress while it burns (modes/fortress.lua).
     ui.fade = { t = 0, act = function() return game.mode.fall(game) end }
@@ -148,8 +189,8 @@ local function endSiege()
   else
     local won = run.phase == "won"
     showPrompt({ title = won and "The fortress holds" or "The fortress has fallen",
-      text = won and ("The host breaks and does not come back. You held for %d days, and rebuilt %d rooms. It is written in the chronicle (6 on the title screen)."):format(run.day, #run:history())
-        or ("It fell in siege %d of %d, on day %d."):format(run.siege, run.G.run_sieges, run.day),
+      text = (won and "The host breaks and does not come back. " or "") .. run:epitaph()
+        .. " It is written in the chronicle (6 on the title screen).",
       options = { { label = "A new campaign", act = function() return "newrun" end },
                   { label = "Back to the title", act = function() return "title" end } } })
   end
@@ -298,6 +339,13 @@ end
 
 function love.load(args)
   for _, a in ipairs(args or {}) do
+    if a == "--bot" then -- play whole campaigns headlessly (tests/bot.lua): lovec . --bot [runs] [strategy]
+      local rest, on = {}, false
+      for _, b in ipairs(args) do if on then rest[#rest + 1] = b end; if b == "--bot" then on = true end end
+      local ok = require("tests.bot")(rest)
+      love.event.quit(ok and 0 or 1)
+      return
+    end
     if a == "--test" then
       local ok = runTests()
       love.event.quit(ok and 0 or 1)
@@ -311,11 +359,17 @@ function love.load(args)
   Board = require("src.board")
   Run = require("src.run")
   love.keyboard.setKeyRepeat(false)
+  titlePage(nil)
   game = Game.new({ mode = "dungeon", seed = os.time() })
   render = Render.new(game)
   sound = Sound.new(game.D.sounds)
   render.sound = sound
-  ui.overlay = "title"
+  showTitle()
+  for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
+    if a == "--smoke" then
+      require("tests.smoke")(function(name) if name == "game" then return game elseif name == "board" then return board end end)
+    end
+  end
 end
 
 function love.resize(w, h) if render then render:resize(w, h) end end
@@ -423,6 +477,7 @@ function titleChoose(i, entry)
   if e.act == "tests" then titlePage("tests"); return end
   if e.act == "back" then titlePage(nil); return end
   if e.act == "run" then newRun()
+  elseif e.act == "continue" then continueRun()
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
   elseif e.act == "quit" then love.event.quit()
@@ -438,10 +493,36 @@ end
 ---------------------------------------------------------------------------
 -- The fixed-step loop
 ---------------------------------------------------------------------------
+function love.quit() saveRun() end
+
+-- What you hear on foot, by where you are (items 26/27 of the overnight list): wind on the roof and in the open,
+-- a still room's hum in the keep, water dripping in the cellar and the delve. Levels stay low: under the steps.
+local dripIn = 3
+local function placeAmbience(dt)
+  local wind, room, drips = 0, 0, false
+  if game and game.run and not board and ui.overlay ~= "title" then
+    local trip = game.trip
+    if trip and trip.kind == "delve" then room, drips = 0.35, true
+    elseif trip then wind = 0.3
+    elseif game.mode.where and game.player then
+      local where = game.mode.where(game, game.player.x, game.player.y)
+      if where == "The battlements" then wind = 0.55
+      elseif where == "The cellar" then room, drips = 0.3, true
+      elseif where == "The keep" or where:find("^The keep,") then room, wind = 0.25, 0.04
+      else wind = 0.25 end
+    end
+  end
+  sound:ambience("wind", wind); sound:ambience("room", room); sound:ambience("crowd", 0)
+  if drips then
+    dripIn = dripIn - (dt or 0)
+    if dripIn <= 0 then sound:play("drip", 0, 0.6); dripIn = 1.5 + love.math.random() * 4 end
+  end
+end
+
 function love.update(dt)
   if not game or not render then return end
   if sound then
-    if not (board and not ui.overlay) then sound:ambience("wind", 0); sound:ambience("crowd", 0) end -- the war board's alone
+    if not (board and not ui.overlay) then placeAmbience(dt) end -- the war board sets its own
     sound:update()
   end
   -- A fade: out, then the chosen act runs while the screen is dark, then back in.
@@ -461,6 +542,7 @@ function love.update(dt)
     game.fade = nil
     return
   end
+  if run and run.phase == "camp" and not board and run.day ~= savedDay then saveRun() end
   if game.prompt and not board then
     local p = game.prompt
     game.prompt = nil
@@ -526,7 +608,6 @@ function love.keypressed(key)
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
-  if key == "f4" then Render.setHD(not Render.HD); return end
   if key == "f5" and sound then -- sound: on, effects only, off
     local t = sound:cycleMode()
     if board then board:msg(t) elseif game then game:msg(t) end
@@ -628,7 +709,7 @@ function love.keypressed(key)
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
       boardAction("duel_" .. b.D.duels.order[tonumber(key)])
     elseif key == "r" then if not board.inRun then newBoard() end
-    elseif key == "escape" then board, run = nil, nil; ui.overlay = "title" end
+    elseif key == "escape" then board, run = nil, nil; showTitle() end
     return
   end
   if ui.overlay == "title" then
@@ -639,16 +720,16 @@ function love.keypressed(key)
     elseif key == "return" or key == "kpenter" or key == "space" then titleChoose(ui.titleSel)
     elseif key == "escape" or key == "backspace" then if ui.titlePage then titlePage(nil) else love.event.quit() end
     else
-      for _, e in ipairs(TITLE_MENU) do if e.key == key then titleChoose(nil, e) end end
+      for _, e in ipairs(TITLE_MENU) do if e.key == key and (not e.show or e.show()) then titleChoose(nil, e) end end
     end
     return
   end
   if ui.overlay == "dead" or ui.overlay == "won" then
-    if key == "r" then newGame() elseif key == "escape" then ui.overlay = "title" end
+    if key == "r" then newGame() elseif key == "escape" then showTitle() end
     return
   end
   if ui.overlay == "chronicle" then
-    if key == "escape" or key == "6" or key == "return" or key == "space" then ui.overlay = "title" end
+    if key == "escape" or key == "6" or key == "return" or key == "space" then showTitle() end
     return
   end
   if ui.overlay == "help" then
@@ -715,5 +796,5 @@ function love.keypressed(key)
   elseif key == "c" then ui.overlay = "character"
   elseif key == "f1" then ui.overlay = "help"
   elseif key == "r" then if not run then newGame() end
-  elseif key == "escape" then ui.overlay = "title" end
+  elseif key == "escape" then showTitle() end
 end

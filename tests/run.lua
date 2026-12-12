@@ -709,6 +709,19 @@ test("board: the captains' orders: brace, rally, sally; and mending a wall", fun
   truthy(not b:repair(1), "once a round")
 end)
 
+test("board: foresight costs a band a round on its ladders, once a band (else a wave could never end)", function()
+  local b = board(ONE)
+  b.phase = "orders"; b.points = 9
+  local u = b.units[1]
+  u.recruit = D.recruits.dell
+  local band = b:newBand("host_spearman", 4, u.wall)
+  band.stage = "foot"
+  local before = band.ladder or b:climbRounds(u.wall)
+  truthy(b:useAbility(u)); eq(band.ladder, before + 1)
+  u.used = false
+  falsy(b:useAbility(u), "not twice on the same band")
+end)
+
 test("board: waves come from the host, and from wave 2 a champion may lead the strongest band", function()
   local b = board()
   b.G.board_champion_chance = 1
@@ -955,6 +968,84 @@ test("run: a siege's losses carry over; the next siege is fiercer; three sieges 
   local b3 = Board.new(r:boardOptions())
   b3.phase = "won"; r:afterSiege(b3)
   eq(r.phase, "won")
+end)
+
+test("run: a run saved in the morning and loaded again plays on exactly as if it had never stopped", function()
+  local function play(r, days)
+    for _ = 1, days do
+      if r.phase ~= "camp" then break end
+      for _, rc in ipairs(r.recruits) do if not rc.task and rc.recruit.company then r:assign(rc.rid, "timber") end end
+      for id in pairs(D.rooms) do if r:canRestore(id) then r:restore(id) end end
+      r:endDay()
+    end
+  end
+  local a = newRun(11)
+  play(a, 4)
+  a.threatMod[2] = 1.25 -- a sparse table keyed by siege
+  local text = a:save()
+  local b = assert(Run.load(text, D))
+  eq(b.recruits[1].recruit, D.recruits[b.recruits[1].rid], "a recruit's sheet is joined up again")
+  eq(b.threatMod[2], 1.25)
+  eq(b:save(), text, "saving the loaded run gives the same save")
+  play(a, 30); play(b, 30)
+  eq(b:save(), a:save(), "both runs went the same way")
+  local bad = Run.load("return { saveVersion = -1 }", D)
+  eq(bad, nil, "an old save is refused")
+end)
+
+test("run: a working room can be upgraded once, for stone and pitch; each upgrade does what it says", function()
+  local r = newRun(3)
+  for res in pairs(r.res) do r.res[res] = 500 end
+  falsy(r:canUpgrade("infirmary"), "not before it is restored")
+  r.folk = { "wenna", "corran", "hild" }
+  for _, id in ipairs({ "workshop", "forge", "barracks", "infirmary", "drill_yard", "watchtower" }) do
+    r.rooms[id] = { day = 1, by = "test" }
+  end
+  local warn, rest = r:warningDays(), r:restOf({ max = 1000, health = 0 })
+  local spears = r:recipeCost("iron_spears", r.recruits[1]).iron
+  for _, id in ipairs({ "workshop", "forge", "barracks", "infirmary", "drill_yard", "watchtower" }) do
+    truthy(r:upgrade(id), id); falsy(r:canUpgrade(id), id .. " only once")
+  end
+  eq(r:warningDays(), warn + 1, "the beacon line")
+  near(r:restOf({ max = 1000, health = 0 }), rest * 1.5, 1e-6, "stoves in the barracks")
+  truthy(r:recipeCost("iron_spears", r.recruits[1]).iron < spears, "the great bellows")
+  r.keep.health = 100; truthy(r:craft("repair_keep")); eq(r.keep.health, 100 + D.recipes.repair_keep.makes.repair_keep * 2, "the stone yard")
+  local rc = r.recruits[1]; rc.drill = 0; r:endDay(); eq(rc.drill, 2, "the sparring ring")
+end)
+
+test("run: the end of a campaign is told in a few sentences, kept in the chronicle", function()
+  local r = newRun(8)
+  r.fallen = { { name = "Aldo Vern", siege = 1 }, { name = "Tam Brennick", siege = 2 } }
+  r.phase = "won"
+  local e = r:epitaph()
+  truthy(e:find("The pass held for"), e); truthy(e:find("Aldo Vern and Tam Brennick"), e)
+  eq(r:chronicleEntry().epitaph, e)
+  r.phase, r.fallen = "lost", {}
+  truthy(r:epitaph():find("The keep fell on day %d+, in the first siege"), r:epitaph())
+  truthy(r:epitaph():find("No name was cut into the stone"))
+end)
+
+test("board: the first siege of a campaign teaches its rules once each; later sieges do not", function()
+  local r = newRun(9)
+  while r.phase == "camp" do r:endDay() end
+  local b = Board.new(r:boardOptions())
+  local function tips()
+    local n = 0
+    for _, l in ipairs(b.log) do if tostring(l):find("Tip:") then n = n + 1 end end
+    return n
+  end
+  eq(tips(), 1, "the vanguard, at once")
+  b:startWave()
+  if b.phase == "challenge" then b:answerChallenge(nil) end
+  local after = tips()
+  truthy(after >= 2, "orders, when the first round begins")
+  b:endRound(); if b.phase == "orders" then b:endRound() end
+  local seen = {}
+  for _, l in ipairs(b.log) do if tostring(l):find("Tip:") then truthy(not seen[l], "each tip once"); seen[l] = true end end
+  b.phase = "won"; r:afterSiege(b)
+  while r.phase == "camp" do r:endDay() end
+  local b2 = Board.new(r:boardOptions())
+  for _, l in ipairs(b2.log) do falsy(tostring(l):find("Tip:"), "no tips in the second siege") end
 end)
 
 test("run: same seed and choices, same run", function()
@@ -1345,6 +1436,39 @@ test("the delve: every floor joins its stairs, is the same each time it is made,
   end
   local bottom = Exp.floor(3, 5, D.terrain, 5)
   eq(bottom.down, nil, "the deepest floor has no stair down")
+end)
+
+test("every tile the game draws is our own 16 px art: nothing comes from Mini Medieval", function()
+  local TL = D.tiles
+  local bad = {}
+  local function own(t) return t.blank or (TL.sheets[t[1]] or ""):match("^art/") end
+  local function walk(v, path, depth)
+    if type(v) ~= "table" or depth > 6 then return end
+    if type(v[1]) == "string" and TL.sheets[v[1]] then
+      local shown = v.hd or v
+      if not own(shown) then bad[#bad + 1] = path end
+      if v.face and not own(v.face) and not (v.hd and v.hd.face ~= nil) and not v.hd then bad[#bad + 1] = path .. ".face" end
+      return
+    end
+    for k, x in pairs(v) do if k ~= "sheets" then walk(x, path .. "." .. tostring(k), depth + 1) end end
+  end
+  for k, x in pairs(TL) do if k ~= "sheets" and k ~= "sprites" then walk(x, "tiles." .. k, 1) end end
+  -- tiles.sprites is the 8 px look's figures: in the 16 px look a figure is drawn from tiles.people by its
+  -- actor's tile, and falls back to its sprite only when it has none. So every actor needs its tile.
+  -- In the fortress, recruits and folk stand as the "hero" actor with their own id as its tile.
+  for id in pairs(D.recruits) do if not TL.people[id] then bad[#bad + 1] = "recruits." .. id .. " (no tile)" end end
+  for id in pairs(D.folk) do if not TL.people[id] then bad[#bad + 1] = "folk." .. id .. " (no tile)" end end
+  for id, a in pairs(D.actors) do
+    if a.sprite and id ~= "hero" and not (a.tile and TL.people[a.tile]) then
+      local t = TL.sprites[a.sprite]
+      if t and not own(t.hd or t) then bad[#bad + 1] = "actors." .. id .. " (no tile; sprite " .. a.sprite .. ")" end
+    end
+  end
+  for k, x in pairs(TL.sprites) do
+    if type(x) == "table" and type(x[1]) == "string" and x.hd then walk(x, "tiles.sprites." .. k, 1) end
+  end
+  table.sort(bad)
+  eq(#bad, 0, "still drawn from the pack: " .. table.concat(bad, ", ") .. ";")
 end)
 
 test("the new ground and things beyond the gates all have 16 px tiles", function()

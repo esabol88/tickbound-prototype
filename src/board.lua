@@ -63,8 +63,18 @@ function Board.new(opts)
     end
   end
   b:msg("Deploy your companies and place your fittings, then start the first wave.")
+  -- The first siege of a campaign teaches its rules as they come up, once each (Board:tip).
+  b.teach = opts.teach and {} or nil
+  b:tip("vanguard", "The company in a wall's outer place, at its right-hand end, is the vanguard: the only one that "
+    .. "fights the band on the ladders. Put a strong spear or axe company there.")
   for _, n in ipairs(opts.notes or {}) do b:msg(n) end -- what recruits' stories did to this siege (src/story.lua)
   return b
+end
+
+function Board:tip(id, text)
+  if not self.teach or self.teach[id] then return end
+  self.teach[id] = true
+  self:msg("{c1}Tip:{white} " .. text)
 end
 
 function Board:msg(text)
@@ -413,6 +423,8 @@ function Board:startWave()
     if #self:duelists() > 0 then
       self.challenge = { band = biggest }
       self.phase = "challenge"
+      self:tip("duel", "Win the duel and the wave goes home; lose it and your captain dies. Refuse, and more "
+        .. "bands come.")
       self:msg(self:challengeText(self.D.duels.challenge))
       return true
     end
@@ -565,6 +577,17 @@ function Board:beginRound()
   end
   self.phase = "orders"
   self:plan()
+  self:tip("orders", "The red line on a band says what it will do. Give orders (the squares are the orders "
+    .. "left), then Space.")
+  local fw = self:frontWall()
+  local v = self:vanguard(fw)
+  if v and self:pips(v) <= self:maxPips(v) * 0.4 then
+    self:tip("rotate", "Your vanguard is tiring. Swap the fresh company beside it into the outer place: 1 order.")
+  end
+  local w = self.walls[fw]
+  if w and w.hp < w.max_hp * 0.6 then
+    self:tip("mend", "The wall is breaking. M mends it, if a company stands on it.")
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -723,6 +746,9 @@ function ABILITY.foresight(board, u, by)
   local _, foot = board:column(u.wall)
   local t = front(foot)
   if not t then return false, "nobody at the foot of this wall" end
+  -- Once a band, like the pikes' setback: otherwise a wave with nobody in the outer place never ends.
+  if t.foreseen then return false, "they have already lost a round to it" end
+  t.foreseen = true
   t.ladder = (t.ladder or board:climbRounds(u.wall)) + 1
   board:msg(("%s calls where the %s will set their ladders. They lose a round."):format(by.name, board:bandPlural(t)))
   return true
