@@ -1,1 +1,1 @@
-claude/hero-walk-cycle 0e36a4a 2026-12-12
+claude/hero-walk-cycle 99caea2 2026-12-12
