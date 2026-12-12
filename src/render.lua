@@ -219,16 +219,28 @@ function Render:capsPrint(font, text, X, Y, W, align)
 end
 
 function Render:resize(w, h)
-  local rawScale = math.min(w / CW, h / CH)
-  -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens (phone portrait/landscape).
-  self.scale = rawScale >= 1 and math.floor(rawScale * 4) / 4 or rawScale
-  self.ox = math.floor((w - CW * self.scale) / 2)
-  self.oy = math.floor((h - CH * self.scale) / 2)
+  self.portrait = h > w
+  if self.portrait then
+    -- Portrait: show only the game viewport (left PANEL_X columns of canvas), scaled to fill phone width.
+    -- Stats and log are drawn in window space above and below the game view.
+    local PH = math.max(36, math.floor(h * 0.06))
+    self.portraitHeaderH = PH
+    self.scale = w / PANEL_X
+    self.ox = 0
+    self.oy = PH
+    self.worldQuad = love.graphics.newQuad(0, 0, PANEL_X, CH, CW, CH)
+  else
+    local rawScale = math.min(w / CW, h / CH)
+    -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens (phone landscape).
+    self.scale = rawScale >= 1 and math.floor(rawScale * 4) / 4 or rawScale
+    self.ox = math.floor((w - CW * self.scale) / 2)
+    self.oy = math.floor((h - CH * self.scale) / 2)
+    self.worldQuad = nil
+  end
   -- The fonts (OFL, art/fonts; credits in the README), drawn smooth at full resolution over the pixel art:
   -- Atkinson Hyperlegible for everything you read, Cinzel's roman capitals for headings, titles and the start
   -- menu (the "gilded night" look, tools/drawframes16.py).
   -- Font scale fs: proportional to canvas scale so text fits its layout boxes.
-  -- math.max(12, ...) in font() keeps glyphs readable; no artificial minimum here.
   local s = self.scale
   local fs = s
   local function font(file, size)
@@ -248,6 +260,18 @@ function Render:resize(w, h)
   -- Bold at the same size (Render:capsPrint).
   self.digitFor = { [self.headFont] = self.boldFont, [self.midFont] = font("AtkinsonHyperlegible-Bold.ttf", 11),
                     [self.bigFont] = font("AtkinsonHyperlegible-Bold.ttf", 22) }
+  if self.portrait then
+    -- Separate window-space fonts for portrait header and footer; not tied to canvas scale.
+    local PH = self.portraitHeaderH
+    local function pfont(file, size)
+      local f = love.graphics.newFont("art/fonts/" .. file, size, "normal")
+      f:setFilter("linear", "linear")
+      return f
+    end
+    self.portLabelFont = pfont("AtkinsonHyperlegible-Regular.ttf", math.max(8, math.floor(PH * 0.22)))
+    self.portFont      = pfont("AtkinsonHyperlegible-Regular.ttf", math.max(10, math.floor(h / 60)))
+    self.portHeadFont  = pfont("Cinzel-Bold.ttf",                  math.max(11, math.floor(h / 55)))
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -957,13 +981,16 @@ function Render:draw(ui)
 
   -- Canvas to window, with the poise-break colour split.
   love.graphics.setColor(1, 1, 1, 1)
-  if self.split > 0 then
+  local wq = self.worldQuad
+  if self.split > 0 and not wq then
     love.graphics.setBlendMode("add")
     love.graphics.setColor(1, 0, 0, 1)
     love.graphics.draw(self.canvas, self.ox - self.scale * 1.5, self.oy, 0, self.scale, self.scale)
     love.graphics.setColor(0, 1, 1, 1)
     love.graphics.draw(self.canvas, self.ox + self.scale * 1.5, self.oy, 0, self.scale, self.scale)
     love.graphics.setBlendMode("alpha")
+  elseif wq then
+    love.graphics.draw(self.canvas, wq, self.ox, self.oy, 0, self.scale, self.scale)
   else
     love.graphics.draw(self.canvas, self.ox, self.oy, 0, self.scale, self.scale)
   end

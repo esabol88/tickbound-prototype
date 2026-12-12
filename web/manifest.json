@@ -4,7 +4,7 @@
   "description": "A Fortress in the Pass — a fortress-siege roguelite.",
   "start_url": ".",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#120d1e",
   "theme_color": "#120d1e",
   "icons": [
