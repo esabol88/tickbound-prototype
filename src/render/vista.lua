@@ -288,8 +288,8 @@ function Render:drawVista(ui)
   local v = p.vista or { lost = 0, scarred = 0, watch = 0 }
   local key = ("%d:%d:%d:%s"):format(v.lost, v.scarred, v.watch, tostring(v.near))
   if not self.vistaCanvas then
-    self.vistaCanvas = love.graphics.newCanvas(VW, VH); self.vistaCanvas:setFilter("nearest", "nearest")
-    self.vistaStill = love.graphics.newCanvas(VW, VH); self.vistaStill:setFilter("nearest", "nearest")
+    self.vistaCanvas = Render.newCanvas(VW, VH); self.vistaCanvas:setFilter("nearest", "nearest")
+    self.vistaStill = Render.newCanvas(VW, VH); self.vistaStill:setFilter("nearest", "nearest")
   end
   local prev = love.graphics.getCanvas()
   local sx, sy, sw, sh = love.graphics.getScissor()

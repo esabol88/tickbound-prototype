@@ -1,0 +1,74 @@
+# Test, then build the web version on every push and put it on GitHub Pages:
+#   main            https://<owner>.github.io/<repo>/
+#   any other branch https://<owner>.github.io/<repo>/b/<branch>/
+# Pages must be switched on once: Settings > Pages > Deploy from a branch > gh-pages, / (root).
+# The build leaves out the paid Mini Medieval pack (web/build.sh), because a Pages site is public.
+name: Web build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq luajit lua5.1
+      - name: Tests (LuaJIT, as on desktop)
+        run: luajit tests/check.lua
+      - name: Tests (Lua 5.1, as in the browser)
+        run: lua5.1 tests/check.lua
+
+  web:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build
+        run: web/build.sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scyld-web
+          path: ${{ runner.temp }}/site
+      - name: Publish to the gh-pages branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          slug=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')
+          if [ "$BRANCH" = "main" ]; then dest=""; else dest="b/$slug"; fi
+          pages="$RUNNER_TEMP/pages"
+          url="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+            git clone --depth 1 --branch gh-pages "$url" "$pages"
+          else
+            git init -q -b gh-pages "$pages" && git -C "$pages" remote add origin "$url"
+          fi
+          cd "$pages"
+          touch .nojekyll
+          if [ -z "$dest" ]; then
+            # main goes at the top; keep the branch builds under b/.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name b ! -name .nojekyll -exec rm -rf {} +
+            cp -r "$RUNNER_TEMP/site/." .
+          else
+            rm -rf "$dest" && mkdir -p "$dest" && cp -r "$RUNNER_TEMP/site/." "$dest/"
+          fi
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "Web build of $BRANCH at ${GITHUB_SHA::7}" || { echo "No change"; exit 0; }
+          for i in 1 2 3; do git push -q origin gh-pages && break; git pull -q --rebase origin gh-pages; done
+          owner="${REPO%%/*}"; name="${REPO#*/}"
+          echo "Play: https://${owner,,}.github.io/${name}/${dest:+$dest/}" >> "$GITHUB_STEP_SUMMARY"

@@ -921,7 +921,7 @@ test("run: the dead are remembered, and a lost fortress leaves a chronicle entry
   eq(r.fallen[1].name, "Tam Brennick")
   local c = r.chronicle
   truthy(c and not c.held); eq(#c.built, 2); eq(c.built[1].room, "The workshop"); eq(c.fallen[1].name, "Tam Brennick")
-  local back = load("return " .. U.serialize(c))()
+  local back = (loadstring or load)("return " .. U.serialize(c))()
   eq(back.built[2].room, "The hall of the fallen"); eq(back.siege, c.siege)
 end)
 

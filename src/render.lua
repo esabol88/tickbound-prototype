@@ -145,10 +145,21 @@ local function loadPNG(name)
   return id
 end
 
+-- A canvas with 8 bits a channel. In a browser (WebGL 1) LÖVE's default canvas has only 4 bits, which
+-- bands the light into coloured patches; there the next best is half floats, then sRGB.
+local canvasFormat
+function Render.newCanvas(w, h)
+  if not canvasFormat then
+    local ok = love.graphics.getCanvasFormats()
+    canvasFormat = (ok.rgba8 and "rgba8") or (ok.rgba16f and "rgba16f") or (ok.srgba8 and "srgba8") or "normal"
+  end
+  return love.graphics.newCanvas(w, h, { format = canvasFormat })
+end
+
 function Render.new(game)
   local self = setmetatable({}, Render)
   love.graphics.setDefaultFilter("nearest", "nearest")
-  self.canvas = love.graphics.newCanvas(CW, CH)
+  self.canvas = Render.newCanvas(CW, CH)
   self.shader = love.graphics.newShader(SHADER)
   self.lit = love.graphics.newShader(LIT)
   self.sheets, self.quads = {}, {}
@@ -208,16 +219,19 @@ function Render:capsPrint(font, text, X, Y, W, align)
 end
 
 function Render:resize(w, h)
-  self.scale = math.max(1, math.min(w / CW, h / CH))
-  if self.scale >= 1 then self.scale = math.floor(self.scale * 4) / 4 end
+  local rawScale = math.min(w / CW, h / CH)
+  -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens (phone portrait/landscape).
+  self.scale = rawScale >= 1 and math.floor(rawScale * 4) / 4 or rawScale
   self.ox = math.floor((w - CW * self.scale) / 2)
   self.oy = math.floor((h - CH * self.scale) / 2)
   -- The fonts (OFL, art/fonts; credits in the README), drawn smooth at full resolution over the pixel art:
   -- Atkinson Hyperlegible for everything you read, Cinzel's roman capitals for headings, titles and the start
   -- menu (the "gilded night" look, tools/drawframes16.py).
+  -- Font scale fs: at least 2× canvas pixels so text stays readable on small viewports (phone landscape).
   local s = self.scale
+  local fs = math.max(2.0, s)
   local function font(file, size)
-    local f = love.graphics.newFont("art/fonts/" .. file, math.max(8, math.floor(size * s + 0.5)), "normal")
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(12, math.floor(size * fs + 0.5)), "normal")
     f:setFilter("linear", "linear")
     return f
   end
@@ -374,6 +388,7 @@ end
 -- A Mini Medieval sheet, with its night-blue background made clear (the sheets paint it in; the world's
 -- own dark shows through instead).
 function Render:loadSheet(path)
+  if not love.filesystem.getInfo(path) then return self:missingSheet() end
   local id = love.image.newImageData(path)
   id:mapPixel(function(_, _, r, g, b, a)
     if a > 0 and math.abs(r - NIGHT[1]) < 0.01 and math.abs(g - NIGHT[2]) < 0.01 and math.abs(b - NIGHT[3]) < 0.01 then
@@ -382,6 +397,22 @@ function Render:loadSheet(path)
     return r, g, b, a
   end)
   return love.graphics.newImage(id)
+end
+
+-- A stand-in for a sheet that is not there. The web build leaves out the paid Mini Medieval pack, so each
+-- of its cells shows as a plain grey square with a dark edge. The 8 px image repeats, so every quad fits.
+function Render:missingSheet()
+  if self.missing then return self.missing end
+  local id = love.image.newImageData(8, 8)
+  for y = 0, 7 do
+    for x = 0, 7 do
+      local edge = x == 0 or y == 0 or x == 7 or y == 7
+      if edge then id:setPixel(x, y, 0.16, 0.14, 0.2, 1) else id:setPixel(x, y, 0.36, 0.34, 0.4, 1) end
+    end
+  end
+  self.missing = love.graphics.newImage(id)
+  self.missing:setWrap("repeat", "repeat")
+  return self.missing
 end
 
 -- The image and quad for one 8 px cell of a tile: animation frame `frame`, offset by (dc, dr) cells.

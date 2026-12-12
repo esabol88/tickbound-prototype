@@ -226,16 +226,16 @@ function Run:freePlace(who)
     if r ~= who and r.pos and r.recruit.company then taken[r.pos.wall .. ":" .. r.pos.slot .. ":" .. tostring(r.pos.field)] = true end
   end
   for wi, w in ipairs(self.def.walls) do
-    if wi <= self.lost then goto continue end
-    for s = 1, w.slots do
-      if not taken[wi .. ":" .. s .. ":false"] then return { wall = wi, slot = s, field = false } end
-    end
-    if wi > 1 and (w.field or 0) > 0 and not self:isRanged(who) then
-      for s = 1, w.field do
-        if not taken[wi .. ":" .. s .. ":true"] then return { wall = wi, slot = s, field = true } end
+    if wi > self.lost then
+      for s = 1, w.slots do
+        if not taken[wi .. ":" .. s .. ":false"] then return { wall = wi, slot = s, field = false } end
+      end
+      if wi > 1 and (w.field or 0) > 0 and not self:isRanged(who) then
+        for s = 1, w.field do
+          if not taken[wi .. ":" .. s .. ":true"] then return { wall = wi, slot = s, field = true } end
+        end
       end
     end
-    ::continue::
   end
 end
 

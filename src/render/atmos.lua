@@ -104,7 +104,7 @@ function Render:lightPass(x0, y0, vw, vh)
   local cw, ch = vw + 1, vh + 1
   local K = 8 -- light texels per tile: fine enough for round pools, coarse enough to stay cheap
   if not self.lightCanvas or self.lightCanvas:getWidth() ~= cw * K or self.lightCanvas:getHeight() ~= ch * K then
-    self.lightCanvas = love.graphics.newCanvas(cw * K, ch * K)
+    self.lightCanvas = Render.newCanvas(cw * K, ch * K)
     self.lightCanvas:setFilter("linear", "linear")
     self.lightShader = self.lightShader or love.graphics.newShader(LIGHT)
     local n = 128 -- one soft pool, white, its alpha falling from the middle
