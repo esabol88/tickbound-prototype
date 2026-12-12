@@ -332,15 +332,18 @@ function Render:drawTitle(ui)
     y = y + h + 2
   end
 
-  -- How to choose, on a gold rule; the credits at the right; gold corners.
+  -- How to choose, on a gold rule; the credits at the right (desktop only); gold corners.
   self:gradRect(self:wx(16), self:wy(334), 300 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
   self:keyHints({ { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }, 146, 340)
-  love.graphics.setFont(self.smallFont)
-  local credits = "Fonts: Atkinson Hyperlegible by the Braille Institute; Cinzel by the Cinzel Project Authors (OFL)"
-  love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
-  love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
-  love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)
-  love.graphics.printf(credits, self:wx(280), self:wy(CH - 30), 340 * s, "right")
+  -- Credits: only when scale >= 1 (desktop). At smaller scales the inflated font doesn't fit in the bottom margin.
+  if s >= 1 then
+    love.graphics.setFont(self.smallFont)
+    local credits = "Fonts: Atkinson Hyperlegible by the Braille Institute; Cinzel by the Cinzel Project Authors (OFL)"
+    love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
+    love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
+    love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)
+    love.graphics.printf(credits, self:wx(280), self:wy(CH - 30), 340 * s, "right")
+  end
   self:titleCorner(6, 6, 1, 1); self:titleCorner(CW - 7, 6, -1, 1)
   self:titleCorner(6, CH - 7, 1, -1); self:titleCorner(CW - 7, CH - 7, -1, -1)
 end
