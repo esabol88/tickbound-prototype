@@ -232,7 +232,7 @@ function Render:resize(w, h)
   local s = self.scale
   local fs = s
   local function font(file, size)
-    local f = love.graphics.newFont("art/fonts/" .. file, math.max(9, math.floor(size * fs + 0.5)), "normal")
+    local f = love.graphics.newFont("art/fonts/" .. file, math.max(6, math.floor(size * fs + 0.5)), "normal")
     f:setFilter("linear", "linear")
     return f
   end
