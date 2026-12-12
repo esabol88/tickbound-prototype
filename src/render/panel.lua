@@ -20,6 +20,7 @@ function Render:barValues()
 end
 
 function Render:drawPanel()
+  if self.worldQuad then return end
   local P = self.P
   self:frame("panel", PANEL_X, 0, PANEL_W, CH)
   if self.game.mode.panel then return end -- the mode fills the panel itself (drawText: modePanel)
@@ -250,6 +251,8 @@ function Render:modePanel(lines)
 end
 
 function Render:drawText(ui)
+  if self.portrait then return self:drawTextPortrait(ui) end
+  if self.worldQuad then return self:drawTextLandscapePanel(ui) end
   local g, p, P = self.game, self.game.player, self.P
   local s = self.scale
   local side = g.mode.sidebar and g.mode.sidebar(g)
@@ -359,5 +362,259 @@ function Render:drawLogAndFloaters(ui)
       end
     end
   end
+  if ui.overlay then self:drawOverlay(ui) end
+end
+
+-- Portrait layout: compact 2×2 stat bar grid in the header strip above the game view, then mode text
+-- and the log in the footer strip below it. Floaters and overlays draw in window space as usual.
+function Render:drawTextPortrait(ui)
+  local g, p, P = self.game, self.game.player, self.P
+  local w, h = love.graphics.getDimensions()
+  local PH = self.portraitHeaderH or 50
+  local fFont     = self.portFont      or self.smallFont
+  local fHeadFont = self.portHeadFont  or self.headFont
+  local fLblFont  = self.portLabelFont or self.smallFont
+  local fx, fw = 8, w - 16
+  local footerY = self:wy(CH)   -- bottom edge of game view in window coords
+
+  -- Header: 2 columns × 2 rows of stat bars.
+  local v = self:barValues()
+  local ROW_H = math.floor(PH / 2)
+  local lh_px = fLblFont:getHeight()
+  local barH   = math.max(3, math.floor(ROW_H * 0.35))
+  local lbl_y_off = math.floor((ROW_H - lh_px - barH - 2) / 2)
+  local col_w  = math.floor(w / 2)
+  for i, b in ipairs(BARS) do
+    local col = (i - 1) % 2
+    local row = math.floor((i - 1) / 2)
+    local bx  = col * col_w + 4
+    local by  = 2 + row * ROW_H
+    local bw  = col_w - 8
+    local cur, max = v[b[1]][1], v[b[1]][2]
+    local fill = U.clamp(cur / math.max(1, max), 0, 1)
+    -- label
+    rgb(P.uiRGB.white)
+    love.graphics.setFont(fLblFont)
+    love.graphics.print(b[2], bx, by + lbl_y_off)
+    -- bar track + fill
+    local bar_y = by + lbl_y_off + lh_px + 2
+    rgb(P.ramp[b[3]][1])
+    love.graphics.rectangle("fill", bx, bar_y, bw, barH)
+    rgb(P.ramp[b[3]][2])
+    love.graphics.rectangle("fill", bx, bar_y, bw * fill, barH)
+    rgb(P.ramp[b[3]][3])
+    love.graphics.rectangle("fill", bx, bar_y, bw * fill, 1)
+  end
+  -- Separator between header and game view.
+  rgb(P.ramp.slate[2])
+  love.graphics.rectangle("fill", 0, PH - 1, w, 1)
+
+  -- Footer: mode text, then log newest-at-bottom.
+  local fy = footerY + 6
+  local side  = g.mode.sidebar and g.mode.sidebar(g)
+  local panel = g.mode.panel   and g.mode.panel(g)
+  local logTop = fy
+
+  if side then
+    -- Abbreviated sidebar: day, siege, location.
+    love.graphics.setFont(fHeadFont)
+    rgb(P.uiRGB.c1)
+    love.graphics.print(("Day %d — Siege %d of %d"):format(side.day, side.siege, side.sieges), fx, fy)
+    fy = fy + fHeadFont:getHeight() + 2
+    love.graphics.setFont(fFont)
+    rgb(P.uiRGB.white)
+    love.graphics.print(side.where, fx, fy)
+    fy = fy + fFont:getHeight() + 4
+    logTop = fy
+  elseif panel then
+    for _, line in ipairs(panel) do
+      if line == "" then
+        fy = fy + 4
+      elseif line:sub(1, 1) == "#" then
+        local head = line:sub(2):match("^([^|]*)")
+        love.graphics.setFont(fHeadFont)
+        rgb(P.uiRGB.c1)
+        love.graphics.print(head, fx, fy)
+        fy = fy + fHeadFont:getHeight() + 2
+      else
+        love.graphics.setFont(fFont)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.printf(self:coloured(line), fx, fy, fw)
+        local _, wrapped = fFont:getWrap(line:gsub("{%w+}", ""), fw)
+        fy = fy + #wrapped * fFont:getHeight() * fFont:getLineHeight()
+      end
+    end
+    logTop = fy + 4
+  else
+    -- Basic stats as text rows.
+    local v2 = self:barValues()
+    love.graphics.setFont(fFont)
+    for _, b in ipairs(BARS) do
+      rgb(P.uiRGB.white)
+      local label = ("%d/%d"):format(math.floor(v2[b[1]][1] + 0.5), math.floor(v2[b[1]][2] + 0.5))
+      love.graphics.print(b[2] .. ": " .. label, fx, fy)
+      fy = fy + fFont:getHeight() + 1
+    end
+    local hud = g.mode.hud and g.mode.hud(g)
+    if hud then
+      rgb(P.uiRGB.white)
+      love.graphics.print(hud, fx, fy)
+      fy = fy + fFont:getHeight() + 2
+    end
+    logTop = fy + 4
+  end
+
+  -- Log: newest at bottom, walking upward.
+  love.graphics.setFont(fFont)
+  local lh = fFont:getHeight() * fFont:getLineHeight()
+  local ly = h - 6
+  for k = #g.log, math.max(1, #g.log - 5), -1 do
+    local text = self:coloured(g.log[k])
+    local _, wrapped = fFont:getWrap(g.log[k]:gsub("{%w+}", ""), fw)
+    ly = ly - #wrapped * lh
+    if ly < logTop then break end
+    local fade = k == #g.log and 1 or (k >= #g.log - 2 and 0.7 or 0.45)
+    love.graphics.setColor(1, 1, 1, fade)
+    love.graphics.printf(text, fx, ly, fw)
+    ly = ly - 4
+  end
+
+  -- Floaters (canvas-space actors projected to window coords).
+  love.graphics.setFont(self.smallFont)
+  for _, f in ipairs(self.floaters) do
+    if f.age >= 0 then
+      local a = f.actor
+      local tx, ty = a.dead and f.x or a.dx, a.dead and f.y or a.dy
+      local px, py = self:toScreen(tx, ty)
+      if px > -Render.T and px < PANEL_X then
+        local c = P.ramp[f.ramp] and P.ramp[f.ramp][3] or P.uiRGB.white
+        local alpha = f.age > 30 and (45 - f.age) / 15 or 1
+        local tw = self.smallFont:getWidth(f.text)
+        local wxf = self:wx(px + Render.T / 2) - tw / 2
+        local wyf = self:wy(py - 4 - f.age * 0.4)
+        love.graphics.setColor(0, 0, 0, alpha)
+        love.graphics.print(f.text, wxf + self.scale * 0.5, wyf + self.scale * 0.5)
+        love.graphics.setColor(c[1], c[2], c[3], alpha)
+        love.graphics.print(f.text, wxf, wyf)
+      end
+    end
+  end
+
+  if ui.overlay then self:drawOverlay(ui) end
+end
+
+-- Landscape phone layout: stat bars + mode text in the right-side panel strip.
+function Render:drawTextLandscapePanel(ui)
+  local g, p, P = self.game, self.game.player, self.P
+  local w, h = love.graphics.getDimensions()
+  local fFont     = self.landFont      or self.smallFont
+  local fHeadFont = self.landHeadFont  or self.headFont
+  local fLblFont  = self.landLabelFont or self.smallFont
+
+  local panelX = self:wx(PANEL_X) + 4
+  local panelW = w - panelX - 4
+
+  -- Stat bars: 4 stacked vertically in the top half.
+  local v = self:barValues()
+  local lh_px  = fLblFont:getHeight()
+  local barH   = math.max(3, math.floor(h / 70))
+  local statH  = math.floor(h * 0.5 / #BARS)
+  local fy = 6
+  for i, b in ipairs(BARS) do
+    local by = fy + (i - 1) * statH
+    local cur, max = v[b[1]][1], v[b[1]][2]
+    local fill = U.clamp(cur / math.max(1, max), 0, 1)
+    rgb(P.uiRGB.white)
+    love.graphics.setFont(fLblFont)
+    love.graphics.print(b[2], panelX, by)
+    rgb(P.uiRGB.quiet)
+    love.graphics.printf(("%d/%d"):format(math.floor(cur + 0.5), math.floor(max + 0.5)), panelX, by, panelW, "right")
+    local bar_y = by + lh_px + 2
+    rgb(P.ramp[b[3]][1])
+    love.graphics.rectangle("fill", panelX, bar_y, panelW, barH)
+    rgb(P.ramp[b[3]][2])
+    love.graphics.rectangle("fill", panelX, bar_y, panelW * fill, barH)
+    rgb(P.ramp[b[3]][3])
+    love.graphics.rectangle("fill", panelX, bar_y, panelW * fill, 1)
+  end
+
+  local logTop = fy + #BARS * statH + 4
+  local side  = g.mode.sidebar and g.mode.sidebar(g)
+  local panel = g.mode.panel   and g.mode.panel(g)
+
+  if side then
+    love.graphics.setFont(fHeadFont)
+    rgb(P.uiRGB.c1)
+    love.graphics.printf(("Day %d — Siege %d/%d"):format(side.day, side.siege, side.sieges), panelX, logTop, panelW)
+    logTop = logTop + fHeadFont:getHeight() + 2
+    love.graphics.setFont(fFont)
+    rgb(P.uiRGB.white)
+    love.graphics.printf(side.where, panelX, logTop, panelW)
+    logTop = logTop + fFont:getHeight() + 4
+  elseif panel then
+    for _, line in ipairs(panel) do
+      if line == "" then
+        logTop = logTop + 4
+      elseif line:sub(1, 1) == "#" then
+        local head = line:sub(2):match("^([^|]*)")
+        love.graphics.setFont(fHeadFont)
+        rgb(P.uiRGB.c1)
+        love.graphics.printf(head, panelX, logTop, panelW)
+        logTop = logTop + fHeadFont:getHeight() + 2
+      else
+        love.graphics.setFont(fFont)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.printf(self:coloured(line), panelX, logTop, panelW)
+        local _, wrapped = fFont:getWrap(line:gsub("{%w+}", ""), panelW)
+        logTop = logTop + #wrapped * fFont:getHeight() * fFont:getLineHeight()
+      end
+    end
+    logTop = logTop + 4
+  else
+    local hud = g.mode.hud and g.mode.hud(g)
+    if hud then
+      love.graphics.setFont(fFont)
+      rgb(P.uiRGB.white)
+      love.graphics.printf(hud, panelX, logTop, panelW)
+      logTop = logTop + fFont:getHeight() + 2
+    end
+  end
+
+  -- Log: newest at bottom.
+  love.graphics.setFont(fFont)
+  local lh = fFont:getHeight() * fFont:getLineHeight()
+  local ly = h - 6
+  for k = #g.log, math.max(1, #g.log - 5), -1 do
+    local text = self:coloured(g.log[k])
+    local _, wrapped = fFont:getWrap(g.log[k]:gsub("{%w+}", ""), panelW)
+    ly = ly - #wrapped * lh
+    if ly < logTop then break end
+    local fade = k == #g.log and 1 or (k >= #g.log - 2 and 0.7 or 0.45)
+    love.graphics.setColor(1, 1, 1, fade)
+    love.graphics.printf(text, panelX, ly, panelW)
+    ly = ly - 4
+  end
+
+  -- Floaters (canvas-space actors projected to window coords).
+  love.graphics.setFont(self.smallFont)
+  for _, f in ipairs(self.floaters) do
+    if f.age >= 0 then
+      local a = f.actor
+      local tx, ty = a.dead and f.x or a.dx, a.dead and f.y or a.dy
+      local px, py = self:toScreen(tx, ty)
+      if px > -Render.T and px < PANEL_X then
+        local c = P.ramp[f.ramp] and P.ramp[f.ramp][3] or P.uiRGB.white
+        local alpha = f.age > 30 and (45 - f.age) / 15 or 1
+        local fw2 = self.smallFont:getWidth(f.text)
+        local wxf = self:wx(px + Render.T / 2) - fw2 / 2
+        local wyf = self:wy(py - 4 - f.age * 0.4)
+        love.graphics.setColor(0, 0, 0, alpha)
+        love.graphics.print(f.text, wxf + self.scale * 0.5, wyf + self.scale * 0.5)
+        love.graphics.setColor(c[1], c[2], c[3], alpha)
+        love.graphics.print(f.text, wxf, wyf)
+      end
+    end
+  end
+
   if ui.overlay then self:drawOverlay(ui) end
 end
