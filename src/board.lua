@@ -215,12 +215,12 @@ function Board:places(u)
   local out = {}
   local archers = u and isRanged(self, u)
   for wi, w in ipairs(self.walls) do
-    if w.lost then goto continue end
-    if w.field and not archers then
-      for s = 1, w.field.size do out[#out + 1] = { wall = wi, slot = s, field = true } end
+    if not w.lost then
+      if w.field and not archers then
+        for s = 1, w.field.size do out[#out + 1] = { wall = wi, slot = s, field = true } end
+      end
+      for s = 1, w.size do out[#out + 1] = { wall = wi, slot = s, field = false } end
     end
-    for s = 1, w.size do out[#out + 1] = { wall = wi, slot = s, field = false } end
-    ::continue::
   end
   return out
 end

@@ -13,6 +13,23 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   went: sieges held, walls lost, captains fallen, rooms and stores. Strategies: `idle`, `builder`, `gatherer`.
 - Smoke: `lovec . --smoke` opens the game and draws every screen a few frames (`tests/smoke.lua`); exit 0 if
   nothing failed to draw.
+- Browser and phone: every push builds the game for the web and puts it on GitHub Pages. `main` plays at
+  https://esabol88.github.io/tickbound-prototype/ and any other branch at `.../b/<branch>/`. The link is in
+  the summary of each run of the Web build workflow. Turn the phone sideways. A tap is a click; the buttons
+  round the edge press Space, Enter, Esc and the other keys (Keys opens the rest, Arrows shows a pad).
+  Build it yourself with `web/build.sh` (needs Node), then serve `web/dist` with any web server.
+
+### The web build
+
+- It is LÖVE 11.4 compiled to WebAssembly by [love.js](https://github.com/Davidobot/love.js) (MIT), in its
+  compatibility mode, so it runs on any host without special headers.
+- It runs Lua 5.1, not LuaJIT. So no `goto`, and `load` takes a function, not a string. CI runs the tests
+  under both, so a slip shows up there.
+- It leaves out the paid Mini Medieval pack, because a Pages site is public. Anything still drawn from the
+  pack shows as a plain grey square (`Render:missingSheet`). `WITH_PACK=1 web/build.sh` keeps the pack, for a
+  build you never publish.
+- Canvases ask for 8 bits a channel (`Render.newCanvas`). WebGL 1's default is 4, which bands the light.
+- The chronicle saves in the browser, on that phone only.
 
 ## What's on the title screen
 

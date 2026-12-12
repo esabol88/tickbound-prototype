@@ -421,24 +421,24 @@ local function gearPrompt(game, recipeId)
   local g = run.D.gear[rc.makes.gear]
   local p = { title = rc.name, text = ("%s Whose company gets them?"):format(g.text), options = {} }
   for _, r in ipairs(run.recruits) do
-    if not r.recruit.company then goto continue end
-    -- Each company pays for its own men (bible: Equipment).
-    local ok, why = run:canForgeFor(rc.makes.gear, r.rid)
-    local cost = run:recipeCost(recipeId, r)
-    local afford = run:canAfford(cost)
-    local parts = { ("%d men: %s."):format(run:menMax(r), costText(run, cost)) }
-    if not ok then parts = { cap(why) .. "." }
-    elseif not afford then parts[1] = ("%d men: needs %s."):format(run:menMax(r), costText(run, cost)) end
-    if ok and r.gear[g.slot] then parts[#parts + 1] = ("Replaces their %s."):format(run.D.gear[r.gear[g.slot]].name:lower()) end
-    if ok and r.task then parts[#parts + 1] = "Away: ready when the company is back." end
-    local detail = table.concat(parts, " ")
-    p.options[#p.options + 1] = { label = r.recruit.name, detail = detail, disabled = not ok or not afford,
-      act = function()
-        local ok, why = run:craft(recipeId, r.rid)
-        if not ok then game:msg(cap(why) .. ".") end
-        return craftPrompt(game, rc.room)
-      end }
-    ::continue::
+    if r.recruit.company then
+      -- Each company pays for its own men (bible: Equipment).
+      local ok, why = run:canForgeFor(rc.makes.gear, r.rid)
+      local cost = run:recipeCost(recipeId, r)
+      local afford = run:canAfford(cost)
+      local parts = { ("%d men: %s."):format(run:menMax(r), costText(run, cost)) }
+      if not ok then parts = { cap(why) .. "." }
+      elseif not afford then parts[1] = ("%d men: needs %s."):format(run:menMax(r), costText(run, cost)) end
+      if ok and r.gear[g.slot] then parts[#parts + 1] = ("Replaces their %s."):format(run.D.gear[r.gear[g.slot]].name:lower()) end
+      if ok and r.task then parts[#parts + 1] = "Away: ready when the company is back." end
+      local detail = table.concat(parts, " ")
+      p.options[#p.options + 1] = { label = r.recruit.name, detail = detail, disabled = not ok or not afford,
+        act = function()
+          local ok, why = run:craft(recipeId, r.rid)
+          if not ok then game:msg(cap(why) .. ".") end
+          return craftPrompt(game, rc.room)
+        end }
+    end
   end
   p.options[#p.options + 1] = { label = "Back", act = function() return craftPrompt(game, rc.room) end }
   return p
