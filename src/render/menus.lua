@@ -4,15 +4,55 @@ local K = require("src.render.kit")
 local Render = K.Render
 local U, R, CW, CH, NIGHT, rgb, setLit = K.U, K.R, K.CW, K.CH, K.NIGHT, K.rgb, K.setLit
 
--- Frames from art/ui16/frames.png (tools/drawframes16.py): a box in the sheet (x, y, w, h in pixels) with corners k
--- pixels square, drawn stretched to any size over a fill. The corners keep their pixels; the edges and the middle
--- stretch. One pixel of the art is one canvas pixel.
+-- Frames from art/ui16/frames.png (tools/drawframes16.py), in the "gilded night" look: a box in the sheet (x, y, w,
+-- h in pixels) with corners k pixels square, drawn stretched to any size over a fill that darkens from top to
+-- bottom. The corners keep their pixels; the edges and the middle stretch. One pixel of the art is one canvas pixel.
+-- chosen is drawn in code (Render:sheen): a band of gold light that fades to the right.
 local FRAMES = {
-  window = { 0, 0, 32, 32, k = 7, fill = { 44, 34, 46 } },    -- popups and windows: iron, a gold rule, studs
-  panel = { 32, 0, 32, 32, k = 5, fill = { 38, 30, 40 } },    -- the side panel
-  row = { 64, 0, 12, 12, k = 4, fill = { 46, 37, 52 } },      -- an option, a button
-  chosen = { 76, 0, 12, 12, k = 4, fill = { 86, 60, 52 } },   -- the chosen option
+  window = { 0, 0, 32, 32, k = 8, top = { 36, 30, 56 }, bottom = { 14, 12, 26 }, a = 0.95 },  -- popups, windows
+  panel = { 32, 0, 32, 32, k = 6, top = { 28, 23, 44 }, bottom = { 13, 11, 23 }, a = 1 },     -- the side panel
+  row = { 64, 0, 12, 12, k = 4, top = { 30, 25, 46 }, bottom = { 19, 16, 32 }, a = 0.9 },     -- an option, a button
+  gilt = { 64, 0, 12, 12, k = 4, top = { 60, 44, 40 }, bottom = { 32, 24, 34 }, a = 1, rule = true }, -- a lit slot
 }
+local GOLD_RGB = { 0.92, 0.72, 0.36 }
+
+-- A rectangle in window space filled with a gradient: c1 to c2 (r, g, b, a in 0-1), top to bottom, or left to
+-- right when across.
+function Render:gradRect(X, Y, W, H, c1, c2, across)
+  self.gradMesh = self.gradMesh or love.graphics.newMesh(4, "fan", "stream")
+  local a, b = c1, c2
+  local v = across and {
+    { X, Y, 0, 0, a[1], a[2], a[3], a[4] }, { X + W, Y, 1, 0, b[1], b[2], b[3], b[4] },
+    { X + W, Y + H, 1, 1, b[1], b[2], b[3], b[4] }, { X, Y + H, 0, 1, a[1], a[2], a[3], a[4] } } or {
+    { X, Y, 0, 0, a[1], a[2], a[3], a[4] }, { X + W, Y, 1, 0, a[1], a[2], a[3], a[4] },
+    { X + W, Y + H, 1, 1, b[1], b[2], b[3], b[4] }, { X, Y + H, 0, 1, b[1], b[2], b[3], b[4] } }
+  self.gradMesh:setVertices(v)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(self.gradMesh)
+end
+
+-- The chosen option, in window space: a band of gold light strongest at the left and fading to nothing at the
+-- right, hairlines of gold above and below that fade the same way, and a bright bar at the left end.
+function Render:sheen(X, Y, W, H, alpha, u)
+  alpha, u = alpha or 1, u or self.scale
+  local g = GOLD_RGB
+  self:gradRect(X, Y, W, H, { 0.10, 0.07, 0.10, 0.55 * alpha }, { 0.10, 0.07, 0.10, 0 }, true)
+  self:gradRect(X, Y, W, H, { g[1], g[2], g[3], 0.34 * alpha }, { g[1], g[2], g[3], 0 }, true)
+  self:gradRect(X, Y, W, u, { 1, 0.95, 0.66, 0.95 * alpha }, { g[1], g[2], g[3], 0 }, true)
+  self:gradRect(X, Y + H - u, W, u, { g[1], g[2], g[3], 0.8 * alpha }, { g[1], g[2], g[3], 0 }, true)
+  love.graphics.setColor(1, 0.95, 0.66, alpha)
+  love.graphics.rectangle("fill", X, Y, u, H)
+end
+
+-- A small gold diamond centred at window (X, Y), r window pixels from centre to point.
+function Render:diamond(X, Y, r, alpha)
+  love.graphics.setColor(0.09, 0.07, 0.16, alpha or 1)
+  love.graphics.polygon("fill", X, Y - r - 1, X + r + 1, Y, X, Y + r + 1, X - r - 1, Y)
+  love.graphics.setColor(GOLD_RGB[1], GOLD_RGB[2], GOLD_RGB[3], alpha or 1)
+  love.graphics.polygon("fill", X, Y - r, X + r, Y, X, Y + r, X - r, Y)
+  love.graphics.setColor(1, 0.95, 0.66, alpha or 1)
+  love.graphics.polygon("fill", X, Y - r, X + r * 0.5, Y - r * 0.5, X, Y, X - r * 0.5, Y - r * 0.5)
+end
 
 function Render:guiQuad(sx, sy, sw, sh)
   if not self.gui then self.gui = love.graphics.newImage("art/ui16/frames.png") end
@@ -26,14 +66,16 @@ end
 -- A frame at canvas (x, y), w x h canvas pixels. screen: draw in window space (over the canvas, with text);
 -- otherwise into the canvas.
 function Render:frame(style, x, y, w, h, screen, alpha)
-  local f = FRAMES[style]
   local u = screen and self.scale or 1
   local X, Y = screen and self:wx(x) or x, screen and self:wy(y) or y
   local Wd, Ht = w * u, h * u
+  if style == "chosen" then return self:sheen(X, Y, Wd, Ht, alpha, u) end
+  local f = FRAMES[style]
   local sx, sy, sw, sh, k = f[1], f[2], f[3], f[4], f.k
   local ku = k * u
-  love.graphics.setColor(f.fill[1] / 255, f.fill[2] / 255, f.fill[3] / 255, alpha or 1)
-  love.graphics.rectangle("fill", X + u, Y + u, Wd - 2 * u, Ht - 2 * u)
+  local A = (alpha or 1) * f.a
+  self:gradRect(X + u, Y + u, Wd - 2 * u, Ht - 2 * u, { f.top[1] / 255, f.top[2] / 255, f.top[3] / 255, A },
+    { f.bottom[1] / 255, f.bottom[2] / 255, f.bottom[3] / 255, A })
   self:guiQuad(0, 0, 1, 1)
   local img = self.gui
   love.graphics.setColor(1, 1, 1, alpha or 1)
@@ -49,6 +91,12 @@ function Render:frame(style, x, y, w, h, screen, alpha)
   part(sx + sw - k, sy, k, k, X + Wd - ku, Y, ku, ku)
   part(sx, sy + sh - k, k, k, X, Y + Ht - ku, ku, ku)
   part(sx + sw - k, sy + sh - k, k, k, X + Wd - ku, Y + Ht - ku, ku, ku)
+  if f.rule then -- a gilt slot: a gold rule inside the hairline
+    love.graphics.setColor(GOLD_RGB[1], GOLD_RGB[2], GOLD_RGB[3], alpha or 1)
+    love.graphics.setLineWidth(u)
+    love.graphics.rectangle("line", X + 1.5 * u, Y + 1.5 * u, Wd - 3 * u, Ht - 3 * u)
+    love.graphics.setLineWidth(1)
+  end
 end
 
 -- A window over the picture (popups, help, the chronicle), in canvas coordinates.
@@ -149,7 +197,7 @@ function Render:ruleHeading(text, cx, y, w, font)
   local th = font:getHeight() / self.scale
   local s = self.scale
   rgb(self.P.uiRGB.c1)
-  love.graphics.print(text, self:wx(cx - tw / 2), self:wy(y))
+  self:capsPrint(font, text, self:wx(cx - tw / 2), self:wy(y))
   local ry = y + th / 2
   for _, side in ipairs({ { cx - w / 2, cx - tw / 2 - 8 }, { cx + tw / 2 + 8, cx + w / 2 } }) do
     love.graphics.setColor(0.6, 0.45, 0.25, 1)
@@ -261,18 +309,10 @@ function Render:drawTitle(ui)
     local r = { x = x0, y = y, w = 268, h = h }
     self.titleRects[i] = r
     if chosen then
-      love.graphics.setColor(0x2e / 255, 0x10 / 255, 0x1e / 255, 0.92)
-      love.graphics.rectangle("fill", self:wx(r.x), self:wy(r.y), r.w * s, r.h * s)
-      love.graphics.setColor(GOLD_DARK[1], GOLD_DARK[2], GOLD_DARK[3], 1)
-      love.graphics.rectangle("line", self:wx(r.x + 2.5), self:wy(r.y + 2.5), (r.w - 5) * s, (r.h - 5) * s)
-      love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 1)
-      love.graphics.setLineWidth(s)
-      love.graphics.rectangle("line", self:wx(r.x + 0.5), self:wy(r.y + 0.5), (r.w - 1) * s, (r.h - 1) * s)
-      love.graphics.setLineWidth(1)
-      -- The pointer, nudging toward the card.
-      local bob = math.floor(f / 12) % 2
-      local ax, ay = r.x - 9 + bob, r.y + h / 2
-      love.graphics.polygon("fill", self:wx(ax), self:wy(ay - 6), self:wx(ax + 7), self:wy(ay), self:wx(ax), self:wy(ay + 6))
+      -- Gold light along the chosen entry, fading to the right; a diamond cursor that breathes beside it.
+      self:sheen(self:wx(r.x), self:wy(r.y), r.w * s, r.h * s, 1)
+      local bob = math.sin(f / 9) * 0.8
+      self:diamond(self:wx(r.x - 8 + bob), self:wy(r.y + h / 2), 3.5 * s)
       self:titleIcon(e.icon, r.x + 8, r.y + 11)
       love.graphics.setFont(self.headFont)
       love.graphics.setColor(1, 0.86, 0.55, 1)
@@ -282,10 +322,8 @@ function Render:drawTitle(ui)
       love.graphics.print(e.sub, self:wx(r.x + 28), self:wy(r.y + 20))
       self:keycap(e.key:upper(), r.x + r.w - 20, r.y + 11)
     else
-      love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.7)
-      love.graphics.rectangle("fill", self:wx(r.x + 8), self:wy(r.y + 5), 16 * s, 16 * s)
-      love.graphics.setColor(GOLD_DARK[1] * 1.6, GOLD_DARK[2] * 1.6, GOLD_DARK[3] * 1.6, 1)
-      love.graphics.rectangle("line", self:wx(r.x + 8.5), self:wy(r.y + 5.5), 15 * s, 15 * s)
+      self:gradRect(self:wx(r.x + 6), self:wy(r.y + r.h - 1), 150 * s, s * 0.5,
+        { GOLD[1], GOLD[2], GOLD[3], 0.35 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
       self:titleIcon(e.icon, r.x + 10, r.y + 7)
       love.graphics.setFont(self.headFont)
       love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 1)
@@ -295,11 +333,10 @@ function Render:drawTitle(ui)
   end
 
   -- How to choose, on a gold rule; the credits at the right; gold corners.
-  love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 0.85)
-  love.graphics.rectangle("fill", self:wx(16), self:wy(334), 260 * s, s)
+  self:gradRect(self:wx(16), self:wy(334), 300 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
   self:keyHints({ { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }, 146, 340)
   love.graphics.setFont(self.smallFont)
-  local credits = "Font: Atkinson Hyperlegible by the Braille Institute (OFL)"
+  local credits = "Fonts: Atkinson Hyperlegible by the Braille Institute; Cinzel by the Cinzel Project Authors (OFL)"
   love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
   love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
   love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)

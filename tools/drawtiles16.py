@@ -449,42 +449,35 @@ WELL = [  # a ring of stones round dark water, a beam and a bucket
     ".oooooooooooooo.",
     "................",
 ]
-STAIRS_DOWN = [  # steps going down into the dark
-    "oooooooooooooooo",
-    "onnnnnnnnnnnnnno",
-    "oNNNNNNNNNNNNNNo",
-    "oooooooooooooooo",
-    "oNNNNNNNNNNNNNNo",
-    "oIIIIIIIIIIIIIIo",
-    "oooooooooooooooo",
-    "oIIIIIIIIIIIIIIo",
-    "oiiiiiiiiiiiiiio",
-    "oooooooooooooooo",
-    "oiiiiiiiiiiiiiio",
-    "ooooooooooooooooo"[:16],
-    "oooooooooooooooo",
-    "oooooooooooooooo",
-    "oooooooooooooooo",
-    "oooooooooooooooo",
-]
-STAIRS_UP = [  # steps rising toward the light
-    "oooooooooooooooo",
-    "oiiiiiiiiiiiiiio",
-    "oooooooooooooooo",
-    "oIIIIIIIIIIIIIIo",
-    "oIIIIIIIIIIIIIIo",
-    "oooooooooooooooo",
-    "oNNNNNNNNNNNNNNo",
-    "oNNNNNNNNNNNNNNo",
-    "oooooooooooooooo",
-    "onnnnnnnnnnnnnno",
-    "onnnnnnnnnnnnnno",
-    "oooooooooooooooo",
-    "oKKKKKKKKKKKKKKo",
-    "oKKKKKKKKKKKKKKo",
-    "oqqqqqqqqqqqqqqo",
-    "oooooooooooooooo",
-]
+def _small_stair(down):
+    """One tile: a short flight between two rails, a ball-capped post at the foot of each (after the keep's
+    stairwells, tools/drawkeep16.py stair). Down: a well whose steps darken northward under a dark lintel.
+    Up: steps lightening toward the top, where a pale landing shows."""
+    g = [["o"] * 16 for _ in range(16)]
+    def r(x0, y0, x1, y1, c):
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1): g[yy][xx] = c
+    steps = ["z", "i", "I", "N", "n"] if down else ["q", "K", "n", "N", "I"]   # nearest the top first
+    for k, col in enumerate(steps):
+        y0 = 1 + k * 3
+        r(3, y0, 12, y0 + 1, col)
+        r(3, y0 + 2, 12, y0 + 2, "o" if down else ("N" if k < 2 else "i"))
+        if not down: r(3, y0, 12, y0, "q" if k < 2 else "K")
+    if down:  # the well's walls: a pixel of each inner face, two at the deep end
+        for y in range(1, 15):
+            d = 2 if y < 7 else 1 if y < 12 else 0
+            if d: r(3, y, 2 + d, y, "I"); r(13 - d, y, 12, y, "i")
+        r(3, 0, 12, 0, "o")
+    else:
+        r(3, 0, 12, 0, "q")
+    for x0, lit in ((0, True), (13, False)):  # the rails, and a ball on a post at the foot of each
+        r(x0, 0, x0 + 2, 15, "o"); r(x0 + 1, 0, x0 + 1, 15, "K" if lit else "N")
+        r(x0 + 1, 13, x0 + 1, 14, "n" if lit else "I")
+        g[10][x0 + 1] = "q" if lit else "K"; g[11][x0 + 1] = "n" if lit else "N"
+        g[9][x0 + 1] = "o"; g[12][x0 + 1] = "o"
+    return ["".join(row) for row in g]
+STAIRS_DOWN = _small_stair(True)
+STAIRS_UP = _small_stair(False)
 CRACK = [  # a split in the rock, dark inside
     "................",
     "........oo......",

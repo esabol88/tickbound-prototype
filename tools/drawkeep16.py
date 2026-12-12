@@ -122,68 +122,80 @@ def face_overlay(kind, seed):
 
 
 def stair(down):
-    """A flight two tiles wide and three long, running north into an arch in the wall above it (2 x 4 cells).
-    Up: risers face you, each tread lighter toward the top, the stair turning up into the dark of the arch.
-    Down: the treads drop away from you into the dark, under the wall."""
+    """A flight two tiles wide and three long, running north into a doorway in the wall above it (2 x 4 cells).
+    After stairwells in older console RPGs: a dressed-stone frame in the wall, a balustrade along each side with
+    a ball-capped newel post at the foot.
+    Up: risers face you, each step lighter toward the light of the floor above, the top steps rising on through
+    the doorway. Down: a well sunk in the floor; its side walls deepen and the steps darken as they go north,
+    running on under the lintel into the dark."""
     c = Canvas(2, 4)
     W = 32
-    # The arch, in the wall row: stone voussoirs round a dark opening.
+    # The wall row: coursed stone, and a frame of dressed stone round the opening (x 8-23, y 4-15).
     c.rect(0, 0, W - 1, 15, "S")
     for y0 in (0, 5, 10):
         c.rect(0, y0, W - 1, y0, "L")
         c.rect(0, y0 + 4, W - 1, y0 + 4, "d")
     c.rect(0, 0, W - 1, 0, "n")
-    for y in range(16):  # the opening: straight sides, round top
-        half = 12 if y >= 6 else int(12 * (1 - ((6 - y) / 7.0) ** 2) ** 0.5)
-        if y >= 1 and half > 0:
-            c.rect(16 - half, y, 15 + half, y, "o")
-            c.px(16 - half - 1, y, "o"); c.px(15 + half + 1, y, "o")
-            c.px(16 - half - 2, y, "H"); c.px(15 + half + 2, y, "n")
-    c.put(13, 0, "oHHHHo")  # the keystone
-    c.put(13, 1, "onnnno")
-    if not down:  # steps climbing on into the light of the floor above
-        for y in range(1, 7):
-            half = 12 if y >= 6 else int(12 * (1 - ((6 - y) / 7.0) ** 2) ** 0.5)
-            if half > 0: c.rect(16 - half, y, 15 + half, y, ["h", "h", "g", "g", "k", "W"][y - 1])
-        for k, (ty, col, edge) in enumerate(((13, "s", "o"), (10, "x", "o"), (7, "W", "w"))):
-            c.rect(5, ty, 26, ty + 1, col)
-            c.rect(5, ty, 26, ty, "g" if k == 2 else "k" if k == 1 else "S")
-            c.rect(5, ty + 2, 26, ty + 2, edge)
-    else:
-        for ty in (10, 13):
-            c.rect(6, ty, 25, ty, "d")
-    # The flight: 48 rows under the arch, curbs at either side.
-    top = 16
-    steps = 8
-    for k in range(steps):  # k = 0 nearest the arch
+    c.rect(4, 0, 27, 15, "o")                          # the frame's outline
+    c.rect(5, 1, 26, 3, "H"); c.rect(5, 1, 26, 1, "h"); c.rect(5, 3, 26, 3, "L")   # the lintel
+    c.put(14, 1, "oHHo"); c.put(14, 2, "oLLo")         # its keystone
+    for x0 in (5, 23):                                 # the jambs
+        c.rect(x0, 4, x0 + 3, 15, "L")
+        c.rect(x0, 4, x0, 15, "h" if x0 == 5 else "H")
+        c.rect(x0 + 3, 4, x0 + 3, 15, "n")
+        for y in (7, 11): c.rect(x0, y, x0 + 3, y, "n")
+    c.rect(8, 4, 23, 15, "o")                          # the opening
+    if not down:  # the flight climbs on through it, toward warm light
+        for k, (col, nose) in enumerate((("g", "h"), ("H", "h"), ("L", "H"), ("n", "L"))):
+            y0 = 4 + k * 3
+            c.rect(8, y0, 23, y0 + 1, col); c.rect(8, y0, 23, y0, nose); c.rect(8, y0 + 2, 23, y0 + 2, "s")
+        c.rect(8, 4, 23, 4, "h")
+    else:         # the last steps, going down into black
+        c.rect(8, 13, 23, 13, "v"); c.rect(8, 10, 23, 10, "o"); c.rect(9, 14, 22, 14, "d")
+    # The flight: rows 16-63, steps between the balustrades (x 5-26), eight steps of six rows.
+    top, steps = 16, 8
+    for k in range(steps):  # k = 0 nearest the doorway
         y0 = top + k * 6
         if not down:
             tread = ["H", "H", "L", "L", "t", "n", "n", "S"][k]
             riser = ["n", "n", "S", "S", "S", "s", "s", "s"][k]
-            c.rect(3, y0, 28, y0 + 3, tread)
-            c.rect(3, y0, 28, y0, "h" if k < 3 else "L")   # the lit nose of each step
-            c.rect(3, y0 + 4, 28, y0 + 5, riser)
-            c.rect(3, y0 + 5, 28, y0 + 5, "d")
+            c.rect(5, y0, 26, y0 + 3, tread)
+            c.rect(5, y0, 26, y0, "h" if k < 3 else "L")   # the lit nose of each step
+            c.rect(5, y0 + 4, 26, y0 + 5, riser)
+            c.rect(5, y0 + 5, 26, y0 + 5, "d")
         else:
             tread = ["o", "v", "d", "d", "m", "s", "S", "n"][k]
-            c.rect(3, y0, 28, y0 + 5, tread)
-            c.rect(3, y0 + 5, 28, y0 + 5, ["o", "o", "v", "d", "d", "m", "s", "L"][k])  # the next nose down
-            c.rect(3, y0, 28, y0, "o" if k < 4 else "d")
-    for x0, lit in ((0, True), (29, False)):  # the curbs: dressed stone, an oak rail on top
-        c.rect(x0, top, x0 + 2, 63, "S")
-        c.rect(x0 + (0 if lit else 2), top, x0 + (0 if lit else 2), 63, "o")
-        c.rect(x0 + 1, top, x0 + 1, 63, "W" if down else "L")
-        for y in range(top + 3, 64, 8): c.px(x0 + 1, y, "w" if down else "n")
-    # A chevron carved in the bottom step: up or down.
-    rows = ["...o...", "..o.o..", ".o...o.", "o.....o"] if not down else ["o.....o", ".o...o.", "..o.o..", "...o..."]
-    for j, r in enumerate(rows):
-        for i, ch in enumerate(r):
-            if ch == "o":
-                if down: c.px(13 + i, 56 + j, "o"); c.px(13 + i, 55 + j, "L")
-                else: c.px(13 + i, 55 + j, "o"); c.px(13 + i, 56 + j, "h")
+            c.rect(5, y0, 26, y0 + 5, tread)
+            c.rect(5, y0 + 5, 26, y0 + 5, ["o", "o", "v", "d", "d", "m", "s", "L"][k])  # the next nose down
+            c.rect(5, y0, 26, y0, "o" if k < 4 else "d")
+    if down:  # the well's side walls: their inner faces show more of themselves the deeper the steps go
+        for y in range(top, 64):
+            depth = max(0, (62 - y) * 9 // 46)
+            if depth:
+                c.rect(5, y, 4 + depth, y, "S"); c.px(4 + depth, y, "o")        # west face, catching light
+                c.rect(27 - depth, y, 26, y, "m"); c.px(27 - depth, y, "o")     # east face, in shadow
+                if y % 4 == 0:
+                    c.rect(5, y, 3 + depth, y, "s"); c.rect(28 - depth, y, 26, y, "d")  # the courses
+    # The balustrades: a coping lit on top, square posts along it, and at the foot a newel post with a ball.
+    for x0, lit in ((0, True), (27, False)):
+        c.rect(x0, top, x0 + 4, 63, "o")
+        c.rect(x0 + 1, top, x0 + 3, 63, "L" if lit else "n")
+        c.rect(x0 + 1, top, x0 + 1, 63, "h" if lit else "H")
+        c.rect(x0 + 3, top, x0 + 3, 63, "n" if lit else "S")
+        for y in (top + 10, top + 21):           # posts along the rail: a little square cap
+            c.rect(x0, y, x0 + 4, y + 4, "o"); c.rect(x0 + 1, y + 1, x0 + 3, y + 3, "H" if lit else "n")
+            c.px(x0 + 1, y + 1, "h" if lit else "H")
+    for bx, lit in ((0, True), (26, False)):     # the newel posts, a pixel wider than the rail
+        c.rect(bx, 50, bx + 5, 63, "o")
+        c.rect(bx + 1, 53, bx + 4, 62, "L" if lit else "n"); c.rect(bx + 1, 53, bx + 1, 62, "h" if lit else "H")
+        c.rect(bx + 4, 53, bx + 4, 62, "n" if lit else "S"); c.rect(bx + 1, 56, bx + 4, 56, "o")
+        c.rect(bx + 1, 51, bx + 4, 52, "o")      # the collar
+        c.rows(bx, 44, [".oooo.", "ohhHLo", "ohHLno", "oHLnno", "oLnnso", ".oooo."] if lit else
+                       [".oooo.", "oHHLno", "oHLnno", "oLnnso", "onsssо".replace("о", "o"), ".oooo."])
+        c.rect(bx + 1, 50, bx + 4, 50, "d")      # the ball's shadow on the collar
     c.rect(0, 63, 31, 63, "o")
     if down:
-        c.rect(3, 62, 28, 62, "L")  # the top step's edge, where the floor ends
+        c.rect(5, 62, 26, 62, "L")  # the top step's edge, where the floor ends
     return c
 
 

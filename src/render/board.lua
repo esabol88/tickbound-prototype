@@ -42,11 +42,32 @@ end
 local NIGHT, DUSK, GOLD, GOLD_D, GOLD_L = "181229", "2a2942", "ebb85b", "c78539", "fff1a9"
 -- Plate styles: dark (the usual), hot (selected or under the pointer), gold (the main button), red (what Fight
 -- will cost), warn (a band about to climb or cross), dim (spent, or a band that falls before it acts).
+-- The "gilded night" look (tools/drawframes16.py): ink that darkens toward the foot, thin bronze and gold rims.
+-- fill/foot: the gradient, top to bottom. button: the main button, ink lit by a gold sheen inside a double rule.
 local PLATE = {
-  dark = { fill = DUSK, rim = GOLD_D }, hot = { fill = DUSK, rim = GOLD }, night = { fill = NIGHT, rim = GOLD_D },
-  gold = { fill = GOLD, rim = GOLD_D, shine = GOLD_L }, red = { fill = "7a2849", rim = "c23753" },
-  warn = { fill = "c23753", rim = "e67a84" }, dim = { fill = DUSK, rim = "57525e" },
+  dark = { fill = "231d36", foot = "120f1f", rim = "8a5a2e" }, hot = { fill = "2e2540", foot = "161226", rim = GOLD },
+  night = { fill = "16122a", foot = "0e0b1a", rim = "6e4a2c" },
+  gold = { fill = GOLD, rim = GOLD_D, shine = GOLD_L },
+  button = { fill = "2a2140", foot = "110e1e", rim = GOLD, inner = "8a5a2e", sheen = true },
+  red = { fill = "7a2849", foot = "4a1830", rim = "c23753" },
+  warn = { fill = "c23753", rim = "e67a84" }, dim = { fill = "1c1828", foot = "121019", rim = "57525e" },
 }
+local plateMesh
+local function hc(h) hex(h); return HEXC[h] end
+local function vgrad(x, y, w, h, top, foot, across, a1, a2)
+  plateMesh = plateMesh or love.graphics.newMesh(4, "fan", "stream")
+  local a, b = hc(top), hc(foot)
+  local ta, fa = a1 or 1, a2 or 1
+  if across then
+    plateMesh:setVertices({ { x, y, 0, 0, a[1], a[2], a[3], ta }, { x + w, y, 1, 0, b[1], b[2], b[3], fa },
+      { x + w, y + h, 1, 1, b[1], b[2], b[3], fa }, { x, y + h, 0, 1, a[1], a[2], a[3], ta } })
+  else
+    plateMesh:setVertices({ { x, y, 0, 0, a[1], a[2], a[3], ta }, { x + w, y, 1, 0, a[1], a[2], a[3], ta },
+      { x + w, y + h, 1, 1, b[1], b[2], b[3], fa }, { x, y + h, 0, 1, b[1], b[2], b[3], fa } })
+  end
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(plateMesh)
+end
 -- A framed plate: a night outline, a rim, a fill. thick: the rim's width.
 local function plate(x, y, w, h, style, thick)
   local st = PLATE[style or "dark"]
@@ -54,8 +75,14 @@ local function plate(x, y, w, h, style, thick)
   local t = thick or 1
   hex(NIGHT); love.graphics.rectangle("fill", x - 1, y - 1, w + 2, h + 2)
   hex(st.rim); love.graphics.rectangle("fill", x, y, w, h)
-  hex(st.fill); love.graphics.rectangle("fill", x + t, y + t, w - 2 * t, h - 2 * t)
+  if st.foot then vgrad(x + t, y + t, w - 2 * t, h - 2 * t, st.fill, st.foot)
+  else hex(st.fill); love.graphics.rectangle("fill", x + t, y + t, w - 2 * t, h - 2 * t) end
   if st.shine then hex(st.shine); love.graphics.rectangle("fill", x + t, y + t, w - 2 * t, 1) end
+  if st.sheen then -- gold light from the left, and a dim inner rule two pixels in
+    vgrad(x + t, y + t, w - 2 * t, h - 2 * t, GOLD, GOLD, true, 0.32, 0)
+    love.graphics.setColor(1, 1, 1, 1)
+    hex(st.inner); love.graphics.rectangle("line", x + t + 1.5, y + t + 1.5, w - 2 * t - 3, h - 2 * t - 3)
+  end
 end
 -- A ribbon with an arrowhead on its left end, pointing at the walls: what a band will do.
 local function ribbon(x, y, w, h, style)
@@ -1567,7 +1594,7 @@ function Render:drawBoardPanel(b, ui)
   local by = CH - 50
   local label = busy and "Next" or (b.phase == "deploy" and "Begin") or (b.phase == "orders" and "Fight") or nil
   if label then
-    plate(X, by, W, 34, over(X, by, W, 34) and "gold" or "gold", 2)
+    plate(X, by, W, 34, "button", over(X, by, W, 34) and 2 or 1)
     self:uiIcon("fight", X + 6, by + 1, 2)
     plate(X + W - 42, by + 11, 36, 12, "night")
     cards[#cards + 1] = { kind = "go", x = X, y = by, w = W, h = 34, text = label, key = "Space" }
@@ -1878,6 +1905,10 @@ function Render:drawBoardText(b, ui)
   local function put(font, text, x, y, colour, w, align)
     love.graphics.setFont(font)
     local t = text
+    if self.digitFor[font] and not text:find("{") then -- a heading font: its numbers in Atkinson (capsPrint)
+      if colour then hex(colour) else love.graphics.setColor(1, 1, 1, 1) end
+      return self:capsPrint(font, text, self:wx(x), self:wy(y), w and w * s, align)
+    end
     if colour then hex(colour) else love.graphics.setColor(1, 1, 1, 1); t = self:coloured(text) end
     if w then love.graphics.printf(t, self:wx(x), self:wy(y), w * s, align or "left")
     else love.graphics.print(t, self:wx(x), self:wy(y)) end
@@ -1984,7 +2015,7 @@ function Render:drawBoardText(b, ui)
         put(self.smallFont, "No band is coming at this wall.", c.x + 8, c.y + 20, "aea47e", W - 16)
       end
     elseif c.kind == "go" then
-      put(self.titleFont, c.text, c.x + 42, c.y + 10, NIGHT)
+      put(self.titleFont, c.text, c.x + 42, c.y + 9, GOLD_L)
       put(self.smallFont, c.key, c.x + W - 40, c.y + 14, "ebb85b", 32, "center")
     elseif c.kind == "news" then
       local lh = self.smallFont:getHeight() * self.smallFont:getLineHeight() / s
@@ -2095,7 +2126,7 @@ function Render:drawCardPrompt(ui)
   local hasFace = p.portrait and (self:portraitAt(p.portrait[1], x + 10, y + 8) or self:portraitAt(p.portrait[3], x + 10, y + 8))
   local tx = hasFace and x + 66 or x + 14
   love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
-  love.graphics.print(p.name or p.title or "", self:wx(tx), self:wy(y + 12))
+  self:capsPrint(self.headFont, p.name or p.title or "", self:wx(tx), self:wy(y + 12))
   love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
   love.graphics.print(p.subtitle or "", self:wx(tx), self:wy(y + 24))
   love.graphics.setColor(0.6, 0.45, 0.25, 1)
@@ -2104,8 +2135,8 @@ function Render:drawCardPrompt(ui)
   love.graphics.print(p.ask or "", self:wx(tx), self:wy(y + 40))
   if p.bar then
     local bx, bw = x + w - 164, 150
-    love.graphics.setFont(self.headFont); rgb(cream)
-    love.graphics.printf(("%s  %d / %d"):format(p.bar.label, p.bar.cur, p.bar.max), self:wx(bx), self:wy(y + 14), bw * s, "center")
+    rgb(cream)
+    self:capsPrint(self.headFont, ("%s  %d / %d"):format(p.bar.label, p.bar.cur, p.bar.max), self:wx(bx), self:wy(y + 14), bw * s, "center")
     self:frame("row", bx, y + 28, bw, 10, true)
     love.graphics.setColor(0.36, 0.72, 0.3, 1)
     love.graphics.rectangle("fill", self:wx(bx + 2), self:wy(y + 30), (bw - 4) * U.clamp(p.bar.cur / math.max(1, p.bar.max), 0, 1) * s, 6 * s)
@@ -2166,7 +2197,7 @@ function Render:drawCardPrompt(ui)
     end
     if sel then -- the pointer (tools/drawframes16.py)
       local bob = math.floor(self.game.frame / 12) % 2
-      if (k - 1) % 2 == 0 then self:screenTile(IC.pointer, cx - 14 + bob, cy + ch / 2 - 8, 16) end
+      if (k - 1) % 2 == 0 then self:diamond(self:wx(cx - 5 + bob), self:wy(cy + ch / 2), 3 * s) end
     end
   end
   -- The wide card (staying home, or the like).
@@ -2183,7 +2214,7 @@ function Render:drawCardPrompt(ui)
       love.graphics.print(o.label, self:wx(r.x + 26), self:wy(r.y + 5))
       love.graphics.setFont(self.smallFont); rgb(P.uiRGB.quiet)
       love.graphics.print(o.detail or "", self:wx(r.x + 26), self:wy(r.y + 17))
-      if sel then self:screenTile(IC.pointer, r.x - 14 + math.floor(self.game.frame / 12) % 2, r.y + 7, 16) end
+      if sel then self:diamond(self:wx(r.x - 5 + math.floor(self.game.frame / 12) % 2), self:wy(r.y + 15), 3 * s) end
       wy = wy + 36
     end
   end
@@ -2364,7 +2395,11 @@ function Render:drawPrompt(ui)
   end
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.setFont(hf)
-  love.graphics.printf(self:coloured("{c1}" .. (p.title or "")), self:wx(textX), self:wy(y + 9), textW * s)
+  if #tw <= 1 and not (p.title or ""):find("{") then -- one line: numbers set in Atkinson (Render:capsPrint)
+    rgb(self.P.uiRGB.c1); self:capsPrint(hf, p.title or "", self:wx(textX), self:wy(y + 9))
+  else
+    love.graphics.printf(self:coloured("{c1}" .. (p.title or "")), self:wx(textX), self:wy(y + 9), textW * s)
+  end
   love.graphics.setFont(f)
   if textN > 0 then
     love.graphics.printf(self:coloured(p.text), self:wx(textX), self:wy(y + 9 + titleH + 5), textW * s)
@@ -2377,10 +2412,8 @@ function Render:drawPrompt(ui)
     self.promptRects[i] = r
     local sel = i == ui.prompt.sel
     self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
-    if sel then -- a small gold arrow points at the chosen option
-      rgb(P.uiRGB.c1)
-      local ax, ay = self:wx(r.x - 5), self:wy(r.y + r.h / 2)
-      love.graphics.polygon("fill", ax, ay - 3 * s, ax + 3 * s, ay, ax, ay + 3 * s)
+    if sel then -- a gold diamond beside the chosen option, breathing
+      self:diamond(self:wx(r.x - 4 + math.sin(self.game.frame / 9) * 0.6), self:wy(r.y + r.h / 2), 2.5 * s)
     end
     love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
     local label = ("{quiet}%d{white}  %s"):format(i, o.disabled and ("{quiet}" .. o.label) or o.label)

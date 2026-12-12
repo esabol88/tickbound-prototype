@@ -74,8 +74,8 @@ function Render:wy(y) return self.oy + y * self.scale end
 -- note at the right. Returns the y below it.
 function Render:sideHeading(text, y, right)
   local s, x, w = self.scale, PANEL_X + 8, PANEL_W - 16
-  love.graphics.setFont(self.headFont); rgb(self.P.uiRGB.c1)
-  love.graphics.print(text, self:wx(x), self:wy(y))
+  rgb(self.P.uiRGB.c1)
+  self:capsPrint(self.headFont, text, self:wx(x), self:wy(y))
   local tw = self.headFont:getWidth(text) / s
   local rw = 0
   if right then
@@ -83,9 +83,11 @@ function Render:sideHeading(text, y, right)
     rw = self.smallFont:getWidth(right) / s
     love.graphics.print(right, self:wx(x + w - rw), self:wy(y + 2))
   end
-  love.graphics.setColor(0.6, 0.45, 0.25, 1)
-  local a, b = x + tw + 5, x + w - (rw > 0 and rw + 5 or 0)
-  if b > a then love.graphics.rectangle("fill", self:wx(a), self:wy(y + 4), (b - a) * s, s) end
+  local a, b = x + tw + 6, x + w - (rw > 0 and rw + 8 or 3)
+  if b > a then -- a rule fading out to the right, a diamond at its far end
+    self:gradRect(self:wx(a), self:wy(y + 5), (b - a) * s, s, { 0.78, 0.52, 0.22, 1 }, { 0.46, 0.25, 0.20, 0.6 }, true)
+    self:diamond(self:wx(b + 1.5), self:wy(y + 5.5), 2 * s)
+  end
   return y + 13
 end
 
@@ -99,8 +101,8 @@ function Render:drawSidebar(sb)
   local cream = { 0.93, 0.88, 0.76 }
   local y = 7
   -- Day and siege.
-  love.graphics.setFont(self.headFont); rgb(P.uiRGB.c1)
-  love.graphics.print(("Day %d"):format(sb.day), self:wx(x), self:wy(y))
+  rgb(P.uiRGB.c1)
+  self:capsPrint(self.headFont, ("Day %d"):format(sb.day), self:wx(x), self:wy(y))
   love.graphics.setFont(self.smallFont); rgb(cream)
   local label = ("Siege %d of %d"):format(sb.siege, sb.sieges)
   love.graphics.printf(label, self:wx(x), self:wy(y + 2), w * s, "right")
@@ -177,7 +179,7 @@ function Render:drawSidebar(sb)
   local sx = x + math.floor((w - (sw * n - 2)) / 2)
   for i, rm in ipairs(sb.rooms) do
     local cx = sx + (i - 1) * sw
-    self:frame(rm.state == "built" and "chosen" or "row", cx, y, sw - 2, sw - 2, true)
+    self:frame(rm.state == "built" and "gilt" or "row", cx, y, sw - 2, sw - 2, true)
     local t = TL[rm.tile]
     if t and (not t.blank or (Render.HD and t.hd)) then -- a piece drawn only at 16 px has a blank 8 px entry
       self:screenTile(t, cx + 2, y + 2, sw - 6, math.floor(self.game.frame / 10), false, rm.state == "built", nil, true)
@@ -227,16 +229,14 @@ function Render:modePanel(lines)
       y = y + 5
     elseif line:sub(1, 1) == "#" then
       local head, right = line:sub(2):match("^([^|]*)|?(.*)$")
-      love.graphics.setFont(self.headFont)
       rgb(P.uiRGB.c1)
-      love.graphics.print(head, self:wx(x), self:wy(y))
+      self:capsPrint(self.headFont, head, self:wx(x), self:wy(y))
       if right ~= "" then
         love.graphics.setFont(self.smallFont)
         love.graphics.setColor(1, 1, 1, 1)
         love.graphics.printf(self:coloured(right), self:wx(x), self:wy(y + 1), w * s, "right")
       end
-      rgb(P.ramp.slate[2])
-      love.graphics.rectangle("fill", self:wx(x), self:wy(y + 10), w * s, math.max(1, s * 0.5))
+      self:gradRect(self:wx(x), self:wy(y + 11), w * s, s, { 0.78, 0.52, 0.22, 1 }, { 0.46, 0.25, 0.20, 0 }, true)
       y = y + 14
     else
       love.graphics.setFont(self.smallFont)

@@ -183,13 +183,38 @@ function Render:camGoal()
   return g.player.dx or g.player.x, g.player.dy or g.player.y
 end
 
+-- Plain text in a heading font at window (X, Y), digits in its Atkinson partner (digitFor), sitting on the same
+-- baseline. W and align ("left", "center", "right") place it in a width, as printf would, on one line.
+function Render:capsPrint(font, text, X, Y, W, align)
+  local df = self.digitFor and self.digitFor[font]
+  if not df or not text:find("%d") then
+    love.graphics.setFont(font)
+    if W then love.graphics.printf(text, X, Y, W, align or "left") else love.graphics.print(text, X, Y) end
+    return
+  end
+  local parts, total = {}, 0
+  for run, digits in text:gmatch("([^%d]*)([%d]*)") do
+    if run ~= "" then parts[#parts + 1] = { run, font }; total = total + font:getWidth(run) end
+    if digits ~= "" then parts[#parts + 1] = { digits, df }; total = total + df:getWidth(digits) end
+  end
+  local x = X
+  if W and align == "center" then x = X + (W - total) / 2 elseif W and align == "right" then x = X + W - total end
+  for _, p in ipairs(parts) do
+    love.graphics.setFont(p[2])
+    love.graphics.print(p[1], math.floor(x + 0.5), math.floor(Y + font:getBaseline() - p[2]:getBaseline() + 0.5))
+    x = x + p[2]:getWidth(p[1])
+  end
+  love.graphics.setFont(font)
+end
+
 function Render:resize(w, h)
   self.scale = math.max(1, math.min(w / CW, h / CH))
   if self.scale >= 1 then self.scale = math.floor(self.scale * 4) / 4 end
   self.ox = math.floor((w - CW * self.scale) / 2)
   self.oy = math.floor((h - CH * self.scale) / 2)
-  -- The font: Atkinson Hyperlegible (OFL, art/fonts; credits in the README), drawn smooth at full resolution
-  -- over the pixel art. Three sizes: body, heading, title; and one display size for the start menu.
+  -- The fonts (OFL, art/fonts; credits in the README), drawn smooth at full resolution over the pixel art:
+  -- Atkinson Hyperlegible for everything you read, Cinzel's roman capitals for headings, titles and the start
+  -- menu (the "gilded night" look, tools/drawframes16.py).
   local s = self.scale
   local function font(file, size)
     local f = love.graphics.newFont("art/fonts/" .. file, math.max(8, math.floor(size * s + 0.5)), "normal")
@@ -199,10 +224,15 @@ function Render:resize(w, h)
   self.font = font("AtkinsonHyperlegible-Regular.ttf", 6.75)
   self.smallFont = self.font
   self.font:setLineHeight(1.15)
-  self.headFont = font("AtkinsonHyperlegible-Bold.ttf", 8)
-  self.midFont = font("AtkinsonHyperlegible-Bold.ttf", 12)   -- titles: the war board's headings
+  self.headFont = font("Cinzel-Bold.ttf", 8)
+  self.midFont = font("Cinzel-Bold.ttf", 12)                 -- titles: the war board's headings
   self.titleFont = self.midFont                              -- and its main button
-  self.bigFont = font("AtkinsonHyperlegible-Bold.ttf", 24)   -- the start menu
+  self.bigFont = font("Cinzel-Bold.ttf", 24)                 -- the start menu
+  self.boldFont = font("AtkinsonHyperlegible-Bold.ttf", 8)   -- bold body text where a heading font won't do
+  -- Cinzel's figures are old style, and its 1 reads as a capital I: numbers in headings are set in Atkinson
+  -- Bold at the same size (Render:capsPrint).
+  self.digitFor = { [self.headFont] = self.boldFont, [self.midFont] = font("AtkinsonHyperlegible-Bold.ttf", 11),
+                    [self.bigFont] = font("AtkinsonHyperlegible-Bold.ttf", 22) }
 end
 
 ---------------------------------------------------------------------------
