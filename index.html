@@ -22,9 +22,7 @@
   #bar i { display: block; height: 100%; width: 0; background: #ebb85c; transition: width .2s; }
   #turn { display: none; position: fixed; inset: 0; z-index: 30; background: #120e23ee;
     flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; font-size: 18px; gap: 20px; cursor: pointer; }
-  #turn button { font: 15px system-ui, sans-serif; padding: 10px 24px;
-    background: #2b2340; color: #ebb85c; border: 1px solid #ebb85c44; border-radius: 4px; cursor: pointer; }
+    text-align: center; padding: 24px; font-size: 22px; gap: 20px; }
   @media (orientation: portrait) and (pointer: coarse) { #turn { display: flex; } }
   #build { position: fixed; left: 6px; bottom: 4px; font-size: 11px; opacity: .45; z-index: 5; pointer-events: none; }
 </style>
@@ -32,9 +30,8 @@
 <body>
 <div id="stage"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas></div>
 <div id="loading"><b>SCYLD</b><span id="status">Loading…</span><div id="bar"><i></i></div></div>
-<div id="turn" onclick="this.style.display='none'">
-  <div>Turn your phone sideways to play.</div>
-  <button onclick="event.stopPropagation();document.getElementById('turn').style.display='none'">Play in portrait anyway</button>
+<div id="turn">
+  <div>⟳ Turn your phone sideways to play.</div>
 </div>
 <div id="build"></div>
 <script>
@@ -56,9 +53,19 @@
       c.style.height = Math.round(c.height * s) + 'px';
     }
   }
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
+  // Try to lock the browser to landscape so the user doesn't have to rotate manually.
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(function () {}); // fails silently on desktop/iOS
+  }
+  // Hide the "turn your phone" overlay once the user rotates to landscape.
+  function checkOrientation() {
+    var portrait = window.innerHeight > window.innerWidth;
+    document.getElementById('turn').style.display = portrait ? 'flex' : 'none';
+  }
+  window.addEventListener('resize', function () { fit(); checkOrientation(); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); checkOrientation(); }, 200); });
   fit();
+  checkOrientation();
 
   fetch('build.txt').then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (t) { document.getElementById('build').textContent = t.trim(); }).catch(function () {});
