@@ -40,7 +40,10 @@
   var loveStarted = false;
   function fit() {
     var c = document.getElementById('canvas');
-    var w = window.innerWidth, h = window.innerHeight;
+    // visualViewport gives the actual visible size, excluding collapsible browser bars.
+    var vv = window.visualViewport;
+    var w = Math.round(vv ? vv.width : window.innerWidth);
+    var h = Math.round(vv ? vv.height : window.innerHeight);
     if (!loveStarted) {
       // Before LÖVE starts: canvas = viewport (no CSS scaling; LÖVE computes font sizes from the real window).
       c.width = w; c.height = h;
@@ -64,6 +67,7 @@
   }
   window.addEventListener('resize', function () { fit(); checkOrientation(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); checkOrientation(); }, 200); });
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', function () { fit(); checkOrientation(); }); }
   fit();
   checkOrientation();
 
