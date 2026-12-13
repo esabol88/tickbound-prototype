@@ -1136,10 +1136,8 @@ local function reachable(g)
     for _, s in ipairs({ { def.stairs.down, def.stairs.down_to }, { def.stairs.up, def.stairs.up_to } }) do
       if math.max(math.abs(s[1][1] - x), math.abs(s[1][2] - y)) == 1 then nexts[#nexts + 1] = s[2] end
     end
-    for _, sp in ipairs(def.keep_stair or {}) do -- the keep stair goes to every other floor
-      if math.max(math.abs(sp.at[1] - x), math.abs(sp.at[2] - y)) == 1 then
-        for _, o in ipairs(def.keep_stair) do if o ~= sp then nexts[#nexts + 1] = o.arrive end end
-      end
+    for _, sp in ipairs(def.keep_stair or {}) do -- each flight of the keep stair goes where it goes
+      if math.max(math.abs(sp.at[1] - x), math.abs(sp.at[2] - y)) == 1 then nexts[#nexts + 1] = sp.arrive end
     end
     for _, n in ipairs(nexts) do
       local i = w:idx(n[1], n[2])
@@ -1237,7 +1235,13 @@ test("fortress map: rooms, hall, bed and stairs in reach; every hiding place sea
   for _, s in ipairs(def.hall) do truthy(near(s[1], s[2]), "hall spot") end
   for k, sp in ipairs(def.keep_stair) do
     truthy(near(sp.at[1], sp.at[2]), "the keep stair to " .. sp.name)
-    eq(g.world:terrainId(sp.at[1], sp.at[2]), k == 1 and "keep_stair" or "keep_stair_down")
+    eq(g.world:terrainId(sp.at[1], sp.at[2]), sp.go == "up" and "keep_stair" or "keep_stair_down")
+    eq(g.world:terrainId(sp.at[1] + 1, sp.at[2]), sp.go == "up" and "keep_stair" or "keep_stair_down")
+    -- bumping it goes straight there, with no popup
+    local F = require("modes.fortress")
+    eq(F.stairAt(g, sp.at[1] + 1, sp.at[2]), sp)
+    F.takeStair(g, sp)()
+    eq(g.player.x, sp.arrive[1]); eq(g.player.y, sp.arrive[2])
   end
   local tables, beds = 0, 0
   for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do

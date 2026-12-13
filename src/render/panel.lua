@@ -217,9 +217,10 @@ function Render:hudVitals()
 end
 
 ---------------------------------------------------------------------------
--- Messages: the latest few in a box at the bottom of the view, fading once they have had time to be read.
+-- Messages: the latest one in a box at the bottom of the view; a new one replaces it, and it fades once it has had
+-- time to be read.
 ---------------------------------------------------------------------------
-local MSG_HOLD, MSG_FADE, MSG_MAX = 6, 1.2, 3 -- seconds shown, seconds fading, how many at once
+local MSG_HOLD, MSG_FADE, MSG_MAX = 6, 1.2, 1 -- seconds shown, seconds fading, how many at once
 
 function Render:noteMessages()
   local g, now = self.game, love.timer.getTime()

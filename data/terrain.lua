@@ -90,15 +90,15 @@ return {
   barrels = tile { name = "barrels", sprite = "barrel", ramp = "ember", burns_into = "ash", walkable = false,
     flammable = 0.3 },
   stairs_down = tile { name = "a stair down", sprite = "stairs_down", ramp = "stone", burns_into = "stairs_down",
-    walkable = false },
+    walkable = false, arch_above = true },
   stairs_up = tile { name = "the stair up", sprite = "stairs_up", ramp = "stone", burns_into = "stairs_up",
-    walkable = false },
+    walkable = false, arch_above = true },
   -- The keep's stair (up from the great hall; a stairwell on the floors above) and the war table
   -- (bible: The keep's storeys; The war table).
   keep_stair = tile { name = "the keep stair", sprite = "stairs_up", ramp = "stone", burns_into = "keep_stair",
-    walkable = false },
+    walkable = false, arch_above = true },
   keep_stair_down = tile { name = "the keep stair", sprite = "stairs_down", ramp = "stone",
-    burns_into = "keep_stair_down", walkable = false },
+    burns_into = "keep_stair_down", walkable = false, arch_above = true },
   war_table = tile { name = "the war table", sprite = "workbench", ramp = "ember", burns_into = "ash",
     walkable = false, flammable = 0.3 },
   -- Its ends: the table is three tiles long (tools/drawprops16.py); bumping any of them opens it.

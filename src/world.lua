@@ -184,6 +184,17 @@ function World:computeView(player)
       self.seen[i] = true
     end
   end)
+  -- A stair arch (data/terrain.lua arch_above) is drawn on the wall course above its steps: when the steps are
+  -- in sight, so is that stretch of wall, even where a corner hides it.
+  local seenNow = {}
+  for i in pairs(self.vis) do seenNow[#seenNow + 1] = i end
+  for _, i in ipairs(seenNow) do
+    local x, y = (i - 1) % self.w, math.floor((i - 1) / self.w)
+    if y > 0 and self:terrain(x, y).arch_above then
+      local j = self:idx(x, y - 1)
+      self.vis[j], self.seen[j], self.inview[j] = true, true, true
+    end
+  end
   -- An open screen beyond the gates (src/expedition.lua): out under the sky, the whole of it is in sight.
   if self.def.open then
     for i = 1, self.w * self.h do self.vis[i], self.seen[i], self.inview[i] = true, true, true end

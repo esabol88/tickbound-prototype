@@ -3,6 +3,7 @@
 local K = require("src.render.kit")
 local Render = K.Render
 local U, R, CW, CH, NIGHT, rgb, setLit = K.U, K.R, K.CW, K.CH, K.NIGHT, K.rgb, K.setLit
+local Backdrop = require("src.backdrop")
 
 -- Frames from art/ui16/frames.png (tools/drawframes16.py), in the "gilded night" look: a box in the sheet (x, y, w,
 -- h in pixels) with corners k pixels square, drawn stretched to any size over a fill that darkens from top to
@@ -217,7 +218,6 @@ end
 -- the painted SCYLD title, with the menu centred beneath it on a band of night; the chosen entry in a framed card;
 -- key hints and gold corners. Without that art it falls back to the older painting (tools/drawtitle.py) with its
 -- flickering braziers and the wordmark on the left.
-local TITLE_ICON = { campaign = 0, chronicle = 1, tests = 2, quit = 3, back = 4, test = 5 }
 local BRAZIERS = { { 303, 262 }, { 381, 250 }, { 455, 252 }, { 536, 248 }, { 545, 160 }, { 617, 176 } }
 local GOLD, GOLD_DARK, CREAM = { 0.92, 0.72, 0.36 }, { 0.46, 0.25, 0.20 }, { 0.93, 0.88, 0.76 }
 
@@ -235,11 +235,55 @@ function Render:titleArt()
   return self.title
 end
 
-function Render:titleIcon(name, x, y)
-  local A, s = self:titleArt(), self.scale
-  A.quad:setViewport((TITLE_ICON[name] or 5) * 12, 0, 12, 12, A.icons:getDimensions())
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(A.icons, A.quad, self:wx(x), self:wy(y), 0, s, s)
+-- The menu's icons, drawn as smooth gold line art at the window's resolution (no pixels): a 12 x 12 box at
+-- canvas (x, y). continue: a banner on its pole; campaign: a tower; chronicle: an open book; tests: crossed
+-- swords; quit: an arched door; back: an arrow; test: a diamond.
+function Render:titleIcon(name, x, y, bright)
+  local s = self.scale
+  local function P(px, py) return self:wx(x + px), self:wy(y + py) end
+  local function line(...)
+    local pts, out = { ... }, {}
+    for i = 1, #pts, 2 do local a, b = P(pts[i], pts[i + 1]); out[#out + 1] = a; out[#out + 1] = b end
+    love.graphics.line(out)
+  end
+  love.graphics.push("all")
+  love.graphics.setLineStyle("smooth"); love.graphics.setLineJoin("miter")
+  love.graphics.setLineWidth(math.max(1, s * 0.85))
+  local g = bright and { 1, 0.88, 0.58 } or GOLD
+  -- a soft dark halo first, so the line reads over any picture
+  for pass = 1, 2 do
+    if pass == 1 then love.graphics.setColor(0.05, 0.03, 0.08, 0.55); love.graphics.setLineWidth(math.max(2, s * 2.2))
+    else love.graphics.setColor(g[1], g[2], g[3], 1); love.graphics.setLineWidth(math.max(1, s * 0.85)) end
+    if name == "continue" then
+      line(2, 12, 2, 0.5)                                   -- the pole
+      line(2, 1.5, 10.5, 1.5, 8.5, 4.5, 10.5, 7.5, 2, 7.5)  -- the banner, swallowtailed
+    elseif name == "campaign" then
+      line(2, 11.5, 2, 2, 4, 2, 4, 4, 5.25, 4, 5.25, 2, 6.75, 2, 6.75, 4, 8, 4, 8, 2, 10, 2, 10, 11.5, 2, 11.5)
+      line(4.6, 11.5, 4.6, 8.5)
+      local cx, cy = P(6, 8.5); love.graphics.arc("line", "open", cx, cy, 1.4 * s, math.pi, 2 * math.pi)
+      line(7.4, 8.5, 7.4, 11.5)
+    elseif name == "chronicle" then
+      line(6, 3, 6, 11)
+      line(6, 3, 4, 2, 0.8, 2.4, 0.8, 10.4, 4, 10, 6, 11)
+      line(6, 3, 8, 2, 11.2, 2.4, 11.2, 10.4, 8, 10, 6, 11)
+      line(2.4, 4.6, 4.6, 4.4); line(2.4, 6.6, 4.6, 6.4); line(7.4, 4.4, 9.6, 4.6); line(7.4, 6.4, 9.6, 6.6)
+    elseif name == "tests" then
+      line(1.5, 1.5, 9, 9); line(10.5, 1.5, 3, 9)            -- the blades
+      line(6.8, 10.4, 10.4, 6.8); line(1.6, 6.8, 5.2, 10.4)  -- the guards
+      line(9, 9, 11, 11); line(3, 9, 1, 11)                  -- the grips
+    elseif name == "quit" then
+      line(2.5, 11.5, 2.5, 5)
+      local cx, cy = P(6, 5); love.graphics.arc("line", "open", cx, cy, 3.5 * s, math.pi, 2 * math.pi)
+      line(9.5, 5, 9.5, 11.5); line(1, 11.5, 11, 11.5)
+      local kx, ky = P(7.8, 8.2); love.graphics.circle("fill", kx, ky, 0.7 * s)
+    elseif name == "back" then
+      line(10.5, 6, 2, 6); line(5.5, 2.5, 2, 6, 5.5, 9.5)
+    else
+      line(6, 1.5, 10.5, 6, 6, 10.5, 1.5, 6, 6, 1.5)
+      local cx, cy = P(6, 6); love.graphics.circle("fill", cx, cy, 1.1 * s)
+    end
+  end
+  love.graphics.pop()
 end
 
 -- A gold corner ornament: two arms, a diamond at the corner and a short inner tick. (sx, sy) = which way the arms run.
@@ -275,16 +319,32 @@ function Render:drawTitle(ui)
   if A.film then
     -- The last scene of the opening cutscene (src/intro.lua): the host's camp under the SCYLD title, covering the
     -- window. The menu stands centred under the title, on a soft band of night.
-    local iw, ih = A.film:getDimensions()
-    local k = math.max(W / iw, H / ih)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(A.film, W / 2, H / 2, 0, k, k, iw / 2, ih / 2)
-    local band = 330
-    for i = 0, band - 1, 2 do
-      local a = 0.78 * math.sin(math.pi * (i + 1) / band) ^ 1.3 * fadeIn
-      love.graphics.setColor(0x10 / 255, 0x0c / 255, 0x1c / 255, a)
-      love.graphics.rectangle("fill", self:wx(CW / 2 - band / 2 + i), self:wy(118), 2 * s, (CH - 118) * s)
+    -- The picture is pinned to the canvas, so the menu always sits under the title; a wider or taller window
+    -- shows a blurred fill beyond it (src/backdrop.lua), never a crop.
+    Backdrop.draw(A.film, 1, { self:wx(0), self:wy(0), CW * s, CH * s })
+    -- The band of night behind the menu: strongest in the middle, fading out to the sides and in at the top.
+    local band, top, ramp = 330, 112, 24
+    local v = {}
+    for i = 0, 32 do
+      local u = i / 32
+      local a = 0.78 * math.sin(math.pi * u) ^ 1.3 * fadeIn
+      local bx = self:wx(CW / 2 - band / 2 + u * band)
+      v[#v + 1] = { bx, self:wy(top), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, 0 }
+      v[#v + 1] = { bx, self:wy(top + ramp), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, a }
+      v[#v + 1] = { bx, self:wy(CH), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, a }
     end
+    local map = {}
+    for i = 0, 31 do
+      local a, b = i * 3 + 1, i * 3 + 4
+      for _, q in ipairs({ { a, b, a + 1 }, { b, b + 1, a + 1 }, { a + 1, b + 1, a + 2 }, { b + 1, b + 2, a + 2 } }) do
+        map[#map + 1] = q[1]; map[#map + 1] = q[2]; map[#map + 1] = q[3]
+      end
+    end
+    self.bandMesh = self.bandMesh or love.graphics.newMesh(#v, "triangles", "stream")
+    self.bandMesh:setVertices(v)
+    self.bandMesh:setVertexMap(map)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(self.bandMesh)
     x0, y = CW / 2 - 134, 130
   else
     love.graphics.setColor(1, 1, 1, 1)
@@ -359,7 +419,7 @@ function Render:drawTitleMenu(ui, menu, sel, f, x0, y, A)
       self:sheen(self:wx(r.x), self:wy(r.y), r.w * s, r.h * s, 1)
       local bob = math.sin(f / 9) * 0.8
       self:diamond(self:wx(r.x - 8 + bob), self:wy(r.y + h / 2), 3.5 * s)
-      self:titleIcon(e.icon, r.x + 8, r.y + 11)
+      self:titleIcon(e.icon, r.x + 8, r.y + 11, true)
       love.graphics.setFont(self.headFont)
       love.graphics.setColor(1, 0.86, 0.55, 1)
       love.graphics.print(e.name, self:wx(r.x + 28), self:wy(r.y + 4))
@@ -378,35 +438,18 @@ function Render:drawTitleMenu(ui, menu, sel, f, x0, y, A)
     y = y + h + 2
   end
 
-  -- How to choose, on a gold rule; the credits at the right (desktop only); gold corners.
+  -- How to choose, on a gold rule; gold corners.
   local hints = { { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }
-  if A.film then -- centred, under the menu; the credits beneath, small
+  if A.film then -- centred, under the menu
     self:gradRect(self:wx(CW / 2 - 150), self:wy(328), 150 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0 }, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, true)
     self:gradRect(self:wx(CW / 2), self:wy(328), 150 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
     self:keyHints(hints, CW / 2, 332)
-    if s >= 1 then
-      love.graphics.setFont(self.smallFont)
-      local credits = "Fonts: Atkinson Hyperlegible (Braille Institute); Cinzel (Cinzel Project Authors, OFL)"
-      love.graphics.setColor(0, 0, 0, 0.8)
-      love.graphics.printf(credits, self:wx(0) + s * 0.5, self:wy(CH - 14) + s * 0.5, CW * s, "center")
-      love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.7)
-      love.graphics.printf(credits, self:wx(0), self:wy(CH - 14), CW * s, "center")
-    end
     self:titleCorner(6, 6, 1, 1); self:titleCorner(CW - 7, 6, -1, 1)
     self:titleCorner(6, CH - 7, 1, -1); self:titleCorner(CW - 7, CH - 7, -1, -1)
     return
   end
   self:gradRect(self:wx(16), self:wy(334), 300 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
   self:keyHints(hints, 146, 340)
-  -- Credits: only when scale >= 1 (desktop). At smaller scales the inflated font doesn't fit in the bottom margin.
-  if s >= 1 then
-    love.graphics.setFont(self.smallFont)
-    local credits = "Fonts: Atkinson Hyperlegible by the Braille Institute; Cinzel by the Cinzel Project Authors (OFL)"
-    love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, 0.9)
-    love.graphics.printf(credits, self:wx(281), self:wy(CH - 29), 340 * s, "right")
-    love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.85)
-    love.graphics.printf(credits, self:wx(280), self:wy(CH - 30), 340 * s, "right")
-  end
   self:titleCorner(6, 6, 1, 1); self:titleCorner(CW - 7, 6, -1, 1)
   self:titleCorner(6, CH - 7, 1, -1); self:titleCorner(CW - 7, CH - 7, -1, -1)
 end

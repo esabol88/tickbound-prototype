@@ -730,26 +730,25 @@ local FLAVOUR = {
 ---------------------------------------------------------------------------
 -- The keep's storeys and the war table (bible: The keep's storeys; The war table)
 ---------------------------------------------------------------------------
--- The keep stair: every floor but this one.
-function Fortress.stairPrompt(game, tx, ty)
-  local p = { title = "The keep stair", text = "Worn stone steps, a rail of old oak beside them.", options = {} }
+-- The keep stair: one flight each way (maps/fortress.lua keep_stair). Bumping an arch takes you straight up or
+-- down it, in a fade; you arrive in front of the arch that leads back. Returns the fade's act, or nil.
+function Fortress.stairAt(game, tx, ty)
   for _, sp in ipairs(game.world.def.keep_stair) do
-    if math.max(math.abs(sp.at[1] - tx), math.abs(sp.at[2] - ty)) > 1 then -- the flight's arch is two tiles wide
-      p.options[#p.options + 1] = { label = "To " .. sp.name, fade = true, act = function()
-        local w = game.world
-        w:moveActor(game.player, sp.arrive[1], sp.arrive[2])
-        game.player.dx, game.player.dy = sp.arrive[1], sp.arrive[2]
-        w:refresh(game.player)
-        if sp == game.world.def.keep_stair[#game.world.def.keep_stair] then
-          game:msg("The wind is cold up here. Lean on the north parapet to look out over the pass.")
-        end
-      end }
-    end
+    if ty == sp.at[2] and (tx == sp.at[1] or tx == sp.at[1] + 1) then return sp end -- the arch is two tiles wide
   end
-  p.options[#p.options + 1] = { label = "Stay here" }
-  return p
 end
 
+function Fortress.takeStair(game, sp)
+  return function()
+    local w = game.world
+    w:moveActor(game.player, sp.arrive[1], sp.arrive[2])
+    game.player.dx, game.player.dy = sp.arrive[1], sp.arrive[2]
+    w:refresh(game.player)
+    if sp.name == "the battlements" then
+      game:msg("The wind is cold up here. Lean on the north parapet to look out over the pass.")
+    end
+  end
+end
 -- What you see from the battlements: the walls, and the road north.
 function Fortress.battlementsView(game)
   local run = game.run
@@ -1056,7 +1055,11 @@ function Fortress.on_bump(game, other, tx, ty)
   if room and run.D.rooms[room].upgrade then game.prompt = roomPrompt(game, room); return true end
   if room then game:msg(("{c1}%s{white}. %s"):format(run.D.rooms[room].name, run.D.rooms[room].text)); return true end
   if id == "bed" or id == "bed_foot" then game.prompt = bedPrompt(game); return true end
-  if id == "keep_stair" or id == "keep_stair_down" then game.prompt = Fortress.stairPrompt(game, tx, ty); return true end
+  if id == "keep_stair" or id == "keep_stair_down" then
+    local sp = Fortress.stairAt(game, tx, ty)
+    if sp then game.fade = Fortress.takeStair(game, sp) end
+    return true
+  end
   if id == "war_table" or id == "war_table_w" or id == "war_table_e" then game.prompt = Fortress.warTable(game); return true end
   if id == "wall" and Fortress.where(game, tx, ty) == "The battlements" then
     local roof = def.floors and def.floors[#def.floors]

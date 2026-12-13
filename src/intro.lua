@@ -8,6 +8,7 @@
 -- and the picture is kept in time with it. art/intro/last.jpg is the last frame at full size, for the hold.
 -- Made from the owner's MP4 with ffmpeg: -an -vf scale=1280:720 -r 30 -c:v libtheora -q:v 7.
 local Music = require("src.music")
+local Backdrop = require("src.backdrop")
 
 local Intro = {}
 Intro.__index = Intro
@@ -44,7 +45,7 @@ end
 function Intro:skip()
   if self.state == "film" then
     self:stopFilm()
-    self.state, self.ft, self.flen, self.from = "out", 0, SKIP_FADE, self.video
+    self.state, self.ft, self.flen, self.from = "out", 0, SKIP_FADE, self:filmFrame()
     Music.play("title", 1.2)
   elseif self.state == "hold" then
     self.state, self.ft, self.flen, self.from = "out", 0, KEY_FADE, self.last
@@ -74,21 +75,27 @@ function Intro:update(dt)
   end
 end
 
-local function cover(img, W, H, a)
-  local iw, ih = img:getDimensions()
-  local k = math.max(W / iw, H / ih)
-  love.graphics.setColor(1, 1, 1, a or 1)
-  love.graphics.draw(img, W / 2, H / 2, 0, k, k, iw / 2, ih / 2)
+-- The film's current frame, as a canvas (a mesh can't take a Video, and the backdrop fades its edges with one).
+function Intro:filmFrame()
+  local vw, vh = self.video:getDimensions()
+  if not self.frame then self.frame = love.graphics.newCanvas(vw, vh); self.frame:setFilter("linear", "linear") end
+  love.graphics.push("all")
+  love.graphics.setCanvas(self.frame)
+  love.graphics.clear(0, 0, 0, 1)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(self.video, 0, 0)
+  love.graphics.pop()
+  return self.frame
 end
 
 function Intro:draw()
   local W, H = love.graphics.getDimensions()
   love.graphics.clear(0, 0, 0, 1)
   if self.state == "out" then -- crossfade from what was on screen to the menu's backdrop
-    cover(self.from, W, H, 1)
-    cover(self.menu, W, H, math.min(1, self.ft / self.flen))
+    Backdrop.draw(self.from, 1)
+    Backdrop.draw(self.menu, math.min(1, self.ft / self.flen))
   else
-    cover(self.state == "film" and self.video or self.last, W, H, 1)
+    Backdrop.draw(self.state == "film" and self:filmFrame() or self.last, 1)
     local black = 1 - math.min(1, self.t / FADE_IN)
     if black > 0 then love.graphics.setColor(0, 0, 0, black); love.graphics.rectangle("fill", 0, 0, W, H) end
   end

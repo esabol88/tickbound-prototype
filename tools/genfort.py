@@ -223,15 +223,16 @@ for dx in range(3):
     for dy in range(3):
         dec("rug_" + ({0: "n", 1: "", 2: "s"}[dy] + {0: "w", 1: "", 2: "e"}[dx] or "c"), FX0 + 5 + dx, 100 + dy)
 dec("books1", FX0 + 7, 98); dec("candle", FX0 + 2, 100)
-flight("Y", FX0 + 21, 96)                               # the stairwell: down to the hall, up to the roof
+flight("Y", FX0 + 21, 96)                               # the stair down to the hall
+flight("Z", FX0 + 18, 96)                               # and beside it, the stair up to the roof
 put(FX0 + 15, 101, "U"); put(FX0 + 16, 101, "T"); put(FX0 + 17, 101, "V")   # the war table, three tiles long
 for (x, y) in [(FX0 + 11, 97), (FX0 + 11, 105), (FX0 + 23, 105)]: put(x, y, "*")
 for x in range(FX0 + 13, FX0 + 18): put(x, 97, "L")       # maps and muster rolls
-put(FX0 + 19, 97, "R")
+put(FX0 + 12, 105, "R")
 for dx in range(3):
     for dy in range(3):
         dec("rug_" + ({0: "n", 1: "", 2: "s"}[dy] + {0: "w", 1: "", 2: "e"}[dx] or "c"), FX0 + 15 + dx, 100 + dy)
-dec("maps", FX0 + 12, 96); dec("banner", FX0 + 18, 96); dec("shield_mount", FX0 + 11, 96)
+dec("maps", FX0 + 12, 96); dec("banner", FX0 + 20, 96); dec("shield_mount", FX0 + 11, 96)
 dec("papers1", FX0 + 14, 103); dec("papers2", FX0 + 18, 99)
 
 # The battlements, at the top of the stair: the keep's roof behind its parapet, looking north down the pass.
@@ -355,12 +356,15 @@ out.append("""]],
     ["Q"] = "great_hearth_w", ["J"] = "great_hearth", ["W"] = "great_hearth_e", ["U"] = "war_table_w", ["V"] = "war_table_e",
   },
   start = { @FIRST3@, 99 },
-  -- The keep stair (bible: The keep's storeys): an arch recessed into the wall on each floor (Erik's Recessed
-  -- set), met from below. Bump the arch (at: its west half) to go to another floor; arrive in front of it.
+  -- The keep stair (bible: The keep's storeys): arches recessed into the wall (Erik's Recessed set), met from
+  -- below, one flight each way: up from the great hall; down and up on the first floor; down from the
+  -- battlements. Bump an arch (at: its west half) and you go: no question asked. You arrive in front of the
+  -- arch that leads back.
   keep_stair = {
-    { name = "the great hall", at = { 51, 96 }, arrive = { 51, 97 } },
-    { name = "your quarters and the war room", at = { @FIRST21@, 96 }, arrive = { @FIRST21@, 97 } },
-    { name = "the battlements", at = { @TOP17@, 94 }, arrive = { @TOP17@, 95 } },
+    { name = "the first floor", go = "up", at = { 51, 96 }, arrive = { @FIRST21@, 97 } },
+    { name = "the great hall", go = "down", at = { @FIRST21@, 96 }, arrive = { 51, 97 } },
+    { name = "the battlements", go = "up", at = { @FIRST18@, 96 }, arrive = { @TOP17@, 95 } },
+    { name = "the first floor", go = "down", at = { @TOP17@, 94 }, arrive = { @FIRST18@, 97 } },
   },
   -- The upper floors: pockets of the map, like the cellar (Fortress.where names them).
   floors = {
@@ -423,7 +427,7 @@ out.append("""  },
 text = "\n".join(out) + "\n"
 for k, dx in (("@CELL0@", 0), ("@CELL1@", 1), ("@CELL5@", 5), ("@CELL8@", 8), ("@CELL11@", 11)): text = text.replace(k, str(CX0 + dx))
 text = text.replace("@CAVEWELL@", "%d, 29" % (L(29) - 4))
-for k, dx in (("@FIRST0@", 0), ("@FIRST3@", 3), ("@FIRST21@", 21), ("@FIRST24@", 24)): text = text.replace(k, str(FX0 + dx))
+for k, dx in (("@FIRST0@", 0), ("@FIRST3@", 3), ("@FIRST18@", 18), ("@FIRST21@", 21), ("@FIRST24@", 24)): text = text.replace(k, str(FX0 + dx))
 for k, dx in (("@TOP0@", 0), ("@TOP17@", 17), ("@TOP20@", 20)): text = text.replace(k, str(TX0 + dx))
 text = text.replace("@DECOR@", "\n".join('    { "%s", %d, %d%s },' % (n, x, y, ', ruin = "%s"' % r if r else "")
                                          for (n, x, y, r) in DECOR))

@@ -16,7 +16,7 @@ local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu 
 -- Shortcut keys work from either page.
 local SAVE = "campaign.lua" -- the campaign under way, saved each morning (src/run.lua Run:save)
 local TITLE_MENU = {
-  { key = "c", name = "Continue", icon = "campaign", sub = "The campaign you left", heading = "Continue",
+  { key = "c", name = "Continue", icon = "continue", sub = "The campaign you left", heading = "Continue",
     text = { "Wake in the fortress on the morning you last saw, as you left it." }, act = "continue",
     show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
   { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
