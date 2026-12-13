@@ -91,7 +91,7 @@ local TL = {
     gate = { "fixtures", 10, 13, on = "road" },
     web = { "kmisc", 0, 34 },
     fire = { "kmisc", 0, 29, frames = 2 },
-    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true }, hd32 = { "keep32", 8, 0, size = 32, frames = 2 } },
+    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true }, hd32 = { "keep32", 8, 1, size = 32, above = true } },
     signal_fire = { "kmisc", 0, 29, frames = 2 },
     cold_brazier = { blank = "cold brazier" },
     forge_fire = { "fixtures", 7, 12, frames = 2 },

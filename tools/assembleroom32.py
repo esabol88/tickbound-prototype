@@ -40,11 +40,12 @@ put(out, get(atlas, "Brick"), 5, 0)  # vary=2 pulls both col 4 and 5
 put(out, get(atlas, "Door"), 6, 0)
 put(out, get(atlas, "Candle"), 7, 0)
 put(out, get(atlas, "Brazier_0_0"), 8, 0)
-put(out, get(atlas, "Brazier_0_1"), 9, 0)
+# col 9 row 0 intentionally left transparent (Brazier_0_1 is the bowl, placed at row 1 col 8)
 
-# Row 1: bed top, bed bottom, armour top, armour bottom, chest, sconce, books
+# Row 1: bed top/bot, armour top/bot, chest, sconce, books; brazier bowl at col 8 (above=true pairs with flame at row 0 col 8)
 for i, n in enumerate(["Bed_0_0","Bed_0_1","Armour_0_0","Armour_0_1","Chest","Sconce","Books"]):
     put(out, get(atlas, n), i, 1)
+put(out, get(atlas, "Brazier_0_1"), 8, 1)
 
 # Row 2: hearth top, hearth bottom, tapestry left/mid/right, banner top, banner bottom
 for i, n in enumerate(["Hearth_0_0","Hearth_0_1","Tapestry_0_0","Tapestry_1_0","Tapestry_2_0","Banner_0_0","Banner_0_1"]):
