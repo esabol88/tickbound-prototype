@@ -33,7 +33,6 @@
   // Set the canvas to the actual viewport size before love.js loads, so LÖVE sees the real pixel dimensions.
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
-  var CW = 640; // must match CW in src/render.lua
   function fit() {
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
@@ -41,15 +40,10 @@
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
     if (!loveStarted) {
-      // Before LÖVE starts: set the canvas to an aspect ratio that matches the viewport so that
-      // CSS-scaling later fills it completely with no centering gap. In portrait (h > w) the
-      // canvas physical width is CW (the game's fixed canvas width); height is proportional.
-      // In landscape the canvas is the viewport size (love.js may clamp to minwidth anyway).
-      if (h > w) {
-        c.width = CW; c.height = Math.round(h * CW / w);
-      } else {
-        c.width = w; c.height = h;
-      }
+      // Before LÖVE starts: canvas = viewport. love.js reads viewport size on init
+      // and clamps to conf.lua minwidth/minheight (now 320/360), so portrait phones
+      // at e.g. 390px wide get a 390×h canvas with no centering gap.
+      c.width = w; c.height = h;
       c.style.width = w + 'px'; c.style.height = h + 'px';
     } else {
       // After LÖVE starts the canvas size is fixed (LÖVE can't resize in-browser without a restart).
@@ -118,9 +112,9 @@
     }, true);
   });
 </script>
-<script src="touch.js?v=905ae5a"></script>
-<script src="game-data.js?v=905ae5a"></script>
-<script src="game.js?v=905ae5a"></script>
-<script async src="love.js?v=905ae5a" onload="Love(Module)"></script>
+<script src="touch.js?v=a4f2564"></script>
+<script src="game-data.js?v=a4f2564"></script>
+<script src="game.js?v=a4f2564"></script>
+<script async src="love.js?v=a4f2564" onload="Love(Module)"></script>
 </body>
 </html>
