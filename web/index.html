@@ -14,7 +14,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #120e23; color: #ede0c2; overflow: hidden;
     font: 15px/1.3 system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   /* The canvas must have no border or padding, or taps land in the wrong place. */
   #canvas { display: block; border: 0; padding: 0; image-rendering: pixelated; visibility: hidden; outline: none; }
   #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
@@ -33,25 +33,22 @@
   // Set the canvas to the actual viewport size before love.js loads, so LÖVE sees the real pixel dimensions.
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
-  var loveCSSW = 0, loveCSSH = 0; // CSS pixel dimensions at LÖVE boot; fixed after that
   function fit() {
+    // After LÖVE starts we do nothing here. love.js watches the canvas via ResizeObserver: any
+    // change to c.width, c.height, or c.style.width/height fires love.resize, which
+    // breaks the game layout on orientation change and cannot recover. So we set the canvas once
+    // at boot and leave it alone. The flex container clips the portrait canvas in landscape;
+    // rotating back to portrait restores the full layout naturally.
+    if (loveStarted) return;
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
     var vv = window.visualViewport;
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
-    if (!loveStarted) {
-      // Before LÖVE starts: set canvas to physical pixels (DPR) so LÖVE boots at full resolution.
-      var dpr = window.devicePixelRatio || 1;
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      c.style.width = w + 'px'; c.style.height = h + 'px';
-    } else {
-      // After LÖVE starts: never change c.width/c.height — that resets the WebGL context.
-      // Instead CSS-scale the fixed canvas to fill the current viewport on rotation.
-      var s = Math.min(w / loveCSSW, h / loveCSSH);
-      c.style.width = Math.round(loveCSSW * s) + 'px';
-      c.style.height = Math.round(loveCSSH * s) + 'px';
-    }
+    // Set canvas to physical pixels (DPR) so LÖVE boots at full resolution for crisp pixel art.
+    var dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    c.style.width = w + 'px'; c.style.height = h + 'px';
   }
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); }, 200); });
@@ -80,12 +77,8 @@
       if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
       if (Module.remainingDependencies === 0) {
         loveStarted = true;
-        var bc = document.getElementById('canvas');
-        loveCSSW = parseInt(bc.style.width) || bc.clientWidth;
-        loveCSSH = parseInt(bc.style.height) || bc.clientHeight;
         document.getElementById('loading').style.display = 'none';
-        bc.style.visibility = 'visible';
-        fit();
+        document.getElementById('canvas').style.visibility = 'visible';
         if (window.ScyldTouch) ScyldTouch.show();
       }
     },
