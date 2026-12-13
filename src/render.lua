@@ -185,7 +185,7 @@ end
 function Render:setGame(game)
   self.game = game
   self.P = game.D.palette
-  self.floaters, self.particles, self.projectiles, self.rings = {}, {}, {}, {}
+  self.floaters, self.particles, self.projectiles, self.rings, self.slashes = {}, {}, {}, {}, {}
   self.shake, self.shakeTicks, self.split = 0, 0, 0
   self.camx, self.camy = self:camGoal()
   self.world = game.world
@@ -318,6 +318,15 @@ function Render:consume(sound)
       -- Noise still carries in the rules (who hears what), but the world no longer draws it.
     elseif e.kind == "burst" then
       self:burst(e.x, e.y, self.P.ramp[e.particle] and e.particle or "arcane", 12)
+    elseif e.kind == "swing" then
+      -- The hero's melee blow: a blade's arc sweeps across the tile struck. Each swing goes the other way from the
+      -- last. Only the hero's: with several fighting, more arcs only muddle who hit whom.
+      local a = e.actor
+      if a and a.is_player then
+        a.swingSide = -(a.swingSide or 1)
+        self.slashes[#self.slashes + 1] = { x = a.x, y = a.y, dx = e.dx, dy = e.dy, side = a.swingSide,
+          player = a.is_player or a.faction == "ally", age = 0 }
+      end
     end
   end
   g.events = {}
@@ -333,6 +342,49 @@ function Render:burst(x, y, ramp, n)
   end
 end
 
+-- The sword swipe (a "swing" event, src/actions.lua weapon_attack): a crescent centred a little in front of the
+-- striker, its bright head sweeping 130 degrees across the struck tile in SLASH_SWEEP ticks, a tapering trail
+-- behind it, then the whole arc fading. Steel for the hero and allies, red for enemies (so their blows read as a
+-- threat; only the hero swings one for now). Drawn on the canvas with rough lines, so it stays pixel-crisp like the art.
+local SLASH_LIFE, SLASH_SWEEP = 10, 4
+function Render:drawSlashes()
+  if #self.slashes == 0 then return end
+  love.graphics.push("all")
+  love.graphics.setLineStyle("rough")
+  for _, sl in ipairs(self.slashes) do
+    local px, py = self:toScreen(sl.x, sl.y)
+    local cx, cy = px + T / 2 + sl.dx * T * 0.42, py + T / 2 + sl.dy * T * 0.42
+    local base = math.atan2(sl.dy, sl.dx)
+    local half = math.rad(65)
+    local a0, a1 = base - half * sl.side, base + half * sl.side
+    local p = math.min(1, sl.age / SLASH_SWEEP)
+    local head = a0 + (a1 - a0) * p
+    local fade = sl.age <= SLASH_SWEEP and 1 or 1 - (sl.age - SLASH_SWEEP) / (SLASH_LIFE - SLASH_SWEEP)
+    local r = T * 0.78
+    local edge = sl.player and { 1, 1, 1 } or { 1, 0.78, 0.7 }
+    local glow = sl.player and { 0.62, 0.78, 1 } or { 0.92, 0.22, 0.2 }
+    local n = 12
+    for i = n - 1, 0, -1 do -- the trail, from its tail to the head: thinner and fainter toward the tail
+      local u0, u1 = i / n, (i + 1) / n
+      local b0, b1 = a0 + (head - a0) * u0, a0 + (head - a0) * u1
+      local w = 1 + math.floor(3 * u1 + 0.5)
+      local alpha = fade * (0.25 + 0.75 * u1)
+      love.graphics.setLineWidth(w + 2)
+      love.graphics.setColor(glow[1], glow[2], glow[3], alpha * 0.45)
+      love.graphics.line(cx + math.cos(b0) * r, cy + math.sin(b0) * r, cx + math.cos(b1) * r, cy + math.sin(b1) * r)
+      love.graphics.setLineWidth(w)
+      love.graphics.setColor(edge[1], edge[2], edge[3], alpha)
+      love.graphics.line(cx + math.cos(b0) * r, cy + math.sin(b0) * r, cx + math.cos(b1) * r, cy + math.sin(b1) * r)
+    end
+    if sl.age <= SLASH_SWEEP then -- a glint at the head
+      local hx, hy = cx + math.cos(head) * r, cy + math.sin(head) * r
+      love.graphics.setColor(1, 1, 1, 1)
+      love.graphics.rectangle("fill", math.floor(hx) - 2, math.floor(hy) - 2, 4, 4)
+    end
+  end
+  love.graphics.pop()
+end
+
 -- One fixed tick of visual effects.
 function Render:tick()
   local g = self.game
@@ -340,7 +392,7 @@ function Render:tick()
   if self.world ~= g.world then -- a new place (through a gate, down a stair): no gliding across from the last
     self.world = g.world
     self.camx, self.camy = self:camGoal()
-    self.floaters, self.particles, self.projectiles = {}, {}, {}
+    self.floaters, self.particles, self.projectiles, self.slashes = {}, {}, {}, {}
   end
   local gx, gy = self:camGoal()
   self.camx = U.lerp(self.camx, gx, 0.35)
@@ -357,6 +409,11 @@ function Render:tick()
     q.x, q.y, q.life = q.x + q.vx, q.y + q.vy, q.life - 1
     q.vx, q.vy = q.vx * 0.92, q.vy * 0.92
     if q.life <= 0 then table.remove(self.particles, k) end
+  end
+  for k = #self.slashes, 1, -1 do
+    local sl = self.slashes[k]
+    sl.age = sl.age + 1
+    if sl.age > SLASH_LIFE then table.remove(self.slashes, k) end
   end
   for k = #self.projectiles, 1, -1 do
     local pr = self.projectiles[k]
@@ -989,6 +1046,7 @@ function Render:draw(ui)
     rgb(self.P.ramp[q.ramp][q.life > 10 and 3 or 2])
     love.graphics.rectangle("fill", px + T / 2 - 1, py + T / 2 - 1, 2, 2)
   end
+  self:drawSlashes()
   for _, pr in ipairs(self.projectiles) do
     local k = math.min(#pr.path, math.floor(pr.t) + 1)
     local a = k == 1 and pr.from or pr.path[k - 1]
