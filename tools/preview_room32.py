@@ -57,12 +57,14 @@ room_w, room_h = W * SZ * SCALE, H * SZ * SCALE
 
 room_img = Image.new("RGBA", (room_w, room_h), (20, 15, 25, 255))
 
+FLOOR_VARY = 4  # Keep0-3 at keep32 cols 0-3, row 0
 for ry, row in enumerate(ROWS):
     for cx, ch in enumerate(row):
         sc, sr = LEGEND.get(ch, (0, 0))
-        # For non-wall, non-floor: draw floor first under props
+        # For non-wall: draw floor first under props, with vary=4 variation
         if ch not in "#":
-            room_img.paste(tile(sheet, 0, 0), (cx*SZ*SCALE, ry*SZ*SCALE))
+            fv = (cx * 7 + ry * 3) % FLOOR_VARY  # deterministic variation
+            room_img.paste(tile(sheet, fv, 0), (cx*SZ*SCALE, ry*SZ*SCALE))
         t = tile(sheet, sc, sr)
         room_img.alpha_composite(t, (cx*SZ*SCALE, ry*SZ*SCALE))
 

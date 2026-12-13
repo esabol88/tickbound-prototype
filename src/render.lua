@@ -26,7 +26,7 @@ end
 setZoom(ZOOM)
 
 -- For the 32px tile prototype: switch zoom and HD32 mode from outside the render module.
-function Render.setZoom(z, hd32) setZoom(z); HD32 = hd32 or false; Render.HD32 = HD32 end
+-- NOTE: a second definition of Render.setZoom near the bottom of this file must keep hd32 too.
 
 -- One shader recolours every sprite from its tone keys (bible: Art direction > Tone keys).
 -- Texel encoding: ramp pixel = (0, tone/3, 0); black = (0, 0, 0); fixed = (1, 0, index/2).
@@ -1042,7 +1042,7 @@ function Render:drawFade(alpha)
 end
 
 Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T
-function Render.setZoom(z) setZoom(z); Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T end
+function Render.setZoom(z, hd32) setZoom(z); HD32 = hd32 or false; Render.HD32 = HD32; Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T end
 -- The 16 px art at 4x (whole pixels, 2 canvas px each), or the 8 px look at 3x.
 function Render.setHD(on) HD = on; Render.HD = on; Render.setZoom(on and 4 or 3) end
 Render.HD = HD
