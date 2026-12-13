@@ -33,18 +33,25 @@
   // Set the canvas to the actual viewport size before love.js loads, so LÖVE sees the real pixel dimensions.
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
+  var loveCSSW = 0, loveCSSH = 0; // CSS pixel dimensions at LÖVE boot; fixed after that
   function fit() {
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
     var vv = window.visualViewport;
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
-    // Always resize the canvas to match the viewport at device pixel ratio.
-    // Before LÖVE starts this sets its initial window size; after it starts, resizing the
-    // canvas element fires love.resize so LÖVE recalculates its scale for the new orientation.
-    var dpr = window.devicePixelRatio || 1;
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-    c.style.width = w + 'px'; c.style.height = h + 'px';
+    if (!loveStarted) {
+      // Before LÖVE starts: set canvas to physical pixels (DPR) so LÖVE boots at full resolution.
+      var dpr = window.devicePixelRatio || 1;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      c.style.width = w + 'px'; c.style.height = h + 'px';
+    } else {
+      // After LÖVE starts: never change c.width/c.height — that resets the WebGL context.
+      // Instead CSS-scale the fixed canvas to fill the current viewport on rotation.
+      var s = Math.min(w / loveCSSW, h / loveCSSH);
+      c.style.width = Math.round(loveCSSW * s) + 'px';
+      c.style.height = Math.round(loveCSSH * s) + 'px';
+    }
   }
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); }, 200); });
@@ -73,8 +80,11 @@
       if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
       if (Module.remainingDependencies === 0) {
         loveStarted = true;
+        var bc = document.getElementById('canvas');
+        loveCSSW = parseInt(bc.style.width) || bc.clientWidth;
+        loveCSSH = parseInt(bc.style.height) || bc.clientHeight;
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('canvas').style.visibility = 'visible';
+        bc.style.visibility = 'visible';
         fit();
         if (window.ScyldTouch) ScyldTouch.show();
       }
@@ -105,9 +115,9 @@
     }, true);
   });
 </script>
-<script src="touch.js?v=435ebdf"></script>
-<script src="game-data.js?v=435ebdf"></script>
-<script src="game.js?v=435ebdf"></script>
-<script async src="love.js?v=435ebdf" onload="Love(Module)"></script>
+<script src="touch.js?v=160e265"></script>
+<script src="game-data.js?v=160e265"></script>
+<script src="game.js?v=160e265"></script>
+<script async src="love.js?v=160e265" onload="Love(Module)"></script>
 </body>
 </html>
