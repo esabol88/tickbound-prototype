@@ -10,25 +10,25 @@
 -- solitary: they fight alone (bible: Solitary champions). sprite, ramp: the figure of someone with no company.
 -- story: the data/stories.lua story they come through; such a recruit is never in the garrison or on a task.
 return {
-  aldo  = { name = "Aldo Vern", arms = 2, hands = 2, field = 1, title = "captain of spears", company = "infantry_company", ability = "shield_wall",
+  aldo  = { name = "Garmund", arms = 2, hands = 2, field = 1, title = "captain of spears", company = "infantry_company", ability = "shield_wall",
             portrait = "portrait_aldo", crest = "chevron" },
-  mirel = { name = "Mirel Ashdown", arms = 2, hands = 1, field = 2, title = "master of bows", company = "archer_company", ability = "volley",
+  mirel = { name = "Freawyn", arms = 2, hands = 1, field = 2, title = "master of bows", company = "archer_company", ability = "volley",
             portrait = "portrait_mirel", crest = "pale" },
-  tam   = { name = "Tam Brennick", arms = 2, hands = 2, field = 2, title = "farmer with a pike", company = "militia_company", ability = "brace",
+  tam   = { name = "Osric", arms = 2, hands = 2, field = 2, title = "farmer with a pike", company = "militia_company", ability = "brace",
             portrait = "portrait_tam", crest = "bar" },
-  hesk  = { name = "Old Hesk", arms = 2, hands = 2, field = 1, short = "Hesk", title = "keeper of the guard", company = "guard_company", ability = "rally",
+  hesk  = { name = "Old Ealhstan", arms = 2, hands = 2, field = 1, short = "Ealhstan", title = "keeper of the guard", company = "guard_company", ability = "rally",
             portrait = "portrait_hesk", crest = "cross" },
   -- Found between sieges (data/tasks.lua).
-  bram  = { name = "Bram Holloway", arms = 2, hands = 3, field = 2, title = "woodcutter of the hill farms", company = "axe_company", ability = "sally",
+  bram  = { name = "Beorn", arms = 2, hands = 3, field = 2, title = "woodcutter of the hill farms", company = "axe_company", ability = "sally",
             portrait = "portrait_bram", crest = "chief" },
-  sella = { name = "Sella Rook", arms = 2, hands = 1, field = 3, title = "hunter of the high passes", company = "hunter_company", ability = "volley",
+  sella = { name = "Hrefna", arms = 2, hands = 1, field = 3, title = "hunter of the high passes", company = "hunter_company", ability = "volley",
             portrait = "portrait_sella", crest = "saltire" },
   -- Found through their stories (data/stories.lua).
-  dell  = { name = "Dell Fenner", short = "Dell", title = "a man from a burned village", arms = 1, hands = 1, field = 3,
+  dell  = { name = "Brand", short = "Brand", title = "a man from a burned village", arms = 1, hands = 1, field = 3,
             company = "burned_company", ability = "foresight", portrait = "portrait_dell", crest = "bar", story = "stranger" },
-  ruk   = { name = "Ruk", title = "from under the mine", arms = 4, hands = 1, field = 2,
+  ruk   = { name = "Eormen", title = "from under the mine", arms = 4, hands = 1, field = 2,
             company = "ruk_alone", solitary = true, ability = "breaker", portrait = "portrait_ruk", crest = "cross",
             story = "deep_knocking", upkeep = { stone = 2 } },
-  hanna = { name = "Hanna Barley", short = "Hanna", title = "a baker from the valley farms", arms = 1, hands = 3, field = 2,
+  hanna = { name = "Eadburh", short = "Eadburh", title = "a baker from the valley farms", arms = 1, hands = 3, field = 2,
             sprite = "bearer", ramp = "bone", portrait = "portrait_hanna", story = "hanna" },
 }

@@ -512,7 +512,7 @@ test("board: a round plays one company at a time; archers shoot enemy bowmen fir
   end
   for _, n in pairs(strikesInBeat) do eq(n, 1, "one blow to a beat") end
   truthy(bows.health < bows.max, "the bowmen were shot")
-  truthy(idle and idle.text:find("ladders"), "Aldo waits, with nobody on the ladders, and says so")
+  truthy(idle and idle.text:find("ladders"), "Garmund waits, with nobody on the ladders, and says so")
 end)
 
 test("board: melee strikes only what is next to it; swapping a fresh company into the outer place rotates the fight", function()
@@ -758,7 +758,7 @@ test("run: a broken company's captain is carried off wounded; broken again befor
   b.phase = "won"
   r:afterSiege(b)
   local rt = r:recruitById("tam")
-  truthy(rt, "Tam lives"); truthy(rt.wounded)
+  truthy(rt, "Osric lives"); truthy(rt.wounded)
   near(rt.health, rt.max * D.globals.run_broken_survivors, 1e-9)
   while r.phase == "camp" do r:endDay() end
   local b2 = Board.new(r:boardOptions())
@@ -768,7 +768,7 @@ test("run: a broken company's captain is carried off wounded; broken again befor
   truthy(t2.dead)
   b2.phase = "won"
   r:afterSiege(b2)
-  eq(r:recruitById("tam"), nil, "Tam died of it")
+  eq(r:recruitById("tam"), nil, "Osric died of it")
 end)
 
 test("board: a company takes another as its second: their pips add up, both orders are its own, both captains share its fate", function()
@@ -783,9 +783,9 @@ test("board: a company takes another as its second: their pips add up, both orde
   b:startWave()
   aldo.health = aldo.max - 30
   local p = b:pips(aldo)
-  truthy(b:useAbility(aldo, 2), "Hesk's rally is Aldo's company's second order")
+  truthy(b:useAbility(aldo, 2), "Ealhstan's rally is Garmund's company's second order")
   eq(b:pips(aldo), p + D.abilities.rally.pips)
-  truthy(b:useAbility(aldo, 1), "and Aldo's shield wall its first")
+  truthy(b:useAbility(aldo, 1), "and Garmund's shield wall its first")
   b:hurt(aldo, b:pips(aldo))
   truthy(aldo.wounded and hesk.wounded, "both carried off")
   b:splitSeconds()
@@ -828,7 +828,7 @@ test("run: a task can find a recruit once; the warning calls everyone home with 
   r.arrival = 50
   truthy(r:assign("tam", "farms"))
   r:endDay(); r:endDay()
-  truthy(r:recruitById("bram"), "Bram came back with Tam")
+  truthy(r:recruitById("bram"), "Beorn came back with Osric")
   eq(r.res.stone, D.tasks.farms.gives.stone)
   local _, finds = r:taskHaul(r:recruitById("tam"), "farms")
   eq(finds, nil, "the farms have no one else to give")
@@ -842,7 +842,7 @@ test("run: a task can find a recruit once; the warning calls everyone home with 
   local iron = r.res.iron
   truthy(r:assign("aldo", "mine")); truthy(r:assign("hesk", "watchpost"))
   r:endDay()
-  truthy(r.warned); eq(aldo.task, nil, "riders called Aldo home")
+  truthy(r.warned); eq(aldo.task, nil, "riders called Garmund home")
   eq(r.res.iron, iron + math.ceil(r:men(aldo) / D.tasks.mine.per_men), "one day's ore, nothing from the watchpost")
   truthy(not r:recruitById("sella"), "the watchpost search was cut short")
   truthy(not r:assign("aldo", "timber"), "no task that would not be back in time")
@@ -871,7 +871,7 @@ test("run: rooms start as ruins; restoring one needs its folk and resources, and
   local before = r:warningDays()
   truthy(r:restore("watchtower")); eq(r:warningDays(), before + 1)
   local h = r:history()
-  eq(h[1].room, "workshop"); eq(h[1].by, "You"); eq(h[2].room, "forge"); eq(h[2].by, "Hild Ambry")
+  eq(h[1].room, "workshop"); eq(h[1].by, "You"); eq(h[2].room, "forge"); eq(h[2].by, "Hild")
 end)
 
 test("run: the barracks doubles rest, the drill yard banks drill, the infirmary saves wounded", function()
@@ -918,9 +918,9 @@ test("run: the dead are remembered, and a lost fortress leaves a chronicle entry
   b.phase = "lost"
   r:afterSiege(b)
   eq(r.phase, "lost")
-  eq(r.fallen[1].name, "Tam Brennick")
+  eq(r.fallen[1].name, "Osric")
   local c = r.chronicle
-  truthy(c and not c.held); eq(#c.built, 2); eq(c.built[1].room, "The workshop"); eq(c.fallen[1].name, "Tam Brennick")
+  truthy(c and not c.held); eq(#c.built, 2); eq(c.built[1].room, "The workshop"); eq(c.fallen[1].name, "Osric")
   local back = (loadstring or load)("return " .. U.serialize(c))()
   eq(back.built[2].room, "The hall of the fallen"); eq(back.siege, c.siege)
 end)
@@ -957,7 +957,7 @@ test("run: a siege's losses carry over; the next siege is fiercer; three sieges 
   b.phase = "won"
   r:afterSiege(b)
   eq(r.phase, "camp"); eq(r.siege, 2)
-  eq(r:recruitById("aldo").health, 30); eq(r:recruitById("tam"), nil, "Tam fell")
+  eq(r:recruitById("aldo").health, 30); eq(r:recruitById("tam"), nil, "Osric fell")
   eq(r.keep.health, 120)
   truthy(r.arrival >= r.window[1] and r.window[1] > r.day - 1)
   while r.phase == "camp" do r:endDay() end
@@ -1015,10 +1015,10 @@ end)
 
 test("run: the end of a campaign is told in a few sentences, kept in the chronicle", function()
   local r = newRun(8)
-  r.fallen = { { name = "Aldo Vern", siege = 1 }, { name = "Tam Brennick", siege = 2 } }
+  r.fallen = { { name = "Garmund", siege = 1 }, { name = "Osric", siege = 2 } }
   r.phase = "won"
   local e = r:epitaph()
-  truthy(e:find("The pass held for"), e); truthy(e:find("Aldo Vern and Tam Brennick"), e)
+  truthy(e:find("The pass held for"), e); truthy(e:find("Garmund and Osric"), e)
   eq(r:chronicleEntry().epitaph, e)
   r.phase, r.fallen = "lost", {}
   truthy(r:epitaph():find("The keep fell on day %d+, in the first siege"), r:epitaph())
@@ -1074,14 +1074,14 @@ test("fortress: ruins until restored; bump recruits for tasks, heaps to restore,
   eq(aldo.def.sprite, D.actors.infantry_company.sprite)
   local ws = rooms.workshop.site
   eq(g.world:terrainId(ws[1], ws[2]), "heap", "the storehouse is a ruin")
-  -- Bump Aldo: a popup of tasks.
+  -- Bump Garmund: a popup of tasks.
   truthy(g.mode.on_bump(g, aldo, aldo.x, aldo.y))
   local timber
   for _, o in ipairs(g.prompt.options) do if o.label == D.tasks.timber.name then timber = o end end
   truthy(timber and timber.fade and not timber.disabled)
   timber.act()
   local n2, gone = heroes()
-  eq(n2, n - 1); eq(gone, nil, "Aldo has left the hall")
+  eq(n2, n - 1); eq(gone, nil, "Garmund has left the hall")
   -- The heap: restore the workshop once there is wood.
   truthy(g.mode.on_bump(g, nil, ws[1], ws[2]))
   truthy(g.prompt.options[1].disabled, "no wood yet")
@@ -1090,13 +1090,13 @@ test("fortress: ruins until restored; bump recruits for tasks, heaps to restore,
   g.prompt.options[1].act()
   eq(g.world:terrainId(ws[1], ws[2]), "workbench", "the workshop is back")
   truthy(g.mode.on_bump(g, nil, ws[1], ws[2])); eq(g.prompt.title, D.rooms.workshop.name)
-  -- The bed: two nights, and Aldo is back with wood and Wenna the herbwoman, who waits in the hall.
+  -- The bed: two nights, and Garmund is back with wood and Leofgyth the herbwoman, who waits in the hall.
   local bx, by
   for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do if g.world:terrainId(x, y) == "bed" then bx, by = x, y end end end
   for _ = 1, 2 do truthy(g.mode.on_bump(g, nil, bx, by)); g.prompt.options[1].act() end
   eq(r.day, 3); eq(select(1, heroes()), n); truthy(r:hasFolk("wenna"))
   local wenna; for _, a in ipairs(g.world.actors) do if a.folk == "wenna" then wenna = a end end
-  truthy(wenna, "Wenna is in the fortress")
+  truthy(wenna, "Leofgyth is in the fortress")
   truthy(g.mode.on_bump(g, wenna, wenna.x, wenna.y)); truthy(g.prompt.text:find("cellar"))
 end)
 
@@ -1666,6 +1666,136 @@ test("the leader's experience: kept with the run through a save, and more orders
   eq(g2.player.level, g.player.level); eq(g2.player.attr.might, g.player.attr.might)
 end)
 
+-- The prologue (modes/prologue.lua), played through headlessly: each chapter's choices, in order.
+local function pick(p, label)
+  for _, o in ipairs(p.options) do if o.label == label then return o end end
+  error("no option '" .. label .. "' in '" .. tostring(p.title) .. "'", 2)
+end
+local function choose(p, label) local o = pick(p, label); return o.act and o.act() end
+local function takePrompt(g) local p = g.prompt; g.prompt = nil; return p end
+local function runFade(g) truthy(g.fade, "a fade to the next chapter"); local f = g.fade; g.fade = nil; f() end
+local function npc(g, id) for _, a in ipairs(g.world.actors) do if a.npc == id and not a.dead then return a end end end
+
+test("the prologue: five chapters, each a choice, and what they hand the campaign", function()
+  local P = require("modes.prologue")
+  local C = require("src.combat")
+  P.pendingName = "Wiglaf"
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  eq(g.pro.name, "Wiglaf"); eq(g.pro.ch, 1)
+  takePrompt(g)
+  -- I. The inn: Eadwig fills the door until you settle with him; work it off at the woodpile.
+  local k = npc(g, "innkeeper")
+  eq(g.world:actorAt(14, 6), k, "the innkeeper stands in the doorway")
+  truthy(g.mode.on_bump(g, k, k.x, k.y))
+  choose(takePrompt(g), "I'll work it off")
+  truthy(g.pro.f.agreed); eq(g.world:actorAt(14, 6), nil, "he steps aside")
+  for _ = 1, 3 do truthy(g.mode.on_bump(g, nil, 17, 3)) end
+  eq(g.pro.f.paid, "wood")
+  g.world:moveActor(g.player, 21, 12); g.mode.on_tick(g)
+  choose(takePrompt(g), "Walk on"); runFade(g)
+  eq(g.pro.ch, 2); eq(g.pro.f.inn, "paid")
+  -- II. The Graven road: the ambush. The thin ice takes anyone shoved onto it.
+  local out = {}
+  for _, a in ipairs(g.world.actors) do if a.outrider then out[#out + 1] = a end end
+  eq(#out, 3)
+  g.world:moveActor(g.player, 13, 7); g.mode.on_tick(g)
+  choose(takePrompt(g), "Help her")
+  truthy(g.pro.f.helped)
+  local a = out[1]
+  g.world:moveActor(a, 20, 11)
+  eq(g.world:terrainId(20, 11), "ice")
+  require("src.status").add(g, a, "stunned", 0.5)
+  g.mode.on_tick(g)
+  truthy(a.dead, "through the ice"); eq(g.world:terrainId(20, 11), "water")
+  C.kill(g, out[2], g.player); C.kill(g, out[3], g.player)
+  g.mode.on_tick(g)
+  local why = choose(takePrompt(g), "Why me?")
+  truthy(g.pro.f.rider)
+  choose(why, "Take her north"); runFade(g)
+  eq(g.pro.ch, 3); truthy(npc(g, "freawyn"), "Freawyn comes with you")
+  takePrompt(g)
+  -- III. The croft: wood, the hearth, the ford, and the night (slip away, this time).
+  local woods = {}
+  for y = 0, g.world.h - 1 do for x = 0, g.world.w - 1 do
+    if g.world:terrainId(x, y) == "stash_wood" then woods[#woods + 1] = { x, y } end
+  end end
+  truthy(#woods >= 3)
+  truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.prompt, nil, "not enough wood yet")
+  for i = 1, 3 do g.mode.on_bump(g, nil, woods[i][1], woods[i][2]) end
+  truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.world:terrainId(10, 5), "campfire")
+  local p = choose(takePrompt(g), "The ford")
+  p = choose(p, "Go on")
+  p = choose(p, "Slip away south while she sleeps")
+  eq(g.pro.f.stayed, false)
+  choose(p, "Go on"); runFade(g)
+  eq(g.pro.ch, 4)
+  -- IV. The camp: beat Garmund, spare him; the news.
+  local gm = npc(g, "garmund")
+  truthy(g.mode.on_bump(g, gm, gm.x, gm.y))
+  choose(takePrompt(g), "Fight him")
+  eq(gm.faction, "enemy")
+  gm.health = math.floor(require("src.rules").maxHealth(g, gm) * 0.3)
+  g.mode.on_tick(g)
+  local spared = choose(takePrompt(g), "Spare him")
+  eq(g.pro.f.spared, true); eq(gm.faction, "neutral")
+  local newsP = choose(spared, "Go on")
+  choose(newsP, "Ride north"); runFade(g)
+  eq(g.pro.ch, 5)
+  -- V. The gate: Ealhstan, the letter, and the crisis (burn it); then the outer wall.
+  local eh = npc(g, "ealhstan")
+  truthy(g.mode.on_bump(g, eh, eh.x, eh.y))
+  local letter = choose(takePrompt(g), "Turn to Freawyn")
+  local rb = choose(letter, "Look at it")
+  local burned = choose(rb, "Burn it")
+  eq(choose(burned, "To the wall"), "prologue_siege")
+  local res = P.results(g)
+  eq(res.inn, "paid"); eq(res.helped, true); eq(res.stayed, false); eq(res.spared, true)
+  eq(res.burned, true); eq(res.read, false)
+  -- The outer wall: one wave, the four captains, held orders (the order burned); the campaign's map untouched.
+  local r = Run.new({ data = D, seed = 41 })
+  local o = P.boardOptions(g, r)
+  eq(o.def.waves, 1); eq(#o.units, 4); eq(o.hesitant, true)
+  truthy(r.def.waves > 1, "the campaign's own sieges keep their waves")
+  local b = Board.new(o)
+  eq(b.hesitant, true)
+end)
+
+test("the deserter's flinch: with the order burned, double-tap away from an enemy springs you back two tiles", function()
+  local g, r = fortressGame(42)
+  local E = require("modes.expedition")
+  E.leave(g, "north")
+  local p = g.player
+  local x, y = 20, 14
+  for dy = -1, 3 do for dx = -3, 3 do g.world:setTerrain(x + dx, y + dy, "snow") end end
+  g.world:moveActor(p, x, y)
+  for _, o in ipairs(g.world.actors) do if o ~= p and math.abs(o.x - x) <= 3 and math.abs(o.y - y) <= 3 then g.world:remove(o) end end
+  for dy = -1, 3 do for dx = -3, 3 do if g.world:inBounds(x + dx, y + dy) then g.world:setTerrain(x + dx, y + dy, "snow") end end end
+  local foe = require("src.actor").new(g, "host_spearman", { awake = true })
+  g.world:add(foe, x, y - 1)
+  eq(g:canBackstep(0, 1), false, "not without the burned order")
+  r.burned = true
+  local e0 = p.energy
+  truthy(g:canBackstep(0, 1))
+  truthy(g:backstep(0, 1))
+  eq(p.y, y + 2); eq(p.x, x); eq(p.energy, e0 - g.BACKSTEP_ENERGY)
+  eq(g:canBackstep(1, 0), false, "only away from someone hostile close behind")
+  eq(r:boardOptions().hesitant, true, "and the war board's orders must be held")
+end)
+
+test("Hrothmund's letter, read aloud: the campaign's first morning names one real hiding place; the name is kept", function()
+  local r = Run.new({ data = D, seed = 43 })
+  r.letter = true
+  r.hero = { name = "Wiglaf" }
+  local g = Game.new({ data = D, mode = "fortress", seed = 43, run = r })
+  truthy(r.letterSecret and r.secrets[r.letterSecret], "the letter points at a hiding place this run made real")
+  truthy(r.letterText:find("look for"), r.letterText)
+  g:gainXP(1000)
+  eq(r.hero.name, "Wiglaf", "the name survives the leader's experience being kept")
+  eq(r:heroName(), "Wiglaf")
+  local loaded = assert(Run.load(r:save(), D))
+  eq(loaded.hero.name, "Wiglaf"); eq(loaded.letterSecret, r.letterSecret)
+end)
+
 test("the crack: a day's work opens it; floors below keep what happened on them; going down takes a watch", function()
   local g, r = fortressGame(24)
   local E = require("modes.expedition")
@@ -1928,7 +2058,7 @@ test("equipment: cost per man, kinds, steel and the war board", function()
   local b = Board.new({ data = D, seed = 3, units = { { rid = "aldo", health = aldo.health, max = aldo.max, gear = aldo.gear, wall = 1, slot = 1 } } })
   local u
   for _, x in ipairs(b.units) do if x.rid == "aldo" then u = x end end
-  truthy(u, "Aldo is on the board")
+  truthy(u, "Garmund is on the board")
   do
     b.phase = "orders"
     eq(b:moveCost(u), b.G.board_move_cost + 1)
@@ -2002,12 +2132,12 @@ test("stories: the stranger at the gate", function()
   local o = r:boardOptions()
   near(o.threat_mult, D.globals.run_first_threat * 1.15, 1e-9)
   truthy(o.notes and #o.notes == 1, "the war board is told why")
-  -- Kept: Dell joins, and the witness (Sella if she is here, else Mirel) leaves for good.
+  -- Kept: Brand joins, and the witness (Hrefna if she is here, else Freawyn) leaves for good.
   r = playStory("stranger", { 1, 1, 1, 2 })
-  truthy(r:recruitById("dell"), "Dell joins")
-  truthy(not r:recruitById("mirel"), "Mirel, the witness, leaves")
+  truthy(r:recruitById("dell"), "Brand joins")
+  truthy(not r:recruitById("mirel"), "Freawyn, the witness, leaves")
   eq(r.gone[1].name, D.recruits.mirel.name)
-  -- Sent back with a false count: the next siege is easier, Dell never joins, and the end comes after it.
+  -- Sent back with a false count: the next siege is easier, Brand never joins, and the end comes after it.
   r = playStory("stranger", { 1, 1, 1, 1 })
   truthy(not r:recruitById("dell")); near(r.threatMod[1], 0.85, 1e-9)
   eq(r.stories.stranger.on, "after_siege")
@@ -2021,17 +2151,17 @@ test("stories: the thing in the mine is found in the delve, eats stone, and cost
   eq(r:storyDue("delve", 3), "deep_knocking", "found on the third level")
   r = playStory("deep_knocking", { 1, 1 })
   local stone = r.res.stone
-  r:endDay(); eq(r.res.stone, stone - 2, "Ruk eats 2 stone a day")
+  r:endDay(); eq(r.res.stone, stone - 2, "Eormen eats 2 stone a day")
   r = playStory("deep_knocking", { 1, 1, 1 })
   truthy(not r:assign("aldo", "mine"), "nobody will work the mine while he is there")
-  -- Break the seal: Ruk joins, alone; the mine is gone for good.
+  -- Break the seal: Eormen joins, alone; the mine is gone for good.
   r = playStory("deep_knocking", { 1, 1, 1, 1 })
   local ruk = r:recruitById("ruk")
-  truthy(ruk and ruk.recruit.solitary, "Ruk joins, a solitary champion")
+  truthy(ruk and ruk.recruit.solitary, "Eormen joins, a solitary champion")
   local ok, why = r:canAssign("aldo", "mine")
   truthy(not ok and why:find("flooded"), "the mine is flooded")
   local stone2 = r.res.stone; r:endDay(); eq(r.res.stone, stone2 - 2, "he still eats stone")
-  -- Keep the seal: the mine works again, and Ruk stays below.
+  -- Keep the seal: the mine works again, and Eormen stays below.
   r = playStory("deep_knocking", { 1, 1, 1, 2 })
   truthy(not r:recruitById("ruk")); truthy(r:canAssign("aldo", "mine"))
 end)
@@ -2041,22 +2171,22 @@ test("board: a solitary champion takes no second, moves slowly, and dies when br
   local b = Board.new(r:boardOptions())
   local ruk, aldo
   for _, u in ipairs(b.units) do if u.rid == "ruk" then ruk = u elseif u.rid == "aldo" then aldo = u end end
-  truthy(ruk, "Ruk stands on the board")
-  truthy(not b:canSecond(aldo, ruk), "nobody takes Ruk as a second")
-  truthy(not b:canSecond(ruk, aldo), "Ruk takes no second")
+  truthy(ruk, "Eormen stands on the board")
+  truthy(not b:canSecond(aldo, ruk), "nobody takes Eormen as a second")
+  truthy(not b:canSecond(ruk, aldo), "Eormen takes no second")
   b.phase = "orders"
   eq(b:moveCost(ruk), 2 * D.globals.board_move_cost); eq(b:moveCost(aldo), D.globals.board_move_cost)
   b:hurt(ruk, b:pips(ruk))
   truthy(ruk.dead, "broken means dead")
 end)
 
-test("stories: Hanna Barley comes home with the farms crew, and the children cost a bed or a baker", function()
+test("stories: Eadburh comes home with the farms crew, and the children cost a bed or a baker", function()
   local r = newRun()
   falsy(r:storyDue("morning"))
   r.arrival = 50
   truthy(r:assign("tam", "farms"))
   while r:recruitById("tam").task do r:endDay() end
-  eq(r:storyDue("morning"), "hanna", "Hanna comes the morning the farms crew is home")
+  eq(r:storyDue("morning"), "hanna", "Eadburh comes the morning the farms crew is home")
   -- She brings no company: never on the walls, never sent on a task.
   r = playStory("hanna", { 1 })
   local h = r:recruitById("hanna")
@@ -2078,10 +2208,10 @@ test("run: beds cap the recruits; a story's recruit waits for a free bed", funct
   local r = playStory("stranger", { 1, 1, 1 })
   r.bedMod = #r.recruits - r:beds() -- every bed taken
   local sc = r:storyScene("stranger")
-  truthy(sc.choices[2].disabled, "no bed for Dell")
+  truthy(sc.choices[2].disabled, "no bed for Brand")
   truthy(not r:storyChoose("stranger", 2))
   truthy(r:sendAway("tam", "sent"))
-  truthy(r:storyChoose("stranger", 2), "a bed is free once Tam has gone")
+  truthy(r:storyChoose("stranger", 2), "a bed is free once Osric has gone")
   truthy(r:recruitById("dell"))
 end)
 

@@ -140,6 +140,38 @@ function Game:chargeTime(actor, cost)
   end
 end
 
+-- The deserter's flinch (modes/prologue.lua: the order burned, so run.burned). Double-tap a direction away from an
+-- enemy (main.lua watches for it) and you spring two tiles back in the time of one step, for some energy. The
+-- old habit of a man who ran once: it only comes when someone hostile is close behind you.
+Game.BACKSTEP_ENERGY = 10
+function Game:canBackstep(dx, dy)
+  local p, w = self.player, self.world
+  if not (self.run and self.run.burned) then return false end
+  if p.energy < Game.BACKSTEP_ENERGY then return false, "too tired" end
+  local near = false
+  for k = 1, 2 do
+    local o = w:actorAt(p.x - dx * k, p.y - dy * k)
+    if o and not o.dead and R.hostile(p, o) then near = true end
+  end
+  if not near then return false end
+  if not (w:isFree(p, p.x + dx, p.y + dy) and w:isFree(p, p.x + 2 * dx, p.y + 2 * dy)) then return false, "no room" end
+  return true
+end
+function Game:backstep(dx, dy)
+  if not self:canBackstep(dx, dy) then return false end
+  local p, w = self.player, self.world
+  p.energy = p.energy - Game.BACKSTEP_ENERGY
+  w:moveActor(p, p.x + 2 * dx, p.y + 2 * dy)
+  p.warp, p.move_fraction = true, 0
+  w.dirty = true
+  w:refresh(p)
+  if not self.tutorials.backstep then
+    self.tutorials.backstep = true
+    self:msg("Old habit: you spring back out of reach. (Double-tap away from an enemy.)")
+  end
+  self:chargeTime(p, math.ceil(8 / (p.def.move_speed or 1)))
+  return true
+end
 local function inThinkRange(game, a)
   return a.def.flags.always_process
     or U.chebyshev(a.x, a.y, game.player.x, game.player.y) <= game.G.think_radius

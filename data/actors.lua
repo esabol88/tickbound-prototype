@@ -82,7 +82,7 @@ return {
     brain = "brain_hold", men = 30, might = 7, dodge = 0.05, sight = 8, hearing = 8, move_speed = 0,
     melee = "company_axes", flags = { always_process = true } },
   -- A solitary champion (bible: Solitary champions): one fighter worth a company. Armoured: edges do not bite.
-  ruk_alone = actor { name = "Ruk", alone = true, board = { edge = "ladders", armoured = true }, sprite = "sentry", tile = "ruk", ramp = "stone", faction = "ally",
+  ruk_alone = actor { name = "Eormen", alone = true, board = { edge = "ladders", armoured = true }, sprite = "sentry", tile = "ruk", ramp = "stone", faction = "ally",
     brain = "brain_hold", men = 100, might = 16, dodge = 0, phys_def = 30, sight = 6, hearing = 10, move_speed = 0,
     melee = "company_axes", flags = { always_process = true } },
 
@@ -91,6 +91,14 @@ return {
   hero = actor { name = "recruit", sprite = "soldier", ramp = "sea", faction = "neutral", brain = "none",
     health = 50, move_speed = 0, dodge = 0, sight = 0, hearing = 0, flags = { always_process = false } },
 
+  -- The prologue (modes/prologue.lua): Freawyn, the old lord's rider, who comes with you once you have saved her,
+  -- and Garmund, the sellsword captain you must beat in single combat.
+  pro_rider = actor { name = "Freawyn", sprite = "bowman", tile = "mirel", ramp = "moss", faction = "ally",
+    brain = "brain_follower", health = 30, might = 6, dodge = 0.15, sight = 9, hearing = 8, melee = "fists",
+    ranged = "host_bow", xp = 0 },
+  pro_duelist = actor { name = "Garmund", sprite = "soldier", tile = "aldo", ramp = "sea", faction = "neutral", brain = "none",
+    health = 60, might = 9, dodge = 0.1, phys_def = 6, poise = 30, sight = 8, hearing = 8, move_speed = 1,
+    melee = "host_spear", xp = 30 },
   -- The keep: the core of a siege. If it falls, the run is lost.
   keep = actor { name = "keep", sprite = "shrine", ramp = "gold", faction = "ally", brain = "none",
     health = 300, phys_def = 20, mag_def = 20, dodge = 0, sight = 0, hearing = 0, move_speed = 0,

@@ -22,7 +22,23 @@ return function(GET)
     step("war board"); KEY("4"); WAIT(10)
     for _ = 1, 6 do KEY("space"); WAIT(30) end
     KEY("escape"); WAIT(3)
-    step("campaign"); KEY("5"); WAIT(15)
+    -- The prologue (modes/prologue.lua): name the captain, each chapter, then the outer wall's war board.
+    -- Enter with no name (the stand-in name), then the mouse over the first popup: the prologue has no run.
+    step("prologue"); KEY("5"); WAIT(3); KEY("p"); WAIT(3); KEY("return"); WAIT(10)
+    love.mousemoved(400, 300, 5, 5); WAIT(2); love.mousemoved(640, 360, 5, 5); WAIT(2)
+    KEY("return"); WAIT(3)
+    local pg = GET("game")
+    local P = require("modes.prologue")
+    for n = 2, 5 do
+      step("prologue chapter " .. n); pg.pro.f.rider = true; P.enter(pg, n); WAIT(8); KEY("escape"); WAIT(3)
+      for _, k in ipairs({ "down", "up", "left", "right" }) do KEY(k); WAIT(2) end
+    end
+    step("the outer wall"); pg.pro.f.burned = true
+    pg.prompt = { title = "To the wall", options = { { label = "To the wall", act = function() return "prologue_siege" end } } }
+    WAIT(3); KEY("return"); WAIT(10)
+    for _ = 1, 3 do KEY("a"); WAIT(5); KEY("space"); WAIT(20) end
+    KEY("escape"); WAIT(3)
+    step("campaign"); KEY("5"); WAIT(3); KEY("f"); WAIT(3); KEY("return"); WAIT(15); KEY("escape"); WAIT(3)
     local g = GET("game")
     local F = require("modes.fortress")
     local function show(name, p) step(name); g.prompt = p; WAIT(8); KEY("escape"); WAIT(3) end

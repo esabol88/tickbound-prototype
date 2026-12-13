@@ -78,9 +78,9 @@ return {
         },
       },
       confession = {
-        title = "His name is Dell",
+        title = "His name is Brand",
         who = "dell",
-        text = "His name is Dell Fenner. The host holds his daughter, Tilde, in its camp. They let him go to count your "
+        text = "His name is Brand. The host holds his daughter, Tilde, in its camp. They let him go to count your "
           .. "walls and your men, and they want the count by the new moon. \"If I don't go back, they kill her. If I "
           .. "do, they kill you.\" {w} stands at the door, waiting to hear what you decide.",
         choices = {
@@ -90,7 +90,7 @@ return {
               { "threat", 0.85, "The host comes at walls that are not as it was told. Its first rush goes wrong." },
               { "next", "gone", "after_siege" } } },
           { label = "Keep him",
-            detail = "Dell joins you with two dozen men from burned villages. {w} will not share the walls with the host's eyes, and leaves tonight.",
+            detail = "Brand joins you with two dozen men from burned villages. {w} will not share the walls with the host's eyes, and leaves tonight.",
             effects = {
               { "recruit", "dell" },
               { "leave", "$witness", "{w} packs before dark and goes out of the south gate without a word to anyone." },
@@ -99,17 +99,17 @@ return {
       },
       gone = {
         title = "A deserter's story",
-        text = "A deserter from the host comes to the gate. He says a man named Dell Fenner gave the chief a count that "
+        text = "A deserter from the host comes to the gate. He says a man named Brand gave the chief a count that "
           .. "turned out wrong. The chief gave him back his daughter, then had them both driven out into the snow. "
           .. "He does not know if they lived.",
-        choices = { { label = "Go on", effects = { { "end", "Dell Fenner went back to the host with a false count, for his daughter." } } } },
+        choices = { { label = "Go on", effects = { { "end", "Brand went back to the host with a false count, for his daughter." } } } },
       },
       kept = {
         title = "Looking north",
         who = "dell",
-        text = "Every evening Dell stands at the first wall and looks north. A deserter tells him what the host did "
+        text = "Every evening Brand stands at the first wall and looks north. A deserter tells him what the host did "
           .. "when he did not come back. He does not say what it was. He is on the wall again the next morning.",
-        choices = { { label = "Go on", effects = { { "end", "Dell Fenner stayed and fought. His daughter did not come home." } } } },
+        choices = { { label = "Go on", effects = { { "end", "Brand stayed and fought. His daughter did not come home." } } } },
       },
     },
   },
@@ -123,26 +123,26 @@ return {
         title = "Under the beam",
         text = "Something knocks in the deep workings, slow and steady, like a fist on a door. You follow the sound to "
           .. "a fallen roof beam. Under it, pinned at the waist, lies something the size of two men: grey hide, small "
-          .. "blind eyes, hands like shovels. It stops knocking and turns its head toward you. \"Ruk,\" it says, and "
+          .. "blind eyes, hands like shovels. It stops knocking and turns its head toward you. \"Eormen,\" it says, and "
           .. "touches its own chest.",
         choices = {
           { label = "Lever the beam off him", effects = {
-            { "msg", "It takes all your strength and a broken bar. Ruk crawls free and follows you up toward the light, at a distance." },
+            { "msg", "It takes all your strength and a broken bar. Eormen crawls free and follows you up toward the light, at a distance." },
             { "next", "hungry", 1 } } },
           { label = "Leave him there", effects = {
             { "end", "Something was pinned under a beam deep in the mine. It was left there." } } },
         },
       },
       hungry = {
-        title = "Ruk eats stone",
+        title = "Eormen eats stone",
         who = "ruk",
-        text = "Ruk has made a nest of rubble in the cellar. He is starving, and what he eats is stone: he cracks it in "
+        text = "Eormen has made a nest of rubble in the cellar. He is starving, and what he eats is stone: he cracks it in "
           .. "his hands and chews it like bread. He needs 2 stone a day.",
         choices = {
           { label = "Feed him", detail = "2 stone a day from the stores, for as long as he stays.",
             effects = { { "upkeep", "stone", 2 }, { "next", "idle", 2 } } },
           { label = "Send him back down", effects = {
-            { "end", "Ruk came up out of the deep, and was sent back down." } } },
+            { "end", "Eormen came up out of the deep, and was sent back down." } } },
         },
       },
       idle = {
@@ -154,18 +154,18 @@ return {
       seal = {
         title = "The seal",
         who = "ruk",
-        text = "Ruk takes you to the bottom of the mine and puts his hands on a wall of cut stone, black with age. The "
+        text = "Eormen takes you to the bottom of the mine and puts his hands on a wall of cut stone, black with age. The "
           .. "knocking comes from behind it. \"Kin,\" he says. The first miners walled his people in and dug the mine "
-          .. "over them. Break the seal, and Ruk will stand on your walls. But water and the dark will come up through it.",
+          .. "over them. Break the seal, and Eormen will stand on your walls. But water and the dark will come up through it.",
         choices = {
           { label = "Break the seal",
-            detail = "Ruk joins you and fights alone, worth a company. The mine floods and is lost for the rest of the run.",
+            detail = "Eormen joins you and fights alone, worth a company. The mine floods and is lost for the rest of the run.",
             effects = {
               { "upkeep_end" }, { "recruit", "ruk" },
               { "lose_task", "mine", "the mine is flooded" },
               { "next", "flooded", 1 } } },
           { label = "Keep the seal",
-            detail = "The mine works again. Ruk goes back down to sit by the stone.",
+            detail = "The mine works again. Eormen goes back down to sit by the stone.",
             effects = { { "upkeep_end" }, { "open_task", "mine" }, { "next", "beam", 2 } } },
         },
       },
@@ -173,19 +173,19 @@ return {
         title = "The flooded mine",
         who = "ruk",
         text = "Black water stands in the mine up to the second level. Something moves in it, sometimes. The miners are "
-          .. "afraid of Ruk, and say so to his face. He does not seem to hear them.",
-        choices = { { label = "Go on", effects = { { "end", "Ruk broke the seal under the mine and came up to fight." } } } },
+          .. "afraid of Eormen, and say so to his face. He does not seem to hear them.",
+        choices = { { label = "Go on", effects = { { "end", "Eormen broke the seal under the mine and came up to fight." } } } },
       },
       beam = {
         title = "The beam",
-        text = "The knocking has stopped. Deep in the workings, the beam that pinned Ruk has been lifted back into "
+        text = "The knocking has stopped. Deep in the workings, the beam that pinned Eormen has been lifted back into "
           .. "place, carefully, as if someone wanted it to look the way it did before.",
-        choices = { { label = "Go on", effects = { { "end", "Ruk went back down to sit by the seal." } } } },
+        choices = { { label = "Go on", effects = { { "end", "Eormen went back down to sit by the seal." } } } },
       },
     },
   },
 
-  -- Hanna Barley: a baker with nine children who are not hers. She can feed the fortress, but not without them.
+  -- Eadburh: a baker with nine children who are not hers. She can feed the fortress, but not without them.
   hanna = {
     recruit = "hanna", found = "tasks", first = "arrive",
     start = { on = "task", task = "farms" },
@@ -195,21 +195,21 @@ return {
         title = "Nine children and a baker",
         who = "hanna",
         text = "The crew from the farms comes home with a hay cart, and in it nine children, the youngest asleep on a "
-          .. "sack of flour. A broad woman with floury arms climbs down after them. \"Hanna Barley. I baked for three "
+          .. "sack of flour. A broad woman with floury arms climbs down after them. \"Eadburh. I baked for three "
           .. "villages. Their parents are dead or gone to fight. Give me an oven and I'll feed every soul in here.\"",
         choices = {
           { label = "Take them all in", effects = {
             { "recruit", "hanna" },
-            { "msg", "Hanna knows the empty house in the inner town: its oven only wants mending." },
+            { "msg", "Eadburh knows the empty house in the inner town: its oven only wants mending." },
             { "next", "underfoot", 2 } } },
           { label = "Send them on south", effects = {
-            { "end", "Hanna Barley and nine children were sent on down the road." } } },
+            { "end", "Eadburh and nine children were sent on down the road." } } },
         },
       },
       underfoot = {
         title = "Underfoot",
         who = "hanna",
-        text = "The children are everywhere: in the stores, in the stable, up the ladders. Hanna counts them morning and "
+        text = "The children are everywhere: in the stores, in the stable, up the ladders. Eadburh counts them morning and "
           .. "night, and is always one short until she finds the last.",
         choices = { { label = "Go on", effects = { { "next", "wall", 2 } } } },
       },
@@ -217,35 +217,35 @@ return {
         title = "On the wall",
         who = "$witness",
         text = "At the morning drill a boy is found on the first wall, waving a stick at the north. {w} carries him down "
-          .. "and shouts at Hanna in the yard. Hanna shouts back louder. Half the fortress stops to watch.",
+          .. "and shouts at Eadburh in the yard. Eadburh shouts back louder. Half the fortress stops to watch.",
         choices = { { label = "Go on", effects = { { "next", "cart", 1 } } } },
       },
       cart = {
         title = "The last cart south",
         who = "hanna",
         text = "A carter stops at the gate on his way south: the last cart before the host closes the roads. He will "
-          .. "take the children to the lowlands, where they will be safe. Hanna will not be parted from them. "
+          .. "take the children to the lowlands, where they will be safe. Eadburh will not be parted from them. "
           .. "\"Where they go, I go.\"",
         choices = {
           { label = "Send the children south",
-            detail = "They will be safe. Hanna goes with them, and the bakehouse goes cold.",
+            detail = "They will be safe. Eadburh goes with them, and the bakehouse goes cold.",
             effects = {
-              { "leave", "hanna", "Hanna Barley climbs into the cart with the children and does not look back." },
+              { "leave", "hanna", "Eadburh climbs into the cart with the children and does not look back." },
               { "next", "letter", "after_siege" } } },
           { label = "Keep the children here",
-            detail = "Hanna stays. The children take beds: one recruit fewer can join you. If a wall falls, children will die.",
+            detail = "Eadburh stays. The children take beds: one recruit fewer can join you. If a wall falls, children will die.",
             effects = {
               { "beds", -1 }, { "flag", "children" },
-              { "siege_note", "Children run along the walls with buckets of water. Hanna's voice carries over the noise." },
-              { "end", "Hanna Barley stayed, and the nine children with her." } } },
+              { "siege_note", "Children run along the walls with buckets of water. Eadburh's voice carries over the noise." },
+              { "end", "Eadburh stayed, and the nine children with her." } } },
         },
       },
       letter = {
         title = "A letter",
         text = "A rider from the south brings a letter in a big, careful hand. The children are with the sisters at a "
-          .. "convent in the lowlands, and the sisters are learning to bake properly. All nine. Hanna does not say if "
+          .. "convent in the lowlands, and the sisters are learning to bake properly. All nine. Eadburh does not say if "
           .. "she will come back.",
-        choices = { { label = "Go on", effects = { { "end", "Hanna Barley took the children south, to safety." } } } },
+        choices = { { label = "Go on", effects = { { "end", "Eadburh took the children south, to safety." } } } },
       },
     },
   },
@@ -307,7 +307,7 @@ return {
           { label = "Pay thirty iron", cost = { iron = 30 }, detail = "The forge can make steel from now on.", effects = {
             { "flag", "steel" },
             { "msg", "Hild works through the night. In the morning a grey blade lies on the anvil, and it rings like a bell." },
-            { "end", "Hild Ambry made the first steel at the forge, from thirty weight of iron." } } },
+            { "end", "Hild made the first steel at the forge, from thirty weight of iron." } } },
           { label = "Strip the watchtower's iron",
             detail = "The forge can make steel. The watchtower is lost for the rest of the run, and with it the extra day of warning.",
             effects = {
@@ -315,7 +315,7 @@ return {
             { "flag", "steel" },
             { "msg", "By dark the watchtower's straps are in the fire, and its beams lie in the ditch. In the morning a "
               .. "grey blade lies on the anvil." },
-            { "end", "Hild Ambry made the first steel at the forge, from the watchtower's iron." } } },
+            { "end", "Hild made the first steel at the forge, from the watchtower's iron." } } },
           { label = "Not yet", detail = "The charcoal goes on spoiling.", effects = { { "wait" } } },
         },
       },

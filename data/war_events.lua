@@ -5,7 +5,7 @@ return {
   night_sortie = {
     after_wave = 1,
     title = "A request at the gate",
-    text = "Tam Brennick wants to take his militia out tonight and burn the enemy's ladders before the next assault.",
+    text = "Osric wants to take his militia out tonight and burn the enemy's ladders before the next assault.",
     choices = {
       { label = "Let them go", effects = {
         { "chance", 0.6,

@@ -404,9 +404,32 @@ function Render:drawTitle(ui)
   self:drawTitleMenu(ui, menu, sel, f, x0, y, A)
 end
 
+-- Naming the captain, before a campaign (main.lua nameKey): a framed line to type in, with a blinking caret.
+function Render:drawNameEntry(ui)
+  local s, e = self.scale, ui.nameEntry
+  local w, h = 300, 78
+  local x, y = math.floor(CW / 2 - w / 2), 150
+  self:box(x, y, w, h)
+  love.graphics.setFont(self.headFont)
+  love.graphics.setColor(1, 0.86, 0.55, 1)
+  love.graphics.printf("What is your name, captain?", self:wx(x), self:wy(y + 12), w * s, "center")
+  self:frame("gilt", x + 30, y + 30, w - 60, 20, true)
+  love.graphics.setFont(self.headFont)
+  love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 1)
+  local caret = math.floor(love.timer.getTime() * 2) % 2 == 0 and "_" or " "
+  local shown = e.text ~= "" and e.text or ""
+  love.graphics.printf(shown .. caret, self:wx(x + 30), self:wy(y + 35), (w - 60) * s, "center")
+  self:keyHints({ { "Enter", e.text == "" and "Begin (Ecgwulf)" or "Begin" }, { "Esc", "Back" } }, CW / 2, y + h - 18)
+end
+
 function Render:drawTitleMenu(ui, menu, sel, f, x0, y, A)
   local s = self.scale
-  -- The menu. The chosen entry is a framed card with its line beneath it and its shortcut key; the others are an
+  if ui.nameEntry then
+    self:drawNameEntry(ui)
+    self:titleCorner(6, 6, 1, 1); self:titleCorner(CW - 7, 6, -1, 1)
+    self:titleCorner(6, CH - 7, 1, -1); self:titleCorner(CW - 7, CH - 7, -1, -1)
+    return
+  end  -- The menu. The chosen entry is a framed card with its line beneath it and its shortcut key; the others are an
   -- icon in a gold square and a name.
   self.titleRects = {}
   for i, e in ipairs(menu) do

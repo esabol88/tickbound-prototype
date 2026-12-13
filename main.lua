@@ -22,7 +22,12 @@ local TITLE_MENU = {
   { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
     text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
              "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
-    act = "run" },
+    act = "campaign" },
+  { key = "p", name = "The road to the fortress", page = "campaign", icon = "continue", sub = "The prologue: about half an hour", heading = "The road to the fortress",
+    text = { "How a captain who ran from one war came to hold a fortress in the next." }, act = "prologue" },
+  { key = "f", name = "Begin at the fortress", page = "campaign", icon = "campaign", sub = "Skip the prologue; you miss nothing you need", heading = "Begin at the fortress",
+    text = { "Wake in the ruined keep on the first day." }, act = "fortress" },
+  { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
   { key = "6", name = "The chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
     text = { "Each campaign you finish is written down: how long you held, what you rebuilt, and who fell." },
     act = "chronicle" },
@@ -94,15 +99,26 @@ end
 
 -- A campaign (bible: Run structure): the fortress between sieges is a tile game (modes/fortress.lua) that
 -- belongs to the run; a siege is a war board built from the run.
-local function newRun()
+local function newRun(name, r)
   board = nil
-  run = Run.new({ seed = os.time() })
+  run = r or Run.new({ seed = os.time() })
+  if name then run.hero = run.hero or {}; run.hero.name = name end
+  if run.letter == nil then run.letter = true end -- skipped the prologue: the order was read (modes/prologue.lua)
   game = Game.new({ mode = "fortress", seed = os.time(), run = run })
   modeId = "dungeon" -- R and the title's restart go back to the crypt, never to a half-built fortress
   render:setGame(game)
   ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
 end
-local function startSiege() newBoard(run:boardOptions()) end
+
+-- The prologue (modes/prologue.lua): the road to the fortress, five chapters, ending in a one-wave siege.
+local function startPrologue(name)
+  board, run = nil, nil
+  require("modes.prologue").pendingName = name
+  game = Game.new({ mode = "prologue", seed = os.time() })
+  modeId = "dungeon"
+  render:setGame(game)
+  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
+end
 
 -- Saving: each morning in the fortress, and when the game closes there. The save goes when the campaign ends.
 local savedDay
@@ -148,6 +164,10 @@ end
 local function handleResult(result)
   if type(result) == "table" then showPrompt(result)
   elseif result == "siege" then startSiege()
+  elseif result == "prologue_siege" then -- the prologue's outer wall (modes/prologue.lua): a one-wave war board
+    game.pro.run = game.pro.run or Run.new({ seed = os.time() })
+    newBoard(require("modes.prologue").boardOptions(game, game.pro.run))
+    board.prologue = true
   elseif result == "newrun" then newRun()
   elseif result == "title" then saveRun(); board, run = nil, nil; showTitle() end
 end
@@ -158,6 +178,32 @@ local function choose(i)
   if o.fade then ui.fade = { t = 0, act = o.act } -- fade out, act while dark, fade back in
   else handleResult(o.act and o.act()) end
 end
+
+-- Day 1 of the campaign, from the prologue as played: the captain's name, his experience, and his choices.
+local function finishPrologue()
+  local P = require("modes.prologue")
+  local pro = game.pro
+  local r = pro.run
+  local res = P.results(game)
+  r.hero = { name = pro.name }
+  r:keepHero(game.player)
+  r.prologue = res
+  r.letter = res.read
+  r.burned = res.burned or nil
+  board = nil
+  newRun(pro.name, r)
+  local text = "The vanguard falls back down the pass to wait for the rest of the host. The hall has no roof, and the high seat is cold. You sit in it anyway."
+  if res.burned then text = text .. " Ealhstan's men watch you from the doorway. They'll come when you call. Not quickly." end
+  showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1" } } })
+end
+
+-- Skipped the prologue: three sentences of how you got here.
+local function skipCard(name)
+  showPrompt({ title = "How you got here",
+    text = ("You are %s. Eleven years ago you ran from the line at the river ford, and Lord Hrothmund, who could have hanged you, let you go. Now he is dead, the fortress he kept is a ruin with a handful of men in it, and his last order gave it to you. The host is coming back up the pass."):format(name),
+    options = { { label = "Day 1" } } })
+end
+local function startSiege() newBoard(run:boardOptions()) end
 
 -- The chronicle: every fortress you held or lost, kept between games in the save folder (chronicle.lua).
 local CHRONICLE = "chronicle.lua"
@@ -176,6 +222,7 @@ local function saveToChronicle(entry)
 end
 
 local function endSiege()
+  if board.prologue then finishPrologue(); return end -- the outer wall: on to day 1, won or lost
   run:afterSiege(board)
   board = nil
   if run.chronicle then saveToChronicle(run.chronicle) end
@@ -208,9 +255,18 @@ end
 -- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
 local function sfx(name) if sound then sound:play(name) end end
 
-local function boardAction(action)
+-- The order burned in the prologue (src/board.lua hesitant): the men are slow to follow a captain without the
+-- lord's seal. Each order must be held down for HOLD_TIME before it is given; let go early and nothing happens.
+local HOLD_TIME = 0.4
+local HELD_ORDERS = { ability = true, ability2 = true, repair = true, fitting = true }
+local boardAction
+local function holdOrder(action)
+  ui.hold = { action = action, t = 0, key = ui.lastInput or "mouse" }
+end
+
+boardAction = function(action, held)
   local b = board
-  if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
+  if b.hesitant and HELD_ORDERS[action] and not held and not render:boardBusy() then holdOrder(action); return end  if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
     if action == "skip" then render:skipBeats() elseif action == "go" then render:nextBeat() end
     return
   end
@@ -258,6 +314,8 @@ local Music = require("src.music")
 function love.mousepressed(x, y, button)
   if splash then splash:skip(); return end
   if intro then intro:skip(); return end
+  if ui.nameEntry then return end
+  ui.lastInput = "mouse"
   if ui.overlay == "title" and render and button == 1 then
     local cx, cy = render:toCanvas(x, y)
     for i, r in ipairs(render.titleRects or {}) do
@@ -313,7 +371,7 @@ function love.mousemoved(x, y)
       if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then ui.titleSel = i end
     end
   end
-  if (board or run) and render then ui.mx, ui.my = render:toCanvas(x, y) end
+  if render then ui.mx, ui.my = render:toCanvas(x, y) end -- always: the prologue's popups have no run or board
   if ui.overlay == "prompt" and render then
     for i, r in ipairs(render.promptRects or {}) do
       if ui.mx >= r.x and ui.mx <= r.x + r.w and ui.my >= r.y and ui.my <= r.y + r.h and not ui.prompt.p.options[i].disabled then
@@ -406,6 +464,7 @@ end
 
 local function execute(cmd)
   if cmd.kind == "move" then return game:playerMove(cmd.dx, cmd.dy)
+  elseif cmd.kind == "backstep" then return game:backstep(cmd.dx, cmd.dy) or game:playerMove(cmd.dx, cmd.dy)
   elseif cmd.kind == "wait" then return game:playerWait()
   elseif cmd.kind == "power" then return game:playerAction(cmd.id, cmd.ctx)
   elseif cmd.kind == "item" then
@@ -490,6 +549,8 @@ function titleChoose(i, entry)
   if not e then return end
   if i then ui.titleSel = i end
   if e.act == "tests" then titlePage("tests"); return end
+  if e.act == "campaign" then titlePage("campaign"); return end
+  if e.act == "prologue" or e.act == "fortress" then ui.nameEntry = { text = "", next = e.act, opened = love.timer.getTime() }; return end
   if e.act == "back" then titlePage(nil); return end
   if e.act == "run" then newRun()
   elseif e.act == "continue" then continueRun()
@@ -554,6 +615,17 @@ function love.update(dt)
   -- The start menu has Title Loop under it; anything else fades it out.
   if ui.overlay == "title" or ui.overlay == "chronicle" then Music.play("title", 1.5) else Music.stop(1.0) end
   if not game or not render then return end
+  if ui.hold and board then
+    local h = ui.hold
+    local down = h.key == "mouse" and love.mouse.isDown(1) or (h.key ~= "mouse" and love.keyboard.isDown(h.key))
+    if not down then
+      ui.hold = nil
+      board:msg("The men wait to see if you mean it. (Hold the order.)")
+    else
+      h.t = h.t + dt
+      if h.t >= HOLD_TIME then ui.hold = nil; boardAction(h.action, true) end
+    end
+  end
   if sound then
     if not (board and not ui.overlay) then placeAmbience(dt) end -- the war board sets its own
     sound:update()
@@ -631,7 +703,21 @@ end
 function love.draw()
   if splash then splash:draw(); return end
   if intro then intro:draw(); return end
-  if board and not ui.overlay then render:drawBoard(board, ui); return end
+  if board and not ui.overlay then
+    render:drawBoard(board, ui)
+    if ui.hold then -- a held order (boardAction): a gold ring fills round the pointer, or the top of the screen
+      local mx, my = love.mouse.getPosition()
+      if ui.hold.key ~= "mouse" then mx, my = love.graphics.getWidth() / 2, love.graphics.getHeight() * 0.12 end
+      local k, r = math.min(1, ui.hold.t / HOLD_TIME), 16
+      love.graphics.setLineWidth(4)
+      love.graphics.setColor(0, 0, 0, 0.6); love.graphics.circle("line", mx, my, r)
+      love.graphics.setColor(0.95, 0.75, 0.38, 1)
+      love.graphics.arc("line", "open", mx, my, r, -math.pi / 2, -math.pi / 2 + k * 2 * math.pi)
+      love.graphics.setLineWidth(1)
+      love.graphics.setColor(1, 1, 1, 1)
+    end
+    return
+  end
   if render then render:draw(ui) end
   if ui.fade and render then render:drawFade(ui.fade.t < 0.4 and ui.fade.t / 0.4 or math.max(0, (0.8 - ui.fade.t) / 0.4)) end
 end
@@ -639,9 +725,29 @@ end
 ---------------------------------------------------------------------------
 -- Keys
 ---------------------------------------------------------------------------
+-- Naming the captain (the campaign's first screen): letters, a space, a hyphen or an apostrophe; Enter to begin.
+function love.textinput(t)
+  local e = ui.nameEntry
+  if not e or love.timer.getTime() - (e.opened or 0) < 0.1 then return end -- not the key that opened it
+  if t:match("^[%a %-']$") and #e.text < 18 then e.text = e.text .. t end
+end
+local function nameKey(key)
+  local e = ui.nameEntry
+  if key == "backspace" then e.text = e.text:sub(1, -2)
+  elseif key == "escape" then ui.nameEntry = nil
+  elseif key == "return" or key == "kpenter" then
+    local name = e.text:gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then name = "Ecgwulf" end
+    name = name:gsub("^%l", string.upper)
+    ui.nameEntry = nil
+    if e.next == "prologue" then startPrologue(name) else newRun(name); skipCard(name) end
+  end
+end
 function love.keypressed(key)
   if splash then splash:skip(); return end
   if intro then intro:skip(); return end
+  if ui.nameEntry then nameKey(key); return end
+  ui.lastInput = key
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
@@ -819,7 +925,20 @@ function love.keypressed(key)
   end
 
   local d = DIRKEYS[key]
-  if d then game.player.held_ticks = 0; command({ kind = "move", dx = d[1], dy = d[2] }); return end
+  if d then
+    game.player.held_ticks = 0
+    -- The deserter's flinch (Game:backstep): the same direction twice, quickly, away from an enemy close behind.
+    local now = love.timer.getTime()
+    local tap = ui.lastTap
+    ui.lastTap = { key = key, t = now }
+    if tap and tap.key == key and now - tap.t < 0.3 and game:canBackstep(d[1], d[2]) then
+      ui.lastTap = nil
+      command({ kind = "backstep", dx = d[1], dy = d[2] })
+      return
+    end
+    command({ kind = "move", dx = d[1], dy = d[2] })
+    return
+  end
   -- A peaceful mode (the fortress) has no powers, items, sneaking or targets.
   if game.mode.peaceful and not (key == "f1" or key == "escape" or key == "r") then return end
   if key == "space" or key == "." or key == "kp5" then command({ kind = "wait" })

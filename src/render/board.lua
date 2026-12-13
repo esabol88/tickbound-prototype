@@ -1635,7 +1635,7 @@ function Render:drawBoardPanel(b, ui)
   end
 end
 
--- What a band will do, in a few plain words: "Shoots Aldo: 1 pip", "Hacks the wall: 2 pips; on the wall in 2 rounds".
+-- What a band will do, in a few plain words: "Shoots Garmund: 1 pip", "Hacks the wall: 2 pips; on the wall in 2 rounds".
 function Render:intentWords(b, e)
   local it = e.intent
   if not it or it.act == "wait" then return it and it.text or nil end

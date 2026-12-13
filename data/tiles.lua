@@ -131,6 +131,8 @@ local TL = {
     forest_snow = { wall = "forest_snow" },
     boulder = { "cmisc", 2, 7 },
     tent = { blank = "tent" },
+    ice = { blank = "thin ice" },          -- the prologue's pond (modes/prologue.lua): no art yet
+    dead_horse = { blank = "dead horse" }, -- the rider's horse on the Graven road: no art yet
     campfire = { "kmisc", 0, 29, frames = 2 },
     stash_wood = { "kmisc", 0, 1 },
     stash_stone = { "cmisc", 2, 7 },
@@ -307,10 +309,10 @@ for _, e in ipairs(require("data.roster32")) do
   TL.roster32[#TL.roster32 + 1] = t
   TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t }
 end
--- The named people's 32 px figures. Hanna is the roster's Hanna Barley; the rest take figures in order.
+-- The named people's 32 px figures. Eadburh is the roster's Eadburh; the rest take figures in order.
 TL.rosterNamed = { hanna = "48" }
 do
-  local taken, order = { ["48"] = true }, { "aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "hild", "wenna", "corran" } -- not Ruk: he is the thing from under the mine
+  local taken, order = { ["48"] = true }, { "aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "hild", "wenna", "corran" } -- not Eormen: he is the thing from under the mine
   local i = 1
   for _, id in ipairs(order) do
     while TL.roster32[i] and taken[TL.roster32[i][1]:sub(7)] do i = i + 1 end

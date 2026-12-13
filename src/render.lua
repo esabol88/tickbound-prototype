@@ -547,15 +547,19 @@ local function setLit(sh, shift, memory, flash, flat, outline)
 end
 
 -- A placeholder for art we have yet to make: a dark square with a dotted magenta edge.
+-- Art we don't have yet (data/tiles.lua blank = "label"): a loud purple square with a dark cross, so it can't be
+-- mistaken for finished art. Erik draws these by hand later.
 function Render:blankTile(px, py)
-  love.graphics.setColor(0.16, 0.08, 0.2, 1)
-  love.graphics.rectangle("fill", px + 2, py + 2, T - 4, T - 4)
-  love.graphics.setColor(0.85, 0.3, 0.75, 1)
-  for i = 2, T - 3, 2 do
-    love.graphics.rectangle("fill", px + i, py + 2, 1, 1); love.graphics.rectangle("fill", px + i, py + T - 3, 1, 1)
-    love.graphics.rectangle("fill", px + 2, py + i, 1, 1); love.graphics.rectangle("fill", px + T - 3, py + i, 1, 1)
-  end
-  love.graphics.rectangle("fill", px + 7, py + 5, 2, 4); love.graphics.rectangle("fill", px + 7, py + 10, 2, 1)
+  love.graphics.push("all")
+  love.graphics.setShader()
+  love.graphics.setColor(0.78, 0.0, 1.0, 1)
+  love.graphics.rectangle("fill", px + 1, py + 1, T - 2, T - 2)
+  love.graphics.setColor(0.25, 0.0, 0.35, 1)
+  love.graphics.setLineWidth(2)
+  love.graphics.rectangle("line", px + 2, py + 2, T - 4, T - 4)
+  love.graphics.line(px + 5, py + 5, px + T - 5, py + T - 5)
+  love.graphics.line(px + T - 5, py + 5, px + 5, py + T - 5)
+  love.graphics.pop()
 end
 
 -- Draw a tile at canvas (px, py), at twice the art's size. The lit shader must be set.

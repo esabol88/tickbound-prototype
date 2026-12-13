@@ -33,7 +33,10 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
 ## What's on the title screen
 
 - **C Continue**: the campaign under way, saved each morning (only shown when there is one).
-- **5 Campaign**: three sieges on the war board, and the days between them on foot in the fortress.
+- **5 Campaign**: three sieges on the war board, and the days between them on foot in the fortress. It asks for
+  your captain's name, then offers **P The road to the fortress** (the prologue, `modes/prologue.lua`: about half
+  an hour, five chapters, ending in a one-wave siege) or **F Begin at the fortress** (skip it; nothing the campaign
+  needs is lost). Art the prologue lacks is a purple placeholder square.
 - **6 The chronicle**: every fortress held or lost, kept in the LÖVE save folder as `chronicle.lua`.
 - **T Tests**: small modes that each test one system: **1** the Crypt (explore, find the iron key, clear every
   enemy), **2** the Arena (waves; death ends the run), **3** the Siege on foot (two walls and a keep, three waves;

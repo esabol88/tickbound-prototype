@@ -173,6 +173,10 @@ return {
   boulder = tile { name = "a boulder", sprite = "heap", ramp = "stone", burns_into = "boulder", walkable = false },
   tent = tile { name = "a tent", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false,
     flyable = false, blocks_sight = true, flammable = 0.3 },
+  -- The prologue (modes/prologue.lua). Thin ice holds a walker; anyone shoved onto it goes through.
+  ice = tile { name = "thin ice", sprite = "water", ramp = "sea", burns_into = "ice", noise_mult = 1.5 },
+  dead_horse = tile { name = "a dead horse", sprite = "heap", ramp = "ember", burns_into = "dead_horse",
+    walkable = false, flyable = true },
   campfire = tile { name = "a campfire", sprite = "brazier", ramp = "ember", burns_into = "campfire",
     walkable = false, light = 4 },
   stash_wood = tile { name = "cut timber", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false,

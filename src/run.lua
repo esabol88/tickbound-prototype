@@ -294,12 +294,15 @@ end
 -- The leader (the hero on foot): level, experience and attributes, kept with the run so they last between
 -- days and saves (Game:gainXP writes them here; modes/fortress.lua on_start puts them back on the hero).
 -- Every leader_orders_every levels past the first, one more order point a round on the war board.
+-- The captain's name (the player chose it; main.lua), or a stand-in.
+function Run:heroName() return self.hero and self.hero.name or "Ecgwulf" end
+
 function Run:leaderOrders()
   local lv = self.hero and self.hero.level or 1
   return math.min(self.G.leader_orders_max, math.floor((lv - 1) / self.G.leader_orders_every))
 end
 function Run:keepHero(p)
-  self.hero = { level = p.level, xp = p.xp, points = p.points, attr = U.copy(p.attr) }
+  self.hero = { name = self.hero and self.hero.name, level = p.level, xp = p.xp, points = p.points, attr = U.copy(p.attr) }
 end
 function Run:restoreHero(p)
   local h = self.hero
@@ -699,6 +702,7 @@ function Run:boardOptions()
            keep = self.keep, events_seen = self.events_seen, lost = self.lost,
            threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1) * (self.threatMod[self.siege] or 1),
            notes = self.siegeNotes[self.siege], teach = self.siege == 1, leader_orders = self:leaderOrders(),
+           hesitant = self.burned or nil, -- the order burned in the prologue: the men are slow to follow (modes/prologue.lua)
            label = ("Siege %d of %d"):format(self.siege, self.G.run_sieges) }
 end
 

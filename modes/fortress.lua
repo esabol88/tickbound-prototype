@@ -57,6 +57,25 @@ function Fortress.dealSecrets(game)
   run.vault = {}
 end
 
+-- Hrothmund's letter (modes/prologue.lua): read aloud, its last line, in another hand, names one of the hiding
+-- places this run made real. Said once, on the first morning; the run remembers which (run.letterSecret).
+local LETTER_KIND = { loose = "a loose stone", bricked = "a bricked-up door", choked = "a choked passage",
+  bookcase = "a bookcase that is not what it seems" }
+function Fortress.letterLine(game)
+  local run, def = game.run, game.world.def
+  if not run.letter or run.letterSecret or not run.secrets then return end
+  local ids = {}
+  for id in pairs(run.secrets) do if def.secrets[id] and def.secrets[id].tell then ids[#ids + 1] = id end end
+  table.sort(ids)
+  local id = ids[1]
+  if not id then return end
+  run.letterSecret = id
+  local sd = def.secrets[id]
+  local where = (Fortress.where(game, sd.tell[1], sd.tell[2]) or "the fortress"):gsub("^%u", string.lower)
+  run.letterText = ("Hrothmund's letter ends with a line in another hand: \"In %s, look for %s.\""):format(
+    where, LETTER_KIND[sd.kind] or "a hidden place")
+  game:msg("{c1}" .. run.letterText .. "{white}")
+end
 -- A hiding place's tell until it is opened, and what it becomes once it is.
 local TELL = { loose = "loose_stone", bricked = "bricked_door", choked = "choked", bookcase = "false_bookcase" }
 local OPENED = { loose = "rubble", bricked = "door_open", choked = "rubble", bookcase = "floor" }
@@ -1023,6 +1042,7 @@ function Fortress.on_start(game)
   run.sink = function(text) game:msg(text) end
   game.fortOrig = U.copy(game.world.t)
   if not run.secrets then Fortress.dealSecrets(game) end
+  Fortress.letterLine(game)
   Fortress.applyRooms(game)
   Fortress.refresh(game)
   if run.day > 1 then

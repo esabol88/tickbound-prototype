@@ -43,6 +43,7 @@ function Board.new(opts)
   b.wave, b.round, b.beat = 0, 0, 0
   b.deepest = b.lost + 1 -- the deepest wall the host has reached: it took every wall before it
   b.points = 0
+  b.hesitant = opts.hesitant -- orders must be held, not tapped (main.lua boardAction; the prologue's burned order)
   b.leaderOrders = opts.leader_orders or 0 -- the leader's experience: more order points a round (src/run.lua leaderOrders)
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
@@ -711,14 +712,14 @@ function ABILITY.volley(board, u, by)
   return true
 end
 
--- Tam's militia brace behind their pikes: every blow against them takes a pip less this round.
+-- Osric's militia brace behind their pikes: every blow against them takes a pip less this round.
 function ABILITY.brace(board, u, by)
   u.braced = true
   board:msg(("%s braces the company: blows against it take a pip less this round."):format(by.name))
   return true
 end
 
--- Old Hesk rallies the wall: the company there with the fewest men gets back stragglers.
+-- Old Ealhstan rallies the wall: the company there with the fewest men gets back stragglers.
 function ABILITY.rally(board, u, by)
   local n = (board.D.abilities.rally.pips or 2) * board:pipSize(u)
   local best
@@ -732,7 +733,7 @@ function ABILITY.rally(board, u, by)
   return true
 end
 
--- Bram's axemen go down the ladders and strike the band at the foot of their wall, a pip harder.
+-- Beorn's axemen go down the ladders and strike the band at the foot of their wall, a pip harder.
 function ABILITY.sally(board, u, by)
   if u.field then return false, "only from a wall" end
   local _, foot = board:column(u.wall)
@@ -744,7 +745,7 @@ function ABILITY.sally(board, u, by)
   return true
 end
 
--- Dell knows where the host will put its ladders: the band at the foot of his wall takes a round longer.
+-- Brand knows where the host will put its ladders: the band at the foot of his wall takes a round longer.
 function ABILITY.foresight(board, u, by)
   if u.field then return false, "only from a wall" end
   local _, foot = board:column(u.wall)
@@ -758,7 +759,7 @@ function ABILITY.foresight(board, u, by)
   return true
 end
 
--- Ruk throws the ladders down: the band at the foot takes a blow and starts its climb again.
+-- Eormen throws the ladders down: the band at the foot takes a blow and starts its climb again.
 function ABILITY.breaker(board, u, by)
   if u.field then return false, "only from a wall" end
   local _, foot = board:column(u.wall)
