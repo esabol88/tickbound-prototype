@@ -33,6 +33,24 @@
   // Set the canvas to the actual viewport size before love.js loads, so LÖVE sees the real pixel dimensions.
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
+
+  // Wrap ResizeObserver before love.js installs its handler. After LÖVE boots (loveStarted),
+  // we stop delivering resize entries to love.js so it never tries to change canvas.width/height.
+  // Changing canvas.width resets the WebGL context → black screen. The CSS scale in fit()
+  // handles display layout after boot without touching the framebuffer.
+  if (window.ResizeObserver) {
+    var _OrigRO = window.ResizeObserver;
+    function _FrozenRO(cb) {
+      var inner = new _OrigRO(function (entries, obs) {
+        if (!loveStarted) cb(entries, obs);
+      });
+      this.observe    = function () { return inner.observe.apply(inner, arguments); };
+      this.unobserve  = function () { return inner.unobserve.apply(inner, arguments); };
+      this.disconnect = function () { return inner.disconnect.apply(inner, arguments); };
+    }
+    _FrozenRO.prototype = _OrigRO.prototype;
+    window.ResizeObserver = _FrozenRO;
+  }
   function fit() {
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
@@ -80,17 +98,8 @@
       if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
       if (Module.remainingDependencies === 0) {
         loveStarted = true;
-        // Freeze canvas physical dimensions so love.js can't reset the WebGL framebuffer
-        // on orientation change. love.js watches the viewport and tries to resize the canvas;
-        // we intercept those sets and discard them. The Lua love.resize handler is also frozen
-        // (main.lua), so the game layout stays at boot dimensions. fit() CSS-scales the
-        // canvas element to letterbox into whatever orientation the phone is in.
-        var c = document.getElementById('canvas');
-        var bootW = c.width, bootH = c.height;
-        Object.defineProperty(c, 'width',  { get: function () { return bootW; }, set: function () {} });
-        Object.defineProperty(c, 'height', { get: function () { return bootH; }, set: function () {} });
         document.getElementById('loading').style.display = 'none';
-        c.style.visibility = 'visible';
+        document.getElementById('canvas').style.visibility = 'visible';
         if (window.ScyldTouch) ScyldTouch.show();
       }
     },
@@ -120,9 +129,9 @@
     }, true);
   });
 </script>
-<script src="touch.js?v=b61ccfc"></script>
-<script src="game-data.js?v=b61ccfc"></script>
-<script src="game.js?v=b61ccfc"></script>
-<script async src="love.js?v=b61ccfc" onload="Love(Module)"></script>
+<script src="touch.js?v=271e59a"></script>
+<script src="game-data.js?v=271e59a"></script>
+<script src="game.js?v=271e59a"></script>
+<script async src="love.js?v=271e59a" onload="Love(Module)"></script>
 </body>
 </html>
