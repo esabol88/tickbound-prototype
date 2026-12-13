@@ -66,12 +66,19 @@
       c.width = w; c.height = h;
       c.style.width = w + 'px'; c.style.height = h + 'px';
     } else {
-      // After LÖVE starts: CSS-scale the fixed canvas to fit the current viewport.
+      // After LÖVE starts: CSS-scale the canvas to fit the current viewport.
       // love.resize is frozen in Lua (main.lua) so game layout stays at boot dimensions.
-      // The CSS scale just letterboxes the canvas into whatever orientation the phone is in.
-      var s = Math.min(w / c.width, h / c.height);
-      c.style.width = Math.round(c.width * s) + 'px';
-      c.style.height = Math.round(c.height * s) + 'px';
+      if (h > w) {
+        // Portrait: fill the viewport exactly (same horizontal scale as at boot — LÖVE
+        // computed its layout at that scale, so it looks correct).
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+      } else {
+        // Landscape: letterbox the portrait canvas into the landscape viewport.
+        var s = Math.min(w / c.width, h / c.height);
+        c.style.width = Math.round(c.width * s) + 'px';
+        c.style.height = Math.round(c.height * s) + 'px';
+      }
     }
   }
 
