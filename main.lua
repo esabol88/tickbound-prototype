@@ -485,7 +485,7 @@ function titleChoose(i, entry)
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
   elseif e.act == "quit" then love.event.quit()
-  elseif e.act == "room32" then Render.setZoom(8, true); newGame("room32")
+  elseif e.act == "room32" then Render.setZoom(4, true); newGame("room32")
   else newGame(e.act) end
 end
 
