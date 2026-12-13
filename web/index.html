@@ -34,10 +34,12 @@
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
 
+  // Save the real window.addEventListener before we wrap it. Our own fit() listeners use
+  // this directly so they always fire; love.js's listeners go through the wrapper below.
+  var _realWinAdd = window.addEventListener.bind(window);
+
   // Wrap ResizeObserver before love.js installs its handler. After LÖVE boots (loveStarted),
-  // we stop delivering resize entries to love.js so it never tries to change canvas.width/height.
-  // Changing canvas.width resets the WebGL context → black screen. The CSS scale in fit()
-  // handles display layout after boot without touching the framebuffer.
+  // we stop delivering resize entries to love.js so it never resizes the canvas.
   if (window.ResizeObserver) {
     var _OrigRO = window.ResizeObserver;
     function _FrozenRO(cb) {
@@ -51,6 +53,7 @@
     _FrozenRO.prototype = _OrigRO.prototype;
     window.ResizeObserver = _FrozenRO;
   }
+
   function fit() {
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
@@ -64,17 +67,31 @@
       c.style.width = w + 'px'; c.style.height = h + 'px';
     } else {
       // After LÖVE starts: CSS-scale the fixed canvas to fit the current viewport.
-      // love.resize is frozen in Lua (main.lua) so the game layout stays at boot dimensions.
-      // The CSS scale just adjusts how the fixed canvas is displayed after a rotation.
+      // love.resize is frozen in Lua (main.lua) so game layout stays at boot dimensions.
+      // The CSS scale just letterboxes the canvas into whatever orientation the phone is in.
       var s = Math.min(w / c.width, h / c.height);
       c.style.width = Math.round(c.width * s) + 'px';
       c.style.height = Math.round(c.height * s) + 'px';
     }
   }
-  window.addEventListener('resize', function () { fit(); });
-  window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); }, 200); });
+
+  // Install OUR resize listeners via the real addEventListener (bypasses love.js interception).
+  _realWinAdd('resize', function () { fit(); });
+  _realWinAdd('orientationchange', function () { setTimeout(function () { fit(); }, 200); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', function () { fit(); }); }
   fit();
+
+  // Shadow window.addEventListener so love.js's resize/orientationchange handlers stop firing
+  // after boot. love.js is loaded async (after this script), so our wrapper is in place.
+  // After LÖVE boots: love.js's handlers are silenced, canvas.width/height never change,
+  // WebGL framebuffer stays intact through any orientation change.
+  window.addEventListener = function (type, fn, opts) {
+    if (type === 'resize' || type === 'orientationchange') {
+      var wrapped = function (evt) { if (!loveStarted) fn.call(this, evt); };
+      return _realWinAdd(type, wrapped, opts);
+    }
+    return _realWinAdd(type, fn, opts);
+  };
 
   fetch('build.txt').then(function (r) { return r.ok ? r.text() : ''; })
     .then(function (t) { document.getElementById('build').textContent = t.trim(); }).catch(function () {});
