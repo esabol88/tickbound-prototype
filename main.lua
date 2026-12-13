@@ -369,6 +369,7 @@ function love.load(args)
   sound = Sound.new(game.D.sounds)
   render.sound = sound
   showTitle()
+  loveResizeFrozen = true  -- freeze after initial setup; love.js fires resize on orientation/keyboard/URL-bar
   for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
     if a == "--smoke" then
       require("tests.smoke")(function(name) if name == "game" then return game elseif name == "board" then return board end end)
@@ -376,7 +377,14 @@ function love.load(args)
   end
 end
 
-function love.resize(w, h) if render then render:resize(w, h) end end
+local loveResizeFrozen = false
+function love.resize(w, h)
+  -- love.js fires this on orientation change, virtual-keyboard show/hide, and URL-bar resize.
+  -- After love.load() we freeze it: all legitimate resizes happen via explicit Render:resize
+  -- calls in game code (showTitle, setZoom, room32 entry). This keeps portrait layout stable
+  -- when the user rotates the phone and rotates back.
+  if not loveResizeFrozen and render then render:resize(w, h) end
+end
 
 ---------------------------------------------------------------------------
 -- Commands: each returns true if it was carried out (or needs no game time).

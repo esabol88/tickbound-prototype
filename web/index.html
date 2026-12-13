@@ -14,7 +14,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #120e23; color: #ede0c2; overflow: hidden;
     font: 15px/1.3 system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   /* The canvas must have no border or padding, or taps land in the wrong place. */
   #canvas { display: block; border: 0; padding: 0; image-rendering: pixelated; visibility: hidden; outline: none; }
   #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
@@ -34,21 +34,24 @@
   // This avoids CSS down-scaling, which makes everything tiny on a phone.
   var loveStarted = false;
   function fit() {
-    // After LÖVE starts we do nothing here. love.js watches the canvas via ResizeObserver: any
-    // change to c.width, c.height, or c.style.width/height fires love.resize, which
-    // breaks the game layout on orientation change and cannot recover. So we set the canvas once
-    // at boot and leave it alone. The flex container clips the portrait canvas in landscape;
-    // rotating back to portrait restores the full layout naturally.
-    if (loveStarted) return;
     var c = document.getElementById('canvas');
     // visualViewport gives the actual visible size, excluding collapsible browser bars.
     var vv = window.visualViewport;
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
-    // Set canvas to physical pixels (DPR) so LÖVE boots at full resolution for crisp pixel art.
-    var dpr = window.devicePixelRatio || 1;
-    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-    c.style.width = w + 'px'; c.style.height = h + 'px';
+    if (!loveStarted) {
+      // Before LÖVE starts: canvas = viewport in CSS pixels. LÖVE boots with these dimensions
+      // and computes portrait/landscape scale from them.
+      c.width = w; c.height = h;
+      c.style.width = w + 'px'; c.style.height = h + 'px';
+    } else {
+      // After LÖVE starts: CSS-scale the fixed canvas to fit the current viewport.
+      // love.resize is frozen in Lua (main.lua) so the game layout stays at boot dimensions.
+      // The CSS scale just adjusts how the fixed canvas is displayed after a rotation.
+      var s = Math.min(w / c.width, h / c.height);
+      c.style.width = Math.round(c.width * s) + 'px';
+      c.style.height = Math.round(c.height * s) + 'px';
+    }
   }
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); }, 200); });
