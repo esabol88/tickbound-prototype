@@ -75,9 +75,52 @@ function Expedition.screenWorld(game, sx, sy)
   local trip = game.trip
   local key = sx .. "," .. sy
   if not trip.screens[key] then
-    trip.screens[key] = game:makeWorld(Exp.screen(trip, game.D.terrain, sx, sy))
+    local w = game:makeWorld(Exp.screen(trip, game.D.terrain, sx, sy))
+    trip.screens[key] = w
+    -- The host's advance (bible: Exploration > The host's advance): on the road north, the host's soldiers on a
+    -- stretch go about as one band: foragers if there is a camp, else scouts. Break it (kill them all) and the
+    -- host pays in the next siege (src/run.lua breakBand).
+    if trip.road == "north" then
+      local band = { kind = w.def.camp and "foragers" or "scouts" }
+      for _, a in ipairs(w.actors) do if Exp.HOST[a.kind] then a.band = band; band.n = (band.n or 0) + 1 end end
+      if band.n then w.band = band end
+    end
   end
   return trip.screens[key]
+end
+
+-- What the dead carry (bible: Exploration > Spoils): a kill out here adds to what you carry home.
+-- { res, least, most }. The host's soldiers carry iron and arrows; cultists pitch; a stone sentry is stone.
+local SPOILS = {
+  host_spearman = { "iron", 1, 2 }, host_axeman = { "iron", 1, 2 }, host_bowman = { "wood", 1, 2 },
+  cultist = { "pitch", 1, 2 }, stone_sentry = { "stone", 2, 4 },
+}
+Expedition.SPOILS = SPOILS
+
+-- How many of a band are still standing in this world.
+local function bandLeft(world, band)
+  local n = 0
+  for _, a in ipairs(world.actors) do if a.band == band and not a.dead then n = n + 1 end end
+  return n
+end
+Expedition.bandLeft = bandLeft
+
+function Expedition.on_kill(game, a, killer)
+  local run, trip = game.run, game.trip
+  if not (run and trip) then return end
+  local byYou = killer and (killer.is_player or killer.faction == "ally")
+  local sp = SPOILS[a.kind]
+  if sp and byYou then
+    local n = game.rng:int(sp[2], sp[3])
+    trip.carried[sp[1]] = (trip.carried[sp[1]] or 0) + n
+    game:msg(("{c2}+%d %s{white} from the body. You carry %s."):format(n, sp[1], haulText(run, trip.carried)))
+  end
+  local band = a.band
+  if band and not band.broken and bandLeft(game.world, band) == 0 then
+    band.broken = true
+    local text = run:breakBand(band.kind)
+    if text then game:msg(text) end
+  end
 end
 
 function Expedition.enterScreen(game, sx, sy, from)
@@ -305,6 +348,16 @@ function Expedition.trip(game)
   lines[#lines + 1] = when
   local carried = haulText(run, trip.carried)
   lines[#lines + 1] = carried and ("Carrying {c2}" .. carried .. "{white}") or "{quiet}Carrying nothing yet"
+  -- A band of the host on this stretch, and what breaking it would do.
+  local band = game.world.band
+  if band and not band.broken then
+    local left = bandLeft(game.world, band)
+    if left > 0 then
+      local what = band.kind == "scouts" and "the host loses a day" or "fewer come to the walls"
+      if not run:bandRoom(band.kind) then what = "it would change nothing more this siege" end
+      lines[#lines + 1] = ("{warn}Host %s here: %d left.{white} Break them: %s."):format(band.kind, left, what)
+    end
+  end
   return lines
 end
 
@@ -314,6 +367,7 @@ local HELP = {
   "{c2}Arrows / WASD{white}  walk; walk into a creature to fight it. {c2}F{white} fire bolt  {c2}M{white} mend  {c2}V{white} shove.",
   "Walk off the edge of a screen through a gap to go on. Every stretch you cross takes a watch: four watches make a day.",
   "Walk into timber, stone, barrels and chests to take them. You carry them home; if you fall, you are carried home with nothing.",
+  "On the road north the host's scouts and foragers go in bands: break one and the host pays for it in the next siege.",
   "",
   "{c2}F1{white} this help",
 }

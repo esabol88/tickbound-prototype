@@ -128,6 +128,11 @@ return {
   run_gap_min            = 6,      -- days until the host returns, at least
   run_gap_max            = 10,     -- and at most (the day is random within the window)
   run_warning_days       = 2,      -- sentries see the host this many days before it arrives
+  run_band_delay_max     = 2,      -- days the host can lose, per siege, to scouting parties broken on the road north
+  run_band_thin          = 0.9,    -- a forager camp broken: the next siege's waves x this
+  run_band_thin_max      = 3,      -- camps that can thin one siege
+  leader_orders_every    = 2,      -- the leader's levels per extra order point on the war board
+  leader_orders_max      = 3,      -- and at most this many extra
   run_rest_heal          = 0.15,   -- share of its full strength a company in the fortress regains each day
   run_barracks_rest      = 2,      -- rest x this once the barracks is restored
   run_infirmary_save     = 1 / 3,  -- share of the men lost in a siege the infirmary saves

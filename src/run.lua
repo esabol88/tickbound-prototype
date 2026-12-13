@@ -255,6 +255,59 @@ end
 
 function Run:daysLeft() return self.arrival - self.day end
 
+-- The host's advance (bible: Exploration > The host's advance): out on the road north, the host's soldiers go
+-- about in bands. Break one (kill every soldier in it) and the host pays for it in the next siege. kind:
+-- "scouts" (the host loses a day looking for them: the window and the arrival move a day later) or "foragers"
+-- (their camp burned: the next siege's waves x run_band_thin). Each has a cap per siege; past it, the band
+-- still dies but changes nothing. Returns the line to tell, and whether it changed anything.
+function Run:bandRoom(kind)
+  local s = self.siege
+  if kind == "scouts" then return (self.delayed and self.delayed[s] or 0) < self.G.run_band_delay_max end
+  return (self.thinned and self.thinned[s] or 0) < self.G.run_band_thin_max
+end
+function Run:breakBand(kind)
+  if self.phase ~= "camp" then return nil, false end
+  local s = self.siege
+  if not self:bandRoom(kind) then
+    return kind == "scouts" and "Another scouting party that will not report back; the host has already lost all the time it will."
+      or "Another forager camp burned; the host is as hungry as it will get.", false
+  end
+  if kind == "scouts" then
+    self.delayed = self.delayed or {}
+    self.delayed[s] = (self.delayed[s] or 0) + 1
+    self.arrival = self.arrival + 1
+    self.window = { self.window[1] + 1, self.window[2] + 1 }
+    local when = (self.warned or self.scouted) and ("day %d"):format(self.arrival)
+      or ("days %d-%d"):format(self.window[1], self.window[2])
+    return ("The scouting party will not report back. {c2}The host loses a day{white} looking for them: it comes %s."):format(when), true
+  end
+  self.thinned = self.thinned or {}
+  self.thinned[s] = (self.thinned[s] or 0) + 1
+  self.threatMod[s] = (self.threatMod[s] or 1) * self.G.run_band_thin
+  if self.thinned[s] == 1 then -- told once on the war board, however many camps burned
+    self.siegeNotes[s] = self.siegeNotes[s] or {}
+    table.insert(self.siegeNotes[s], "The foragers' camps you burned on the road north: the host comes hungry, and fewer.")
+  end
+  return "The foragers' camp is broken and their stores burn. {c2}The host will come fewer{white}, and hungry.", true
+end
+
+-- The leader (the hero on foot): level, experience and attributes, kept with the run so they last between
+-- days and saves (Game:gainXP writes them here; modes/fortress.lua on_start puts them back on the hero).
+-- Every leader_orders_every levels past the first, one more order point a round on the war board.
+function Run:leaderOrders()
+  local lv = self.hero and self.hero.level or 1
+  return math.min(self.G.leader_orders_max, math.floor((lv - 1) / self.G.leader_orders_every))
+end
+function Run:keepHero(p)
+  self.hero = { level = p.level, xp = p.xp, points = p.points, attr = U.copy(p.attr) }
+end
+function Run:restoreHero(p)
+  local h = self.hero
+  if not h then return end
+  p.level, p.xp, p.points = h.level or 1, h.xp or 0, h.points or 0
+  for k, v in pairs(h.attr or {}) do p.attr[k] = v end
+end
+
 ---------------------------------------------------------------------------
 -- The day's choices
 ---------------------------------------------------------------------------
@@ -645,7 +698,7 @@ function Run:boardOptions()
   return { data = self.D, def = self.def, seed = self.seed * 7 + self.siege, units = units, fittings = self.stock,
            keep = self.keep, events_seen = self.events_seen, lost = self.lost,
            threat_mult = self.G.run_first_threat * self.G.run_siege_growth ^ (self.siege - 1) * (self.threatMod[self.siege] or 1),
-           notes = self.siegeNotes[self.siege], teach = self.siege == 1,
+           notes = self.siegeNotes[self.siege], teach = self.siege == 1, leader_orders = self:leaderOrders(),
            label = ("Siege %d of %d"):format(self.siege, self.G.run_sieges) }
 end
 

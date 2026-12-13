@@ -1583,6 +1583,89 @@ test("the host comes while you are away: riders bring you home with what you car
   truthy(g.prompt and g.prompt.title == "The host is at the walls")
 end)
 
+test("the host's advance: on the road north its soldiers go in bands, foragers by a camp, scouts elsewhere", function()
+  local g = fortressGame(31)
+  local E = require("modes.expedition")
+  E.leave(g, "north")
+  local bands, camps = 0, 0
+  for k = 1, 8 do
+    local w = E.screenWorld(g, 0, -k)
+    if w.band then
+      bands = bands + 1
+      eq(w.band.kind, w.def.camp and "foragers" or "scouts")
+      if w.def.camp then camps = camps + 1 end
+      for _, a in ipairs(w.actors) do eq(a.band ~= nil, Exp.HOST[a.kind] == true, a.kind .. " in the band or not") end
+      eq(E.bandLeft(w, w.band), w.band.n)
+    end
+  end
+  truthy(bands > 0, "some stretches hold a band of the host")
+  E.leave(g, "south") -- the south road: no bands
+  for k = 1, 4 do eq(E.screenWorld(g, 0, k).band, nil) end
+end)
+
+test("breaking a band: scouts cost the host a day, foragers thin its waves; the dead carry spoils; caps hold", function()
+  local g, r = fortressGame(32)
+  local E = require("modes.expedition")
+  local C = require("src.combat")
+  local Actor = require("src.actor")
+  E.leave(g, "north")
+  local function band(kind, members)
+    local b = { kind = kind, n = #members }
+    local list = {}
+    for i, id in ipairs(members) do
+      local a = Actor.new(g, id, { awake = true })
+      local x, y = g.player.x + i + 1, g.player.y
+      for _, o in ipairs(g.world.actors) do if o ~= g.player and o.x == x and o.y == y then g.world:remove(o) end end
+      g.world:setTerrain(x, y, "snow")
+      g.world:add(a, x, y)
+      a.band = b
+      list[#list + 1] = a
+    end
+    g.world.band = b
+    return list
+  end
+  local arrival, w1 = r.arrival, r.window[1]
+  local scouts = band("scouts", { "host_spearman", "host_bowman" })
+  C.kill(g, scouts[1], g.player)
+  eq(r.arrival, arrival, "one still stands: nothing yet")
+  eq(r.trip == nil, true)
+  truthy((g.trip.carried.iron or 0) >= 1, "the spearman carried iron")
+  C.kill(g, scouts[2], g.player)
+  eq(r.arrival, arrival + 1, "the host loses a day"); eq(r.window[1], w1 + 1)
+  truthy((g.trip.carried.wood or 0) >= 1, "the bowman carried arrows")
+  -- The cap: two days a siege.
+  for _ = 1, 2 do local s = band("scouts", { "war_hound" }); C.kill(g, s[1], g.player) end
+  eq(r.arrival, arrival + r.G.run_band_delay_max, "no more than the cap")
+  -- Foragers: the next siege's waves thin, told once on the war board.
+  local f1 = band("foragers", { "host_axeman" }); C.kill(g, f1[1], g.player)
+  eq(r.threatMod[r.siege], r.G.run_band_thin)
+  local f2 = band("foragers", { "host_axeman" }); C.kill(g, f2[1], g.player)
+  truthy(math.abs(r.threatMod[r.siege] - r.G.run_band_thin ^ 2) < 1e-9)
+  eq(#r.siegeNotes[r.siege], 1, "one line on the board however many camps burn")
+  -- A hound killed by something else carries nothing and breaks nothing for you to see; a kill not by you: no spoils.
+  local before = g.trip.carried.iron
+  local s = band("scouts", { "host_spearman" }); C.kill(g, s[1], nil)
+  eq(g.trip.carried.iron, before, "no spoils from a body you did not make")
+end)
+
+test("the leader's experience: kept with the run through a save, and more orders on the war board", function()
+  local g, r = fortressGame(33)
+  eq(r:leaderOrders(), 0)
+  g:gainXP(100000)
+  truthy(r.hero and r.hero.level == g.player.level and g.player.level > 1, "the level is kept with the run")
+  g:raiseAttribute("might")
+  eq(r.hero.attr.might, g.player.attr.might)
+  local want = math.min(r.G.leader_orders_max, math.floor((g.player.level - 1) / r.G.leader_orders_every))
+  eq(r:leaderOrders(), want)
+  local b = Board.new(r:boardOptions())
+  b:beginRound()
+  eq(b.points, r.G.board_order_points + want)
+  -- Through a save: a new fortress game on the loaded run has the same leader.
+  local loaded = assert(Run.load(r:save(), D))
+  local g2 = Game.new({ data = D, mode = "fortress", seed = 33, run = loaded })
+  eq(g2.player.level, g.player.level); eq(g2.player.attr.might, g.player.attr.might)
+end)
+
 test("the crack: a day's work opens it; floors below keep what happened on them; going down takes a watch", function()
   local g, r = fortressGame(24)
   local E = require("modes.expedition")

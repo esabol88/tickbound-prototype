@@ -43,6 +43,7 @@ function Board.new(opts)
   b.wave, b.round, b.beat = 0, 0, 0
   b.deepest = b.lost + 1 -- the deepest wall the host has reached: it took every wall before it
   b.points = 0
+  b.leaderOrders = opts.leader_orders or 0 -- the leader's experience: more order points a round (src/run.lua leaderOrders)
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
   for _, id in ipairs(b.stock) do
@@ -68,6 +69,9 @@ function Board.new(opts)
   b:tip("vanguard", "The company in a wall's outer place, at its right-hand end, is the vanguard: the only one that "
     .. "fights the band on the ladders. Put a strong spear or axe company there.")
   for _, n in ipairs(opts.notes or {}) do b:msg(n) end -- what recruits' stories did to this siege (src/story.lua)
+  if b.leaderOrders > 0 then
+    b:msg(("Your experience in the field: {c2}%d more order%s{white} each round."):format(b.leaderOrders, b.leaderOrders == 1 and "" or "s"))
+  end
   return b
 end
 
@@ -569,7 +573,7 @@ end
 
 function Board:beginRound()
   self.round = self.round + 1
-  self.points = self.G.board_order_points
+  self.points = self.G.board_order_points + (self.leaderOrders or 0)
   self.shielded, self.repaired = {}, {}
   for _, u in ipairs(self.units) do
     u.used, u.moved = false, false

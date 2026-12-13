@@ -412,7 +412,17 @@ function Game:gainXP(n)
     p.points = p.points + self.G.points_per_level
     self:msg(("{c2}Level %d!{white} Press C to spend %d attribute points."):format(p.level, p.points))
     self:emit("sound", { name = "level_up", x = p.x, y = p.y })
+    -- In a campaign the leader's experience counts on the walls (src/run.lua leaderOrders): say so when it grows.
+    if self.run then
+      local before = self.run:leaderOrders()
+      self.run:keepHero(p)
+      local now = self.run:leaderOrders()
+      if now > before then
+        self:msg(("{c2}At the sieges you will give %d more order%s each round.{white}"):format(now, now == 1 and "" or "s"))
+      end
+    end
   end
+  if self.run then self.run:keepHero(p) end
 end
 
 function Game:raiseAttribute(name)
@@ -422,6 +432,7 @@ function Game:raiseAttribute(name)
   p.attr[name] = p.attr[name] + 1
   p.points = p.points - 1
   p.health = p.health + (R.maxHealth(self, p) - oldMax)
+  if self.run then self.run:keepHero(p) end
   return true
 end
 

@@ -1015,6 +1015,11 @@ end
 ---------------------------------------------------------------------------
 function Fortress.on_start(game)
   local run = game.run
+  if run.hero then -- the leader's level and attributes, kept with the run (src/run.lua keepHero); rested in the keep
+    local p, R = game.player, require("src.rules")
+    run:restoreHero(p)
+    p.health, p.poise, p.energy = R.maxHealth(game, p), R.maxPoise(game, p), R.maxEnergy(game, p)
+  end
   run.sink = function(text) game:msg(text) end
   game.fortOrig = U.copy(game.world.t)
   if not run.secrets then Fortress.dealSecrets(game) end

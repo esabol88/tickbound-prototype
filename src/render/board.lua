@@ -1489,7 +1489,7 @@ function Render:drawBoardPanel(b, ui)
     self:uiIcon("diamond", side[1] - 1, 9, 1, 0.9); self:uiIcon("diamond", side[2] - 7, 9, 1, 0.9)
   end
   cards[#cards + 1] = { kind = "orders", x = X, y = 28 }
-  for i = 1, b.G.board_order_points do
+  for i = 1, b.G.board_order_points + (b.leaderOrders or 0) do -- the leader's extra orders get pips too
     local px = X + 82 + (i - 1) * 14
     hex(NIGHT); love.graphics.rectangle("fill", px - 1, 28, 12, 12)
     hex(i <= b.points and GOLD or DUSK); love.graphics.rectangle("fill", px, 29, 10, 10)

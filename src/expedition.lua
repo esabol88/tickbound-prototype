@@ -18,6 +18,9 @@
 -- marching orders).
 local Exp = {}
 
+-- The host's own (bible: Exploration > The host's advance): on the road north they go about in bands.
+Exp.HOST = { host_spearman = true, host_axeman = true, host_bowman = true, war_hound = true }
+
 Exp.W, Exp.H = 40, 30 -- a screen: about three views across and nearly three down; the camera follows you
 Exp.DELVE_W, Exp.DELVE_H = 40, 26
 
@@ -448,6 +451,7 @@ function Exp.screen(trip, terrain, sx, sy)
     if #spots > 0 then
       local c = r.pick(spots)
       g:set(c[1], c[2], "campfire"); taken[g:i(c[1], c[2])] = true
+      fields.camp = { c[1], c[2] } -- the host's foragers keep to it (placed below)
       for _, d in ipairs({ { -2, 0 }, { 2, 0 }, { 0, -2 }, { 0, 2 } }) do
         local tx, ty = c[1] + d[1], c[2] + d[2]
         if walkable(tx, ty) and not g.keep[g:i(tx, ty)] and r.chance(0.6) then
@@ -507,15 +511,28 @@ function Exp.screen(trip, terrain, sx, sy)
   local def = g:def({
     name = ("%s, %s"):format(road.name, dist == 0 and "outside the gate" or (dist == 1 and "one stretch out"
       or ("%d stretches out"):format(dist))),
-    ambient_light = 1, exits = exits, ground = road.ground, stash = stash, scout = fields.scout,
+    ambient_light = 1, exits = exits, ground = road.ground, stash = stash, scout = fields.scout, camp = fields.camp,
     road = trip.road, sx = sx, sy = sy, distance = dist,
     start = entry,
   })
   local spots = openCells(g, terrain, reach, entry, 8, taken)
   local kinds = creatures(r, road.creatures, road.budget[1] + dist * road.budget[2], road.max_creatures, dist)
+  -- The host's soldiers by a camp are its foragers, and keep near the fire (modes/expedition.lua makes them a band).
+  local camp = fields.camp
   for _, kind in ipairs(kinds) do
     if #spots == 0 then break end
-    local k = r.int(1, #spots)
+    local k
+    if camp and Exp.HOST[kind] then
+      table.sort(spots, function(a, b)
+        local da = math.max(math.abs(a[1] - camp[1]), math.abs(a[2] - camp[2]))
+        local db = math.max(math.abs(b[1] - camp[1]), math.abs(b[2] - camp[2]))
+        if da ~= db then return da < db end
+        return a[2] * 1000 + a[1] < b[2] * 1000 + b[1]
+      end)
+      k = r.int(1, math.min(6, #spots))
+    else
+      k = r.int(1, #spots)
+    end
     def.actors[#def.actors + 1] = { kind, spots[k][1], spots[k][2] }
     table.remove(spots, k)
   end
