@@ -24,6 +24,9 @@ local function setZoom(z)
 end
 setZoom(ZOOM)
 
+-- For the 32px tile prototype: switch zoom level and restore from outside the render module.
+function Render.setZoom(z) setZoom(z) end
+
 -- One shader recolours every sprite from its tone keys (bible: Art direction > Tone keys).
 -- Texel encoding: ramp pixel = (0, tone/3, 0); black = (0, 0, 0); fixed = (1, 0, index/2).
 local SHADER = [[

@@ -39,6 +39,9 @@ local TITLE_MENU = {
   { key = "4", name = "War board", page = "tests", icon = "test", sub = "One siege, wall by wall", heading = "The war board",
     text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
     act = "board" },
+  { key = "0", name = "Tile 32px", page = "tests", icon = "test", sub = "One room at 32px tile size", heading = "32px tile room",
+    text = { "One keep room rendered at 32px tile size (zoom x8). Tiles are twice as large on screen; the view covers fewer of them." },
+    act = "room32" },
   { key = "b", name = "Back", page = "tests", icon = "back", sub = "To the main menu", heading = "Back",
     text = { "Back to the main menu." }, act = "back" },
   { key = "q", name = "Quit", icon = "quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
@@ -56,6 +59,7 @@ end
 local saveRunHook -- saveRun, once it is defined below
 local function showTitle()
   if saveRunHook then saveRunHook() end
+  if Render then Render.setZoom(4) end -- restore from room32 mode or any zoom override
   titlePage(ui.titlePage)
   ui.overlay = "title"
 end
@@ -481,6 +485,7 @@ function titleChoose(i, entry)
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
   elseif e.act == "quit" then love.event.quit()
+  elseif e.act == "room32" then Render.setZoom(8); newGame("room32")
   else newGame(e.act) end
 end
 
