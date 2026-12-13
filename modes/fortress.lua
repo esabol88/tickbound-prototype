@@ -20,7 +20,7 @@ local Fortress = {
   name = "The Fortress",
   map = "fortress",
   globals = { food_drain_ticks = 1e9, think_radius = 0, player_sight = 30 },
-  intro = "Arrows move; bump into people and things to use them.",
+  intro = "Tap to move; bump into people and things to use them.",
   hiding_places = 5, -- how many of the map's hiding places are real in one run
 }
 

@@ -40,7 +40,9 @@
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
     if (!loveStarted) {
-      // Before LÖVE starts: canvas = viewport (no CSS scaling; LÖVE computes font sizes from the real window).
+      // Before LÖVE starts: canvas = viewport. love.js reads viewport size on init
+      // and clamps to conf.lua minwidth/minheight (now 320/360), so portrait phones
+      // at e.g. 390px wide get a 390×h canvas with no centering gap.
       c.width = w; c.height = h;
       c.style.width = w + 'px'; c.style.height = h + 'px';
     } else {
