@@ -148,6 +148,28 @@ def keep_largest(frame):
     return Image.fromarray(out, "RGBA").copy()
 
 
+LEG_SEAM = 25  # facing down: the row below the belt, where the hips meet the tunic's hem
+
+
+def alternate_legs(step_a, step_b, seam=LEG_SEAM, x0=9, x1=24):
+    """The source's two front steps put the same foot forward (step B differs only in the arm swing), so the walk
+    read as a limp (Erik, 2026-12-13). Step B keeps its own upper body and takes step A's legs mirrored: the
+    other foot forward. The cape (left of x0) is not mirrored. The mirror's axis is the middle of step A's feet,
+    so the legs land under the hips."""
+    pa = step_a.load()
+    feet = [x for y in range(seam + 2, SIZE) for x in range(x0, x1 + 1) if pa[x, y][3]]
+    axis = min(feet) + max(feet)
+    out = step_b.copy()
+    po = out.load()
+    for y in range(seam, SIZE):
+        for x in range(x0, x1 + 1):
+            po[x, y] = (0, 0, 0, 0)
+        for x in range(x0, x1 + 1):
+            sx = axis - x
+            if x0 <= sx <= x1:
+                po[x, y] = pa[sx, y]
+    return out
+
 def main():
     im, mask = load()
     cs = cells(im, mask)
@@ -162,11 +184,16 @@ def main():
         idle, a, b = cs[(src_row, 0)], cs[(src_row, 1)], cs[(src_row, 2)]
         # Keep the head in one place across the walk: centre every frame of a row on the idle head.
         frames = [idle, a, idle, b, idle, a, hurt if game_row != 1 else idle]
+        step_a = None
         for col, cell in enumerate(frames):
             f = keep_largest(cut(im, mask, cell, scale))
             if game_row == 0 and col < 6:  # facing down, not the hurt frame (its eyes are shut)
                 f = even_eyes(f)
             f = dark_eyes(f)
+            if game_row == 0 and col == 1:
+                step_a = f
+            if game_row == 0 and col == 3:  # the other foot forward (alternate_legs)
+                f = alternate_legs(step_a, f)
             sheet.paste(f, (col * SIZE, game_row * SIZE))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     sheet.save(OUT)
