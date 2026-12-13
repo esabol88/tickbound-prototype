@@ -24,6 +24,11 @@ local sheets = {
   hero32 = "art/hero/captain32.png",   -- 32 px, cut from Erik's red-caped captain sheet (tools/cuthero32.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
   keep32 = "art/tiles32/keep32.png",   -- 32 px keep room art assembled from Erik's Atlas (tools/assembleroom32.py)
+  -- Erik's 32 px environment collection (art/env32/README.txt, tools/importenv32.py).
+  env_flag = "art/env32/Flagstones.png", env_walls = "art/env32/Walls.png", env_furn = "art/env32/Furnishings.png",
+  env_world = "art/env32/World.png", env_keep = "art/env32/Keep.png", env_crypt = "art/env32/CryptAndCastle.png",
+  env_weather = "art/env32/Weathering.png", env_wear = "art/env32/Wear.png", env_pass = "art/env32/Pass.png",
+  env_stairs = "art/env32/Stairs32.png", -- the recessed stairs (art/env32/Stairs32-README.txt): 2 x 2, down then up
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
   ui16 = "art/ui16/frames.png",          -- the interface frames and the recruit mark (tools/drawframes16.py)
   keepset16 = "art/tiles16/keepset.png", -- the keep's furnishings, its wreck, set dressing (tools/drawkeep16.py)
@@ -70,7 +75,7 @@ local TL = {
   sheets = sheets,
   -- By terrain id (data/terrain.lua).
   terrain = {
-    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true }, hd32 = { "keep32", 0, 0, size = 32, vary = 1, ground = true } }, -- one flagstone: the four Atlas slices don't match side by side
+    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true }, hd32 = { "env_flag", 0, 0, size = 32, vary = 8, ground = true } }, -- the collection's flagstones, made to sit side by side
     road = { "over", 12, 38, vary = 2, ground = true },
     gravel = { "over", 0, 0, vary = 4, ground = true },
     grass = { "over", 0, 1, vary = 4, ground = true },
@@ -264,4 +269,60 @@ TL.decor = {}
 for id, e in pairs(KS.decor) do TL.decor[id] = ks(e) end
 TL.terrain.loose_stone.face.hd = TL.faces16.loose_stone
 TL.terrain.bricked_door.face.hd = TL.faces16.bricked_door
+
+-- Erik's 32 px environment collection keeps the 16 px sheets' layout, cell for cell: World.png is
+-- art/tiles16/world.png and Furnishings.png is art/tiles16/keepset.png (its row 13 is new furniture). So every
+-- 16 px piece from those sheets gets a 32 px twin at the same cell (hd32 on the 16 px table; src/render.lua
+-- drawTile takes it). Pieces that already have their own hd32 (the floor, the keep room's Atlas art) keep it.
+do
+  local SWAP = { world16 = "env_world", keepset16 = "env_furn" }
+  local function twin(t)
+    if type(t) ~= "table" or t.hd32 ~= nil or t.size ~= 16 or not SWAP[t[1]] then return end
+    local c = {}
+    for k, v in pairs(t) do c[k] = v end
+    c[1], c.size = SWAP[t[1]], 32
+    t.hd32 = c
+  end
+  for _, e in pairs(TL.terrain) do
+    twin(e.hd)
+    if e.face then twin(e.face.hd) end
+  end
+  for _, e in pairs(TL.sprites) do twin(e.hd) end
+  for _, e in pairs(TL.decor) do twin(e) end
+  for _, e in pairs(TL.faces16) do twin(e) end
+end
+-- The keep's stairs, recessed into the masonry and met from below (Erik's Recessed set): a 2 x 2 arch laid over
+-- the wall, its lower row on the stair tile you bump. maps/fortress.lua places them as decor.
+TL.decor.alcove_down = { "env_stairs", 0, 0, size = 32, w = 2, h = 2 }
+TL.decor.alcove_up = { "env_stairs", 2, 0, size = 32, w = 2, h = 2 }
+
+-- Erik's 32 px roster (data/roster32.lua, tools/importroster32.py): four facings, twelve poses (layout = "roster",
+-- src/render.lua heroTile). For now the figures populate the fortress: the named people get one each, and the
+-- rest are its residents (modes/fortress.lua). TL.roster32 lists them in order.
+TL.roster32 = {}
+for _, e in ipairs(require("data.roster32")) do
+  local key = "roster" .. e.id
+  sheets[key] = "art/roster32/" .. e.id .. ".png"
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", note = e.note }
+  TL.roster32[#TL.roster32 + 1] = t
+  TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t }
+end
+-- The named people's 32 px figures. Hanna is the roster's Hanna Barley; the rest take figures in order.
+TL.rosterNamed = { hanna = "48" }
+do
+  local taken, order = { ["48"] = true }, { "aldo", "mirel", "tam", "hesk", "bram", "sella", "dell", "hild", "wenna", "corran" } -- not Ruk: he is the thing from under the mine
+  local i = 1
+  for _, id in ipairs(order) do
+    while TL.roster32[i] and taken[TL.roster32[i][1]:sub(7)] do i = i + 1 end
+    if TL.roster32[i] then TL.rosterNamed[id] = TL.roster32[i][1]:sub(7); taken[TL.rosterNamed[id]] = true; i = i + 1 end
+  end
+  for id, num in pairs(TL.rosterNamed) do
+    if TL.people[id] then TL.people[id].hd32 = TL.people["resident" .. num].hd32 end
+  end
+  -- Residents use the figures no named person has.
+  TL.residents = {}
+  for _, t in ipairs(TL.roster32) do
+    if not taken[t[1]:sub(7)] then TL.residents[#TL.residents + 1] = "resident" .. t[1]:sub(7) end
+  end
+end
 return TL

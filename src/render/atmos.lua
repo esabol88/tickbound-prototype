@@ -14,7 +14,7 @@
 local K = require("src.render.kit")
 local Render = K.Render
 local FOV = require("src.fov")
-local U, PANEL_X, CH = K.U, K.PANEL_X, K.CH
+local U, PANEL_X, CH = K.U, K.WORLD_W, K.CH -- the tile view's width (the HUD floats over it)
 
 local LIGHT = [[
 extern float glow;     // 0: the multiply pass (light up to daylight), 1: the glow pass (light beyond it)

@@ -167,7 +167,7 @@ function Fortress.refresh(game)
   local run, world = game.run, game.world
   for k = #world.actors, 1, -1 do
     local a = world.actors[k]
-    if a.rid or a.folk then world:remove(a) end
+    if a.rid or a.folk or a.resident then world:remove(a) end
   end
   local spot = 0
   local function nextHallSpot()
@@ -204,7 +204,65 @@ function Fortress.refresh(game)
     local s = (run:working(f.room) and w and world:isFree(game.player, w[1], w[2])) and w or nextHallSpot()
     if s then place("hero", s[1], s[2], f.sprite, f.ramp, f.name, fid).folk = fid end
   end
+  Fortress.placeResidents(game, place)
   world:refresh(game.player)
+end
+
+-- Residents: Erik's 32 px roster figures (data/tiles.lua TL.residents), so the fortress looks lived in. They have
+-- no story and do nothing yet. A few live in the keep and around the square from the start; each restored
+-- building brings two more. They stand only in open floor (every neighbour free), so they never block a door,
+-- a corridor, furniture or anyone else.
+local RESIDENT_GROUND = { floor = true, cobbles = true, road = true, gravel = true, grass = true, weeds = true }
+function Fortress.placeResidents(game, place)
+  local run, world = game.run, game.world
+  local TL = game.D.tiles
+  if not (TL.residents and #TL.residents > 0) then return end
+  local def = world.def
+  local dressed = {} -- tiles with set dressing (a rug runner is the way through a hall; no one stands on bones)
+  for _, d in ipairs(def.decor or {}) do dressed[d[2] .. "," .. d[3]] = true end
+  local function open(x, y)
+    if dressed[x .. "," .. y] then return false end
+    if not RESIDENT_GROUND[world:terrainId(x, y)] or not world:isFree(game.player, x, y) then return false end
+    for dy = -1, 1 do
+      for dx = -1, 1 do
+        if (dx ~= 0 or dy ~= 0) and not world:isFree(game.player, x + dx, y + dy) then return false end
+      end
+    end
+    return true
+  end
+  local areas = {} -- { x0, y0, x1, y1, how many }
+  for _, kr in ipairs(def.keep_rooms or {}) do
+    local n = ({ ["The library"] = 1, ["The kitchen"] = 1, ["The entrance hall"] = 2 })[kr[1]]
+    if n then areas[#areas + 1] = { kr[2], kr[3], kr[4], kr[5], n } end
+  end
+  local well = def.places and def.places.square_well
+  if well then areas[#areas + 1] = { well[1] - 4, well[2] - 4, well[1] + 4, well[2] + 4, 3 } end
+  local ids = {}
+  for id in pairs(def.rooms or {}) do ids[#ids + 1] = id end
+  table.sort(ids) -- the same order every time, so each resident keeps their place and figure
+  for _, id in ipairs(ids) do
+    local r = def.rooms[id].rect
+    if r and run:working(id) then areas[#areas + 1] = { r[1], r[2], r[3], r[4], 2 } end
+  end
+  local n = 0
+  for _, ar in ipairs(areas) do
+    local spots = {}
+    for y = ar[2], ar[4] do
+      for x = ar[1], ar[3] do spots[#spots + 1] = { x, y, (x * 73856093 + y * 19349663) % 1000003 } end
+    end
+    table.sort(spots, function(p, q) return p[3] < q[3] end) -- a fixed scatter, not a row
+    local placed = 0
+    for _, p in ipairs(spots) do
+      if placed >= ar[5] or n >= #TL.residents then break end
+      if open(p[1], p[2]) then
+        n = n + 1
+        placed = placed + 1
+        local a = place("hero", p[1], p[2], "soldier", "sea", "a resident", TL.residents[n])
+        a.resident = n
+        a.facing = 3 -- facing down, toward the player's usual view
+      end
+    end
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -743,60 +801,214 @@ function Fortress.roomState(run, id)
   return "ruin", "a ruin"
 end
 
--- The war table (bible: The war table): a schematic of the fortress, the host's side to the right, made of
--- chambers you can point at and inspect: each room, each wall and the keep's ground floor. Choosing a ruined
--- room offers to restore it. Hiding places and stories are never on it.
-local STATE_SAID = { ruin = "A ruin", restored = "Restored", upgraded = "Upgraded", lost = "Lost for good",
+-- The war table (bible: The war table), after the owner's War Table design (2026-12): a plan of the fortress
+-- in five tabs (the pass, the inner town, the keep, the upper floors, the cellar), each a schematic of
+-- chambers you can point at. The panel on the right shows the chamber you chose: what it does, and the one
+-- thing to do there now (restore a ruin, build its upgrade) with its cost and a button. Along the foot, the
+-- six walls; along the head, the stores. Hiding places and stories are never on it.
+--
+-- Fortress.warTable(game, view) returns a prompt with layout "wartable". view = { tab, focus, sel }: the tab
+-- shown (1-5), the chamber in the panel (its id), the option the pointer starts on. Every option carries
+-- kind: "tab", "chamber", "wall" (the strip along the foot), "action" (the panel's button) or "close"
+-- (the last option, which only steps back). src/render/board.lua drawWarTable lays them out.
+local STATE_SAID = { ruin = "In ruins", restored = "Restored", upgraded = "Upgraded", lost = "Lost for good",
   held = "Held by the host", idle = "Restored, but nobody is left to work it" }
-local NUMBER = { "first", "second", "third", "fourth", "fifth", "sixth" }
-function Fortress.warTable(game, sel)
+local TABS = { "The Pass", "Inner Town", "Keep", "Upper Floors", "Cellar" }
+Fortress.TABLE_TABS = TABS
+-- Which tab each room is drawn on (data/rooms.lua), and the places that are not rooms (no rules: just what
+-- they are, and for a stair, the floor it leads to).
+local ROOM_TAB = { watchtower = 1, drill_yard = 1, barracks = 2, chapel = 2, bakehouse = 2, workshop = 2,
+  infirmary = 2, forge = 2 }
+local KEEP_ID = { "library", "great_hall", "stair_tower", "kitchen", "entrance_hall", "cellar_stair" }
+local KEEP_TILE = { library = "bookcase", great_hall = "keep_banner_top", stair_tower = "keep_stair",
+  kitchen = "keep_hearth_top", entrance_hall = "door_closed", cellar_stair = "keep_stair_down" }
+local PLACES = {
+  { id = "quarters", tab = 4, name = "Your quarters", tile = "bed",
+    text = "Your bed and your armour stand. Sleeping ends the day." },
+  { id = "war_room", tab = 4, name = "The war room", tile = "war_table",
+    text = "The war table itself, and the maps of the pass." },
+  { id = "battlements", tab = 4, name = "The battlements", tile = "brazier",
+    text = "The roof of the keep. From the north parapet you can see the whole pass." },
+  { id = "cellar", tab = 5, name = "The cellar", tile = "barrels",
+    text = "A pocket in the east rock under the keep: casks, sacks and cold stone." },
+  { id = "keep_stair", tab = 5, name = "The keep stair", tile = "keep_stair", to = 3,
+    text = "Up to the cellar stair in the keep." },
+}
+local DEFAULT_FOCUS = { "watchtower", nil, "great_hall", "war_room", "cellar" }
+
+-- Each chamber of the plan: { id, tab, kind = "room" | "wall" | "place", name, tile, state, ... }.
+local function plain(name) return (name:gsub("^The ", ""):gsub("^%l", string.upper)) end
+
+local function tableChambers(game)
   local run, def = game.run, game.world.def
-  local chambers, done, total = {}, 0, 0
-  local function back(i) return function() return Fortress.warTable(game, i) end end
+  local list = {}
   local ids = U.keys(def.rooms)
   table.sort(ids, function(a, b) return (run.D.rooms[a].order or 99) < (run.D.rooms[b].order or 99) end)
   for _, id in ipairs(ids) do
-    local rm, place = run.D.rooms[id], def.rooms[id]
+    local rm = run.D.rooms[id]
     local state = Fortress.roomState(run, id)
-    total = total + 1
-    if state == "restored" or state == "upgraded" then done = done + 1 end
-    local lines = { rm.text }
-    local who = rm.folk and run.D.folk[rm.folk]
-    if who and run:hasFolk(rm.folk) and run.rooms[id] then lines[#lines + 1] = who.name .. " works here." end
-    local hint
-    if state == "ruin" then
-      local ok, why = run:canRestore(id)
-      lines[#lines + 1] = "To restore: " .. costText(run, run:restoreCost(id))
-        .. (who and (", and someone who knows the work: " .. who.title) or "") .. "."
-      hint = ok and "Choose it to restore it." or (cap(why) .. ".")
-    elseif state == "lost" then lines = { ("It will never be %s again: %s."):format(rm.name:lower(), run.lostRooms[id]) } end
-    chambers[#chambers + 1] = { kind = "room", name = state == "ruin" and rm.ruin or rm.name, state = state,
-      said = STATE_SAID[state], rect = place.rect, tile = state == "ruin" and rm.ruin_site or rm.site,
-      lines = lines, hint = hint, room = id }
+    list[#list + 1] = { id = id, tab = ROOM_TAB[id] or 2, kind = "room", room = id, name = plain(rm.name),
+      state = state, said = STATE_SAID[state], rect = def.rooms[id].rect,
+      tile = state == "ruin" and rm.ruin_site or rm.site,
+      level = (state == "upgraded" and 2) or ((state == "restored" or state == "idle") and 1) or 0,
+      levels = rm.upgrade and 2 or 1 }
   end
+  local lost = run.lost or 0
   for k, y in ipairs(def.walls) do
-    local lost = k <= (run.lost or 0)
     local o = def.outline[y + 1]
-    chambers[#chambers + 1] = { kind = "wall", name = ("The %s wall"):format(NUMBER[k]), state = lost and "held" or "wall",
-      said = lost and "Lost to the host" or "Held", rect = { o[1], y, o[2], y + 1 },
-      lines = { lost and "The host's fires burn on it now." or
-        (k == (run.lost or 0) + 1 and "The host comes here first." or "Behind the walls in front of it.") } }
+    local bw = run.def and run.def.walls and run.def.walls[k]
+    list[#list + 1] = { id = "wall" .. k, tab = 1, kind = "wall", wall = k, name = "Wall " .. k,
+      title = bw and bw.name and ("Wall %d · %s"):format(k, (bw.name:gsub("^%l", string.upper))) or ("Wall " .. k),
+      state = k <= lost and "fallen" or (k == lost + 1 and "next" or "held"), rect = { o[1], y, o[2], y + 1 } }
   end
-  for _, kr in ipairs(def.keep_rooms) do
-    chambers[#chambers + 1] = { kind = "keep", name = kr[1], state = "keep", said = "The keep",
-      rect = { kr[2], kr[3], kr[4], kr[5] }, lines = { kr[6] } }
+  for i, kr in ipairs(def.keep_rooms) do
+    local id = KEEP_ID[i] or ("keep" .. i)
+    list[#list + 1] = { id = id, tab = 3, kind = "place", name = plain(kr[1]), text = kr[6],
+      tile = KEEP_TILE[id], rect = { kr[2], kr[3], kr[4], kr[5] },
+      to = (id == "stair_tower" and 4) or (id == "cellar_stair" and 5) or nil }
   end
+  for _, pl in ipairs(PLACES) do
+    list[#list + 1] = { id = pl.id, tab = pl.tab, kind = "place", name = plain(pl.name), text = pl.text, tile = pl.tile,
+      to = pl.to }
+  end
+  return list
+end
+
+-- The panel for a chamber: lines of text, and the one action there (or none).
+-- Returns { crumb, title, said, warn, lines, section, choice = { name, text }, cost, short, button, act, fade }.
+local function tableDetail(game, c, view)
+  local run = game.run
+  local d = { crumb = TABS[c.tab]:upper(), title = c.title or c.name, lines = {} }
+  local function goTab(t) return function() return Fortress.warTable(game, { tab = t }) end end
+  if c.kind == "wall" then
+    d.crumb = d.crumb .. "  /  DEFENSES"
+    local lost = run.lost or 0
+    if c.state == "fallen" then
+      d.said, d.warn = "Fallen to the host", true
+      d.lines[1] = ("The host's fires burn on it now. Wall %d is the first standing defense."):format(lost + 1)
+    elseif c.state == "next" then
+      d.said = "Held: the host comes here first"
+      d.lines[1] = "The first wall still standing. The next siege begins at its foot."
+    else
+      d.said = "Held"
+      d.lines[1] = ("Behind %d standing wall%s."):format(c.wall - lost - 1, c.wall - lost - 1 == 1 and "" or "s")
+    end
+    return d
+  end
+  if c.kind == "place" then
+    d.crumb = d.crumb .. "  /  LOCATION"
+    d.lines[1] = c.text
+    if c.to then d.button, d.act = "View " .. TABS[c.to], goTab(c.to) end
+    return d
+  end
+  -- A room.
+  local id, rm = c.room, run.D.rooms[c.room]
+  local who = rm.folk and run.D.folk[rm.folk]
+  d.crumb = d.crumb .. "  /  " .. (c.level > 0 and ("LEVEL %d OF %d"):format(c.level, c.levels) or c.said:upper())
+  d.said, d.warn = c.said, c.state == "lost" or c.state == "held" or c.state == "idle"
+  local again = function() return Fortress.warTable(game, { tab = c.tab, focus = c.id, sel = view.sel }) end
+  if c.state == "lost" then
+    d.lines[1] = ("It will never be %s again: %s."):format(rm.name:lower(), run.lostRooms[id])
+    return d
+  end
+  d.lines[1] = rm.text
+  if who and run:hasFolk(rm.folk) and run.rooms[id] then d.lines[#d.lines + 1] = who.name .. " works here." end
+  if c.state == "held" then d.lines[#d.lines + 1] = "The host holds the ground it stands on."; return d end
+  if c.state == "ruin" then
+    run.firstRuin = true -- the first days' lesson (Fortress.firstStep)
+    local ok, why = run:canRestore(id)
+    d.section = "RESTORATION"
+    d.choice = { name = "Restore " .. rm.name:lower(), text = rm.ruin .. ". "
+      .. (who and ("It needs someone who knows the work: " .. who.title .. ".") or "Bring it back into service.") }
+    d.cost, d.short = run:restoreCost(id), not run:canAfford(run:restoreCost(id))
+    d.button = ok and "Restore room" or (d.short and "Not enough in the stores" or cap(why))
+    d.disabled = not ok
+    d.fade, d.act = true, function()
+      run:restore(id)
+      Fortress.applyRooms(game)
+      Fortress.refresh(game)
+      return again()
+    end
+    return d
+  end
+  if rm.upgrade and run:upgraded(id) then
+    d.section = "FULLY UPGRADED"
+    d.choice = { name = rm.upgrade.name, text = rm.upgrade.text, done = true }
+  elseif rm.upgrade and run:working(id) then
+    local ok, why = run:canUpgrade(id)
+    d.section = "UPGRADE"
+    d.choice = { name = rm.upgrade.name, text = rm.upgrade.text }
+    d.cost, d.short = run:upgradeCost(id), not run:canAfford(run:upgradeCost(id))
+    d.button = ok and ("Upgrade to level %d"):format(c.level + 1) or (d.short and "Not enough in the stores" or cap(why))
+    d.disabled = not ok
+    d.fade, d.act = true, function()
+      run:upgrade(id)
+      Fortress.refresh(game)
+      return again()
+    end
+  elseif run:working(id) then
+    d.section = "NOTHING MORE TO BUILD"
+  end
+  return d
+end
+
+function Fortress.warTable(game, view)
+  local run = game.run
+  if type(view) ~= "table" then view = {} end
+  local chambers = tableChambers(game)
+  local byId = {}
+  for _, c in ipairs(chambers) do byId[c.id] = c end
+  -- The tab: the one asked for, else the focus's, else the inner town.
+  local focus = view.focus and byId[view.focus]
+  local tab = view.tab or (focus and focus.tab) or 2
+  if not focus or focus.tab ~= tab then
+    local want = DEFAULT_FOCUS[tab]
+    if not want then -- the inner town: the first ruin that can be restored, or room that can be upgraded
+      for _, c in ipairs(chambers) do
+        if c.tab == tab and c.kind == "room" and not want
+           and (run:canRestore(c.room) or (run.D.rooms[c.room].upgrade and run:canUpgrade(c.room))) then want = c.id end
+      end
+      for _, c in ipairs(chambers) do if c.tab == tab and not want then want = c.id end end
+    end
+    focus = byId[want]
+  end
+  local function open(v) return function() return Fortress.warTable(game, v) end end
   local options = {}
-  for i, c in ipairs(chambers) do
-    options[i] = { label = c.name, chamber = c, act = function()
-      if c.room and c.state == "ruin" then return restorePrompt(game, c.room, back(i)) end
-      return Fortress.warTable(game, i)
-    end }
+  local function add(o) options[#options + 1] = o; return #options end
+  for t, name in ipairs(TABS) do add({ kind = "tab", tab = t, label = name, on = t == tab, act = open({ tab = t }) }) end
+  local done, rooms = 0, 0
+  for _, c in ipairs(chambers) do
+    if c.kind == "room" then
+      rooms = rooms + 1
+      if c.state == "restored" or c.state == "upgraded" then done = done + 1 end
+    end
   end
-  options[#options + 1] = { label = "Step back" }
-  return { layout = "wartable", title = "The war table", sel = sel,
-    text = ("%d of %d rooms restored; %d of 6 walls held."):format(done, total, 6 - (run.lost or 0)),
-    outline = def.outline, keep = { 14, 96, 54, 110 }, options = options }
+  local focusIndex
+  for _, c in ipairs(chambers) do
+    if c.tab == tab then
+      local i = add({ kind = "chamber", chamber = c, label = c.name, on = c == focus })
+      options[i].act = open({ tab = tab, focus = c.id, sel = i })
+      if c == focus then focusIndex = i end
+    end
+  end
+  for _, c in ipairs(chambers) do
+    if c.kind == "wall" then
+      local i = add({ kind = "wall", chamber = c, label = c.name, on = c == focus })
+      options[i].act = open({ tab = 1, focus = c.id })
+    end
+  end
+  local detail = tableDetail(game, focus, view)
+  if detail.button then
+    add({ kind = "action", label = detail.button, disabled = detail.disabled, fade = detail.fade and not detail.disabled,
+      act = detail.act })
+  end
+  add({ kind = "close", label = "Close" }) -- last: steps back, as Esc does
+  local stores = {}
+  for _, res in ipairs(run:resourceIds()) do stores[#stores + 1] = { id = res, n = run.res[res] or 0 } end
+  local sel = view.sel and options[view.sel] and not options[view.sel].disabled and view.sel or focusIndex
+  return { layout = "wartable", title = "War Table", tab = tab, tabs = TABS, focus = focus, detail = detail,
+    stores = stores, lost = run.lost or 0, keep = run.keep, sel = sel, options = options,
+    text = ("%d of %d rooms restored; %d of 6 walls held."):format(done, rooms, 6 - (run.lost or 0)) }
 end
 
 ---------------------------------------------------------------------------
@@ -824,6 +1036,7 @@ function Fortress.on_bump(game, other, tx, ty)
   if who and run:storyDue("talk", who) then game.prompt = Fortress.storyPrompt(game, "talk", who); return true end
   if other and other.rid then game.prompt = heroPrompt(game, other); return true end
   if other and other.folk then game.prompt = folkPrompt(game, other); return true end
+  if other and other.resident then game:msg("{c1}A resident of the fortress{white}. They nod and go back to their work."); return true end
   local world, def = game.world, game.world.def
   -- A place a story sends the player to.
   for place, xy in pairs(def.places or {}) do
@@ -958,7 +1171,7 @@ function Fortress.panel(game)
   return lines
 end
 
--- The same, as parts the renderer lays out (src/render.lua drawSidebar): the day track, store tiles,
+-- The same, as parts the renderer lays out (src/render/panel.lua hudFortress): the day track, store tiles,
 -- a slot for each room. Fortress.panel stays for text-only use.
 function Fortress.sidebar(game)
   local run = game.run

@@ -1,0 +1,1 @@
+Stairs32.png • 32 px cells, 4 columns, 2 rows. Left pair down, right pair up. Individual tile suffixes give local column and row starting at zero. Place over masonry. Approach from below. Preview only, no game logic.

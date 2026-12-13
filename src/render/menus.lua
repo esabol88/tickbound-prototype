@@ -213,9 +213,10 @@ end
 ---------------------------------------------------------------------------
 -- The start menu
 ---------------------------------------------------------------------------
--- The start menu (art: tools/drawtitle.py): the owner's painting of the fortress at dusk, darkened on the left
--- where the menu stands; the gold SCYLD wordmark; the menu, the chosen entry in a framed card; key hints and
--- gold corners. The painted braziers flicker.
+-- The start menu: the last scene of the opening cutscene (art/intro/menu.jpg, src/intro.lua), the host's camp under
+-- the painted SCYLD title, with the menu centred beneath it on a band of night; the chosen entry in a framed card;
+-- key hints and gold corners. Without that art it falls back to the older painting (tools/drawtitle.py) with its
+-- flickering braziers and the wordmark on the left.
 local TITLE_ICON = { campaign = 0, chronicle = 1, tests = 2, quit = 3, back = 4, test = 5 }
 local BRAZIERS = { { 303, 262 }, { 381, 250 }, { 455, 252 }, { 536, 248 }, { 545, 160 }, { 617, 176 } }
 local GOLD, GOLD_DARK, CREAM = { 0.92, 0.72, 0.36 }, { 0.46, 0.25, 0.20 }, { 0.93, 0.88, 0.76 }
@@ -226,6 +227,10 @@ function Render:titleArt()
     self.title = { backdrop = img("art/title/backdrop.png"), wordmark = img("art/title/wordmark.png"),
                    icons = img("art/title/icons.png") }
     self.title.quad = love.graphics.newQuad(0, 0, 12, 12, self.title.icons:getDimensions())
+    if love.filesystem.getInfo("art/intro/menu.jpg") then -- the opening cutscene's last scene (src/intro.lua)
+      self.title.film = love.graphics.newImage("art/intro/menu.jpg")
+      self.title.film:setFilter("linear", "linear")
+    end
   end
   return self.title
 end
@@ -256,53 +261,94 @@ function Render:drawTitle(ui)
   local menu = ui.titleMenu or {}
   local sel = ui.titleSel or 1
   local f = self.game.frame
+  local W, H = love.graphics.getDimensions()
+  -- Fading in after the opening cutscene (main.lua sets titleIn to 0 when it ends).
+  local fadeIn = 1
+  if self.titleIn then
+    self.titleIn = self.titleIn + love.timer.getDelta()
+    fadeIn = math.min(1, self.titleIn / 0.6)
+    if fadeIn >= 1 then self.titleIn = nil end
+  end
   love.graphics.setColor(NIGHT[1], NIGHT[2], NIGHT[3], 1)
-  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(A.backdrop, self:wx(0), self:wy(0), 0, s, s)
-  -- The braziers flicker: a warm glow over each, breathing at its own pace.
-  love.graphics.setBlendMode("add")
-  for i, b in ipairs(BRAZIERS) do
-    local k = 0.10 + 0.07 * math.sin(f / (5 + i) + i * 1.7) + 0.04 * math.sin(f / 2.3 + i)
-    for r = 3, 1, -1 do
-      love.graphics.setColor(1, 0.55, 0.2, k / r)
-      love.graphics.circle("fill", self:wx(b[1]), self:wy(b[2]), r * 5 * s)
+  love.graphics.rectangle("fill", 0, 0, W, H)
+  local x0, y = 46, 124
+  if A.film then
+    -- The last scene of the opening cutscene (src/intro.lua): the host's camp under the SCYLD title, covering the
+    -- window. The menu stands centred under the title, on a soft band of night.
+    local iw, ih = A.film:getDimensions()
+    local k = math.max(W / iw, H / ih)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(A.film, W / 2, H / 2, 0, k, k, iw / 2, ih / 2)
+    local band = 330
+    for i = 0, band - 1, 2 do
+      local a = 0.78 * math.sin(math.pi * (i + 1) / band) ^ 1.3 * fadeIn
+      love.graphics.setColor(0x10 / 255, 0x0c / 255, 0x1c / 255, a)
+      love.graphics.rectangle("fill", self:wx(CW / 2 - band / 2 + i), self:wy(118), 2 * s, (CH - 118) * s)
+    end
+    x0, y = CW / 2 - 134, 130
+  else
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(A.backdrop, self:wx(0), self:wy(0), 0, s, s)
+    -- The braziers flicker: a warm glow over each, breathing at its own pace.
+    love.graphics.setBlendMode("add")
+    for i, b in ipairs(BRAZIERS) do
+      local k = 0.10 + 0.07 * math.sin(f / (5 + i) + i * 1.7) + 0.04 * math.sin(f / 2.3 + i)
+      for r = 3, 1, -1 do
+        love.graphics.setColor(1, 0.55, 0.2, k / r)
+        love.graphics.circle("fill", self:wx(b[1]), self:wy(b[2]), r * 5 * s)
+      end
+    end
+    love.graphics.setBlendMode("alpha")
+    -- Night on the left, so the menu reads over the painting.
+    for x = 0, 340, 2 do
+      local a = 0.82 * (1 - x / 340) ^ 1.4
+      love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, a)
+      love.graphics.rectangle("fill", self:wx(x), 0, 2 * s, H)
+    end
+    -- The name, a rule with a diamond under it, and the line beneath.
+    local cx = 170
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(A.wordmark, self:wx(cx - A.wordmark:getWidth()), self:wy(6), 0, 2 * s, 2 * s)
+    local ry = 92
+    love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    love.graphics.rectangle("fill", self:wx(cx - 112), self:wy(ry), 224 * s, s)
+    love.graphics.polygon("fill", self:wx(cx), self:wy(ry - 3), self:wx(cx + 3.5), self:wy(ry + 0.5),
+      self:wx(cx), self:wy(ry + 4), self:wx(cx - 3.5), self:wy(ry + 0.5))
+    for _, dx in ipairs({ -114, 113 }) do love.graphics.rectangle("fill", self:wx(cx + dx), self:wy(ry - 1), 2 * s, 3 * s) end
+    love.graphics.setFont(self.smallFont)
+    -- Letter-spaced by hand: 2 px between letters, a little more between words.
+    local tag, track = "A FORTRESS IN THE PASS", 2
+    local tw = 0
+    for ch in tag:gmatch(".") do tw = tw + self.smallFont:getWidth(ch) / s + track end
+    local tx = cx - (tw - track) / 2
+    love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 1)
+    for ch in tag:gmatch(".") do
+      love.graphics.print(ch, self:wx(tx), self:wy(ry + 7))
+      tx = tx + self.smallFont:getWidth(ch) / s + track
     end
   end
-  love.graphics.setBlendMode("alpha")
-  -- Night on the left, so the menu reads over the painting.
-  for x = 0, 340, 2 do
-    local a = 0.82 * (1 - x / 340) ^ 1.4
-    love.graphics.setColor(0x18 / 255, 0x12 / 255, 0x29 / 255, a)
-    love.graphics.rectangle("fill", self:wx(x), 0, 2 * s, select(2, love.graphics.getDimensions()))
+  if fadeIn < 1 then -- the menu fades in over the backdrop: drawn into a layer, then laid on at fadeIn
+    self.titleLayer = (self.titleLayer and self.titleLayer:getWidth() == W and self.titleLayer:getHeight() == H)
+      and self.titleLayer or love.graphics.newCanvas(W, H)
+    love.graphics.push("all")
+    love.graphics.setCanvas(self.titleLayer)
+    love.graphics.clear(0, 0, 0, 0)
+    self:drawTitleMenu(ui, menu, sel, f, x0, y, A)
+    love.graphics.pop()
+    love.graphics.setColor(fadeIn, fadeIn, fadeIn, fadeIn)
+    love.graphics.setBlendMode("alpha", "premultiplied")
+    love.graphics.draw(self.titleLayer)
+    love.graphics.setBlendMode("alpha")
+    return
   end
+  self:drawTitleMenu(ui, menu, sel, f, x0, y, A)
+end
 
-  -- The name, a rule with a diamond under it, and the line beneath.
-  local cx = 170
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(A.wordmark, self:wx(cx - A.wordmark:getWidth()), self:wy(6), 0, 2 * s, 2 * s)
-  local ry = 92
-  love.graphics.setColor(GOLD[1], GOLD[2], GOLD[3], 1)
-  love.graphics.rectangle("fill", self:wx(cx - 112), self:wy(ry), 224 * s, s)
-  love.graphics.polygon("fill", self:wx(cx), self:wy(ry - 3), self:wx(cx + 3.5), self:wy(ry + 0.5),
-    self:wx(cx), self:wy(ry + 4), self:wx(cx - 3.5), self:wy(ry + 0.5))
-  for _, dx in ipairs({ -114, 113 }) do love.graphics.rectangle("fill", self:wx(cx + dx), self:wy(ry - 1), 2 * s, 3 * s) end
-  love.graphics.setFont(self.smallFont)
-  -- Letter-spaced by hand: 2 px between letters, a little more between words.
-  local tag, track = "A FORTRESS IN THE PASS", 2
-  local tw = 0
-  for ch in tag:gmatch(".") do tw = tw + self.smallFont:getWidth(ch) / s + track end
-  local tx = cx - (tw - track) / 2
-  love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 1)
-  for ch in tag:gmatch(".") do
-    love.graphics.print(ch, self:wx(tx), self:wy(ry + 7))
-    tx = tx + self.smallFont:getWidth(ch) / s + track
-  end
-
+function Render:drawTitleMenu(ui, menu, sel, f, x0, y, A)
+  local s = self.scale
   -- The menu. The chosen entry is a framed card with its line beneath it and its shortcut key; the others are an
   -- icon in a gold square and a name.
   self.titleRects = {}
-  local x0, y = 46, 124
   for i, e in ipairs(menu) do
     local chosen = i == sel
     local h = chosen and 34 or 26
@@ -333,8 +379,25 @@ function Render:drawTitle(ui)
   end
 
   -- How to choose, on a gold rule; the credits at the right (desktop only); gold corners.
+  local hints = { { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }
+  if A.film then -- centred, under the menu; the credits beneath, small
+    self:gradRect(self:wx(CW / 2 - 150), self:wy(328), 150 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0 }, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, true)
+    self:gradRect(self:wx(CW / 2), self:wy(328), 150 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
+    self:keyHints(hints, CW / 2, 332)
+    if s >= 1 then
+      love.graphics.setFont(self.smallFont)
+      local credits = "Fonts: Atkinson Hyperlegible (Braille Institute); Cinzel (Cinzel Project Authors, OFL)"
+      love.graphics.setColor(0, 0, 0, 0.8)
+      love.graphics.printf(credits, self:wx(0) + s * 0.5, self:wy(CH - 14) + s * 0.5, CW * s, "center")
+      love.graphics.setColor(CREAM[1], CREAM[2], CREAM[3], 0.7)
+      love.graphics.printf(credits, self:wx(0), self:wy(CH - 14), CW * s, "center")
+    end
+    self:titleCorner(6, 6, 1, 1); self:titleCorner(CW - 7, 6, -1, 1)
+    self:titleCorner(6, CH - 7, 1, -1); self:titleCorner(CW - 7, CH - 7, -1, -1)
+    return
+  end
   self:gradRect(self:wx(16), self:wy(334), 300 * s, s, { GOLD[1], GOLD[2], GOLD[3], 0.9 }, { GOLD[1], GOLD[2], GOLD[3], 0 }, true)
-  self:keyHints({ { "Up/Down", "Select" }, { "Enter", "Confirm" }, { "Esc", ui.titlePage and "Back" or "Quit" } }, 146, 340)
+  self:keyHints(hints, 146, 340)
   -- Credits: only when scale >= 1 (desktop). At smaller scales the inflated font doesn't fit in the bottom margin.
   if s >= 1 then
     love.graphics.setFont(self.smallFont)

@@ -105,15 +105,22 @@ for (x, y) in [(25, 87), (43, 87), (25, 93), (43, 93)]: put(x, y, "*")
 # south gate opens into the entrance hall, and a long runner leads north through an arch into the great hall,
 # down its nave between two rows of pillars to the dais and the high seat, under the house's banners and its
 # great tapestry. The north wall is two stones thick; two doors in it open onto the market square. The wings:
-# the library (north-west) and the kitchen (south-west); the stair tower (north-east), its flight climbing into
-# the wall, and the cellar stair (south-east), its flight dropping under it.
+# the library (north-west) and the kitchen (south-west); the stair tower (north-east), its stair recessed into the
+# north wall, and the cellar stair (south-east), its arch standing out from the wall.
 DECOR = []
 def dec(name, x, y, ruin=None): DECOR.append((name, x, y, ruin))
-def flight(kind, x, y):
-    """A stair two wide: its arch at (x, y) in the wall, three steps south of it (drawn as one piece)."""
-    put(x, y, kind); put(x + 1, y, kind)
-    for k in range(1, 4): put(x, y + k, "/"); put(x + 1, y + k, "/")
-    dec("stair_down" if kind in ("Y", ">") else "stair_up", x, y)
+def flight(kind, x, y, jut=False):
+    """A stair two wide, recessed into the masonry and met from below (Erik's Recessed set, art/env32/Stairs32.png):
+    its arch at (x, y) in the wall, drawn as a 2 x 2 piece over the wall course above it. Where the wall is one
+    stone thick with a room behind it (jut), the arch stands one tile out from the wall, to the south, instead."""
+    piece = "alcove_down" if kind in ("Y", ">") else "alcove_up"
+    if jut:
+        put(x, y, "#"); put(x + 1, y, "#")
+        put(x, y + 1, kind); put(x + 1, y + 1, kind)
+        dec(piece, x, y)
+    else:
+        put(x, y, kind); put(x + 1, y, kind)
+        dec(piece, x, y - 1)
 
 box(14, 95, 54, 110, inner=".")
 fill(15, 96, 53, 96, "#")                             # the north wall's second course
@@ -192,8 +199,8 @@ for (n, x, y) in [("bones1", 30, 108), ("skull1", 31, 109), ("helm", 29, 109), (
                   ("sword", 40, 109), ("stain1", 36, 108), ("bones2", 27, 107), ("skull2", 42, 108)]:
     dec(n, x, y)
 
-# The cellar stair: its flight drops north under the wall; stores about it.
-flight(">", 51, 104)
+# The cellar stair: an arch out from the wall, going down; stores about it.
+flight(">", 51, 104, jut=True)
 for (x, y, c) in [(46, 105, "o"), (47, 105, "o"), (46, 106, "C"), (53, 109, "C"), (53, 108, "C"), (49, 109, "h")]:
     put(x, y, c)
 put(48, 108, "*")
@@ -243,7 +250,7 @@ box(CX0, 89, CX0 + 11, 97, inner=".")     # storeroom
 put(CX0 + 5, 97, "+")
 box(CX0, 84, CX0 + 11, 89, inner=".")     # the vault behind the sealed door
 put(CX0 + 5, 89, "D")
-flight("<", CX0 + 8, 97)                  # the stair up to the keep, climbing into the storeroom's wall
+flight("<", CX0 + 8, 97, jut=True)       # the stair up to the keep, set into the storeroom's wall
 for (x, y) in [(2, 91), (3, 91), (9, 91), (9, 92), (1, 95), (8, 96), (9, 96), (3, 101)]: put(CX0 + x, y, "o")
 for (x, y) in [(1, 105), (2, 105), (10, 109)]: put(CX0 + x, y, "C")
 put(CX0 + 11, 104, "v")             # a crack in the rock. Nothing points to it.
@@ -348,12 +355,12 @@ out.append("""]],
     ["Q"] = "great_hearth_w", ["J"] = "great_hearth", ["W"] = "great_hearth_e", ["U"] = "war_table_w", ["V"] = "war_table_e",
   },
   start = { @FIRST3@, 99 },
-  -- The keep stair (bible: The keep's storeys): a flight on each floor running into an arch in the wall. Bump
-  -- the arch (at: its west half) to go to another floor; arrive at the foot of that floor's flight.
+  -- The keep stair (bible: The keep's storeys): an arch recessed into the wall on each floor (Erik's Recessed
+  -- set), met from below. Bump the arch (at: its west half) to go to another floor; arrive in front of it.
   keep_stair = {
-    { name = "the great hall", at = { 51, 96 }, arrive = { 51, 100 } },
-    { name = "your quarters and the war room", at = { @FIRST21@, 96 }, arrive = { @FIRST21@, 100 } },
-    { name = "the battlements", at = { @TOP17@, 94 }, arrive = { @TOP17@, 98 } },
+    { name = "the great hall", at = { 51, 96 }, arrive = { 51, 97 } },
+    { name = "your quarters and the war room", at = { @FIRST21@, 96 }, arrive = { @FIRST21@, 97 } },
+    { name = "the battlements", at = { @TOP17@, 94 }, arrive = { @TOP17@, 95 } },
   },
   -- The upper floors: pockets of the map, like the cellar (Fortress.where names them).
   floors = {
@@ -361,7 +368,7 @@ out.append("""]],
     { "The battlements", @TOP0@, 94, @TOP20@, 106 },
   },
   -- The cellar stair and the cellar's stair up: where each one puts you.
-  stairs = { down = { 51, 104 }, down_to = { @CELL8@, 101 }, up = { @CELL8@, 97 }, up_to = { 51, 108 } },
+  stairs = { down = { 51, 105 }, down_to = { @CELL8@, 99 }, up = { @CELL8@, 98 }, up_to = { 51, 106 } },
   -- Set dressing, drawn over the tiles (data/tiles.lua decor): { piece, x, y [, ruin = the room it goes with] }.
   decor = {
 @DECOR@

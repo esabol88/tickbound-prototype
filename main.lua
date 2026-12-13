@@ -59,7 +59,7 @@ end
 local saveRunHook -- saveRun, once it is defined below
 local function showTitle()
   if saveRunHook then saveRunHook() end
-  if Render then Render.setZoom(4, false); Render:resize(love.graphics.getDimensions()) end -- restore zoom from room32 or any override
+  if Render then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()) end -- restore zoom from room32 or any override
   titlePage(ui.titlePage)
   ui.overlay = "title"
 end
@@ -251,7 +251,13 @@ end
 
 local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[ui.bw].size) end
 
+local splash -- the studio splash at launch (src/splash.lua), until it ends or is skipped
+local intro  -- then the opening cutscene (src/intro.lua), until it ends on the menu or is skipped
+local Music = require("src.music")
+
 function love.mousepressed(x, y, button)
+  if splash then splash:skip(); return end
+  if intro then intro:skip(); return end
   if ui.overlay == "title" and render and button == 1 then
     local cx, cy = render:toCanvas(x, y)
     for i, r in ipairs(render.titleRects or {}) do
@@ -369,6 +375,11 @@ function love.load(args)
   sound = Sound.new(game.D.sounds)
   render.sound = sound
   showTitle()
+  local quiet = false -- no splash for the test runs
+  for _, a in ipairs(args or {}) do if a == "--smoke" then quiet = true end end
+  if not quiet then splash = require("src.splash").new() end
+  ui.playIntro = not quiet
+  Music.sound = sound
   for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
     if a == "--smoke" then
       require("tests.smoke")(function(name) if name == "game" then return game elseif name == "board" then return board end end)
@@ -525,6 +536,23 @@ local function placeAmbience(dt)
 end
 
 function love.update(dt)
+  Music.update(dt)
+  if splash then
+    splash:update(dt)
+    if splash.done then
+      splash = nil
+      local Intro = require("src.intro")
+      if ui.playIntro and Intro.available() then intro = Intro.new() end
+    end
+    return
+  end
+  if intro then
+    intro:update(dt)
+    if intro.done then intro:release(); intro = nil; if render then render.titleIn = 0 end end
+    return
+  end
+  -- The start menu has Title Loop under it; anything else fades it out.
+  if ui.overlay == "title" or ui.overlay == "chronicle" then Music.play("title", 1.5) else Music.stop(1.0) end
   if not game or not render then return end
   if sound then
     if not (board and not ui.overlay) then placeAmbience(dt) end -- the war board sets its own
@@ -601,6 +629,8 @@ function love.update(dt)
 end
 
 function love.draw()
+  if splash then splash:draw(); return end
+  if intro then intro:draw(); return end
   if board and not ui.overlay then render:drawBoard(board, ui); return end
   if render then render:draw(ui) end
   if ui.fade and render then render:drawFade(ui.fade.t < 0.4 and ui.fade.t / 0.4 or math.max(0, (0.8 - ui.fade.t) / 0.4)) end
@@ -610,6 +640,8 @@ end
 -- Keys
 ---------------------------------------------------------------------------
 function love.keypressed(key)
+  if splash then splash:skip(); return end
+  if intro then intro:skip(); return end
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end
   if key == "f2" then render.scanlines = not render.scanlines; return end
@@ -631,8 +663,12 @@ function love.keypressed(key)
     local cards = p.layout == "cards" -- cards stand two to a row: up and down move a row, left and right a card
     local DIRS = { left = { -1, 0 }, a = { -1, 0 }, right = { 1, 0 }, d = { 1, 0 }, up = { 0, -1 }, w = { 0, -1 },
       down = { 0, 1 }, s = { 0, 1 } }
-    if p.layout == "wartable" and (DIRS[key] or tonumber(key)) then
-      -- The war table: the arrows go to the nearest chamber that way on the plan; numbers mean nothing here.
+    if p.layout == "wartable" and (tonumber(key) or key == "tab") then
+      -- The war table: 1-5 open a tab; Tab goes to the next one.
+      local want = tonumber(key) or (p.tab % #p.tabs + 1)
+      for i, o in ipairs(p.options) do if o.kind == "tab" and o.tab == want then choose(i); break end end
+    elseif p.layout == "wartable" and DIRS[key] then
+      -- The war table: the arrows go to the nearest chamber that way on the plan.
       local dir, rects = DIRS[key], render and render.promptRects or {}
       local from = rects[ui.prompt.sel]
       if dir and from then

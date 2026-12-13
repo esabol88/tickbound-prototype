@@ -1167,33 +1167,58 @@ local function fortressGame(seed, every)
   return g, r
 end
 
-test("the war table: every room, wall and keep chamber, never a hiding place; a ruin restores from it", function()
+test("the war table: five tabs hold every room, wall and keep chamber, never a hiding place; restore and upgrade from it", function()
   local g, r = fortressGame(8, true)
   local F = require("modes.fortress")
   r.res = { wood = 99, stone = 99, iron = 99, pitch = 99 }
-  local p = F.warTable(g)
-  eq(p.layout, "wartable")
-  local rooms, walls, keep = 0, 0, 0
-  for _, o in ipairs(p.options) do
-    local c = o.chamber
-    if c then
-      if c.kind == "room" then rooms = rooms + 1 elseif c.kind == "wall" then walls = walls + 1 else keep = keep + 1 end
-      for cid, sd in pairs(g.world.def.secrets) do -- no chamber holds a hiding place's cache
-        local q = c.rect
-        truthy(not (sd.cache[1] >= q[1] and sd.cache[1] <= q[3] and sd.cache[2] >= q[2] and sd.cache[2] <= q[4] and c.kind ~= "keep"),
-          cid .. " is not on the table")
+  local rooms, walls, keep, seen = 0, 0, 0, {}
+  for tab = 1, 5 do
+    local p = F.warTable(g, { tab = tab })
+    eq(p.layout, "wartable"); eq(p.tab, tab)
+    eq(p.options[#p.options].kind, "close"); eq(p.options[#p.options].act, nil) -- the last option just steps back
+    local footer = 0
+    for _, o in ipairs(p.options) do
+      local c = o.chamber
+      if o.kind == "wall" then footer = footer + 1 end
+      if o.kind == "chamber" and not seen[c.id] then
+        seen[c.id] = true
+        eq(c.tab, tab)
+        if c.kind == "room" then rooms = rooms + 1 elseif c.kind == "wall" then walls = walls + 1
+        elseif c.rect then keep = keep + 1 end
+        for cid, sd in pairs(g.world.def.secrets) do -- no room or wall holds a hiding place's cache
+          local q = c.rect
+          truthy(not (q and c.kind ~= "place" and sd.cache[1] >= q[1] and sd.cache[1] <= q[3] and sd.cache[2] >= q[2] and sd.cache[2] <= q[4]),
+            cid .. " is not on the table")
+        end
       end
     end
+    eq(footer, 6) -- the six walls along the foot, on every tab
   end
   eq(rooms, 8); eq(walls, 6); eq(keep, #g.world.def.keep_rooms)
+  -- Choose the barracks (a ruin): the panel offers to restore it; the button restores it and keeps it chosen.
+  local p = F.warTable(g, { tab = 2 })
   local i
-  for k, o in ipairs(p.options) do if o.chamber and o.chamber.room == "barracks" then i = k end end
-  local rp = p.options[i].act()
-  eq(rp.title, D.rooms.barracks.ruin)
-  local again = rp.options[1].act()
+  for k, o in ipairs(p.options) do if o.chamber and o.chamber.room == "barracks" and o.kind == "chamber" then i = k end end
+  local q = p.options[i].act()
+  eq(q.focus.id, "barracks"); eq(q.sel, i)
+  local act
+  for _, o in ipairs(q.options) do if o.kind == "action" then act = o end end
+  eq(act.label, "Restore room"); truthy(act.fade, "restoring fades the screen")
+  local again = act.act()
   truthy(r.rooms.barracks, "restored from the table")
-  eq(again.layout, "wartable"); eq(again.sel, i)
-  eq(p.options[#p.options].act, nil) -- the last option just steps back
+  eq(again.layout, "wartable"); eq(again.focus.id, "barracks")
+  -- Now restored, it offers its upgrade.
+  local up
+  for _, o in ipairs(again.options) do if o.kind == "action" then up = o end end
+  eq(up.label, "Upgrade to level 2")
+  local done = up.act()
+  truthy(r.upgrades and r.upgrades.barracks, "upgraded from the table")
+  for _, o in ipairs(done.options) do truthy(o.kind ~= "action", "nothing left to build in the barracks") end
+  eq(done.detail.section, "FULLY UPGRADED")
+  -- Short of stores: the button says so and does nothing.
+  r.res = { wood = 0, stone = 0, iron = 0, pitch = 0 }
+  local poor = F.warTable(g, { tab = 2, focus = "workshop" })
+  for _, o in ipairs(poor.options) do if o.kind == "action" then truthy(o.disabled, "cannot restore without stores") end end
 end)
 
 test("fortress map: rooms, hall, bed and stairs in reach; every hiding place sealed until it is opened", function()

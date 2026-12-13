@@ -10,16 +10,18 @@ local CW, CH = 640, 360       -- canvas
 local TS, SC = 12, 2          -- tone-keyed sprites (war board, portraits, icons): size and scale
 local PANEL_X = 448           -- the side panel's left edge
 local PANEL_W = CW - PANEL_X  -- 192
+local WORLD_W = CW             -- the tile view: the whole canvas; the HUD floats over it (src/render/panel.lua).
+                              -- The war board keeps its side panel (PANEL_X, src/render/board.lua).
 -- A world tile on the canvas: Mini Medieval's 8 px tiles (data/tiles.lua) at ZOOM times their size. The
 -- view is as many tiles as fit left of the panel (Render.setZoom).
 local ZOOM = 4
 local HD = true -- the 16 px art (data/tiles.lua hd, the 16 px hero): the game's only look now (the 8 px one is gone)
-local HD32 = false -- the 32 px art (data/tiles.lua hd32): same ZOOM=4 viewport, k=1 instead of k=2
+local HD32 = true -- the 32 px art (data/tiles.lua hd32), wherever a tile has it: same ZOOM=4 viewport, k=1 instead of k=2
 local T, VIEW_W, VIEW_H, VIEW_Y
 local function setZoom(z)
   ZOOM = z
   T = 8 * z
-  VIEW_W, VIEW_H = PANEL_X / T, CH / T
+  VIEW_W, VIEW_H = WORLD_W / T, CH / T
   VIEW_Y = 0
   Render.T, Render.VIEW_W, Render.VIEW_H = T, VIEW_W, VIEW_H -- for src/render/atmos.lua
 end
@@ -225,21 +227,14 @@ end
 function Render:resize(w, h)
   self.portrait = h > w
   if self.portrait then
-    -- Portrait: show only the game viewport (left PANEL_X columns of canvas), scaled to fill phone width.
+    -- Portrait: the game viewport scaled to fill the phone's width.
     -- Stats and log are drawn in window space above and below the game view.
     local PH = math.max(36, math.floor(h * 0.06))
     self.portraitHeaderH = PH
-    self.scale = w / PANEL_X
+    self.scale = w / WORLD_W
     self.ox = 0
     self.oy = PH
-    self.worldQuad = love.graphics.newQuad(0, 0, PANEL_X, CH, CW, CH)
-  elseif h < 480 then
-    -- Phone landscape: game world fills the height on the left; stats panel drawn in window space on the right.
-    local s = h / CH
-    self.scale = s
-    self.ox = 0
-    self.oy = math.floor((h - CH * s) / 2)
-    self.worldQuad = love.graphics.newQuad(0, 0, PANEL_X, CH, CW, CH)
+    self.worldQuad = love.graphics.newQuad(0, 0, WORLD_W, CH, CW, CH)
   else
     local rawScale = math.min(w / CW, h / CH)
     -- Snap to quarter-pixel steps above 1; allow fractional below 1 for small screens.
@@ -509,6 +504,7 @@ end
 -- Draw a tile at canvas (px, py), at twice the art's size. The lit shader must be set.
 function Render:drawTile(t, px, py, shift, memory, flip, flash, alpha, frame, dc, dr, outline)
   if HD32 and t.hd32 then t = t.hd32 elseif HD and t.hd then t = t.hd end
+  if HD32 and t.hd32 then t = t.hd32 end -- a 16 px piece's 32 px twin (data/tiles.lua, Erik's environment collection)
   setLit(self.lit, shift, memory, flash, self.flat, outline)
   if t.blank then self:blankTile(px, py); return end
   local img, quad = self:tileQuad(t, frame, dc, dr)
@@ -621,6 +617,25 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
     self.tone = nil
     return
   end
+  if HD32 and style == "room" and not t.face then -- (a wall with its own face is a hiding place's tell: drawn as before)
+    -- 32 px: the collection's walls (art/env32/README.txt), seen from above and joined to their neighbours.
+    -- Column: 1 for a wall north + 2 east + 4 south + 8 west; one of eight rows, picked per tile.
+    local mask = (open(0, -1) and 0 or 1) + (open(1, 0) and 0 or 2) + (open(0, 1) and 0 or 4) + (open(-1, 0) and 0 or 8)
+    self.wall32 = self.wall32 or {}
+    local key = mask * 8 + h % 8
+    local piece = self.wall32[key]
+    if not piece then piece = { "env_walls", mask, h % 8, size = 32 }; self.wall32[key] = piece end
+    self:drawTile(piece, px, py, shift, memory)
+    -- Old walls: here and there moss, ivy, a crack or loose stones (art/env32 Weathering, ids 0-12: 8 to a row).
+    if math.floor(h / 7) % 6 == 0 then
+      local id = math.floor(h / 43) % 13
+      self.weather32 = self.weather32 or {}
+      local w = self.weather32[id]
+      if not w then w = { "env_weather", id % 8, math.floor(id / 8), size = 32 }; self.weather32[id] = w end
+      self:drawTile(w, px, py, shift, memory)
+    end
+    return
+  end
   if style == "castle" then
     local face = open(0, 1)
     local piece = face and FACE.castle or FACE.castle_top
@@ -712,6 +727,7 @@ end
 
 -- Set dressing on the floor (rugs, straw, bones) lies under furniture; on walls (banners, cracks) it hangs over them.
 local WALL_DECOR = { walltop = true, walltop2 = true, walltop3 = true, stair_up = true, stair_down = true,
+  alcove_up = true, alcove_down = true,
   cobweb_w = true, cobweb_e = true, banner = true, banner_torn = true, sconce = true, shield_mount = true,
   maps = true, pans = true, window = true, chimney = true }
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
@@ -832,6 +848,15 @@ function Render:heroTile(t, a)
     col = walk0 + math.floor(self.game.frame / 5) % 4
     if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
   else col = (t.size or 8) >= 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
+  if t.layout == "roster" then
+    -- Erik's roster sheets (art/roster32/Layout.txt): two rows per facing, down, up, left, right, with a real
+    -- left. First row idle, walk01-04, guard; second shove, hurt, collapse, lunge, interact, fallen.
+    local r = (row == 1 and 2) or (row == 2 and (flip and 4 or 6)) or 0
+    flip = false
+    if col == 6 then row, col = r + 1, 1      -- hurt
+    elseif col == 5 then row, col = r + 1, 3  -- lunge
+    else row = r end                           -- idle and the four walk frames: columns 0-4
+  end
   self.heroTiles = self.heroTiles or {}
   local key = t[1] .. row .. ":" .. col
   if not self.heroTiles[key] then self.heroTiles[key] = { t[1], t[2] + col, t[3] + row, size = t.size } end
@@ -862,7 +887,7 @@ function Render:draw(ui)
     self.sy = math.floor((love.math.random() * 2 - 1) * self.shake + 0.5)
   end
 
-  love.graphics.setScissor(0, 0, PANEL_X, CH)
+  love.graphics.setScissor(0, 0, WORLD_W, CH)
   love.graphics.setShader(self.shader)
   self:sendFixed()
   love.graphics.setShader(self.lit)
@@ -914,16 +939,18 @@ function Render:draw(ui)
     local ramp = a.def.ramp
     if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
     local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
+    local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
+    -- The 32 px figure wherever there is one (the hero, the roster): a figure is one tile, 32 canvas px, at ZOOM 4
+    -- whether the ground is 16 or 32 px art. Else the 16 px figure.
+    if tile and HD and tile.hd32 and tile.hd32.hero then tile = tile.hd32
+    elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end
     if a.awareness == "asleep" then hop = 1
-    elseif a.move_fraction >= 1 and not HD32 and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
+    elseif a.move_fraction >= 1 and not (tile and tile.size == 32) and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
     -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).
     self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
-    local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
     local outline
-    if tile and HD32 and tile.hd32 and tile.hd32.hero then tile = tile.hd32 -- the 32 px figure, where there is one
-    elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end -- the 16 px figure, where there is one
     if tile and tile.hero then
       tile, flip = self:heroTile(tile, a); frame = 0
       if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
@@ -938,7 +965,8 @@ function Render:draw(ui)
     local x, y = a.x, a.y + 1
     if W:inBounds(x, y) and W:isVisible(x, y) and not self:wallStyle(x, y) then
       local t = g.D.tiles.terrain[W:terrain(x, y).id]
-      local h = t and (HD and t.hd or t)
+      local h = t and ((HD32 and t.hd32) or (HD and t.hd) or t)
+      if h and HD32 and h.hd32 then h = h.hd32 end -- the 32 px twin
       if h and h.above then
         local px, py = self:toScreen(x, y)
         self.tone, self.flat = nil, nil
@@ -1033,9 +1061,9 @@ end
 
 function Render:toCanvas(x, y) return (x - self.ox) / self.scale, (y - self.oy) / self.scale end
 
--- The world tile under canvas point (cx, cy), or nil over the panel.
+-- The world tile under canvas point (cx, cy), or nil outside the view.
 function Render:toTile(cx, cy)
-  if cx < 0 or cx >= PANEL_X or cy < 0 or cy >= CH then return nil end
+  if cx < 0 or cx >= WORLD_W or cy < 0 or cy >= CH then return nil end
   local x0 = self.camx - (VIEW_W - 1) / 2
   local y0 = self.camy - (VIEW_H - 1) / 2
   return math.floor((cx - self.sx + 0.5) / T + x0), math.floor((cy - self.sy - VIEW_Y + 0.5) / T + y0)
@@ -1055,11 +1083,12 @@ Render.HD = HD
 -- The rest of the picture lives in src/render/: the side panel and log (panel.lua), interface pieces, popups
 -- and the start menu (menus.lua), and the war board (board.lua). Each adds methods to Render and reads these
 -- locals from src.render.kit.
-package.loaded["src.render.kit"] = { Render = Render, CW = CW, CH = CH, PANEL_X = PANEL_X, PANEL_W = PANEL_W,
+package.loaded["src.render.kit"] = { Render = Render, CW = CW, CH = CH, PANEL_X = PANEL_X, PANEL_W = PANEL_W, WORLD_W = WORLD_W,
   NIGHT = NIGHT, rgb = rgb, setLit = setLit, U = U, R = R }
 require("src.render.panel")
 require("src.render.menus")
 require("src.render.board")
+require("src.render.wartable")
 require("src.render.atmos")
 require("src.render.vista")
 return Render

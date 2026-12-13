@@ -11,5 +11,5 @@ function love.conf(t)
   t.window.vsync = 1
   t.modules.joystick = false
   t.modules.physics = false
-  t.modules.video = false
+  -- video stays on: the opening cutscene (src/intro.lua) is an Ogg Theora film
 end
