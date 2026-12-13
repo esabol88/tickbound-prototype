@@ -40,7 +40,9 @@
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
     if (!loveStarted) {
-      // Before LÖVE starts: canvas = viewport (no CSS scaling; LÖVE computes font sizes from the real window).
+      // Before LÖVE starts: canvas = viewport. love.js reads viewport size on init
+      // and clamps to conf.lua minwidth/minheight (now 320/360), so portrait phones
+      // at e.g. 390px wide get a 390×h canvas with no centering gap.
       c.width = w; c.height = h;
       c.style.width = w + 'px'; c.style.height = h + 'px';
     } else {
@@ -110,9 +112,9 @@
     }, true);
   });
 </script>
-<script src="touch.js?v=28e9b1a"></script>
-<script src="game-data.js?v=28e9b1a"></script>
-<script src="game.js?v=28e9b1a"></script>
-<script async src="love.js?v=28e9b1a" onload="Love(Module)"></script>
+<script src="touch.js?v=64a1215"></script>
+<script src="game-data.js?v=64a1215"></script>
+<script src="game.js?v=64a1215"></script>
+<script async src="love.js?v=64a1215" onload="Love(Module)"></script>
 </body>
 </html>
