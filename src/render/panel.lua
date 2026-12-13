@@ -416,16 +416,83 @@ function Render:drawTextPortrait(ui)
   local logTop = fy
 
   if side then
-    -- Abbreviated sidebar: day, siege, location.
-    love.graphics.setFont(fHeadFont)
-    rgb(P.uiRGB.c1)
+    local cream = { 0.93, 0.88, 0.76 }
+    -- Day and siege header with siege marks on the right.
+    love.graphics.setFont(fHeadFont); rgb(P.uiRGB.c1)
     love.graphics.print(("Day %d — Siege %d of %d"):format(side.day, side.siege, side.sieges), fx, fy)
-    fy = fy + fHeadFont:getHeight() + 2
-    love.graphics.setFont(fFont)
-    rgb(P.uiRGB.white)
-    love.graphics.print(side.where, fx, fy)
+    local hh = fHeadFont:getHeight()
+    for i = 1, side.sieges do
+      local mx = fx + fw - (side.sieges - i + 1) * 7
+      if i < side.siege then love.graphics.setColor(0.92, 0.72, 0.36, 1); love.graphics.rectangle("fill", mx, fy + 3, 5, 5)
+      elseif i == side.siege then love.graphics.setColor(0.85, 0.25, 0.2, 1); love.graphics.rectangle("line", mx + 0.5, fy + 3.5, 4, 4)
+      else love.graphics.setColor(0.36, 0.3, 0.27, 1); love.graphics.rectangle("fill", mx, fy + 3, 5, 5) end
+    end
+    fy = fy + hh + 2
+    -- Day track: one cell per day, host window in red, today outlined.
+    local first, last = side.from, side.window[2]
+    local dn = last - first + 1
+    local cell = math.min(14, math.floor((fw + 2) / dn))
+    local tx = fx + math.floor((fw - (cell * dn - 2)) / 2)
+    local trackH = 6
+    for d = first, last do
+      local cx = tx + (d - first) * cell
+      local inW = d >= side.window[1] and d <= side.window[2]
+      if side.arrival == d then love.graphics.setColor(0.85, 0.2, 0.15, 1)
+      elseif inW then love.graphics.setColor(side.arrival and 0.35 or 0.62, 0.16, 0.14, 1)
+      elseif d < side.day then love.graphics.setColor(0.22, 0.17, 0.17, 1)
+      else love.graphics.setColor(0.36, 0.3, 0.27, 1) end
+      love.graphics.rectangle("fill", cx, fy, cell - 2, trackH)
+      if d == side.day then
+        rgb(P.uiRGB.c1)
+        love.graphics.rectangle("line", cx - 0.5, fy - 0.5, cell - 1, trackH + 1)
+      end
+    end
+    fy = fy + trackH + 3
+    -- Host window banner.
+    local banner = side.arrival and ("Host arrives day %d"):format(side.arrival)
+      or ("Host: days %d-%d"):format(side.window[1], side.window[2])
+    love.graphics.setFont(fFont); rgb(cream)
+    love.graphics.printf(banner, fx, fy, fw, "center")
     fy = fy + fFont:getHeight() + 4
-    logTop = fy
+    -- Where you are.
+    love.graphics.setFont(fHeadFont); rgb(P.uiRGB.c1)
+    love.graphics.print("Here", fx, fy); fy = fy + fHeadFont:getHeight() + 1
+    love.graphics.setFont(fFont); rgb(cream)
+    love.graphics.print(side.where, fx, fy); fy = fy + fFont:getHeight() + 1
+    if side.room then
+      rgb(P.uiRGB.quiet)
+      local _, rw = fFont:getWrap(side.room, fw)
+      love.graphics.printf(side.room, fx, fy, fw)
+      fy = fy + #rw * fFont:getHeight() + 2
+    end
+    -- Stores: compact two-column list.
+    if side.stores and #side.stores > 0 then
+      fy = fy + 3
+      love.graphics.setFont(fHeadFont); rgb(P.uiRGB.c1)
+      love.graphics.print("Stores", fx, fy); fy = fy + fHeadFont:getHeight() + 1
+      local sw = math.floor((fw - 4) / 2)
+      local sh = fFont:getHeight() + 2
+      for i, st in ipairs(side.stores) do
+        local col = (i - 1) % 2; local row = math.floor((i - 1) / 2)
+        local bx, by = fx + col * (sw + 4), fy + row * sh
+        love.graphics.setFont(fFont); rgb(cream)
+        love.graphics.print(st.name, bx, by)
+        if st.n > 0 then rgb(P.uiRGB.c2) else rgb(P.uiRGB.quiet) end
+        love.graphics.printf(tostring(st.n), bx, by, sw, "right")
+      end
+      fy = fy + math.ceil(#side.stores / 2) * sh + 2
+    end
+    -- Goal.
+    if side.goal then
+      fy = fy + 3
+      love.graphics.setFont(fFont); rgb(P.uiRGB.c1)
+      love.graphics.print("Next:", fx, fy); fy = fy + fFont:getHeight() + 1
+      rgb(cream)
+      local _, gw = fFont:getWrap(side.goal, fw)
+      love.graphics.printf(side.goal, fx, fy, fw)
+      fy = fy + #gw * fFont:getHeight() + 2
+    end
+    logTop = fy + 4
   elseif panel then
     for _, line in ipairs(panel) do
       if line == "" then
@@ -464,10 +531,10 @@ function Render:drawTextPortrait(ui)
     logTop = fy + 4
   end
 
-  -- Log: newest at bottom, walking upward.
+  -- Log: newest at bottom, walking upward. Leave a bottom margin for the build stamp.
   love.graphics.setFont(fFont)
   local lh = fFont:getHeight() * fFont:getLineHeight()
-  local ly = h - 6
+  local ly = h - 24
   for k = #g.log, math.max(1, #g.log - 5), -1 do
     local text = self:coloured(g.log[k])
     local _, wrapped = fFont:getWrap(g.log[k]:gsub("{%w+}", ""), fw)
