@@ -39,19 +39,12 @@
     var vv = window.visualViewport;
     var w = Math.round(vv ? vv.width : window.innerWidth);
     var h = Math.round(vv ? vv.height : window.innerHeight);
-    if (!loveStarted) {
-      // Before LÖVE starts: canvas = viewport at device pixel ratio so LÖVE renders at physical resolution.
-      // This keeps pixel art crisp (no browser upscaling blur) on retina/high-DPR phones.
-      var dpr = window.devicePixelRatio || 1;
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      c.style.width = w + 'px'; c.style.height = h + 'px';
-    } else {
-      // After LÖVE starts the canvas size is fixed (LÖVE can't resize in-browser without a restart).
-      // CSS-scale to fit the current viewport on orientation change.
-      var s = Math.min(w / c.width, h / c.height);
-      c.style.width = Math.round(c.width * s) + 'px';
-      c.style.height = Math.round(c.height * s) + 'px';
-    }
+    // Always resize the canvas to match the viewport at device pixel ratio.
+    // Before LÖVE starts this sets its initial window size; after it starts, resizing the
+    // canvas element fires love.resize so LÖVE recalculates its scale for the new orientation.
+    var dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    c.style.width = w + 'px'; c.style.height = h + 'px';
   }
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('orientationchange', function () { setTimeout(function () { fit(); }, 200); });

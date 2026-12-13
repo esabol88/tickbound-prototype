@@ -223,7 +223,7 @@ function Render:capsPrint(font, text, X, Y, W, align)
 end
 
 function Render:resize(w, h)
-  self.portrait = h > w and not Render.forceNoPortrait
+  self.portrait = h > w
   if self.portrait then
     -- Portrait: show only the game viewport (left PANEL_X columns of canvas), scaled to fill phone width.
     -- Stats and log are drawn in window space above and below the game view.
@@ -1042,7 +1042,6 @@ function Render:drawFade(alpha)
 end
 
 Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T
-Render.forceNoPortrait = false  -- set true for landscape-only modes (e.g. room32)
 function Render.setZoom(z, hd32) setZoom(z); HD32 = hd32 or false; Render.HD32 = HD32; Render.VIEW_W, Render.VIEW_H, Render.T = VIEW_W, VIEW_H, T end
 -- The 16 px art at 4x (whole pixels, 2 canvas px each), or the 8 px look at 3x.
 function Render.setHD(on) HD = on; Render.HD = on; Render.setZoom(on and 4 or 3) end
