@@ -22,7 +22,7 @@ local sheets = {
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
-  keep32 = "art/tiles32/keep.png",     -- the same at 32 px (tools/drawroom32.py)
+  keep32 = "art/tiles32/keep32.png",   -- 32 px keep room art assembled from Erik's Atlas (tools/assembleroom32.py)
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
   ui16 = "art/ui16/frames.png",          -- the interface frames and the recruit mark (tools/drawframes16.py)
   keepset16 = "art/tiles16/keepset.png", -- the keep's furnishings, its wreck, set dressing (tools/drawkeep16.py)
@@ -91,7 +91,7 @@ local TL = {
     gate = { "fixtures", 10, 13, on = "road" },
     web = { "kmisc", 0, 34 },
     fire = { "kmisc", 0, 29, frames = 2 },
-    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true }, hd32 = { "keep32", 8, 1, size = 32, frames = 2, above = true } },
+    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true }, hd32 = { "keep32", 8, 0, size = 32, frames = 2 } },
     signal_fire = { "kmisc", 0, 29, frames = 2 },
     cold_brazier = { blank = "cold brazier" },
     forge_fire = { "fixtures", 7, 12, frames = 2 },
@@ -130,6 +130,37 @@ local TL = {
     stash_stone = { "cmisc", 2, 7 },
     stash_iron = { "kmisc", 0, 0 },
     stash_pitch = { "kmisc", 0, 1 },
+    -- Keep props (hd32 entries point to art/tiles32/keep32.png, row×col from assembleroom32.py)
+    keep_bed_top    = { "furniture", 28, 0, hd32 = { "keep32", 0, 1, size = 32 } },
+    keep_bed_bot    = { "furniture", 28, 0, hd32 = { "keep32", 1, 1, size = 32 } },
+    keep_armour_top = { "fixtures",  1,  8, hd32 = { "keep32", 2, 1, size = 32 } },
+    keep_armour_bot = { "fixtures",  1,  8, hd32 = { "keep32", 3, 1, size = 32 } },
+    keep_chest      = { "kmisc",     0,  0, hd32 = { "keep32", 4, 1, size = 32 } },
+    keep_sconce     = { "deco",      4, 58, hd32 = { "keep32", 5, 1, size = 32 } },
+    keep_books      = { "kmisc",     0, 21, hd32 = { "keep32", 6, 1, size = 32 } },
+    keep_hearth_top = { "fixtures",  7, 14, hd32 = { "keep32", 0, 2, size = 32 } },
+    keep_hearth_bot = { "fixtures",  7, 14, hd32 = { "keep32", 1, 2, size = 32 } },
+    keep_tap_l      = { "fixtures",  1,  8, hd32 = { "keep32", 2, 2, size = 32 } },
+    keep_tap_m      = { "fixtures",  1,  8, hd32 = { "keep32", 3, 2, size = 32 } },
+    keep_tap_r      = { "fixtures",  1,  8, hd32 = { "keep32", 4, 2, size = 32 } },
+    keep_banner_top = { "fixtures",  1,  8, hd32 = { "keep32", 5, 2, size = 32 } },
+    keep_banner_bot = { "fixtures",  1,  8, hd32 = { "keep32", 6, 2, size = 32 } },
+    keep_shelf_tl   = { "kmisc",     0, 21, hd32 = { "keep32", 0, 3, size = 32 } },
+    keep_shelf_tm   = { "kmisc",     0, 21, hd32 = { "keep32", 1, 3, size = 32 } },
+    keep_shelf_tr   = { "kmisc",     0, 21, hd32 = { "keep32", 2, 3, size = 32 } },
+    keep_shelf_bl   = { "kmisc",     0, 21, hd32 = { "keep32", 3, 3, size = 32 } },
+    keep_shelf_bm   = { "kmisc",     0, 21, hd32 = { "keep32", 4, 3, size = 32 } },
+    keep_shelf_br   = { "kmisc",     0, 21, hd32 = { "keep32", 5, 3, size = 32 } },
+    keep_rug_tl     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 0, 4, size = 32, ground = true } },
+    keep_rug_tm     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 1, 4, size = 32, ground = true } },
+    keep_rug_tr     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 2, 4, size = 32, ground = true } },
+    keep_rug_ml     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 0, 5, size = 32, ground = true } },
+    keep_rug_mm     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 1, 5, size = 32, ground = true } },
+    keep_rug_mr     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 2, 5, size = 32, ground = true } },
+    keep_rug_bl     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 0, 6, size = 32, ground = true } },
+    keep_rug_bm     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 1, 6, size = 32, ground = true } },
+    keep_rug_br     = { "interior", 21, 10, ground = true, hd32 = { "keep32", 2, 6, size = 32, ground = true } },
+    keep_candle     = { "deco",      4, 58, hd32 = { "keep32", 7, 0, size = 32 } },
   },
   -- By sprite name (data/actors.lua, data/items.lua, corpses).
   sprites = {

@@ -1,5 +1,5 @@
--- 32px tile prototype mode: one keep room, zoom x8 (tiles appear at 64 canvas pixels each).
--- Render.setZoom(8) is called by main.lua before Game.new; showTitle() restores it.
+-- 32px tile prototype mode: one keep room at ZOOM=4 (tiles at 32 canvas pixels each).
+-- Render.setZoom(4, true) is called by main.lua before Game.new; showTitle() restores it.
 return {
   id        = "room32",
   name      = "32px tile room",

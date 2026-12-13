@@ -61,6 +61,7 @@ function Render:grade()
   end
   if mode == package.loaded["modes.expedition"] then return GRADE.road end
   if mode == package.loaded["modes.siege"] then return GRADE.pass end
+  if mode == package.loaded["modes.room32"] then return GRADE.keep end
   return GRADE.plain
 end
 
