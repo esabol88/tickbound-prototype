@@ -641,10 +641,15 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
     if HD32 and f.hd32 then f = f.hd32 elseif HD and f.hd then f = f.hd end
     self:drawTile(f, px, py, shift, memory, false, false, 1, 0, f.vary and h % f.vary or 0)
     -- Old walls: here and there a crack, chipped stones, a stone fallen out (tools/drawkeep16.py).
-    local DC = HD and self.game.D.tiles.decor
+    local DC = HD and not HD32 and self.game.D.tiles.decor -- the cracks are 16 px art: not on the 32 px walls
     if DC and not t.face and h % 5 == 0 then self:drawTile(DC["damage" .. (1 + math.floor(h / 5) % 6)], px, py, shift, memory) end
     self.tone = nil
     if not memory then self:faceShade(px, py); love.graphics.setShader(self.lit) end
+  elseif HD32 then -- 32 px: the wall's top in the same dark brick as its face, as in the Atlas Keep layout
+    self.tone = LOOK.face
+    local f = FACE.room.hd32
+    self:drawTile(f, px, py, shift, memory, false, false, 1, 0, h % f.vary)
+    self.tone = nil
   elseif HD and self.game.D.tiles.decor then -- the wall's top, seen from above: capstones
     local DC = self.game.D.tiles.decor
     self.tone = LOOK.face
@@ -820,13 +825,13 @@ function Render:heroTile(t, a)
   if a.since_hurt < (a.lastHurt or math.huge) then a.hurtUntil = self.game.frame + 12 end
   a.lastHurt = a.since_hurt
   local walk0, lunge, hurt = 2, 6, 7 -- the 8 px sheet's columns
-  if t.size == 16 then walk0, lunge, hurt = 1, 5, 6 end -- the 16 px trial: one idle frame
+  if (t.size or 8) >= 16 then walk0, lunge, hurt = 1, 5, 6 end -- the 16 and 32 px sheets: one idle frame
   if (a.hurtUntil or 0) > self.game.frame then col = hurt
   elseif math.abs(a.ox) + math.abs(a.oy) > 0.1 then col = lunge
   elseif a.move_fraction < 1 or (a.walkPose or 0) > self.game.frame then
     col = walk0 + math.floor(self.game.frame / 5) % 4
     if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
-  else col = t.size == 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
+  else col = (t.size or 8) >= 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
   self.heroTiles = self.heroTiles or {}
   local key = t[1] .. row .. ":" .. col
   if not self.heroTiles[key] then self.heroTiles[key] = { t[1], t[2] + col, t[3] + row, size = t.size } end
@@ -910,17 +915,18 @@ function Render:draw(ui)
     if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
     local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
     if a.awareness == "asleep" then hop = 1
-    elseif a.move_fraction >= 1 and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time
+    elseif a.move_fraction >= 1 and not HD32 and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
     -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).
     self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
     local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
     local outline
-    if tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end -- the 16 px figure, where there is one
+    if tile and HD32 and tile.hd32 and tile.hd32.hero then tile = tile.hd32 -- the 32 px figure, where there is one
+    elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end -- the 16 px figure, where there is one
     if tile and tile.hero then
       tile, flip = self:heroTile(tile, a); frame = 0
-      if tile.size == 16 then outline = false end -- drawn with its own outline
+      if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
     end
     self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
       a.flash > 0 and not self.calm, alpha, frame, outline)

@@ -21,6 +21,7 @@ local sheets = {
   -- Our own art, not the pack's. The 16 px set is the game's look.
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
+  hero32 = "art/hero/captain32.png",   -- 32 px, cut from Erik's red-caped captain sheet (tools/cuthero32.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
   keep32 = "art/tiles32/keep32.png",   -- 32 px keep room art assembled from Erik's Atlas (tools/assembleroom32.py)
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
@@ -69,7 +70,7 @@ local TL = {
   sheets = sheets,
   -- By terrain id (data/terrain.lua).
   terrain = {
-    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true }, hd32 = { "keep32", 0, 0, size = 32, vary = 4, ground = true } },
+    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true }, hd32 = { "keep32", 0, 0, size = 32, vary = 1, ground = true } }, -- one flagstone: the four Atlas slices don't match side by side
     road = { "over", 12, 38, vary = 2, ground = true },
     gravel = { "over", 0, 0, vary = 4, ground = true },
     grass = { "over", 0, 1, vary = 4, ground = true },
@@ -165,7 +166,8 @@ local TL = {
   -- By sprite name (data/actors.lua, data/items.lua, corpses).
   sprites = {
     -- Four-way figures (hero = true): src/render.lua heroTile picks the frame by facing and pose.
-    player = { "hero", 0, 0, hero = true, hd = { "hero16", 0, 0, hero = true, size = 16 } },
+    player = { "hero", 0, 0, hero = true, hd = { "hero16", 0, 0, hero = true, size = 16 },
+      hd32 = { "hero32", 0, 0, hero = true, size = 32 } },
     soldier = unit(33),
     axeman = unit(52),
     bowman = unit(18),
