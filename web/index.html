@@ -80,8 +80,17 @@
       if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
       if (Module.remainingDependencies === 0) {
         loveStarted = true;
+        // Freeze canvas physical dimensions so love.js can't reset the WebGL framebuffer
+        // on orientation change. love.js watches the viewport and tries to resize the canvas;
+        // we intercept those sets and discard them. The Lua love.resize handler is also frozen
+        // (main.lua), so the game layout stays at boot dimensions. fit() CSS-scales the
+        // canvas element to letterbox into whatever orientation the phone is in.
+        var c = document.getElementById('canvas');
+        var bootW = c.width, bootH = c.height;
+        Object.defineProperty(c, 'width',  { get: function () { return bootW; }, set: function () {} });
+        Object.defineProperty(c, 'height', { get: function () { return bootH; }, set: function () {} });
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('canvas').style.visibility = 'visible';
+        c.style.visibility = 'visible';
         if (window.ScyldTouch) ScyldTouch.show();
       }
     },
