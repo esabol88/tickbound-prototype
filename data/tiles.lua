@@ -22,6 +22,7 @@ local sheets = {
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
+  keep32 = "art/tiles32/keep.png",     -- the same at 32 px (tools/drawroom32.py)
   world16 = "art/tiles16/world.png",   -- the world's tiles (tools/drawtiles16.py)
   ui16 = "art/ui16/frames.png",          -- the interface frames and the recruit mark (tools/drawframes16.py)
   keepset16 = "art/tiles16/keepset.png", -- the keep's furnishings, its wreck, set dressing (tools/drawkeep16.py)
@@ -68,7 +69,7 @@ local TL = {
   sheets = sheets,
   -- By terrain id (data/terrain.lua).
   terrain = {
-    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true } },
+    floor = { "interior", 21, 10, ground = true, hd = { "keep16", 0, 0, size = 16, vary = 4, ground = true }, hd32 = { "keep32", 0, 0, size = 32, vary = 4, ground = true } },
     road = { "over", 12, 38, vary = 2, ground = true },
     gravel = { "over", 0, 0, vary = 4, ground = true },
     grass = { "over", 0, 1, vary = 4, ground = true },
@@ -83,14 +84,14 @@ local TL = {
     rock = { wall = "rock" },
     loose_stone = { wall = "room", face = { "walls", 13, 53 } },
     bricked_door = { wall = "room", face = { "interior", 28, 1 } },
-    door_closed = { "interior", 5, 48, on = "floor", hd = { "keep16", 6, 0, size = 16 } },
+    door_closed = { "interior", 5, 48, on = "floor", hd = { "keep16", 6, 0, size = 16 }, hd32 = { "keep32", 6, 0, size = 32 } },
     door_open = { doorway = true }, -- an empty gap in the wall: the floor, framed by the wall's edge
     door_locked = { "interior", 4, 48, on = "floor" },
     sealed_door = { "interior", 9, 47, on = "floor" },
     gate = { "fixtures", 10, 13, on = "road" },
     web = { "kmisc", 0, 34 },
     fire = { "kmisc", 0, 29, frames = 2 },
-    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true } },
+    brazier = { "deco", 4, 58, frames = 4, above = true, hd = { "keep16", 8, 1, size = 16, frames = 2, above = true }, hd32 = { "keep32", 8, 1, size = 32, frames = 2, above = true } },
     signal_fire = { "kmisc", 0, 29, frames = 2 },
     cold_brazier = { blank = "cold brazier" },
     forge_fire = { "fixtures", 7, 12, frames = 2 },

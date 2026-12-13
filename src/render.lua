@@ -14,6 +14,7 @@ local PANEL_W = CW - PANEL_X  -- 192
 -- view is as many tiles as fit left of the panel (Render.setZoom).
 local ZOOM = 4
 local HD = true -- the 16 px art (data/tiles.lua hd, the 16 px hero): the game's only look now (the 8 px one is gone)
+local HD32 = false -- the 32 px art (data/tiles.lua hd32): same ZOOM=4 viewport, k=1 instead of k=2
 local T, VIEW_W, VIEW_H, VIEW_Y
 local function setZoom(z)
   ZOOM = z
@@ -24,8 +25,8 @@ local function setZoom(z)
 end
 setZoom(ZOOM)
 
--- For the 32px tile prototype: switch zoom level and restore from outside the render module.
-function Render.setZoom(z) setZoom(z) end
+-- For the 32px tile prototype: switch zoom and HD32 mode from outside the render module.
+function Render.setZoom(z, hd32) setZoom(z); HD32 = hd32 or false; Render.HD32 = HD32 end
 
 -- One shader recolours every sprite from its tone keys (bible: Art direction > Tone keys).
 -- Texel encoding: ramp pixel = (0, tone/3, 0); black = (0, 0, 0); fixed = (1, 0, index/2).
@@ -109,7 +110,7 @@ Render.LOOK = LOOK
 local NIGHT = { 18 / 255, 14 / 255, 35 / 255 }   -- Mini Medieval's dark: the void around every map
 local BORDER = { 174 / 255, 164 / 255, 126 / 255 } -- the light line on a wall's top
 local BORDER_SHADE = { 83 / 255, 70 / 255, 100 / 255 }
-local FACE = { room = { "interior", 28, 11, hd = { "keep16", 4, 0, size = 16, vary = 2 } },
+local FACE = { room = { "interior", 28, 11, hd = { "keep16", 4, 0, size = 16, vary = 2 }, hd32 = { "keep32", 4, 0, size = 32, vary = 2 } },
                castle_top = { "walls", 2, 4 }, castle = { "walls", 2, 5 } }
 
 local function encode(rows)
@@ -507,7 +508,7 @@ end
 
 -- Draw a tile at canvas (px, py), at twice the art's size. The lit shader must be set.
 function Render:drawTile(t, px, py, shift, memory, flip, flash, alpha, frame, dc, dr, outline)
-  if HD and t.hd then t = t.hd end -- the 16 px art, where there is some
+  if HD32 and t.hd32 then t = t.hd32 elseif HD and t.hd then t = t.hd end
   setLit(self.lit, shift, memory, flash, self.flat, outline)
   if t.blank then self:blankTile(px, py); return end
   local img, quad = self:tileQuad(t, frame, dc, dr)
@@ -637,7 +638,7 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   if open(0, 1) then
     self.tone = LOOK.face
     local f = t.face or FACE.room
-    if HD and f.hd then f = f.hd end
+    if HD32 and f.hd32 then f = f.hd32 elseif HD and f.hd then f = f.hd end
     self:drawTile(f, px, py, shift, memory, false, false, 1, 0, f.vary and h % f.vary or 0)
     -- Old walls: here and there a crack, chipped stones, a stone fallen out (tools/drawkeep16.py).
     local DC = HD and self.game.D.tiles.decor
@@ -656,7 +657,7 @@ function Render:drawWall(x, y, t, style, px, py, shift, memory)
   end
   -- The border: a light line with a shadow toward the ground, on each side that meets it.
   local function line(c, x0, y0, w, hgt) love.graphics.setColor(c[1], c[2], c[3], 1); love.graphics.rectangle("fill", x0, y0, w, hgt) end
-  local B = HD and ZOOM / 2 or ZOOM -- one art pixel of light (16 px art has pixels half as big)
+  local B = HD32 and ZOOM / 4 or HD and ZOOM / 2 or ZOOM -- 1 art pixel wide (32 px→÷4, 16 px→÷2, 8 px→÷1)
   local Sh = math.max(1, math.floor(B / 2))  -- and half of shade
   if open(0, -1) then line(BORDER, px, py, T, B) end
   if open(-1, 0) then line(BORDER, px, py, B, T); line(BORDER_SHADE, px, py, Sh, T) end
@@ -739,7 +740,7 @@ function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
   local frame = math.floor(self.game.frame / 12)
   local function ground(g)
     local base = g
-    if HD and g.hd then g = g.hd end
+    if HD32 and g.hd32 then g = g.hd32 elseif HD and g.hd then g = g.hd end
     self.tone, self.flat = g.tone or LOOK.ground, g.flat or LOOK.flat -- a tile may be less subdued (snow stays pale)
     self.tone = self.tone * (1 + 0.08 * self:floorTone(x, y)) -- broad, faint patches (src/render/atmos.lua)
     self:drawTile(g, px, py, shift, memory, false, false, 1, 0, g.vary and cellHash(x, y) % g.vary or 0)
@@ -759,7 +760,7 @@ function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
   if t.doorway then -- the gap a door leaves open, framed by the wall on either side
     ground(TL[self:groundAt(x, y)])
     setLit(self.lit, shift, memory, false)
-    local B = HD and ZOOM / 2 or ZOOM
+    local B = HD32 and ZOOM / 4 or HD and ZOOM / 2 or ZOOM
     love.graphics.setColor(BORDER[1], BORDER[2], BORDER[3], 1)
     if self:joinsWall(x - 1, y) then love.graphics.rectangle("fill", px, py, B, T) end
     if self:joinsWall(x + 1, y) then love.graphics.rectangle("fill", px + T - B, py, B, T) end
@@ -776,7 +777,7 @@ function Render:worldTerrain0(x, y, tr, px, py, shift, memory)
     if not t.ground and SHADOWED[tr.id] then self:dropShadow(px, py, SHADOWED[tr.id]) end
   end
   if not t.ground then
-    local h = HD and t.hd
+    local h = (HD32 and t.hd32) or (HD and t.hd)
     local dc
     if h and h.vary then dc = cellHash(x, y) % h.vary end -- furniture in variants (bookcases)
     if h and h.run then -- a run of the same piece north and south (a long table): its ends and middle

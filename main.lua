@@ -59,7 +59,7 @@ end
 local saveRunHook -- saveRun, once it is defined below
 local function showTitle()
   if saveRunHook then saveRunHook() end
-  if Render then Render.setZoom(4) end -- restore from room32 mode or any zoom override
+  if Render then Render.setZoom(4, false) end -- restore from room32 mode or any zoom override
   titlePage(ui.titlePage)
   ui.overlay = "title"
 end
@@ -485,7 +485,7 @@ function titleChoose(i, entry)
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
   elseif e.act == "quit" then love.event.quit()
-  elseif e.act == "room32" then Render.setZoom(8); newGame("room32")
+  elseif e.act == "room32" then Render.setZoom(4, true); newGame("room32")
   else newGame(e.act) end
 end
 
