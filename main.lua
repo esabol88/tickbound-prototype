@@ -52,11 +52,29 @@ local TITLE_MENU = {
   { key = "q", name = "Quit", icon = "quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
 }
 -- The entries on the page shown (ui.titlePage: nil for the main page, or "tests").
+-- A captain who ran south at the croft (the prologue's hidden ending) changes the title screen for good: the
+-- prologue's entry knows. (The chronicle lives in the save folder; see loadChronicle below.)
+local function ranSouth()
+  if not love.filesystem.getInfo("chronicle.lua") then return nil end
+  local ok, chunk = pcall(love.filesystem.load, "chronicle.lua")
+  local ok2, list = ok and chunk and pcall(chunk)
+  if not ok2 or type(list) ~= "table" then return nil end
+  for k = #list, 1, -1 do if list[k].ran then return list[k] end end
+end
 local function titlePage(page)
   ui.titlePage = page
   ui.titleMenu = {}
+  local ran = page == "campaign" and ranSouth()
   for _, e in ipairs(TITLE_MENU) do
-    if e.page == page and (not e.show or e.show()) then ui.titleMenu[#ui.titleMenu + 1] = e end
+    if e.page == page and (not e.show or e.show()) then
+      if ran and e.act == "prologue" then
+        e = U.copy(e)
+        e.name, e.sub = "The road to the fortress, again", "The fortress held without you"
+        e.text = { ("They held the pass all winter, and nobody knew who led them. It was not %s."):format(ran.name or "you"),
+                   "Walk the road again." }
+      end
+      ui.titleMenu[#ui.titleMenu + 1] = e
+    end
   end
   ui.titleSel = 1
 end
@@ -111,10 +129,11 @@ local function newRun(name, r)
 end
 
 -- The prologue (modes/prologue.lua): the road to the fortress, five chapters, ending in a one-wave siege.
+local prologueSeed -- a fixed seed for --route and --chapter, so a written playthrough replays exactly
 local function startPrologue(name)
   board, run = nil, nil
   require("modes.prologue").pendingName = name
-  game = Game.new({ mode = "prologue", seed = os.time() })
+  game = Game.new({ mode = "prologue", seed = prologueSeed or os.time() })
   modeId = "dungeon"
   render:setGame(game)
   ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
@@ -162,6 +181,7 @@ local function showPrompt(p)
   ui.prompt = { p = p, sel = p.sel or firstEnabled(p, 1, 1), t0 = love.timer.getTime(), full = require("src.playtest").on or nil }
   ui.overlay, ui.walk = "prompt", nil
 end
+local saveToChronicle -- defined below, with the chronicle
 local function handleResult(result)
   if type(result) == "table" then showPrompt(result)
   elseif result == "siege" then startSiege()
@@ -172,6 +192,11 @@ local function handleResult(result)
   elseif result == "tabletop" then -- Hunlaf's game of siege in the prologue's inn (modes/prologue.lua)
     newBoard(require("modes.prologue").tableOptions(game))
     board.tabletop = true
+  elseif result == "ran_south" then -- the prologue's hidden ending (modes/prologue.lua): written down, and back to the title
+    saveToChronicle({ ran = true, name = game.pro and game.pro.name })
+    board, run, game = nil, nil, Game.new({ mode = "dungeon", seed = os.time() })
+    if render then render.game = game end
+    showTitle()
   elseif result == "newrun" then newRun()
   elseif result == "title" then saveRun(); board, run = nil, nil; showTitle() end
 end
@@ -218,7 +243,7 @@ local function loadChronicle()
   local ok2, list = pcall(chunk)
   return (ok2 and type(list) == "table") and list or {}
 end
-local function saveToChronicle(entry)
+saveToChronicle = function(entry)
   local list = loadChronicle()
   entry.when = os.date("%Y-%m-%d")
   list[#list + 1] = entry
@@ -451,18 +476,28 @@ function love.load(args)
   render.sound = sound
   showTitle()
   local quiet = false -- no splash for the test runs, or when a program plays
-  local playtestOn = false
+  local playtestOn, routeFile, startChapter = false, nil, nil
   for i, a in ipairs(args or {}) do
     if a == "--smoke" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
     if d then playtestOn, Playtest.dir = true, (d:gsub("[/\\]+$", "")) end
+    -- --route <file>: replay a written playthrough through the bridge and exit 0 or 1 (src/route.lua).
+    if a == "--route" and args[i + 1] then playtestOn, routeFile, prologueSeed = true, args[i + 1], 41 end
+    -- --chapter <n>: start the prologue at chapter n (a short playtest of one chapter).
+    if a == "--chapter" and tonumber(args[i + 1]) then startChapter, prologueSeed = tonumber(args[i + 1]), prologueSeed or 41 end
   end
   if playtestOn then
     quiet, ACC_MAX = true, 1.0
     io.stdout:setvbuf("no") -- each line out at once, for a program reading it
+    if routeFile then require("src.route").start(routeFile, function(code) love.event.quit(code) end) end
     Playtest.start()
+  end
+  if startChapter then
+    quiet = true
+    startPrologue("Wulfstan")
+    if startChapter > 1 then require("modes.prologue").go(game, startChapter) end
   end
   if not quiet then splash = require("src.splash").new() end
   ui.playIntro = not quiet

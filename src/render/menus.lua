@@ -470,6 +470,11 @@ function Render:drawOverlay(ui)
     if #list == 0 then lines[#lines + 1] = "{quiet}No fortress has been held or lost yet." end
     for k = #list, math.max(1, #list - 4), -1 do
       local e = list[k]
+      if e.ran then -- the prologue's hidden ending: no fortress, only a name
+        lines[#lines + 1] = ("{quiet}%s ran south on the second night. The fortress held without him.{white}"):format(e.name or "A captain")
+          .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
+        goto continue
+      end
       lines[#lines + 1] = (e.held and "{c2}Held{white}" or "{warn}Fell{white}")
         .. (" in siege %d of %d, on day %d"):format(e.siege or 0, e.sieges or 0, e.days or 0)
         .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
@@ -481,6 +486,7 @@ function Render:drawOverlay(ui)
       for _, f in ipairs(e.fallen or {}) do fallen[#fallen + 1] = f.name end
       lines[#lines + 1] = "{quiet}Fallen:{white} " .. (#fallen > 0 and table.concat(fallen, ", ") or "no one")
       lines[#lines + 1] = ""
+      ::continue::
     end
     lines[#lines + 1] = "{quiet}Esc back"
     love.graphics.setFont(self.smallFont)

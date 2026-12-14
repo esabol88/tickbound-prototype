@@ -141,7 +141,7 @@ local OPEN_LINE = "“You’re bleeding on my floor again.”"
 -- What the two at the near table argue about, set by set: the world explained by people disagreeing about it.
 local RUMOURS = {
   { { "traveller", "They say the fortress in the pass has grain enough for six years." },
-    { "drover", "Six months. I carted it up there myself, two summers back." },
+    { "drover", "Six months. I carted it up there myself, two summers back.", heard = "grain" },
     { "traveller", "Then the old lord had better hope the host can't count." } },
   { { "drover", "Hrothmund sent his riders away. Kept twelve men, no more." },
     { "traveller", "Twelve? I heard he's a thousand in the hills, waiting for the host." },
@@ -328,7 +328,7 @@ function Prologue.afterTable(game, won, left)
     text = "You leave the game half played. Hunlaf takes his side back without a word."
   elseif won then
     text = f.board == "won" and "The beans go off the edge of the table again. Hunlaf claps you on the back. \"Twice! Wait till I tell them.\""
-      or "Hunlaf looks at the board a long time. The beans are swept off the edge, and his pegs still stand. \"Forty years,\" he says, and laughs, and keeps laughing. He presses the red peg from the vanguard into your hand. \"Keep it. Something to remember how.\""
+      or "Hunlaf looks at the board a long time. The beans are swept off the edge, and his pegs still stand. \"Forty years,\" he says, and laughs, and keeps laughing. He presses the red peg from the vanguard into your hand. \"Keep it. Something to remember how.\" Then, quieter, tapping the scratches at the outer wall's west end: \"I didn't make this up, you know. I stood that wall. There's an old sally port there, under a loose stone the size of a man's head. I put the stone back myself.\""
     f.board = "won"
   else
     text = "The beans spill over the last wall, and the carter sweeps up his winnings. Hunlaf only shrugs. \"Now you know how it feels.\" He sets the pegs up again."
@@ -408,7 +408,7 @@ local function bump1(game, other, tx, ty)
           { label = "I'll work it off", act = function()
             f.agreed = true
             stepAside(game, other)
-            objective(game, "Split three logs by the hearth, or put Cuthred out.")
+            objective(game, "Split the logs by the hearth, or put Cuthred out.")
           end },
           { label = "Not now" },
         } }
@@ -437,12 +437,13 @@ local function bump1(game, other, tx, ty)
     if f.worked then game:msg("There's wood enough split for a week."); return true end
     game.pro.wood = game.pro.wood + 1
     game:emit("sound", { name = "hack", volume = 0.7 })
-    if game.pro.wood >= 3 then
+    local need = game.G.prologue_inn_logs
+    if game.pro.wood >= need then
       if not world.def.baked then world:setTerrain(tx, ty, "snow") end -- (a picture's logs stay where they are)
-      game:msg("You split the last log and stack it by the fire.")
+      game:msg("You split the pile in one long, ugly hour, one-handed, and stack it by the fire.")
       worked(game, "wood")
     else
-      game:msg(("You split a log. (%d of 3)"):format(game.pro.wood))
+      game:msg(("You split a log. (%d of %d)"):format(game.pro.wood, need))
     end
     return true
   end
@@ -485,6 +486,7 @@ local function frame1(game)
       local line = RUMOURS[t.set][t.line]
       local who = find(game, line[1])
       if who then game:msg(("{c1}%s{white}: \"%s\""):format(U.capitalise(who.name), line[2])) end
+      if who and line.heard then pro.f.heard = pro.f.heard or {}; pro.f.heard[line.heard] = true end -- a clue (campaign)
       t.line, t.next = t.line + 1, game.frame + TALK_GAP
       if t.line > #RUMOURS[t.set] then pro.talk, pro.talkRest = nil, game.frame + TALK_REST end
     end
@@ -588,7 +590,7 @@ setup[3] = function(game, def)
   game.prompt = { title = "The light is going", speaker = "Freawyn", portrait = FACE.freawyn,
     text = "Snow comes sideways off the hills. Freawyn is grey in the face. There's a croft ahead with no roof, and a cold hearth. You need a fire before dark.",
     options = { { label = "Find wood" } } }
-  objective(game, "Gather three armfuls of dead wood, then light the croft's hearth.")
+  objective(game, "Gather dead wood, then light the croft's hearth.")
 end
 
 local DARK_STEPS = 140 -- steps before the light is gone
@@ -611,9 +613,23 @@ local function fireside(game)
               end },
               { label = "Slip away south while she sleeps", fade = true, act = function()
                 f.stayed = false
+                -- A hidden ending, ten minutes in (bible: Secrets, loops and endings, 6): keep walking and the
+                -- prologue is over. The title screen remembers (main.lua, the chronicle's "ran").
                 return { layout = "dialogue", title = "The track south",
-                  text = "Two miles on, the snow stops, and you see them: campfires along the southern road, hundreds, in the host's colours. The war is behind you and ahead of you. You are back at the croft before she wakes. She never knows.",
-                  options = { { label = "Go on", act = function() Prologue.go(game, 4) end } } }
+                  text = "Two miles on, the snow stops, and you see them: campfires along the southern road, hundreds, in the host's colours. The war is behind you and ahead of you.",
+                  options = {
+                    { label = "Go back before she wakes", act = function()
+                      return { layout = "dialogue", title = "The croft",
+                        text = "You are back at the croft before she wakes. She never knows.",
+                        options = { { label = "Go on", act = function() Prologue.go(game, 4) end } } }
+                    end },
+                    { label = "Keep walking", act = function()
+                      f.ran = true
+                      return { layout = "dialogue", title = "South",
+                        text = ("You go around the campfires in the dark, and keep going. In the spring a carter tells you the fortress in the pass held through the winter: twelve men, a woman with a bow, and a farmer with a pike. Nobody knew who led them. Nobody asks you. Your name is %s, and nobody asks that either."):format(N(game)),
+                        options = { { label = "The end", act = function() return "ran_south" end } } }
+                    end },
+                  } }
               end },
             } }
         end } } }
@@ -626,11 +642,13 @@ local function bump3(game, other, tx, ty)
   if id == "stash_wood" then
     world:setTerrain(tx, ty, "snow")
     pro.wood = pro.wood + 1
-    game:msg(pro.wood >= 3 and "That's enough to last the night. Now the hearth." or ("Dead wood, dry enough. (%d of 3)"):format(pro.wood))
+    local need = game.G.prologue_croft_wood
+    game:msg(pro.wood >= need and "An armful of dead wood, dry enough to last the night. Now the hearth."
+      or ("Dead wood, dry enough. (%d of %d)"):format(pro.wood, need))
     return true
   end
   if id == "cold_hearth" then
-    if pro.wood < 3 then game:msg(("Not enough to burn. (%d of 3)"):format(pro.wood)); return true end
+    if pro.wood < game.G.prologue_croft_wood then game:msg("Nothing to burn yet. There's dead wood under the snow outside."); return true end
     world:setTerrain(tx, ty, "campfire")
     pro.f.cold = pro.moves > DARK_STEPS
     if pro.f.cold then game:msg("You light it by feel, in the dark. Freawyn is shaking.") end
@@ -676,6 +694,7 @@ local function news(game)
 end
 
 local function yielded(game, g)
+  g = g or find(game, "garmund")
   local f = game.pro.f
   return { title = "Garmund yields", speaker = "Garmund", portrait = FACE.garmund,
     text = "He's on one knee in the snow, his spear out of reach. \"Finish it or don't. They'll follow you either way.\"",
@@ -688,12 +707,14 @@ local function yielded(game, g)
       end },
       { label = "Kill him", act = function()
         f.spared = false
-        require("src.combat").kill(game, g, game.player)
+        if g then require("src.combat").kill(game, g, game.player) end
         game:msg("His men look at the body, then at you. They'll follow. They won't forget.")
         return news(game)
       end },
     } }
 end
+
+Prologue.yielded = function(game) return yielded(game) end
 
 -- The duel is one man against one: Freawyn stands back while it lasts ("the only law we keep"), then follows again.
 local function standBack(game, back)
@@ -707,6 +728,66 @@ local function standBack(game, back)
   end
 end
 
+-- Garmund's duel: exchanges of Strike, Guard and Feint (the war board's duel rule, data/duels.lua), told in
+-- popups. He gives his move away honestly, except when he speaks of the ford: then it is a lie, and a player who
+-- notices can read him (mastery). Won: he yields, and the spare-or-kill choice. Lost: he spares you, and half
+-- his men come anyway (a smaller company at the outer wall).
+local function duelPrompt(game, st, before)
+  local D, G = game.D.duels, game.G
+  local gd = D.garmund
+  local rng = game.rng
+  -- His move, and what he says first.
+  local actual, line
+  if rng:chance(G.prologue_duel_ford) then
+    local f = gd.ford[rng:int(1, #gd.ford)]
+    if #gd.ford > 1 and f.text == st.lastFord then -- not the same line twice running
+      for i, x in ipairs(gd.ford) do if x == f then f = gd.ford[i % #gd.ford + 1]; break end end
+    end
+    st.lastFord = f.text
+    local answer, trap
+    for k, m in pairs(D.moves) do if m.beats == f.looks then answer = k end end
+    for k, m in pairs(D.moves) do if m.beats == answer then trap = k end end
+    actual, line = trap, f.text
+  else
+    actual = D.order[rng:int(1, #D.order)]
+    local t = gd.tells[actual]
+    line = t[rng:int(1, #t)]
+  end
+  local function wounds()
+    return ("You: %d of %d.   Garmund: %d of %d."):format(st.you, G.prologue_duel_wounds, st.him, G.prologue_duel_wounds)
+  end
+  local options = {}
+  for _, k in ipairs(D.order) do
+    options[#options + 1] = { label = D.moves[k].text, act = function()
+      local said
+      if k == actual and k == "strike" then
+        st.you, st.him = st.you - 1, st.him - 1; said = gd.both[rng:int(1, #gd.both)]
+      elseif D.moves[k].beats == actual then
+        st.him = st.him - 1; said = gd.hit[rng:int(1, #gd.hit)]
+      elseif D.moves[actual].beats == k then
+        st.you = st.you - 1; said = gd.hurt[rng:int(1, #gd.hurt)]
+      else
+        said = "Steel meets steel, and you both step back."
+      end
+      if st.him <= 0 and st.you > 0 then
+        game.pro.f.duel = "won"
+        return Prologue.yielded(game)
+      elseif st.you <= 0 then
+        game.pro.f.duel, game.pro.f.spared = "lost", true
+        game:msg("Garmund beat you. Half his men come north anyway.")
+        return { title = "Garmund", speaker = "Garmund", portrait = FACE.garmund, text = said .. " " .. gd.lost,
+          options = { { label = "Go on", act = function() return news(game) end } } }
+      end
+      return duelPrompt(game, st, said)
+    end }
+  end
+  return { title = "Garmund, the duel", speaker = "Garmund", portrait = FACE.garmund,
+    -- The rule on every exchange (a blind playtest guessed at it): reading him is the game, not remembering a table.
+    text = (before and (before .. " ") or "") .. line .. "\n\n" .. wounds()
+      .. "\nA strike beats a feint. A guard beats a strike. A feint beats a guard. When he talks of the ford, he lies.",
+    options = options }
+end
+
 local function bump4(game, other, tx, ty)
   local pro, f = game.pro, game.pro.f
   if other and other.npc == "garmund" and not pro.duel then
@@ -714,12 +795,9 @@ local function bump4(game, other, tx, ty)
       text = ("He looks at you, then at the green seal in your coat. \"I know your name, %s. I was at the ford.\" A long breath out. \"My men follow whoever beats me. It's the only law we keep.\""):format(N(game)),
       options = {
         { label = "Fight him", act = function()
-          pro.duel = true
-          other.def = U.copy(other.def)
-          other.def.brain = "brain_normal"
-          other.faction, other.awareness, other.target = "enemy", "alert", game.player
-          standBack(game, true)
+          pro.duel, pro.duelOver = true, true
           objective(game, "Beat Garmund. He'll yield when he's had enough.")
+          return duelPrompt(game, { you = game.G.prologue_duel_wounds, him = game.G.prologue_duel_wounds })
         end },
         { label = "Not yet" },
       } }
@@ -767,7 +845,13 @@ setup[5] = function(game, def)
   local s = def.spots
   person(game, "ealhstan", s.ealhstan[1], s.ealhstan[2], "Old Ealhstan", "hesk", "soldier", "gold")
   person(game, "osric", s.osric[1], s.osric[2], "Osric", "tam", "soldier", "bone")
-  for k, g in ipairs(s.guards) do person(game, "guard", g[1], g[2], "a guard", resident(game, 10 + k)) end
+  -- Cuthred, if you didn't throw him out: he walked north behind you, and stands with the guard. His question
+  -- from the inn is still open (a callback to "Where did you go?").
+  local cf = game.pro.f.cuthred
+  for k, g in ipairs(s.guards) do
+    if k == 1 and (cf == "silent" or cf == "sent") then person(game, "cuthred_gate", g[1], g[2], "Cuthred", resident(game, 2))
+    else person(game, "guard", g[1], g[2], "a guard", resident(game, 10 + k)) end
+  end
   game:msg("No banner over the gate. Half the roofs are gone. From the north wall, horns.")
   objective(game, "Find who holds the gate.")
 end
@@ -811,6 +895,25 @@ local function bump5(game, other)
       end } } }
     return true
   end
+  if other and other.npc == "cuthred_gate" then
+    local f = game.pro.f
+    if f.cuthredAnswered then game:msg("{c1}Cuthred{white} checks the edge of a borrowed spear, and doesn't look up."); return true end
+    game.prompt = { title = "Cuthred, sober", speaker = "Cuthred", portrait = FACE.cuthred,
+      text = 'He\'s sober, and he has a spear from somewhere. He walked north behind you the whole way. "You never answered me," he says. "At the ford. Where did you go?"',
+      options = {
+        { label = "I ran", act = function()
+          f.cuthredAnswered = "ran"
+          return { title = "Cuthred", speaker = "Cuthred", portrait = FACE.cuthred,
+            text = 'He nods slowly, as if you\'d paid him something. "So did I. An hour after you." He takes his place on the wall.',
+            options = { { label = "Go on" } } }
+        end },
+        { label = "Say nothing again", act = function()
+          f.cuthredAnswered = "silent"
+          game:msg("He waits. Then he shoulders the spear and goes up the wall stair without another word.")
+        end },
+      } }
+    return true
+  end
   if other and other.npc == "guard" then game:msg("{c1}A guard{white} looks at you, and then at Ealhstan."); return true end
   if other and other.npc == "freawyn" then game:msg("{c1}Freawyn{white}: \"Ealhstan. By the barrels.\""); return true end
   return false
@@ -823,10 +926,12 @@ function Prologue.boardOptions(game, run)
   for k, v in pairs(o.def) do def[k] = v end
   def.waves = 1
   o.def = def
-  o.threat_mult = 0.6
+  -- The climax has to be earned: a player who only ends rounds loses it (and goes on to day 1 all the same).
+  o.threat_mult = game.G.prologue_wall_threat * (game.pro.f.duel == "lost" and game.G.prologue_duel_lost or 1)
   o.teach = true
   o.label = "The outer wall"
-  o.notes = { "Hrothmund's handful and Garmund's spears. Hold the first wall." }
+  o.notes = { game.pro.f.duel == "lost" and "Hrothmund's handful and half of Garmund's spears. Hold the first wall."
+    or "Hrothmund's handful and Garmund's spears. Hold the first wall." }
   o.hesitant = game.pro.f.burned or nil
   return o
 end
@@ -933,7 +1038,7 @@ end
 -- What the campaign keeps (main.lua finishPrologue): the choices, as data.
 function Prologue.results(game)
   local f = game.pro.f
-  return { inn = f.inn or "paid", cuthred = f.cuthred, board = f.board, kept = f.kept == true, helped = f.helped ~= false, stayed = f.stayed ~= false, spared = f.spared ~= false,
+  return { heard = f.heard, inn = f.inn or "paid", cuthred = f.cuthred, board = f.board, kept = f.kept == true, helped = f.helped ~= false, stayed = f.stayed ~= false, spared = f.spared ~= false,
            read = not f.burned, burned = f.burned == true, cold = f.cold == true }
 end
 

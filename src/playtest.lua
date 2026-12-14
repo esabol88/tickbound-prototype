@@ -60,8 +60,9 @@ local DIRS = { n = "up", north = "up", up = "up", s = "down", south = "down", do
 local KEYS = { enter = "return", ["return"] = "return", space = "space", esc = "escape", escape = "escape",
   tab = "tab", back = "backspace", backspace = "backspace" }
 
-local HELP = [[Commands: state | n, s, e, w [count] (step; bump a person to talk) | wait [count] | choose <n> |
-type <text> then enter | enter | space | esc | tab | back | key <LOVE key name> | help.
+local HELP = [[Commands: state | n, s, e, w [count] (step; bump a person to talk) | wait [count] | choose <n or words> |
+type <text> then enter | enter | space | esc | tab | back | key <LOVE key name> | go <name> (walk to someone and bump them) | to <x> <y> | fight (the nearest enemy, until none is
+in sight) | brief [off] | help.
 Several at once: split them with ";" (for example: n 3; e 2; choose 1).]]
 
 -- Text with the game's colour codes ({c1}, {white}) taken out.
@@ -81,13 +82,28 @@ function Playtest.push(text)
         for _ = 1, math.max(1, math.min(n or 1, 50)) do Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = "space", step = true, walk = true } end
       elseif verb == "choose" or verb == "pick" or tonumber(verb) then
         local k = tonumber(verb) and verb or words[2]
-        if k then Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = k:lower() } end
+        if k and not tonumber(k) then -- choose <words>: the option whose label holds them (a route survives reordering)
+          Playtest.queue[#Playtest.queue + 1] = { kind = "label", text = line:match("^%s*%S+%s+(.-)%s*$"):lower() }
+        elseif k then Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = k:lower() } end
       elseif verb == "type" then
         Playtest.queue[#Playtest.queue + 1] = { kind = "type", text = line:match("^%s*%S+%s(.*)$") or "" }
       elseif KEYS[verb] then
         Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = KEYS[verb] }
       elseif verb == "key" and words[2] then
         Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = words[2]:lower() }
+      elseif verb == "go" and words[2] then
+        -- go <name>: walk to the nearest person whose name holds <name> (or "enemy") and bump them.
+        Playtest.queue[#Playtest.queue + 1] = { kind = "go", target = line:match("^%s*%S+%s+(.-)%s*$"):lower(), left = 80, step = true, walk = true }
+      elseif verb == "to" and tonumber(words[2]) and tonumber(words[3]) then
+        -- to <x> <y>: walk to a tile and step into it (a door, a log pile, the road out).
+        Playtest.queue[#Playtest.queue + 1] = { kind = "go", tile = { x = tonumber(words[2]), y = tonumber(words[3]) }, left = 120, step = true, walk = true }
+      elseif verb == "fight" then
+        -- fight: go to the nearest enemy and strike it until none is in sight.
+        Playtest.queue[#Playtest.queue + 1] = { kind = "go", target = "enemy", left = 120, fight = true, step = true, walk = true }
+      elseif verb == "brief" then
+        -- brief on: each answer is only what changed (no map unless asked with "state"); brief off: everything.
+        Playtest.brief = words[2] ~= "off"
+        Playtest.queue[#Playtest.queue + 1] = { kind = "note", text = "Brief answers " .. (Playtest.brief and "on." or "off.") }
       elseif verb == "state" or verb == "look" then
         Playtest.queue[#Playtest.queue + 1] = { kind = "state" }
       elseif verb == "help" then
@@ -255,6 +271,55 @@ function Playtest.state(ctx)
   return table.concat(out, "\n")
 end
 
+-- The first step toward someone: a breadth-first search over the tiles the player can enter, to any tile next to
+-- them. Returns a key, "bump" when already next to them, or nil when there is no way.
+local STEP = { { 0, -1, "up" }, { 0, 1, "down" }, { -1, 0, "left" }, { 1, 0, "right" } }
+function Playtest.findTarget(game, target)
+  local p, best, bd = game.player, nil, math.huge
+  for _, a in ipairs(game.world.actors) do
+    if a ~= p and not a.dead then
+      local hit = target == "enemy" and a.faction == "enemy" or (target ~= "enemy" and tostring(a.name or ""):lower():find(target, 1, true))
+      local d = math.abs(a.x - p.x) + math.abs(a.y - p.y)
+      if hit and d < bd then best, bd = a, d end
+    end
+  end
+  return best
+end
+function Playtest.stepToward(game, t)
+  local p, W = game.player, game.world
+  for _, d in ipairs(STEP) do if p.x + d[1] == t.x and p.y + d[2] == t.y then return d[3], true end end
+  local seen, q, head = { [p.x * 4096 + p.y] = true }, { { p.x, p.y } }, 1
+  while q[head] and head < 4000 do
+    local c = q[head]; head = head + 1
+    for _, d in ipairs(STEP) do
+      local x, y = c[1] + d[1], c[2] + d[2]
+      local k = x * 4096 + y
+      if not seen[k] and W:inBounds(x, y) then
+        seen[k] = true
+        local first = c.first or d[3]
+        if math.abs(x - t.x) + math.abs(y - t.y) == 1 and W:isFree(p, x, y) then return first end
+        if W:isFree(p, x, y) then q[#q + 1] = { x, y, first = first } end
+      end
+    end
+  end
+end
+
+-- Brief answers: the lines of a state that were not in the last one, leaving out the map (it changes with
+-- every step; "state" sends it whole). Costs an agent a fraction of the full answer.
+function Playtest.diff(full)
+  local seen, out, inMap = {}, {}, false
+  for l in (Playtest.lastFull .. "\n"):gmatch("(.-)\n") do seen[l] = true end
+  for l in (full .. "\n"):gmatch("(.-)\n") do
+    if l:match("^MAP ") then inMap = true
+    elseif inMap and l:match("^  |") then -- a map row
+    else
+      inMap = false
+      if not l:match("^Other ground") and l ~= "" and not seen[l] then out[#out + 1] = l end
+    end
+  end
+  return #out > 0 and table.concat(out, "\n") or "(nothing changed)"
+end
+
 function Playtest.emit(text)
   text = ("SEQ %d\n"):format(Playtest.seq) .. text
   Playtest.seq = Playtest.seq + 1
@@ -262,6 +327,7 @@ function Playtest.emit(text)
   for line in (text .. "\n"):gmatch("(.-)\n") do print("@@PT " .. line) end
   print("@@PT END")
   Playtest.write(Playtest.OUT, text)
+  if Playtest.onEmit then Playtest.onEmit(text) end -- a route replaying itself (src/route.lua)
 end
 
 ---------------------------------------------------------------------------
@@ -281,19 +347,46 @@ function Playtest.update(ctx)
   for _ = 1, 100 do
     local c = Playtest.queue[1]
     if not c then break end
-    if c.kind == "state" then table.remove(Playtest.queue, 1)
+    if c.kind == "state" then table.remove(Playtest.queue, 1); Playtest.wantFull = true
     elseif c.kind == "note" then table.remove(Playtest.queue, 1); notes[#notes + 1] = c.text
     elseif ctx.busy() then break
     else
       table.remove(Playtest.queue, 1)
-      if c.walk and ctx.ui and ctx.ui.overlay == "prompt" then
+      if c.kind == "go" and not (ctx.ui and ctx.ui.overlay == "prompt") then
+        -- One step of a go or a fight: put it back for the next frame unless it has arrived.
+        local g = ctx.game
+        local t = g and g.player and g.world and (c.tile or Playtest.findTarget(g, c.target))
+        if c.tile and g and g.player and g.player.x == c.tile.x and g.player.y == c.tile.y then t = nil; c.target = "" end
+        if not t then
+          if not c.fight and not c.tile then notes[#notes + 1] = "(No one here called \"" .. c.target .. "\".)" end
+          c = nil
+        else
+          local key, next = Playtest.stepToward(g, t)
+          if not key then notes[#notes + 1] = "(No way through to " .. plain(t.name) .. ".)"; c = nil
+          else
+            c.left = c.left - 1
+            if (c.fight or not next) and c.left > 0 then table.insert(Playtest.queue, 1, c) end
+            c = { kind = "key", key = key, step = true }
+          end
+        end
+      end
+      if c and c.kind == "label" then
+        local pr = ctx.ui and ctx.ui.overlay == "prompt" and ctx.ui.prompt and ctx.ui.prompt.p
+        local n
+        for i, o in ipairs(pr and pr.options or {}) do
+          if not n and not o.disabled and tostring(o.label):lower():find(c.text, 1, true) then n = i end
+        end
+        if n then c = { kind = "key", key = tostring(n) }
+        else notes[#notes + 1] = "(No choice saying \"" .. c.text .. "\" is open.)"; c = nil end
+      end
+      if c and c.walk and ctx.ui and ctx.ui.overlay == "prompt" then
         -- n/s/e/w and wait are arrow keys and Space: in a popup they would move the choice or answer it.
         if not Playtest.warnedPopup then
           notes[#notes + 1] = "(A popup is open, so the walk and wait commands were not sent. Answer it with choose <n>.)"
           Playtest.warnedPopup = true
         end
         c = nil
-      elseif c.kind == "type" then
+      elseif c and c.kind == "type" then
         for ch in c.text:gmatch(".") do ctx.text(ch) end
       elseif c then
         ctx.key(c.key)
@@ -310,6 +403,9 @@ function Playtest.update(ctx)
     if stuck then notes[#notes + 1] = "(The game has been busy for 8 seconds; here is where it stands.)" end
     if ctx.refresh then ctx:refresh() end
     local s = Playtest.state(ctx)
+    if Playtest.brief and not Playtest.wantFull and Playtest.lastFull then s, Playtest.lastFull = Playtest.diff(s), s
+    else Playtest.lastFull = s end
+    Playtest.wantFull = nil
     if #notes > 0 then s = table.concat(notes, "\n") .. "\n\n" .. s end
     Playtest.emit(s)
   elseif #notes > 0 then

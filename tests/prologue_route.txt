@@ -1,0 +1,49 @@
+# The prologue, played through the bridge the way a player would (src/route.lua). Run it with:
+#   lovec . --route tests/prologue_route.txt --chapter 1
+# I. The road south: get up, owe Eadwig, split the logs, walk on.
+
+until Leave the inn | e
+go Eadwig
+until work it off | wait
+choose work it off
+to 2 3
+expect Go back to Eadwig
+go Eadwig
+choose Go on
+to 21 6
+choose Walk on
+until II. | wait
+expect II.
+# II. The ambush: help Freawyn, kill the three riders, take her north.
+until Help her | s
+choose help her
+until Why me | fight
+choose why me
+choose take her north
+until III. | wait
+# III. The croft: one armful of dead wood, the fire, the ford, sit with her.
+choose find wood
+to 18 9
+to 10 5
+choose the ford
+choose go on
+choose sit with her
+until IV. | wait
+# IV. Garmund's camp: the duel, won or lost, then the news from the north.
+go Garmund
+choose fight him
+until Ride north | choose spare; choose go on; choose strike
+choose ride north
+until V. | wait
+# V. The gate: Ealhstan, the letter, the outer wall on the war board.
+go Ealhstan
+choose turn to freawyn
+choose look at it
+choose read it
+until To the wall | choose go on
+choose to the wall
+# The outer wall, played blind (start the wave, end every round): it should fall, and the campaign begins anyway.
+until PLACE: | space
+expect The high seat
+choose day 1
+expect PLACE: The Fortress

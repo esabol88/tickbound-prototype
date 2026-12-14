@@ -52,6 +52,11 @@ function Fortress.dealSecrets(game)
   for i = #ids, 2, -1 do local j = rng:int(1, i); ids[i], ids[j] = ids[j], ids[i] end
   for i = #finds, 2, -1 do local j = rng:int(1, i); finds[i], finds[j] = finds[j], finds[i] end
   table.insert(finds, 1, keyId)
+  -- Hunlaf's game in the prologue is a map of this fortress (bible: Secrets, loops and endings, 2): a player who
+  -- beat him heard where the old sally port is, so that hiding place is always one of the real ones.
+  if run.prologue and run.prologue.board == "won" and def.secrets.old_sally then
+    for i, id in ipairs(ids) do if id == "old_sally" then table.remove(ids, i); table.insert(ids, 2, id); break end end
+  end
   run.secrets = {}
   for i = 1, math.min(Fortress.hiding_places, #ids) do run.secrets[ids[i]] = { find = finds[i] } end
   run.vault = {}
@@ -61,6 +66,15 @@ end
 -- places this run made real. Said once, on the first morning; the run remembers which (run.letterSecret).
 local LETTER_KIND = { loose = "a loose stone", bricked = "a bricked-up door", choked = "a choked passage",
   bookcase = "a bookcase that is not what it seems" }
+-- The drover in the Golden Hart said six months, not six years (bible: Secrets, loops and endings, 3). A player
+-- who stayed to listen finds he was right, and that the old lord fed twelve men on something else.
+function Fortress.grainLine(game)
+  local run = game.run
+  if run.grainSaid or not (run.prologue and run.prologue.heard and run.prologue.heard.grain) then return end
+  run.grainSaid = true
+  game:msg("{c1}The storehouse is half empty. Six months, the drover said, not six years. Yet Hrothmund fed twelve men here all last winter, and the cellar stair is worn smooth.{white}")
+end
+
 function Fortress.letterLine(game)
   local run, def = game.run, game.world.def
   if not run.letter or run.letterSecret or not run.secrets then return end
@@ -72,8 +86,13 @@ function Fortress.letterLine(game)
   run.letterSecret = id
   local sd = def.secrets[id]
   local where = (Fortress.where(game, sd.tell[1], sd.tell[2]) or "the fortress"):gsub("^%u", string.lower)
-  run.letterText = ("Hrothmund's letter ends with a line in another hand: \"In %s, look for %s.\""):format(
-    where, LETTER_KIND[sd.kind] or "a hidden place")
+  -- "behind the third wall" already says where: no "In" before a place that starts with its own preposition.
+  local lead = where:match("^(%a+)") or ""
+  local PREP = { behind = true, beside = true, under = true, below = true, above = true, near = true, by = true,
+    ["in"] = true, on = true, at = true, inside = true, outside = true, between = true, past = true }
+  local place = PREP[lead] and (where:gsub("^%l", string.upper)) or ("In " .. where)
+  run.letterText = ("Hrothmund's letter ends with a line in another hand: \"%s, look for %s.\""):format(
+    place, LETTER_KIND[sd.kind] or "a hidden place")
   game:msg("{c1}" .. run.letterText .. "{white}")
 end
 -- A hiding place's tell until it is opened, and what it becomes once it is.
@@ -1043,6 +1062,7 @@ function Fortress.on_start(game)
   game.fortOrig = U.copy(game.world.t)
   if not run.secrets then Fortress.dealSecrets(game) end
   Fortress.letterLine(game)
+  Fortress.grainLine(game)
   Fortress.applyRooms(game)
   Fortress.refresh(game)
   if run.day > 1 then

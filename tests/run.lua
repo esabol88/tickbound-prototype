@@ -1842,7 +1842,7 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(g.pro.f.agreed)
   frames(60); eq(g.world:actorAt(spots.innkeeper[1], spots.innkeeper[2]), nil, "he steps aside")
   eq(g.world:terrainId(spots.wood[1], spots.wood[2]), "stash_wood", "the logs by the hearth")
-  for _ = 1, 3 do truthy(g.mode.on_bump(g, nil, spots.wood[1], spots.wood[2])) end
+  truthy(g.mode.on_bump(g, nil, spots.wood[1], spots.wood[2]), "one beat: the logs")
   eq(g.pro.f.worked, "wood"); eq(g.pro.f.paid, nil, "not square until you've gone back to him")
   eq(g.pro.goal, "Go back to Eadwig.")
   truthy(g.mode.on_bump(g, k, k.x, k.y))
@@ -1898,16 +1898,35 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   p = choose(p, "Go on")
   p = choose(p, "Slip away south while she sleeps")
   eq(g.pro.f.stayed, false)
+  -- The hidden ending is one choice away: keep walking. (Here, go back.)
+  local away = pick(p, "Keep walking"); truthy(away, "the road south goes on")
+  local south = away.act()
+  eq(pick(south, "The end").act(), "ran_south", "keep walking: the prologue ends, and the title remembers")
+  g.pro.f.ran = nil
+  p = choose(p, "Go back before she wakes")
   choose(p, "Go on"); runFade(g)
   eq(g.pro.ch, 4)
   -- IV. The camp: beat Garmund, spare him; the news.
   local gm = npc(g, "garmund")
   truthy(g.mode.on_bump(g, gm, gm.x, gm.y))
-  choose(takePrompt(g), "Fight him")
-  eq(gm.faction, "enemy")
-  gm.health = math.floor(require("src.rules").maxHealth(g, gm) * 0.3)
-  g.mode.on_tick(g)
-  local spared = choose(takePrompt(g), "Spare him")
+  -- The duel: read his honest tells and answer them, and see through the ford lines (always a lie).
+  local Dd = D.duels
+  local p4 = choose(takePrompt(g), "Fight him")
+  eq(gm.faction, "neutral", "a duel in words and choices, not a brawl")
+  local function answerTo(m) for k, mv in pairs(Dd.moves) do if mv.beats == m then return k end end end
+  for _ = 1, 40 do
+    if p4.title ~= "Garmund, the duel" then break end
+    local said
+    for m, lines in pairs(Dd.garmund.tells) do for _, l in ipairs(lines) do if p4.text:find(l, 1, true) then said = m end end end
+    for _, f in ipairs(Dd.garmund.ford) do
+      if p4.text:find(f.text, 1, true) then said = answerTo(answerTo(f.looks)) end -- the move he really makes
+    end
+    truthy(said, "every exchange gives something away: " .. p4.text)
+    p4 = choose(p4, Dd.moves[answerTo(said)].text)
+  end
+  eq(p4.title, "Garmund yields", "a player who reads him wins")
+  eq(g.pro.f.duel, "won")
+  local spared = choose(p4, "Spare him")
   eq(g.pro.f.spared, true); eq(gm.faction, "neutral")
   local newsP = choose(spared, "Go on")
   choose(newsP, "Ride north"); runFade(g)
@@ -1930,6 +1949,80 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(r.def.waves > 1, "the campaign's own sieges keep their waves")
   local b = Board.new(o)
   eq(b.hesitant, true)
+end)
+
+test("the prologue's secrets: Hunlaf's sally port, the drover's grain, Cuthred at the gate, a lost duel", function()
+  local P = require("modes.prologue")
+  local Fortress = require("modes.fortress")
+  -- Beat Hunlaf and he names the old sally port; a run that heard him always has it.
+  P.pendingName = "Wiglaf"
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  P.afterTable(g, true)
+  truthy(g.prompt.text:find("sally port", 1, true))
+  local r = Run.new({ data = D, seed = 77 }); r.prologue = { board = "won", heard = { grain = true } }
+  local fg = { run = r, world = { def = require("maps.fortress") } }
+  Fortress.dealSecrets(fg)
+  truthy(r.secrets.old_sally, "the sally port is real")
+  -- The drover's line, overheard, is a clue on day 1.
+  local said
+  fg.msg = function(_, m) said = m end
+  Fortress.grainLine(fg)
+  truthy(said and said:find("Six months", 1, true))
+  -- Cuthred, sent home, walks north and asks again at the gate.
+  g.pro.f.cuthred = "sent"
+  P.go(g, 5); if g.fade then local f = g.fade; g.fade = nil; f() end
+  local c; for _, a in ipairs(g.world.actors) do if a.npc == "cuthred_gate" then c = a end end
+  truthy(c, "Cuthred at the gate")
+  truthy(g.mode.on_bump(g, c, c.x, c.y))
+  local q = g.prompt; g.prompt = nil
+  truthy(q.text:find("Where did you go?", 1, true))
+  truthy(pick(q, "I ran").act().text:find("So did I", 1, true))
+  -- A lost duel: half Garmund's men, a heavier wave.
+  local r2 = Run.new({ data = D, seed = 41 })
+  local won = P.boardOptions(g, r2).threat_mult
+  g.pro.f.duel = "lost"
+  truthy(P.boardOptions(g, Run.new({ data = D, seed = 41 })).threat_mult > won)
+end)
+
+test("the outer wall is earned: ending rounds only loses it, the vanguard and the orders hold it", function()
+  local Run = require("src.run")
+  local P = require("modes.prologue")
+  local function play(b, smart)
+    for _ = 1, 3000 do
+      if b.phase == "won" or b.phase == "lost" then return b.phase == "won" end
+      if b.phase == "deploy" then
+        if smart then
+          local fw = b:frontWall(); local best
+          for _, u in ipairs(b.units) do if not Board.isRanged(b, u) and (not best or b:pips(u) > b:pips(best)) then best = u end end
+          if best and not (best.wall == fw and best.slot == 1 and not best.field) then b:move(best, fw, 1, false) end
+        end
+        b:startWave()
+      elseif b.phase == "event" then b:choose(1)
+      elseif b.phase == "challenge" then b:answerChallenge(nil)
+      elseif b.phase == "orders" then
+        if smart then
+          local fw = b:frontWall(); local v = b:vanguard(fw)
+          if v and b:pips(v) / b:maxPips(v) <= 0.4 then
+            local n = b:unitAt(fw, 2, false)
+            if n and not Board.isRanged(b, n) then b:move(n, fw, 1, false) end
+          end
+          for _, u in ipairs(b.units) do if b.phase == "orders" then b:useAbility(u, 1) end end
+          if b.phase == "orders" then for wi = 1, #b.walls do b:repair(wi) end end
+        end
+        if b.phase == "orders" then b:endRound() end
+      else return false end
+    end
+    return false
+  end
+  local G = U.copy(D.globals)
+  local passive, attentive = 0, 0
+  for seed = 1, 10 do
+    local g = { G = G, pro = { f = {} } }
+    if play(Board.new(P.boardOptions(g, Run.new({ data = D, seed = seed }))), false) then passive = passive + 1 end
+    if play(Board.new(P.boardOptions(g, Run.new({ data = D, seed = seed }))), true) then attentive = attentive + 1 end
+  end
+  truthy(passive <= 3, "blind play mostly loses: " .. passive .. " of 10")
+  truthy(attentive >= 9, "attentive play holds: " .. attentive .. " of 10")
 end)
 
 test("the deserter's flinch: with the order burned, double-tap away from an enemy springs you back two tiles", function()

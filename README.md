@@ -25,6 +25,14 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   save folder (`src/playtest.lua`). If a program cannot write to the save folder, give it its own:
   `lovec . --playtest-dir <folder>`. At start the game writes `playtest_ready.txt` there, naming the folder it
   listens in. Every answer starts with `SEQ <n>`, counting up, so a fresh answer is never confused with an old one.
+  Cheaper commands: `choose <words>` picks the option whose label holds them; `go <name>` walks to someone and
+  talks to them; `to <x> <y>` walks to a tile and steps into it; `fight` attacks the nearest enemy until none is
+  in sight; `brief` makes every answer only the lines that changed (`state` still sends everything).
+- Start the prologue at one chapter: `lovec . --chapter <1-5>` (with a fixed seed), for a short playtest of it.
+  `tools/pt.sh <folder> "<commands>"` sends commands to a running `--playtest-dir` game and prints the answer.
+- Replay a written playthrough: `lovec . --route tests/prologue_route.txt --chapter 1` plays the whole prologue,
+  inn to day 1, through the same bridge, and exits 0 if it got there or 1 with the step that failed
+  (`src/route.lua`). Run it after any change to the prologue: it costs nothing.
 
 ### The web build
 

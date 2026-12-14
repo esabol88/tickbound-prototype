@@ -114,6 +114,13 @@ return {
   duel_champion_wounds   = 5,      -- wounds a champion can take
   duel_tell              = 0.55,   -- chance that what a champion says gives his next move away truly: an Arms 2
                                    -- captain who trusts it wins about 3 duels in 4 (Arms 1: 3 in 5; Arms 4: 19 in 20)
+  prologue_wall_threat   = 2.5,    -- the outer wall's one wave, x the first siege's threat: blind play loses (20 seeds:
+                                    -- ending rounds only wins 3; the vanguard and every order used wins 20)
+  prologue_duel_lost     = 1.15,   -- lost Garmund's duel: half his men went home, so the wave is that much heavier
+  prologue_inn_logs      = 1,      -- logs to split for Eadwig: one beat, not a chore (modes/prologue.lua)
+  prologue_croft_wood    = 1,      -- armfuls of dead wood before the croft's hearth will light
+  prologue_duel_wounds   = 4,      -- wounds each side can take in Garmund's duel (modes/prologue.lua)
+  prologue_duel_ford     = 0.35,   -- chance Garmund speaks of the ford before a move: always a lie (data/duels.lua)
   duel_refused_bands     = 2,      -- bands like his that join the column when a duel is refused
   board_wall_health      = 10,     -- a wall's pips; the band at its foot hacks at it (0 = breached)
   board_pip_men          = 10,     -- men in one pip of a company's strength
