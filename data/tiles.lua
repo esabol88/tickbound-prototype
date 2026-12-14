@@ -223,6 +223,7 @@ local TL = {
     stone_sentry = { "stone_sentry16", 0, 0, hero = true, size = 16 },
     bearer = hd16({ "monsters", 0, 8, frames = 2, step = 2 }, "bearer16"),
     -- The pegs of Hunlaf's game (data/recruits.lua toy_*): no art yet.
+    cuthred = { blank = "Cuthred" }, -- no figure yet: the placeholder
     toy_spears = { blank = "toy spears" }, toy_bows = { blank = "toy bows" }, toy_pikes = { blank = "toy pikes" },
   },
   -- People at 16 px, drawn from pose sheets (tools/drawfolk16.py), not yet anyone in the game.

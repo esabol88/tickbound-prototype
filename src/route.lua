@@ -5,7 +5,8 @@
 --
 -- A route file, one step a line (blank lines and lines starting with # are skipped):
 --   <commands>             sent as one batch (as to the bridge: "n 3; e 2; choose 1")
---   until <text> | <cmds>  send <cmds> again and again until an answer holds <text> (at most 80 times)
+--   until <text> | <cmds>  send <cmds> again and again until an answer holds <text> (at most 80 times);
+--                          "until <a> || <b> | <cmds>" stops at either
 --   expect <text>          the last answer must hold <text>, or the route fails
 local Playtest = require("src.playtest")
 local Route = {}
@@ -23,7 +24,7 @@ local function keep(l)
 end
 function Route.transcriber(file)
   local f = assert(io.open(file, "w"))
-  local last = {}
+  local last, logged = {}, {} -- logged: every log line written, so an old log shown again is not news
   local T = {}
   local lastSent, times = nil, 0
   local function flushSent() if lastSent then f:write("> ", lastSent, times > 1 and (" (x" .. times .. ")") or "", "\n") end; lastSent = nil end
@@ -40,7 +41,8 @@ function Route.transcriber(file)
       local line = (l:gsub("^  ", ""))
       if keep(l) and not last[l] and line ~= goal then
         if not wrote then flushSent(); wrote = true end
-        if inLog then table.insert(log, 1, line) -- the log is newest first: write it oldest first
+        if inLog then
+          if not logged[line] then logged[line] = true; table.insert(log, 1, line) end -- newest first: write oldest first
         else f:write(line, "\n") end
       end
     end
@@ -78,12 +80,14 @@ function Route.start(path, quit, transcript)
       local l = lines[i]
       if not l then print(("ROUTE PASS: %d steps"):format(#lines)); quit(0); return end
       local want = l:match("^expect%s+(.+)$")
-      local untilText, cmds = l:match("^until%s+(.-)%s*|%s*(.+)$")
+      local untilText, cmds = l:match("^until%s+(.+)%s+|%s+(.-)$") -- (split at the last " | ")
       if want then
         if not text:find(want, 1, true) then return fail("expected \"" .. want .. "\"", text) end
         i = i + 1
       elseif untilText then
-        if text:find(untilText, 1, true) then i, tries = i + 1, 0
+        local seen = false -- "until A || B | cmds": either text ends the repeat
+        for alt in (untilText .. " || "):gmatch("(.-)%s*||%s*") do if alt ~= "" and text:find(alt, 1, true) then seen = true end end
+        if seen then i, tries = i + 1, 0
         else
           tries = tries + 1
           if tries > 80 then return fail("never saw \"" .. untilText .. "\"", text) end

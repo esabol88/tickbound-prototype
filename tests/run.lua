@@ -1894,7 +1894,28 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.prompt, nil, "not enough wood yet")
   for i = 1, 3 do g.mode.on_bump(g, nil, woods[i][1], woods[i][2]) end
   truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.world:terrainId(10, 5), "campfire")
-  local p = choose(takePrompt(g), "The ford")
+  -- The ford is played on the war board, and it breaks however well it goes.
+  eq(choose(takePrompt(g), "The ford"), "ford")
+  local fb = Board.new(P.fordOptions(g))
+  eq(#fb.units, 3, "your riders, Garmund's spears, Cuthred's file"); eq(fb.label, "The ford, eleven years ago")
+  local named = {}; for _, u in ipairs(fb.units) do named[u.name] = true end
+  truthy(named["Garmund, aged twenty"] and named["Cuthred's file"])
+  fb:startWave()
+  for _ = 1, 200 do
+    if fb.phase == "lost" or fb.phase == "won" then break end
+    if fb.phase == "event" then fb:choose(1) elseif fb.phase == "challenge" then fb:answerChallenge(nil)
+    elseif fb.phase == "orders" then
+      for _, u in ipairs(fb.units) do if fb.phase == "orders" then fb:useAbility(u, 1) end end
+      if fb.phase == "orders" then fb:endRound() end
+    else fb:startWave() end
+  end
+  eq(fb.phase, "lost", "the line breaks"); truthy(fb.round <= g.G.prologue_ford_rounds + 1)
+  truthy(table.concat(fb.log, "\n"):find("you run", 1, true))
+  local p = P.afterFord(g)
+  truthy(p.text:find("Not today", 1, true))
+  g.pro.f.fordKilled = 0; eq(P.fordSaved(g), "Twenty")
+  g.pro.f.fordKilled = 9; eq(P.fordSaved(g), "Sixty", "more held, more saved, up to sixty")
+  g.pro.f.fordKilled = nil
   p = choose(p, "Go on")
   p = choose(p, "Slip away south while she sleeps")
   eq(g.pro.f.stayed, false)
@@ -1945,7 +1966,7 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   -- The outer wall: one wave, the four captains, held orders (the order burned); the campaign's map untouched.
   local r = Run.new({ data = D, seed = 41 })
   local o = P.boardOptions(g, r)
-  eq(o.def.waves, 1); eq(#o.units, 4); eq(o.hesitant, true)
+  eq(o.def.waves, 1); eq(#o.units, 5, "four and Cuthred, who came north"); eq(o.hesitant, true)
   truthy(r.def.waves > 1, "the campaign's own sieges keep their waves")
   local b = Board.new(o)
   eq(b.hesitant, true)
@@ -1977,6 +1998,17 @@ test("the prologue's secrets: Hunlaf's sally port, the drover's grain, Cuthred a
   local q = g.prompt; g.prompt = nil
   truthy(q.text:find("Where did you go?", 1, true))
   truthy(pick(q, "I ran").act().text:find("So did I", 1, true))
+  -- Cuthred, kept, stands on the outer wall; beside Garmund, the ford's bond makes both strike harder.
+  local rb = Run.new({ data = D, seed = 41 })
+  local ob = P.boardOptions(g, rb)
+  truthy(ob.bonds and ob.bonds[1].b == "cuthred", "the ford's bond")
+  local bb = Board.new(ob)
+  local gu, cu2; for _, u in ipairs(bb.units) do if u.rid == "cuthred" then cu2 = u elseif u.name == "Garmund" then gu = u end end
+  truthy(gu and cu2, "both on the board")
+  bb:move(cu2, gu.wall, gu.slot + 1, gu.field or false)
+  truthy(bb:bondMult(gu) > 1 and bb:bondMult(cu2) > 1, "side by side, both strike harder")
+  bb:move(cu2, gu.wall + 1, 2, false)
+  eq(bb:bondMult(gu), 1, "apart, nothing")
   -- A lost duel: half Garmund's men, a heavier wave.
   local r2 = Run.new({ data = D, seed = 41 })
   local won = P.boardOptions(g, r2).threat_mult

@@ -119,6 +119,10 @@ return {
   prologue_duel_lost     = 1.15,   -- lost Garmund's duel: half his men went home, so the wave is that much heavier
   prologue_inn_logs      = 1,      -- logs to split for Eadwig: one beat, not a chore (modes/prologue.lua)
   prologue_croft_wood    = 1,      -- armfuls of dead wood before the croft's hearth will light
+  bond_friend            = 0.25,   -- bonds (bible: Bonds): a company strikes this much harder beside a friend
+  bond_rival             = 0.15,   -- and this much softer beside a rival
+  prologue_ford_rounds   = 3,      -- rounds the ford holds in the croft's flashback before it breaks, whatever you do
+  prologue_ford_threat   = 2.0,    -- the ford's wave: heavy enough to feel, before the break
   prologue_duel_wounds   = 4,      -- wounds each side can take in Garmund's duel (modes/prologue.lua)
   prologue_duel_ford     = 0.35,   -- chance Garmund speaks of the ford before a move: always a lie (data/duels.lua)
   duel_refused_bands     = 2,      -- bands like his that join the column when a duel is refused

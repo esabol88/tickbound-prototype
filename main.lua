@@ -189,6 +189,9 @@ local function handleResult(result)
     game.pro.run = game.pro.run or Run.new({ seed = os.time() })
     newBoard(require("modes.prologue").boardOptions(game, game.pro.run))
     board.prologue = true
+  elseif result == "ford" then -- the ford, eleven years ago, in the croft's firelight (modes/prologue.lua)
+    newBoard(require("modes.prologue").fordOptions(game))
+    board.ford = true
   elseif result == "tabletop" then -- Hunlaf's game of siege in the prologue's inn (modes/prologue.lua)
     newBoard(require("modes.prologue").tableOptions(game))
     board.tabletop = true
@@ -209,7 +212,7 @@ local function choose(i)
 end
 
 -- Day 1 of the campaign, from the prologue as played: the captain's name, his experience, and his choices.
-local function finishPrologue()
+local function finishPrologue(held)
   local P = require("modes.prologue")
   local pro = game.pro
   local r = pro.run
@@ -221,9 +224,25 @@ local function finishPrologue()
   r.burned = res.burned or nil
   board = nil
   newRun(pro.name, r)
-  local text = "The vanguard falls back down the pass to wait for the rest of the host. The hall has no roof, and the high seat is cold. You sit in it anyway."
+  -- The last frame answers the first ("You're bleeding on my floor again", alone, in the dark): the same hand,
+  -- the same blood, and people around you who chose to be there. Then the game's name, for the first time.
+  local who = {}
+  if res.helped then who[#who + 1] = "Freawyn" end
+  if res.spared then who[#who + 1] = "Garmund" end
+  if res.cuthred ~= "thrown" then who[#who + 1] = "Cuthred" end -- he walked north unless thrown out
+  who[#who + 1] = "Ealhstan"
+  local list = #who > 1 and (table.concat(who, ", ", 1, #who - 1) .. " and " .. who[#who]) or who[1]
+  local text = (held and "The vanguard falls back down the pass to wait for the rest of the host. "
+      or "The first wall did not hold. You carried who you could back through the gate, and the host's vanguard, bloodied too, falls back down the pass to wait for the rest. Next time it will not stop. ")
+    .. "The hall has no roof, and the high seat is cold. You sit in it anyway. Your hand has opened again. "
+    .. (res.helped and "Freawyn drops a rag in your lap. \"You're bleeding on your own floor now.\" "
+        or "Somebody drops a rag in your lap. Nobody says anything about the floor. ")
+    .. list .. (#who > 1 and " sit down along the cold hearth, one by one, and nobody leaves." or " stays by the door.")
   if res.burned then text = text .. " Ealhstan's men watch you from the doorway. They'll come when you call. Not quickly." end
-  showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1" } } })
+  if res.kept then text = text .. " In your coat, Eadwig's nine pennies. You still owe him three nights. You mean to pay." end
+  showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1", act = function()
+    if not require("src.playtest").on then ui.card = { t = 0 } end
+  end } } })
 end
 
 -- Skipped the prologue: three sentences of how you got here.
@@ -251,7 +270,16 @@ saveToChronicle = function(entry)
 end
 
 local function endSiege()
-  if board.prologue then finishPrologue(); return end -- the outer wall: on to day 1, won or lost
+  if board.prologue then finishPrologue(board.phase == "won"); return end -- the outer wall: on to day 1, won or lost
+  if board.ford then -- the flashback: back to the croft's fire, and what happened next
+    -- How well you held it decides how many men the letter says walked out of the river (modes/prologue.lua).
+    local killed = 0
+    for _, e in ipairs(board.enemies) do if e.health <= 0 then killed = killed + 1 end end
+    game.pro.f.fordKilled = killed
+    board = nil
+    showPrompt(require("modes.prologue").afterFord(game))
+    return
+  end
   if board.tabletop then -- Hunlaf's game: back to the inn
     local won = board.phase == "won"
     board = nil
@@ -671,6 +699,7 @@ end
 -- What the playtest bridge (src/playtest.lua) sees and does: main.lua's own handlers, as at the keyboard.
 local playtestCtx
 local function playtestBusy()
+  if ui.card then ui.card = nil end -- the closing card has no words to read
   if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
   if board then
     -- A round playing back on the war board: a program has no eyes for the beats, so show the rest at once
@@ -694,7 +723,9 @@ local function playtest()
   Playtest.update(playtestCtx)
 end
 
+local CARD_TIME = 6 -- seconds the closing card holds (any key after the first two ends it)
 function love.update(dt)
+  if ui.card then ui.card.t = ui.card.t + dt; if ui.card.t >= CARD_TIME then ui.card = nil end end
   Music.update(dt)
   if Playtest.on then playtest() end
   if splash then
@@ -820,6 +851,12 @@ function love.draw()
   end
   if render then render:draw(ui) end
   if ui.fade and render then render:drawFade(ui.fade.t < 0.4 and ui.fade.t / 0.4 or math.max(0, (0.8 - ui.fade.t) / 0.4)) end
+  if ui.card and render then -- the end of the prologue: the name of the game, in the dark the game began in
+    local t = ui.card.t
+    render:drawCurtain({ dark = math.min(1, t / 0.6) * math.min(1, (CARD_TIME - t) / 0.8 + 0.001),
+      line = "SCYLD", lineAlpha = math.max(0, math.min(1, (t - 0.8) / 1.2, (CARD_TIME - t) / 0.8)),
+      hint = "the fortress in the pass", hintAlpha = math.max(0, math.min(1, (t - 2.2) / 1.0, (CARD_TIME - t) / 0.8)) })
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -847,6 +884,7 @@ function love.keypressed(key)
   if splash then splash:skip(); return end
   if intro then intro:skip(); return end
   if ui.nameEntry then nameKey(key); return end
+  if ui.card then if ui.card.t > 2 then ui.card.t = math.max(ui.card.t, CARD_TIME - 0.8) end; return end
   ui.lastInput = key
   ui.walk = nil -- any key stops a walk the mouse started
   if not game then return end

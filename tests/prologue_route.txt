@@ -26,16 +26,23 @@ choose find wood
 to 18 9
 to 10 5
 choose the ford
+# the ford, eleven years ago, on the war board: it breaks whatever you do
+until Not today | space
 choose go on
 choose sit with her
 until IV. | wait
 # IV. Garmund's camp: the duel, won or lost, then the news from the north.
 go Garmund
 choose fight him
-until Ride north | choose strike; choose spare; choose go on
+until Go on || Spare him | choose strike
+choose spare
+until Ride north | choose go on
 choose ride north
 until V. | wait
 # V. The gate: Ealhstan, the letter, the outer wall on the war board.
+go Cuthred
+choose I ran
+choose go on
 go Ealhstan
 choose turn to freawyn
 choose look at it

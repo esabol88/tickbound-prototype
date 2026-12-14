@@ -18,6 +18,10 @@ return {
             portrait = "portrait_tam", crest = "bar" },
   hesk  = { name = "Old Ealhstan", arms = 2, hands = 2, field = 1, short = "Ealhstan", title = "keeper of the guard", company = "guard_company", ability = "rally",
             portrait = "portrait_hesk", crest = "cross" },
+  -- From the prologue (modes/prologue.lua): the drunk at the Golden Hart, if you didn't throw him out. He walks
+  -- north behind you and stands on the outer wall, and stays.
+  cuthred = { name = "Cuthred", arms = 1, hands = 2, field = 1, title = "who looked for you at the ford", company = "militia_company",
+              ability = "brace", crest = "saltire" }, -- no portrait yet: the purple placeholder
   -- Found between sieges (data/tasks.lua).
   bram  = { name = "Beorn", arms = 2, hands = 3, field = 2, title = "woodcutter of the hill farms", company = "axe_company", ability = "sally",
             portrait = "portrait_bram", crest = "chief" },

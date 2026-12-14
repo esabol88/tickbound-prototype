@@ -599,9 +599,53 @@ local function fireside(game)
   local f = game.pro.f
   return { title = "By the fire", speaker = "Freawyn", portrait = FACE.freawyn,
     text = "\"He kept the fortress when everyone else rode away. Twelve men and a hall with no roof, and the host coming back.\" She watches the fire. \"He told me about you. About the ford.\"",
-    options = { { label = "The ford", act = function()
-      return { layout = "dialogue", title = "The ford",
-        text = "Eleven years ago the line broke at the river ford, and you ran. Hrothmund's riders caught you on the south road. Deserters hang. He looked at you for a long time and said: \"Not today.\" You never knew why.",
+    -- The ford is played, not told (bible: the prologue): the same war board as the outer wall, eleven years
+    -- earlier. It breaks after a few rounds however it is played. Prologue.afterFord picks the story up again.
+    options = { { label = "The ford", act = function() f.fordTold = true; return "ford" end },
+      { label = "Don't think about it", act = function() return Prologue.afterFord(game, true) end } } }
+end
+
+-- The men the letter says walked out of the river: more for every band broken at the ford before it broke
+-- (game.pro.f.fordKilled, main.lua endSiege). The ford is lost whatever you do; how well is yours.
+local SAVED = { [20] = "Twenty", [30] = "Thirty", [40] = "Forty", [50] = "Fifty", [60] = "Sixty" }
+function Prologue.fordSaved(game)
+  local k = game.pro.f.fordKilled
+  if not k then return "Forty" end -- (the ford not played: told, or not thought of)
+  return SAVED[math.min(60, 20 + 10 * k)]
+end
+
+function Prologue.fordOptions(game)
+  local Run = require("src.run")
+  local r = Run.new({ data = game.D, seed = 1100 + (game.seed or 0) % 97 })
+  local o = r:boardOptions()
+  local def = {}
+  for k, v in pairs(o.def) do def[k] = v end
+  def.waves = 1
+  o.def = def
+  local names, units = {}, {}
+  for _, u in ipairs(o.units) do
+    local who = game.D.recruits[u.rid].name
+    if who == "Garmund" then names[u.rid] = "Garmund, aged twenty" end
+    if who == "Freawyn" then names[u.rid] = "Your riders" end
+    if who == "Osric" then names[u.rid] = "Cuthred's file" end
+    if names[u.rid] then units[#units + 1] = u end -- (Ealhstan was not at the ford)
+  end
+  o.units, o.names = units, names
+  o.threat_mult = game.G.prologue_ford_threat
+  o.teach = true
+  o.label = "The ford, eleven years ago"
+  o.notes = { "The river ford, eleven years ago. Your riders, Garmund's spears, Cuthred's file. Hold the crossing." }
+  o.breakAfter = game.G.prologue_ford_rounds
+  o.breakText = "The line breaks. Not your wall: the one beside it. Garmund is shouting your name across the water. You turn your horse south, and you run."
+  return o
+end
+
+-- After the ford (or refusing to think of it): what happened next, and the night.
+function Prologue.afterFord(game, refused)
+  local f = game.pro.f
+  local text = refused and "You watch the fire instead. Eleven years ago the line broke at the river ford, and you ran. That's all. That's enough."
+    or "Hrothmund's riders caught you on the south road. Deserters hang. He looked at you for a long time and said: \"Not today.\" You never knew why. The fire in the croft cracks, and you are eleven years older. Freawyn is watching you."
+  local p = { layout = "dialogue", title = "The ford", text = text,
         options = { { label = "Go on", act = function()
           return { title = "The night", speaker = "Freawyn", portrait = FACE.freawyn,
             text = "\"He's calling it in,\" she says, and then she's asleep. The track south is a mile behind you, and no one would follow.",
@@ -633,7 +677,7 @@ local function fireside(game)
               end },
             } }
         end } } }
-    end } } }
+  return p
 end
 
 local function bump3(game, other, tx, ty)
@@ -782,6 +826,7 @@ local function duelPrompt(game, st, before)
         game.pro.f.duel = "won"
         return Prologue.yielded(game)
       elseif st.you <= 0 then
+        if st.him <= 0 then said = said .. " You both go down in the snow. He gets up first." end
         game.pro.f.duel, game.pro.f.spared = "lost", true
         game:msg("Garmund beat you. Half his men come north anyway.")
         return { title = "Garmund", speaker = "Garmund", portrait = FACE.garmund, text = said .. " " .. gd.lost,
@@ -858,7 +903,7 @@ setup[5] = function(game, def)
   -- from the inn is still open (a callback to "Where did you go?").
   local cf = game.pro.f.cuthred
   for k, g in ipairs(s.guards) do
-    if k == 1 and (cf == "silent" or cf == "sent") then person(game, "cuthred_gate", g[1], g[2], "Cuthred", resident(game, 2))
+    if k == 1 and cf ~= "thrown" then person(game, "cuthred_gate", g[1], g[2], "Cuthred", resident(game, 2))
     else person(game, "guard", g[1], g[2], "a guard", resident(game, 10 + k)) end
   end
   game:msg("No banner over the gate. Half the roofs are gone. From the north wall, horns.")
@@ -873,7 +918,7 @@ local function readOrBurn(game)
       { label = "Break the seal and read it aloud", act = function()
         f.read, f.burned = true, false
         return { layout = "dialogue", title = "Hrothmund's order",
-          text = ("\"To %s, once of my riders. I spared you at the ford because I believed a man who runs once may yet stand. If you are reading this, I am dead. The fortress is yours to hold. Hold it.\" Ealhstan takes off his helmet. Osric grounds his pike."):format(N(game)),
+          text = ("\"To %s, once of my riders. You never knew why I spared you at the ford. When you broke, the host's horsemen went after you, south, off the flank of Garmund's spears. %s men walked out of that river because you ran. I could not hang you for it, and I could not thank you either. A man who runs once may yet stand. If you are reading this, I am dead. The fortress is yours to hold. Hold it.\" Ealhstan takes off his helmet. Osric grounds his pike. Behind you, Garmund says nothing at all."):format(N(game), Prologue.fordSaved(game)),
           options = { { label = "To the wall", act = function() return "prologue_siege" end } } }
       end },
       { label = "Burn it", act = function()
@@ -908,7 +953,8 @@ local function bump5(game, other)
     local f = game.pro.f
     if f.cuthredAnswered then game:msg("{c1}Cuthred{white} checks the edge of a borrowed spear, and doesn't look up."); return true end
     game.prompt = { title = "Cuthred, sober", speaker = "Cuthred", portrait = FACE.cuthred,
-      text = 'He\'s sober, and he has a spear from somewhere. He walked north behind you the whole way. "You never answered me," he says. "At the ford. Where did you go?"',
+      text = f.metCuthred and 'He\'s sober, and he has a spear from somewhere. He walked north behind you the whole way. "You never answered me," he says. "At the ford. Where did you go?"'
+        or 'The drunk from the Golden Hart, sober, with a spear from somewhere. He walked north behind you the whole way. "You didn\'t know me in the inn. I knew you. I was at the ford, captain. Where did you go?"',
       options = {
         { label = "I ran", act = function()
           f.cuthredAnswered = "ran"
@@ -930,7 +976,21 @@ end
 
 -- The war board for the outer wall: the run's four starting captains, one wave, gentler than a siege.
 function Prologue.boardOptions(game, run)
+  -- Cuthred, if you didn't throw him out, stands on the wall too (and stays: data/recruits.lua cuthred).
+  local f = game.pro.f
+  local cuthred = f.cuthred ~= "thrown" -- he walked north behind you, unless you threw him out in the snow
+  if cuthred then
+    local has = false
+    for _, r in ipairs(run.recruits) do if r.rid == "cuthred" then has = true end end
+    if not has then run:addRecruit("cuthred") end
+  end
   local o = run:boardOptions()
+  -- Garmund and Cuthred were both at the ford: side by side, they fight harder (bible: Bonds).
+  local gid
+  for id, r in pairs(run.D.recruits) do if r.name == "Garmund" then gid = id end end
+  if cuthred and gid and f.spared ~= false then
+    o.bonds = { { a = gid, b = "cuthred", kind = "friend", why = "as at the ford" } }
+  end
   local def = {}
   for k, v in pairs(o.def) do def[k] = v end
   def.waves = 1
@@ -941,6 +1001,7 @@ function Prologue.boardOptions(game, run)
   o.label = "The outer wall"
   o.notes = { game.pro.f.duel == "lost" and "Hrothmund's handful and half of Garmund's spears. Hold the first wall."
     or "Hrothmund's handful and Garmund's spears. Hold the first wall." }
+  if o.bonds then o.notes[#o.notes + 1] = "Garmund and Cuthred stood together at the ford. Put them side by side and both strike harder." end
   o.hesitant = game.pro.f.burned or nil
   return o
 end

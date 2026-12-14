@@ -44,6 +44,11 @@ function Board.new(opts)
   b.deepest = b.lost + 1 -- the deepest wall the host has reached: it took every wall before it
   b.points = 0
   b.hesitant = opts.hesitant -- orders must be held, not tapped (main.lua boardAction; the prologue's burned order)
+  -- A board that breaks after so many rounds whatever you do (the prologue's ford: you were always going to run).
+  b.breakAfter, b.breakText = opts.breakAfter, opts.breakText
+  -- Bonds (bible: Bonds): { a = rid, b = rid, kind = "friend" | "rival", why = text }. Side by side on a wall, a
+  -- friend makes each strike harder, a rival softer: felt in where you put them.
+  b.bonds, b.bondSaid = opts.bonds or {}, {}
   b.leaderOrders = opts.leader_orders or 0 -- the leader's experience: more order points a round (src/run.lua leaderOrders)
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
@@ -57,6 +62,7 @@ function Board.new(opts)
       u.health, u.gear, u.drill, u.wounded = g.health, g.gear, g.drill, g.wounded
       u.max = g.max or u.max -- a captain's Arms makes the company stronger or weaker (src/run.lua addRecruit)
       b:placeOrFirstFree(u, g.wall, g.slot, g.field)
+      if opts.names and opts.names[g.rid] then u.name = opts.names[g.rid] end -- who they were, then (the ford)
     end
   else
     for _, g in ipairs(b.def.garrison) do
@@ -353,8 +359,27 @@ function Board:hurt(u, pips)
   end
 end
 
+-- The partner of u in a bond who stands beside u now (the next place along the same wall, or the same ground).
+function Board:bondBeside(u)
+  for _, bd in ipairs(self.bonds) do
+    local other = (bd.a == u.rid and bd.b) or (bd.b == u.rid and bd.a)
+    if other then
+      for _, v in ipairs(self.units) do
+        if v.rid == other and v.health > 0 and v.wall and v.wall == u.wall and (v.field or false) == (u.field or false)
+          and math.abs((v.slot or 0) - (u.slot or 0)) == 1 then return v, bd end
+      end
+    end
+  end
+end
+function Board:bondMult(u)
+  if u.side ~= "ally" then return 1 end
+  local _, bd = self:bondBeside(u)
+  if not bd then return 1 end
+  return bd.kind == "rival" and (1 - self.G.bond_rival) or (1 + self.G.bond_friend)
+end
+
 function Board:strike(att, tgt, ranged, extra)
-  local d = self:blow(att, tgt) + (extra or 0)
+  local d = (self:blow(att, tgt) + (extra or 0)) * self:bondMult(att)
   self:emit("strike", { from = att, to = tgt, ranged = ranged, amount = d, edge = self:edge(att, tgt) and not self:armoured(tgt) }) -- for the picture only
   self:hurt(tgt, d)
   -- Pikes hold the band at the foot off the wall: its ladders go back a round, once a band (data/gear.lua setback).
@@ -599,6 +624,19 @@ end
 
 function Board:beginRound()
   self.round = self.round + 1
+  if self.breakAfter and self.round > self.breakAfter then
+    self.phase = "lost"
+    if self.breakText then self:msg(self.breakText) end
+    return
+  end
+  for _, u in ipairs(self.units) do -- a bond in play is said once, the first round it counts
+    local v, bd = self:bondBeside(u)
+    if bd and not self.bondSaid[bd] then
+      self.bondSaid[bd] = true
+      self:msg(("%s and %s stand side by side%s: %s."):format(u.name, v.name, bd.why and (", " .. bd.why) or "",
+        bd.kind == "rival" and "both strike softer" or "both strike harder"))
+    end
+  end
   self.points = self.G.board_order_points + (self.leaderOrders or 0)
   self.shielded, self.repaired = {}, {}
   for _, u in ipairs(self.units) do
