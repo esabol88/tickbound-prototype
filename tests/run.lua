@@ -436,6 +436,49 @@ test("board: each band shows what it will do; orders change it at once; the roun
   truthy(fresh.health <= 0, "two pips of oil")
 end)
 
+test("board: the forecast names every blow, and an order tried on it leaves the real board alone", function()
+  local b = board({ name = "Test wall", walls = { { name = "Wall", slots = 3 } }, keep_health = 100, waves = 1,
+                    garrison = { { "aldo", 1, 1 }, { "tam", 1, 2 }, { "mirel", 1, 3 } } })
+  b.phase = "orders"; b.points = 3; b.shielded, b.repaired = {}, {}
+  local aldo, tam, mirel = b.units[1], b.units[2], b.units[3]
+  local spears = b:newBand("host_spearman", 6, 1); spears.stage = "foot"; spears.ladderAt = 1
+  local bows = b:newBand("host_bowman", 3, 1)
+  b:plan()
+  local f = b:forecast()
+  truthy(f.acts[aldo] and f.acts[aldo][1].to == spears, "the vanguard strikes the band on its ladder")
+  truthy(f.acts[mirel] and f.acts[mirel][1].to == bows and f.acts[mirel][1].ranged, "the archers shoot the bowmen")
+  truthy(f.idle[tam], "nobody on ladder 2: the militia waits, and the forecast says so")
+  -- An order tried on the copy: the shield wall turns the blows aside there, and nothing changes here.
+  local pts, hp = b.points, aldo.health
+  local g = b:forecast(function(c, m) return c:useAbility(m[aldo], 1) end)
+  eq(b.points, pts, "the real orders are untouched"); eq(aldo.health, hp); truthy(not b.shielded[1])
+  eq(g.points, pts - D.abilities.shield_wall.cost, "the copy paid for it")
+  truthy(g.hp[aldo] >= f.hp[aldo], "behind locked shields the vanguard loses no more")
+  truthy((g.blocked[aldo] or 0) > 0 or g.hp[aldo] == b:pips(aldo), "a blow turned aside, or none came")
+  local none, why = b:forecast(function(c, m) c:useAbility(m[tam], 1); return c:useAbility(m[tam], 1) end)
+  truthy(none == nil and why, "an order the copy refuses gives no forecast, and says why")
+  -- What the round really does is what the forecast said.
+  b:endRound()
+  eq(b:hp(aldo), f.hp[aldo]); eq(b:hp(spears), f.hp[spears]); eq(b:hp(bows), f.hp[bows])
+end)
+
+test("board: canMove agrees with move, and changes nothing", function()
+  local b = board()
+  b:startWave()
+  if b.phase == "challenge" then b:answerChallenge(0) end
+  for _, u in ipairs(b.units) do
+    for _, p in ipairs(b:places(u)) do
+      local pts = b.points
+      local ok = b:canMove(u, p.wall, p.slot, p.field)
+      eq(b.points, pts, "canMove spends nothing")
+      if ok then
+        local c = b:forecast(function(cp, m) return cp:move(m[u], p.wall, p.slot, p.field) end)
+        truthy(c, "a move canMove allows, move makes")
+      end
+    end
+  end
+end)
+
 test("board: the run is lost when the keep falls", function()
   local b = board(TWO)
   b.phase = "orders"; b.points = 3
@@ -518,7 +561,7 @@ test("board: a round plays one company at a time; archers shoot enemy bowmen fir
   end
   for _, n in pairs(strikesInBeat) do eq(n, 1, "one blow to a beat") end
   truthy(bows.health < bows.max, "the bowmen were shot")
-  truthy(idle and idle.text:find("ladders"), "Garmund waits, with nobody on the ladders, and says so")
+  truthy(idle and idle.text:find("no one is on its ladder"), "Garmund waits, with nobody on his ladder, and says so")
 end)
 
 test("board: melee strikes only what is next to it; swapping a fresh company into the outer place rotates the fight", function()

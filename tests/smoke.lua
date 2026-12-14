@@ -9,6 +9,8 @@ return function(GET)
   local function WAIT(n) waiting = n or 1; coroutine.yield() end
   local steps = 0
   local function step(name) steps = steps + 1; print("  smoke  " .. name) end
+  -- Leave a war board under way: Esc skips a round playing, then asks again before it leaves (main.lua).
+  local function LEAVE() for _ = 1, 4 do if not GET("board") then return end; KEY("escape"); WAIT(3) end end
 
   local function script()
     step("title"); WAIT(5)
@@ -21,7 +23,7 @@ return function(GET)
     end
     step("war board"); KEY("4"); WAIT(10)
     for _ = 1, 6 do KEY("space"); WAIT(30) end
-    KEY("escape"); WAIT(3)
+    LEAVE()
     -- The prologue (modes/prologue.lua): name the captain, each chapter, then the outer wall's war board.
     -- Enter with no name (the stand-in name), then the mouse over the first popup: the prologue has no run.
     step("prologue"); KEY("5"); WAIT(3); KEY("p"); WAIT(3); KEY("return"); WAIT(10)
@@ -34,7 +36,7 @@ return function(GET)
     step("the inn"); WAIT(5); KEY("right"); WAIT(10); KEY("right"); WAIT(5)
     step("Hunlaf's game")
     pg.prompt = { title = "Hunlaf", options = { { label = "Take the walls", act = function() return "tabletop" end } } }
-    WAIT(3); KEY("return"); WAIT(10); KEY("space"); WAIT(20); KEY("escape"); WAIT(5); KEY("return"); WAIT(3)
+    WAIT(3); KEY("return"); WAIT(10); KEY("space"); WAIT(20); LEAVE(); WAIT(2); KEY("return"); WAIT(3)
     -- Each chapter, and each screen of the chapters that run over several (P.nextLeg). Esc only where a popup
     -- is open: with none, it goes to the title, and Esc on the title quits.
     local function closePopup() if pg.prompt then KEY("escape"); WAIT(3) end end
@@ -50,7 +52,7 @@ return function(GET)
     pg.prompt = { title = "To the wall", options = { { label = "To the wall", act = function() return "prologue_siege" end } } }
     WAIT(3); KEY("return"); WAIT(10)
     for _ = 1, 3 do KEY("a"); WAIT(5); KEY("space"); WAIT(20) end
-    KEY("escape"); WAIT(3)
+    LEAVE()
     step("campaign"); KEY("5"); WAIT(3); KEY("f"); WAIT(3); KEY("return"); WAIT(15); KEY("escape"); WAIT(3)
     local g = GET("game")
     local F = require("modes.fortress")

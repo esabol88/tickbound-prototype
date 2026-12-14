@@ -11,6 +11,8 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   folder (any LuaJIT or Lua 5.1); it also exits with 0 when every test passes and 1 when any fails.
 - Bot: `lovec . --bot [runs] [strategy]` plays whole campaigns headlessly (`tests/bot.lua`) and prints how each
   went: sieges held, walls lost, captains fallen, rooms and stores. Strategies: `idle`, `builder`, `gatherer`.
+- Board pictures: `lovec . --boardshots <folder>` plays the war board test in real time and saves screenshots of
+  each command phase and of rounds as they play, and of pointing at an order, a band and a drag (`tests/boardshots.lua`).
 - Smoke: `lovec . --smoke` opens the game and draws every screen a few frames (`tests/smoke.lua`); exit 0 if
   nothing failed to draw.
 - Browser and phone: every push builds the game for the web and puts it on GitHub Pages. `main` plays at
@@ -108,23 +110,30 @@ In game, press **F1** for the controls.
 - **Seconds.** Before a wave a company may take another as its second (S): their pips add up, the second's order
   becomes its own (S during a wave), and both captains share its fate.
 - **Moving.** Before a wave, drag a company or its card anywhere, and drag fittings between walls. During a wave, a
-  company may step once a round to the slot next to it (outlined in blue), or swap with the company there, for 1
-  order.
+  company may step once a round to the place next to it, or swap with the company there, for 1 order. Holding a
+  company (drag it, or Enter) makes the places it can take blink, and shows it, and any company it would swap
+  with, where they would stand, with the round as it would then go. Enter or a click puts it down; Esc or the
+  right button lets go.
 - **Melee strikes only what is next to it.** On the walk only the company in the outer place (the vanguard)
   reaches the band on the ladders, and that band fights it back (axemen hack the wall instead), so rotate a fresh
   company into the outer place when the vanguard tires. On the killing ground only the company nearest the enemy
   fights.
-- **Plan, then watch.** Give your orders, then Fight plays the round one action at a time, each held with its
-  caption until you press Space ("Mirel's archers shoot the clan bowman: 2 pips (arrows against bowmen).", "Aldo
-  waits: no one is on the ladders."). A melee blow also shows the two crowds it stands for, side on, a figure for
-  each pip, and a man falls for each pip it took. Order: your archers (enemy bowmen first), the killing ground, the
-  walk (the band on the ladders), then the host, front to back, and its moves. Hold Space to run on; Enter skips
-  the rest of the round.
-- **Intents.** Each band's pips carry a mark for what it will do (bow, axe, sword, with x2 for a blow with an edge;
-  a ladder with the rounds until it is up); point at a band for the words.
-- **Keys.** Arrows choose, Enter picks up and places, A uses a captain's order, S its second's (before a wave:
-  chooses a second), M mends the wall, F cycles a wall's fitting, O uses it, Space starts the wave or fights the
-  round. F5: sound on, effects only, off.
+- **Plan, then watch.** The rules have no rolls, so the board shows the round before you fight it
+  (`Board:forecast`): pips it will take blink (on the units, the roster, the wall and the keep in the head), a
+  company it will break says BREAKS, and each unit carries a chip with what it does (a sword, bow or axe and its
+  blow; a ladder with the rounds until the band is up, or "!" when it gets up this round; a dash for a company
+  with nothing to strike; a shield for a blow turned aside). Point at a unit for lines to what it strikes and
+  what strikes it. Point at an order and the board shows the round with that order given, and the orders it
+  would spend blink. An order that cannot be given says why on its card (Used, Need 2, No target), and a refused
+  one says why on the board. Fight plays the round one action at a time, each with its caption, and goes on by
+  itself (longer on a company breaking or a band on the wall); Space hurries it, Enter skips the round. A
+  company that only waits gets no action of its own: its chip said so before the round.
+- **Ladders.** Each ladder's place on the walk carries its number, and the band on that ladder stands under the
+  same number at the foot of the wall.
+- **Keys.** Arrows choose, Tab the next company (Shift: the one before), Enter picks up and places, A uses a
+  captain's order, S its second's (before a wave: chooses a second), M mends the wall, F cycles a wall's
+  fitting, O uses it, Space starts the wave or fights the round. Esc lets go of a held company, or skips a round
+  playing; to leave a siege under way press Esc twice (R twice to restart). F5: sound on, effects only, off.
 - **Sound.** Every action has its sound, made by the synth in `src/sound.lua` from `data/sounds.lua` (any entry
   can name a recording to use instead): the clash and the men falling in the cutaway, volleys, ladders, the axes
   on the wall, oil, the keep, a company breaking, the host's drums, the wind, and a horn when a wave starts and

@@ -722,7 +722,8 @@ end
 -- Before a wave a company may go to any slot, swapping with the company there. During a wave it may step
 -- once a round to the slot next to it along the pass, for an order; if a company stands there, the two
 -- swap places, and neither may move again that round.
-function Board:move(u, wall, slot, field)
+-- Could u move to that place now? Returns true and the cost, or false and why. Changes nothing.
+function Board:canMove(u, wall, slot, field)
   field = field or false
   if self.phase ~= "deploy" and self.phase ~= "orders" then return false, "not now" end
   local h = self:holder(wall, field)
@@ -740,6 +741,14 @@ function Board:move(u, wall, slot, field)
   end
   local cost = math.max(self:moveCost(u), other and self:moveCost(other) or 0)
   if self.points < cost then return false, "not enough orders" end
+  return true, cost
+end
+
+function Board:move(u, wall, slot, field)
+  field = field or false
+  local ok, cost = self:canMove(u, wall, slot, field)
+  if not ok then return false, cost end
+  local other = self:holder(wall, field).slots[slot]
   self.points = self.points - cost
   local fromWall, fromSlot, fromField = u.wall, u.slot, u.field
   self:place(u, wall, slot, field)
@@ -1091,6 +1100,8 @@ function Board:endRound()
       local lead = front(ground)
       local fieldHeld = #self:unitsIn(wi) > 0
       local function short(u) return u.recruit.short or u.name:match("^%S+") end
+      local wasOn, wasCrossing = {}, front(ground) -- who stood there before anyone struck, to say why a company waits
+      for k = 1, self:ladderCount(wi) do wasOn[k] = self:onLadder(wi, k) end
       for _, u in ipairs(self:unitsOn(wi)) do
         if isRanged(self, u) and u.health > 0 then
           local t, hold = self:archerTarget(wi)
@@ -1108,7 +1119,8 @@ function Board:endRound()
         local t = front(ground)
         self:newBeat()
         if t then self:strike(fieldFront, t, false)
-        else self:emit("idle", { unit = fieldFront, text = ("%s waits: nothing is crossing."):format(short(fieldFront)) }) end
+        else self:emit("idle", { unit = fieldFront, text = wasCrossing and ("%s waits: the band crossing fell first."):format(short(fieldFront))
+                                                          or ("%s waits: nothing is crossing."):format(short(fieldFront)) }) end
       end
       local nearest = self:unitsOn(wi)[1]
       for _, u in ipairs(self:unitsOn(wi)) do
@@ -1119,7 +1131,8 @@ function Board:endRound()
           if t then self:newBeat(); self:strike(u, t, false)
           elseif u.slot <= self:ladderCount(wi) then
             self:newBeat()
-            self:emit("idle", { unit = u, text = ("%s waits: no one is on the ladders."):format(short(u)) })
+            self:emit("idle", { unit = u, text = wasOn[u.slot] and ("%s waits: the band on its ladder fell first."):format(short(u))
+                                                  or ("%s waits: no one is on its ladder."):format(short(u)) })
           end
         end
       end
@@ -1219,14 +1232,43 @@ local function clone(v, memo)
   for k, x in pairs(v) do c[clone(k, memo)] = clone(x, memo) end
   return setmetatable(c, getmetatable(v))
 end
-function Board:forecast()
+-- prep(copy, map), if given, is an order given first on the copy (map: a real unit or wall to its copy), so the
+-- picture can show what an order would do before it is given; when prep returns false the forecast is nil, why.
+-- Besides hp, wall, keep and foothold the result says what each unit does: acts[u] = list of { to = a unit or
+-- "wall" or "keep", amount, ranged, now (the order itself, not the round) }; idle[u] = the words of a company
+-- that waits; broken[u] = true; blocked[u] = blows turned aside; points = orders left after prep.
+function Board:forecast(prep)
   if self.phase ~= "orders" then return nil end
   local memo = { [self.D] = self.D, [self.G] = self.G, [self.def] = self.def }
   for _, t in pairs(self.D) do memo[t] = t end
   local c = clone(self, memo)
-  c.events, c.log, c.forecasting = {}, {}, true
-  c:endRound()
-  local out = { hp = {}, wall = {}, keep = c.keep.health, foothold = {}, fallen = {} }
+  c.events, c.log, c.forecasting, c.commentary = {}, {}, true, nil
+  local back = {}
+  for real, copy in pairs(memo) do if type(real) == "table" then back[copy] = real end end
+  local out = { hp = {}, wall = {}, keep = 0, foothold = {}, fallen = {}, acts = {}, idle = {}, broken = {}, blocked = {} }
+  if prep then
+    local ok, why = prep(c, memo)
+    if not ok then return nil, why end
+  end
+  out.points = c.points
+  local now = #c.events
+  if c.phase == "orders" then c:endRound() end
+  out.phase = c.phase
+  for i, ev in ipairs(c.events) do
+    local from = ev.from and back[ev.from]
+    local function act(to)
+      if not from then return end
+      out.acts[from] = out.acts[from] or {}
+      table.insert(out.acts[from], { to = to, amount = ev.amount or 0, ranged = ev.ranged, now = i <= now })
+    end
+    if ev.kind == "strike" then act(back[ev.to] or ev.to)
+    elseif ev.kind == "wall" then act("wall")
+    elseif ev.kind == "keep" then act("keep")
+    elseif ev.kind == "idle" and ev.unit then out.idle[back[ev.unit]] = { text = ev.text, what = ev.what }
+    elseif ev.kind == "broken" and ev.unit then out.broken[back[ev.unit]] = true
+    elseif ev.kind == "block" and ev.unit then local u = back[ev.unit]; out.blocked[u] = (out.blocked[u] or 0) + 1 end
+  end
+  out.keep = c.keep.health
   for _, u in ipairs(self.roster) do out.hp[u] = c:hp(memo[u]) end
   for _, e in ipairs(self.enemies) do
     local ce = memo[e]

@@ -320,6 +320,20 @@ end
 
 -- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
 local function sfx(name) if sound then sound:play(name) end end
+-- An order the board will not take: a sound, and the reason on the board for a moment (also in the log).
+local function refuse(why, prefix)
+  sfx("ui_refuse")
+  if board and prefix then board:msg(prefix .. why .. ".") end
+  if render and render.kitToast then render:kitToast(why) end
+end
+-- Leaving or restarting a siege under way asks for the same key twice within 2 seconds.
+local function confirmed(key, text)
+  local now = love.timer.getTime()
+  if ui.confirm and ui.confirm.key == key and now - ui.confirm.t < 2 then ui.confirm = nil; return true end
+  ui.confirm = { key = key, t = now }
+  if render and render.kitToast then render:kitToast(text, true) end
+  return false
+end
 
 -- The order burned in the prologue (src/board.lua hesitant): the men are slow to follow a captain without the
 -- lord's seal. Each order must be held down for HOLD_TIME before it is given; let go early and nothing happens.
@@ -347,24 +361,23 @@ boardAction = function(action, held)
     local here = b:unitAt(ui.bw, ui.bs, ui.bf)
     if here then
       local ok, why = b:useAbility(here, action == "ability2" and 2 or 1)
-      sfx(ok and "ui_place" or "ui_refuse")
-      if not ok then b:msg("No order given: " .. why .. ".") end
+      if ok then sfx("ui_place") else refuse(why, "No order given: ") end
     end
   elseif action == "second" then
     local here = b:unitAt(ui.bw, ui.bs, ui.bf)
     if here then
       local ok, why = b:cycleSecond(here)
-      sfx(ok and "ui_place" or "ui_refuse")
-      if not ok then b:msg("No second: " .. why .. ".") end
+      if ok then sfx("ui_place") else refuse(why, "No second: ") end
     end
   elseif action == "repair" and not ui.bf then
     local ok, why = b:repair(ui.bw)
-    sfx(ok and "wood" or "ui_refuse")
-    if not ok then b:msg("Not mended: " .. why .. ".") end
+    if ok then sfx("wood") else refuse(why, "Not mended: ") end
   elseif action == "fitting" and not ui.bf then
     local ok, why = b:useFitting(ui.bw)
-    if not ok then sfx("ui_refuse") end
-    if not ok then b:msg("Nothing used: " .. why .. ".") end
+    if not ok then refuse(why, "Nothing used: ") end
+  elseif action == "cycle_fitting" and not ui.bf then
+    local ok, why = b:cycleFitting(ui.bw)
+    if ok then sfx("ui_place") else refuse(why) end
   elseif action:match("^choice") and b.phase == "event" then
     b:choose(tonumber(action:sub(7)))
   elseif action:match("^challenge") and b.phase == "challenge" then -- a duelist, or 0 to refuse (bible: Duels)
@@ -417,10 +430,21 @@ function love.mousepressed(x, y, button)
     return
   end
   if not (board and not ui.overlay and render) then return end
+  if button == 2 then ui.held, ui.drag = nil, nil; return end -- the right button lets go of a company
+  if button ~= 1 then return end
   local cx, cy = render:toCanvas(x, y)
   local p = render:boardPick(board, cx, cy)
   if not p then return end
   local busy = render:boardBusy()
+  if ui.held and p.kind == "slot" and not busy then -- a company held with Enter: a click puts it there
+    local held = ui.held
+    ui.held = nil
+    if board:unitAt(p.wall, p.slot, p.field) ~= held then
+      local ok, why = board:move(held, p.wall, p.slot, p.field)
+      if ok then sfx("ui_place"); selectUnit(held) else refuse(why, "Cannot move there: ") end
+    end
+    return
+  end
   if p.kind == "button" then boardAction(p.action)
   elseif p.kind == "map" then ui.bw = p.wall; clampSlot()
   elseif p.kind == "card" then
@@ -464,12 +488,10 @@ function love.mousereleased(x, y, button)
   if not p or not p.wall then render.lastFocus = ui.bw; return end
   if d.kind == "unit" and p.kind == "slot" then
     local ok, why = board:move(d.unit, p.wall, p.slot, p.field)
-    if why ~= "already there" then sfx(ok and "ui_place" or "ui_refuse") end
-    if ok then selectUnit(d.unit) elseif why ~= "already there" then board:msg("Cannot move there: " .. why .. ".") end
+    if ok then sfx("ui_place"); selectUnit(d.unit) elseif why ~= "already there" then refuse(why, "Cannot move there: ") end
   elseif d.kind == "fitting" and p.wall ~= d.wall then
     local ok, why = board:moveFitting(d.wall, p.wall)
-    sfx(ok and "ui_place" or "ui_refuse")
-    if not ok then board:msg(why .. ".") end
+    if ok then sfx("ui_place") else refuse(why) end
   end
   render.lastFocus = ui.bw -- after a drag, keep looking where it ended
 end
@@ -516,7 +538,7 @@ function love.load(args)
   local quiet = false -- no splash for the test runs, or when a program plays
   local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
-    if a == "--smoke" then quiet = true end
+    if a == "--smoke" or a == "--boardshots" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
@@ -543,6 +565,12 @@ function love.load(args)
   if not quiet then splash = require("src.splash").new() end
   ui.playIntro = not quiet
   Music.sound = sound
+  for i, a in ipairs(args or {}) do -- pictures of the war board as it plays (tests/boardshots.lua)
+    if a == "--boardshots" and args[i + 1] then
+      _G.render_busy = function() return render and render:boardBusy() end
+      require("tests.boardshots")(function(name) if name == "board" then return board end end, args[i + 1])
+    end
+  end
   for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
     if a == "--smoke" then
       require("tests.smoke")(function(name) if name == "game" then return game elseif name == "board" then return board end end)
@@ -803,7 +831,8 @@ function love.update(dt)
       local f = board:frontWall()
       if f ~= ui.lastFront and not render:boardBusy() then
         ui.lastFront = f
-        if f then ui.bw, ui.bs, ui.bf = math.min(f, #board.walls), 1, false end
+        local nw = f and math.min(f, #board.walls)
+        if nw and nw ~= ui.bw and not ui.held and not ui.drag then ui.bw, ui.bs, ui.bf = nw, 1, false end
       end
       -- Dragging near the edge of the view looks along the pass.
       if ui.drag and ui.mx and ui.my and ui.my > 40 then
@@ -991,16 +1020,29 @@ function love.keypressed(key)
       local here = b:unitAt(ui.bw, ui.bs, ui.bf)
       if render:boardBusy() then render:skipBeats()
       elseif ui.held then
-        if ui.held ~= here then
-          local ok, why = b:move(ui.held, ui.bw, ui.bs, ui.bf)
-          sfx(ok and "ui_place" or "ui_refuse")
-          if not ok then b:msg("Cannot move there: " .. why .. ".") end
-        end
+        local held = ui.held
         ui.held = nil
+        if held ~= here then
+          local ok, why = b:move(held, ui.bw, ui.bs, ui.bf)
+          if ok then sfx("ui_place") else ui.held = held; refuse(why, "Cannot move there: ") end
+        end
       elseif here then ui.held = here; sfx("ui_pick") end
+    elseif key == "tab" and not ui.held and not render:boardBusy() then
+      -- The next company along the pass (Shift: the one before).
+      local list = {}
+      for _, p in ipairs(b:places()) do if b:unitAt(p.wall, p.slot, p.field) then list[#list + 1] = p end end
+      if #list > 0 then
+        local i = 0
+        for k, p in ipairs(list) do if p.wall == ui.bw and p.slot == ui.bs and p.field == (ui.bf or false) then i = k end end
+        local back = love.keyboard.isDown("lshift", "rshift")
+        local p = list[(i - 1 + (back and -1 or 1)) % #list + 1]
+        if i == 0 then p = list[1] end
+        ui.bw, ui.bs, ui.bf = p.wall, p.slot, p.field
+        sfx("ui_tick")
+      end
     elseif key == "f" and not render:boardBusy() then
       local ok, why = b:cycleFitting(ui.bw)
-      if not ok then b:msg(why .. ".") end
+      if not ok then refuse(why) end
     elseif key == "o" then boardAction("fitting")
     elseif key == "m" then boardAction("repair")
     elseif key == "a" then boardAction("ability")
@@ -1012,13 +1054,23 @@ function love.keypressed(key)
       boardAction("challenge" .. ((n >= 1 and n <= #b:duelists()) and n or 0))
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
       boardAction("duel_" .. b.D.duels.order[tonumber(key)])
-    elseif key == "r" then if not board.inRun then newBoard() end
+    elseif key == "r" then
+      if not board.inRun and (b.wave == 0 or b.phase == "won" or b.phase == "lost" or confirmed("r", "R again to restart the siege")) then newBoard() end
+    elseif key == "escape" and (ui.held or ui.drag) then ui.held, ui.drag = nil, nil -- let go of the company
+    elseif key == "escape" and render:boardBusy() then render:skipBeats()
     elseif key == "escape" and board.tabletop and (b.phase == "won" or b.phase == "lost") then
       if not render:boardBusy() then endSiege() end -- the game is over: Esc goes on, like Space
     elseif key == "escape" and board.tabletop then -- leave Hunlaf's game half played, back to the inn
-      board = nil
-      require("modes.prologue").afterTable(game, nil, true)
-    elseif key == "escape" then board, run = nil, nil; showTitle() end
+      if confirmed("escape", "Esc again to leave the game") then
+        board = nil
+        require("modes.prologue").afterTable(game, nil, true)
+      end
+    elseif key == "escape" then
+      local over = b.phase == "won" or b.phase == "lost"
+      if (b.wave == 0 and not b.inRun) or over or confirmed("escape", b.inRun and "Esc again to leave. The campaign is lost" or "Esc again to leave the siege") then
+        board, run = nil, nil; showTitle()
+      end
+    end
     return
   end
   if ui.overlay == "title" then

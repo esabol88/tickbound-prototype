@@ -352,6 +352,7 @@ function Render:startBeat(b, bt)
     elseif e.kind == "strike" then if e.ranged then ranged = ranged + 1 else melee = melee + 1 end end
   end
   self:caption(b, bt)
+  for _, e in ipairs(bt.events) do if e.kind == "broken" or e.what == "climb" then bt.important = true end end
   if kind == "clash" and ranged > 0 and melee == 0 then kind = "volley" end
   if kind == "clash" and bt.melee and Render.HD then kind = "cut" end
   bt.cut = kind == "cut" and self:cutState(b, bt, self.lastCut) or nil
@@ -601,9 +602,16 @@ function Render:tickBoard(b, ui)
     last.events[#last.events + 1] = e
   end
   b.events = {}
+  -- A company that only waits was shown waiting before the round (its chip on the war board): no beat for it.
+  local function quiet(q)
+    for _, e in ipairs(q.events) do if e.kind ~= "idle" or e.what then return false end end
+    return true
+  end
+  while not self.beat and #self.beatQueue > 0 and quiet(self.beatQueue[1]) do table.remove(self.beatQueue, 1) end
   if not self.beat and #self.beatQueue > 0 then self:startBeat(b, table.remove(self.beatQueue, 1)) end
   local bt = self.beat
-  -- Each action plays, then holds with its caption until you press Space (nextBeat). Holding Space runs on.
+  -- Each action plays, holds its caption a moment (longer for a company breaking or a band on the wall), and the
+  -- next one starts. Space ends the one playing at once (nextBeat); holding Space runs on; Enter skips the round.
   local down = love.keyboard and love.keyboard.isDown and love.keyboard.isDown("space")
   self.spaceHeld = down and (self.spaceHeld or 0) + 1 or 0
   local runOn = self.spaceHeld > 24
@@ -612,7 +620,11 @@ function Render:tickBoard(b, ui)
     self:playCues(bt)
     if not bt.landed and bt.age >= math.max(1, bt.land) then bt.landed = true; self:landBeat(bt) end
     if bt.age >= bt.dur then
-      if bt.caption and not runOn then bt.waiting = true else self.beat = nil end
+      if bt.caption and not runOn then
+        bt.waiting = true
+        bt.hold = (bt.hold or 0) + 1
+        if bt.hold >= (bt.important and 72 or 28) then self.beat = nil end
+      else self.beat = nil end
     end
   end
   local busy = self:boardBusy()

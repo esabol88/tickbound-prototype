@@ -147,10 +147,12 @@ function Render:kitPlaces(b, wi)
     if e.health > 0 or self.boardFade[e] then
       local st = self:stageOf(e)
       if st == "wall" then list[#list + 1] = { u = e, x = 492 + nT * 34, y = WALL_Y - nT * 6 }; nT = nT + 1
-      elseif st == "foot" then list[#list + 1] = { u = e, x = 590 + nF * 70, y = GROUND_Y - nF * 8, foot = true }; nF = nF + 1
+      elseif st == "foot" then
+        local k = e.ladderAt or (nF + 1) -- by its ladder: ladder 1 nearest the wall, as the places on the walk
+        list[#list + 1] = { u = e, x = 590 + (k - 1) * 112, y = GROUND_Y, foot = k }; nF = math.max(nF, k)
       else
-        local x = gx + (nF > 0 and 70 or 0) + nG * 124
-        if x <= 1080 then list[#list + 1] = { u = e, x = x, y = GROUND_Y }
+        local x = math.max(gx, 590 + nF * 112 + 20) + nG * 124
+        if x <= 990 then list[#list + 1] = { u = e, x = x, y = GROUND_Y }
         else more = more + 1 end
         nG = nG + 1
       end
@@ -202,6 +204,222 @@ end
 Render.kitNotice = function(_, ...) return notice(...) end
 
 ---------------------------------------------------------------------------
+-- Certainty (2026-12-14 UX pass). The rules have no rolls, so the board shows what the round will do before
+-- you end it: Board:forecast() played on a copy. Pips the round will take blink; each unit carries a chip with
+-- what it will do (a glyph and its blow); a company that will break says so. Point at an order, or hold a
+-- company over a place, and the picture shows the round as it would be with that order given.
+---------------------------------------------------------------------------
+local function pulse(speed) return 0.5 + 0.5 * math.sin(love.timer.getTime() * (speed or 7)) end
+
+-- Small glyphs drawn in lines, centred at (x, y), s from the centre to the edge.
+local function glyph(name, x, y, s, colour, alpha)
+  HD.col(colour or C.cream, alpha)
+  love.graphics.setLineWidth(math.max(2, s / 4))
+  local L = love.graphics.line
+  if name == "sword" then
+    L(x - s * 0.8, y + s * 0.8, x + s * 0.8, y - s * 0.8)
+    L(x - s * 0.75, y + s * 0.05, x - s * 0.05, y + s * 0.75)
+  elseif name == "bow" then
+    love.graphics.arc("line", "open", x - s * 0.55, y, s, -1.1, 1.1)
+    L(x - s * 0.55 + s * math.cos(-1.1), y + s * math.sin(-1.1), x - s * 0.55 + s * math.cos(1.1), y + s * math.sin(1.1))
+    L(x - s * 0.5, y, x + s * 0.8, y)
+  elseif name == "axe" then
+    L(x - s * 0.6, y + s * 0.9, x + s * 0.35, y - s * 0.6)
+    love.graphics.polygon("fill", x + s * 0.05, y - s * 0.95, x + s * 0.95, y - s * 0.45, x + s * 0.55, y + s * 0.05)
+  elseif name == "ladder" then
+    L(x - s * 0.5, y - s, x - s * 0.5, y + s); L(x + s * 0.5, y - s, x + s * 0.5, y + s)
+    for k = -1, 1 do L(x - s * 0.5, y + k * s * 0.6, x + s * 0.5, y + k * s * 0.6) end
+  elseif name == "shield" then
+    love.graphics.polygon("line", x - s * 0.75, y - s * 0.8, x + s * 0.75, y - s * 0.8, x + s * 0.7, y + s * 0.1, x, y + s, x - s * 0.7, y + s * 0.1)
+  elseif name == "cross" then
+    L(x - s * 0.7, y - s * 0.7, x + s * 0.7, y + s * 0.7); L(x - s * 0.7, y + s * 0.7, x + s * 0.7, y - s * 0.7)
+  elseif name == "left" then -- the host goes on toward the keep
+    L(x + s * 0.8, y, x - s * 0.7, y); L(x - s * 0.7, y, x - s * 0.15, y - s * 0.55); L(x - s * 0.7, y, x - s * 0.15, y + s * 0.55)
+  elseif name == "keep" then
+    love.graphics.rectangle("line", x - s * 0.6, y - s * 0.4, s * 1.2, s * 1.3)
+    L(x - s * 0.6, y - s * 0.4, x - s * 0.6, y - s * 0.85); L(x, y - s * 0.4, x, y - s * 0.85); L(x + s * 0.6, y - s * 0.4, x + s * 0.6, y - s * 0.85)
+  elseif name == "idle" then
+    L(x - s * 0.6, y, x + s * 0.6, y)
+  end
+  love.graphics.setLineWidth(1)
+end
+Render.kitGlyph = function(_, ...) return glyph(...) end
+
+-- A row of pips with the forecast: have now, after the round. Pips the round takes blink; pips it gives back
+-- (a rally) blink gold.
+local function fpips(x, y, have, after, max, w, h, gap, host, alpha)
+  alpha = alpha or 1
+  after = after or have
+  local p = pulse()
+  for i = 1, max do
+    local px = x + (i - 1) * (w + gap)
+    HD.rect(px, y + 2, w, h, "100d19", alpha)
+    local function full(a)
+      if host then HD.grad(px, y, w, h, "60be95", "124033", false, a, a)
+      else HD.grad(px, y, w, h, "ff7772", "b42137", false, a, a) end
+    end
+    if i <= math.min(have, after) then full(alpha)
+    elseif i <= have then
+      HD.rect(px, y, w, h, "464050", alpha)
+      full(alpha * (0.15 + 0.85 * p))
+      HD.frame(px - 1, y - 1, w + 2, h + 2, "fff1d6", 1, alpha * (0.35 + 0.65 * p))
+    elseif i <= after then
+      HD.rect(px, y, w, h, "464050", alpha)
+      HD.rect(px, y, w, h, C.gold, alpha * (0.3 + 0.7 * p))
+    else
+      HD.rect(px, y, w, h, "464050", alpha)
+    end
+  end
+  return max * (w + gap) - gap
+end
+Render.kitPips = function(_, ...) return fpips(...) end
+
+-- What can change the forecast, as a string: positions, strength, blocks, orders spent, the host's places.
+local function sig(b)
+  local t = { b.phase, b.round, b.wave, b.points }
+  for _, u in ipairs(b.roster) do
+    t[#t + 1] = tostring(u.wall) .. ":" .. tostring(u.slot) .. (u.field and "f" or "") .. ":" .. u.health .. ":" ..
+      (u.blocks or 0) .. (u.used and "u" or "") .. (u.moved and "m" or "") .. (u.second and (u.second.used and "U" or "s") or "")
+  end
+  for _, e in ipairs(b.enemies) do
+    t[#t + 1] = e.wall .. e.stage .. e.health .. ":" .. tostring(e.ladder) .. tostring(e.ladderAt) .. (e.setBack and "b" or "") .. (e.foreseen and "f" or "")
+  end
+  for _, w in ipairs(b.walls) do t[#t + 1] = w.hp .. (w.fitting and (w.fitting.id .. w.fitting.charges) or "") end
+  for wi in pairs(b.repaired or {}) do t[#t + 1] = "r" .. wi end
+  return table.concat(t, "|")
+end
+
+-- The forecast, kept until something changes. key and prep: an order to give first (see Board:forecast).
+function Render:kitForecast(b, key, prep)
+  if b.phase ~= "orders" then return nil end
+  local s = sig(b)
+  if self.kitFcSig ~= s then self.kitFcSig, self.kitFc = s, {} end
+  key = key or ""
+  local hit = self.kitFc[key]
+  if not hit then
+    local f, why = b:forecast(prep)
+    hit = { f = f, why = why }
+    self.kitFc[key] = hit
+  end
+  return hit.f, hit.why
+end
+
+-- The order the pointer or the held company is about to give, as a forecast key and prep.
+function Render:kitOrderPrep(b, action, u, wi)
+  if action == "ability" or action == "ability2" then
+    if not u then return nil end
+    local which = action == "ability2" and 2 or 1
+    return action .. ":" .. tostring(u.rid), function(c, m) return c:useAbility(m[u], which) end
+  elseif action == "repair" then
+    return "repair:" .. wi, function(c) return c:repair(wi) end
+  elseif action == "fitting" then
+    return "fitting:" .. wi, function(c) return c:useFitting(wi) end
+  end
+end
+
+function Render:kitMover(ui)
+  return ui.held or (ui.drag and ui.drag.kind == "unit" and ui.drag.unit) or nil
+end
+
+-- Where the held (or dragged) company would go now: the place under the pointer, or the cursor's.
+function Render:kitMoveTarget(b, ui)
+  local m = self:kitMover(ui)
+  if not m then return nil end
+  if ui.drag then
+    local p = self.kitHoverPick
+    if p and p.kind == "slot" then return m, p.wall, p.slot, p.field or false end
+    return m
+  end
+  return m, ui.bw, ui.bs, ui.bf or false
+end
+
+function Render:kitPreview(b, ui)
+  if b.phase ~= "orders" or self:boardBusy() then return nil end
+  local m, wall, slot, field = self:kitMoveTarget(b, ui)
+  if m then
+    if wall and b:canMove(m, wall, slot, field) then
+      return ("move:%s>%d.%d%s"):format(tostring(m.rid), wall, slot, field and "f" or ""),
+        function(c, map) return c:move(map[m], wall, slot, field) end
+    end
+    return nil
+  end
+  local p = self.kitHoverPick
+  if p and p.kind == "button" then
+    return self:kitOrderPrep(b, p.action, b:unitAt(ui.bw, ui.bs, ui.bf), U.clamp(ui.bw or 1, 1, #b.walls))
+  end
+end
+
+-- A word that went wrong, at the foot of the scene for a moment (main.lua: refused orders, "Esc again").
+function Render:kitToast(text, info)
+  local t = cap(plain(text)):gsub("([^%.!?])$", "%1.")
+  self.kitToastMsg = { text = t, at = love.timer.getTime(), info = info }
+end
+
+-- A chip over a unit: glyphs with numbers, centred at cx, its foot at y. items: { glyph, text, colour }.
+local function chip(cx, y, items, alpha)
+  if #items == 0 then return end
+  local w = 10
+  for _, it in ipairs(items) do it.w = 26 + (it.text and (HD.width("bold", 19, it.text) + 4) or 0); w = w + it.w end
+  local x, h = cx - w / 2, 30
+  HD.rect(x, y - h, w, h, "100d1c", 0.92 * alpha)
+  HD.frame(x, y - h, w, h, items.rim or "4a3d5c", 1, alpha)
+  local tx = x + 5
+  for _, it in ipairs(items) do
+    glyph(it.glyph, tx + 13, y - h / 2, 9, it.colour, alpha)
+    if it.text then HD.text(it.text, tx + 26, y - h + 4, "bold", 19, it.colour, nil, nil, alpha) end
+    tx = tx + it.w
+  end
+end
+
+-- What a unit will do this round, as chip items, from the forecast (and a band's climb, from its intent).
+function Render:kitChipItems(b, u, fc)
+  local items = {}
+  if not fc then return items end
+  local ally = u.side == "ally"
+  for _, a in ipairs(fc.acts[u] or {}) do
+    if not a.now then
+      local g = (a.to == "wall" and "axe") or (a.to == "keep" and "keep") or (a.ranged and "bow") or "sword"
+      items[#items + 1] = { glyph = g, text = tostring(math.floor(a.amount + 0.5)), colour = ally and C.gold or "ff8a80" }
+      break
+    end
+  end
+  if ally then
+    if #items == 0 and fc.idle[u] and fc.idle[u].what ~= "push" then items[#items + 1] = { glyph = "idle", colour = "8a8296" } end
+    if (fc.blocked[u] or 0) > 0 then items[#items + 1] = { glyph = "shield", colour = C.cream } end
+  else
+    local it = u.intent
+    if fc.foothold[u] then items[#items + 1] = { glyph = "ladder", text = "!", colour = "ff5d55" }
+    elseif it and it.climb and u.ladder then items[#items + 1] = { glyph = "ladder", text = tostring(u.ladder), colour = "ffb3a8" }
+    elseif it and it.act == "cross" then items[#items + 1] = { glyph = "left", colour = "ffb3a8" } end
+  end
+  return items
+end
+
+local EDGE_SHORT = { ladders = "Edge vs ladders", bowmen = "Edge vs bowmen", hounds = "Edge vs hounds",
+                     crossing = "Edge vs the crossing", open = "Edge in the open", wall = "Edge vs walls" }
+function Render:kitEdge(b, u)
+  if u.side == "ally" and ((u.gear and u.gear.weapon) or (u.drill or 0) >= b.G.board_drill_edge) then return "Edge vs all" end
+  local e = u.def.board and u.def.board.edge
+  return e and EDGE_SHORT[e] or nil
+end
+
+-- What a company does at its place, in a few words: the role, and a warning when the place wastes it.
+function Render:kitRole(b, u, wi, slot, field)
+  local ladders = b:ladderCount(wi)
+  if field then
+    if b:unitsIn(wi)[1] ~= u and u then return "Killing ground, behind", "Out of reach.", true end
+    return "Killing ground", "Fights the band crossing."
+  end
+  local ranged = u and R.rangedWeapon(b, u)
+  if ranged then
+    if slot <= ladders then return ("Ladder %d"):format(slot), "Archers cannot hold a ladder: the band on it will climb.", true end
+    return "Archers", "Shoots bowmen first, then the head of the column."
+  end
+  if slot <= ladders then return slot == 1 and "Vanguard · Ladder 1" or ("Ladder %d"):format(slot), "Fights the band on this ladder." end
+  return "Behind the ladders", "Out of reach.", true
+end
+
+---------------------------------------------------------------------------
 -- The head
 ---------------------------------------------------------------------------
 function Render:kitHead(b, ui, duel)
@@ -211,30 +429,57 @@ function Render:kitHead(b, ui, duel)
   if crest then love.graphics.setColor(1, 1, 1, 1); love.graphics.draw(crest, 38, 34, 0, 1, 1) end
   local wi = U.clamp(ui.bw or 1, 1, #b.walls)
   local w = b.walls[wi]
+  local fc = self.kitFcNow
   HD.tag(b.tabletop and "A game of siege" or "Fortress defense", 102, 22)
   HD.text(titleCase(w.name), 102, 40, "serif", 32, C.gold)
   local hp = math.floor((self.wallShown and self.wallShown[wi]) or w.hp)
   local max = w.max_hp
-  HD.text(("%d / %d"):format(hp, max), 343, 26, "bold", 23, duel and C.green or C.cream)
+  local after = fc and fc.wall[wi] or hp
+  local label = ("%d / %d"):format(hp, max)
+  HD.text(label, 343, 26, "bold", 23, duel and C.green or C.cream)
+  if after < hp then
+    local x = 343 + HD.width("bold", 23, label) + 12
+    HD.text(("−%d"):format(hp - after), x, 26, "bold", 23, "ff7772")
+    if after <= 0 then HD.tag("Breach", x + HD.width("bold", 23, ("−%d"):format(hp - after)) + 12, 31, "ff5d55") end
+  end
   local pw = max > 10 and math.max(6, math.floor((196 - (max - 1) * 3) / max)) or 16
-  HD.pips(343, 61, hp, max, pw, 11, max > 10 and 3 or 4, duel)
-  -- The walls as a track, the keep's end on the left; the one shown is lit.
-  local n, nw, gap = #b.walls, 45, 18
-  local total = n * nw + (n - 1) * gap
+  fpips(343, 61, hp, after, max, pw, 11, max > 10 and 3 or 4, duel)
+  -- The keep, then the walls as a track (the keep's end on the left); the one shown is lit; a green mark under
+  -- each place the host stands, with its bands.
+  local n, nw, gap, kw = #b.walls, 45, 18, 70
+  local total = kw + gap + n * nw + (n - 1) * gap
   local x0 = 916 - total / 2
   HD.rect(x0, 48, total, 2, "836442")
+  local count = {}
+  for _, e in ipairs(b.enemies) do if e.health > 0 then count[e.wall] = (count[e.wall] or 0) + 1 end end
+  local function host(cx, k)
+    if not k then return end
+    HD.diamond(cx - 10, 85, 5, C.green)
+    HD.text(tostring(k), cx - 1, 76, "bold", 16, C.green)
+  end
+  local pip = b.G.board_keep_pip
+  local keepNow = math.floor((self.keepShown or b.keep.health) / pip + 0.5)
+  local keepMax = math.floor(b.keep.max / pip + 0.5)
+  local keepAfter = fc and math.floor(fc.keep / pip + 0.5) or keepNow
+  HD.rect(x0, 26, kw, 46, "272638"); HD.frame(x0, 26, kw, 46, keepAfter < keepNow and "ff7772" or "806c59", 1)
+  glyph("keep", x0 + 16, 50, 9, C.mute)
+  HD.text(tostring(keepNow), x0 + 30, 36, "bold", 21, keepNow < keepMax and "ff9990" or C.cream)
+  if keepAfter < keepNow then HD.text(("−%d"):format(keepNow - keepAfter), x0 + kw / 2, 76, "bold", 15, "ff7772", "center") end
+  host(x0 + kw / 2 + 14, count[n + 1])
   self.kitTrack = {}
   for i = n, 1, -1 do
-    local x = x0 + (n - i) * (nw + gap)
+    local x = x0 + kw + gap + (n - i) * (nw + gap)
     local on = i == wi
-    if on then selPlate(x, 26, nw, 46)
-    else HD.rect(x, 26, nw, 46, "272638"); HD.frame(x, 26, nw, 46, "806c59", 1) end
     local lost = b.walls[i].lost or b:breached(i)
+    local hurt = fc and not lost and fc.wall[i] < b.walls[i].hp
+    if on then selPlate(x, 26, nw, 46)
+    else HD.rect(x, 26, nw, 46, "272638"); HD.frame(x, 26, nw, 46, hurt and "ff7772" or "806c59", 1) end
     HD.text(tostring(i), x + nw / 2, 36, "bold", 23, on and C.gold or (lost and "6a6170" or "c8bfd0"), "center")
     if lost then HD.rect(x + 8, 49, nw - 16, 2, "b42137") end
+    host(x + nw / 2 + 4, count[i])
     self:kitHit(x, 26, nw, 46, { kind = "map", wall = i })
   end
-  -- The wave, and the orders left as diamonds (hollow when spent).
+  -- The wave, and the orders left as diamonds (hollow when spent); those an order would spend blink.
   local waves = b.def.waves
   local wave = math.max(1, math.min(waves, b.wave + (b.phase == "deploy" and 1 or 0)))
   HD.text(("Wave %d / %d"):format(wave, waves), 1430, 32, "serif", 32, C.gold, "right")
@@ -242,7 +487,12 @@ function Render:kitHead(b, ui, duel)
   HD.tag("Orders", 1477, 26)
   local orders = b.G.board_order_points + (b.leaderOrders or 0)
   local live = (b.phase == "orders" or b.phase == "challenge" or b.phase == "duel") and b.points or 0
-  for i = 1, orders do HD.diamond(1487 + (i - 1) * 25, 61, 9, C.gold, i <= live) end
+  local spend = self.kitSpend or 0
+  local p = pulse(9)
+  for i = 1, orders do
+    local doomed = i <= live and i > live - spend
+    HD.diamond(1487 + (i - 1) * 25, 61, 9, doomed and "fff1d6" or C.gold, i <= live, doomed and (0.25 + 0.75 * p) or 1)
+  end
 end
 
 -- A hit box for the mouse, in kit pixels (Render:boardPick reads them back, last drawn first).
@@ -285,27 +535,61 @@ function Render:kitScene(b, ui)
   if ladder then for k = math.max(1, onLadders), 1, -1 do self:kitLadder(k) end end -- the furthest first
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local bt = self.beat
+  local busy = self:boardBusy()
+  local fc = self.kitFcNow
+  local pick = self.kitHoverPick
   local dt = love.timer.getDelta()
   self.kitPos = self.kitPos or {}
-  -- the empty places on the wall (and the killing ground), for picking and dropping
+  local mover = not busy and self:kitMover(ui) or nil
+  local canPlace = b.phase == "deploy" or b.phase == "orders"
   local w = b.walls[wi]
-  for s = 1, w.size do
-    local x, y = self:kitSlotXY(b, wi, s, false)
-    self:kitHit(x - 70, y - 120, 140, 150, { kind = "slot", wall = wi, slot = s, field = false })
-    if not w.slots[s] and (b.phase == "deploy" or b.phase == "orders") then
-      HD.diamond(x, y - 14, 7, C.gold, false, ui.bs == s and not ui.bf and 0.9 or 0.35)
+  local ladders = b:ladderCount(wi)
+  -- The places on the wall (and the killing ground): a hit box each; an empty place is a diamond; with a company
+  -- held, the places it can go now blink, and nothing else is marked. A ladder's place carries its number.
+  local function place(s, field)
+    local x, y = self:kitSlotXY(b, wi, s, field)
+    local h = field and w.field or w
+    local here = h.slots[s]
+    self:kitHit(x - (field and 56 or 70), y - 120, field and 112 or 140, 150, { kind = "slot", wall = wi, slot = s, field = field })
+    if not field and s <= ladders then
+      HD.rect(x - 17, y + 30, 34, 26, "100d1c", 0.85); HD.frame(x - 17, y + 30, 34, 26, "4a3d5c", 1, 0.85)
+      glyph("ladder", x - 7, y + 43, 8, "c8bfd0", 0.9)
+      HD.text(tostring(s), x + 4, y + 32, "bold", 17, "c8bfd0", nil, nil, 0.9)
+    end
+    if not canPlace or busy then return end
+    local cursor = ui.bs == s and (ui.bf or false) == field and ui.bw == wi
+    if mover then
+      if here ~= mover and b:canMove(mover, wi, s, field) then
+        local p = pulse()
+        if here then
+          HD.col(C.gold, 0.35 + 0.55 * p); love.graphics.setLineWidth(3)
+          love.graphics.ellipse("line", x, y - 2, 46, 12); love.graphics.setLineWidth(1)
+        else HD.diamond(x, y - 14, 10, C.gold, true, 0.35 + 0.55 * p) end
+      elseif not here then HD.diamond(x, y - 14, 6, "6a6170", false, 0.5) end
+    elseif not here then
+      if cursor then HD.diamond(x, y - 14, 13, C.gold, true, 0.25 + 0.2 * pulse(4)) end
+      HD.diamond(x, y - 14, 9, C.gold, false, cursor and 1 or 0.55)
     end
   end
-  if w.field then
-    for s = 1, w.field.size do
-      local x, y = self:kitSlotXY(b, wi, s, true)
-      self:kitHit(x - 56, y - 120, 112, 150, { kind = "slot", wall = wi, slot = s, field = true })
-      if not w.field.slots[s] and (b.phase == "deploy" or b.phase == "orders") then
-        HD.diamond(x, y - 14, 7, C.gold, false, ui.bs == s and ui.bf and 0.9 or 0.3)
+  for s = 1, w.size do place(s, false) end
+  if w.field then for s = 1, w.field.size do place(s, true) end end
+  table.sort(list, function(p, q) return p.y < q.y end)
+  local at = {}
+  -- A move held over a place it may take: the company (and the one it swaps with) shown where they would stand.
+  local ghost, legal = {}, false
+  if mover then
+    local _, mw, ms, mf = self:kitMoveTarget(b, ui)
+    legal = mw and b:canMove(mover, mw, ms, mf) or false
+    if legal and mw == wi then
+      local gx, gy = self:kitSlotXY(b, wi, ms, mf)
+      ghost[mover] = { x = gx, y = gy }
+      local other = b:unitAt(mw, ms, mf)
+      if other and mover.wall == wi then
+        local ox, oy = self:kitSlotXY(b, wi, mover.slot, mover.field)
+        ghost[other] = { x = ox, y = oy }
       end
     end
   end
-  table.sort(list, function(p, q) return p.y < q.y end)
   for _, p in ipairs(list) do
     local u = p.u
     local pos = self.kitPos[u]
@@ -319,11 +603,18 @@ function Render:kitScene(b, ui)
     local alpha = self.boardFade[u] and self.boardFade[u] / 24 or (shown > 0 and 1 or 0)
     if alpha > 0 then
       local x, y = pos.x + lx, pos.y
-      self:kitFigure(u, x, y, 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
-      if u == sel then HD.diamond(x, y - 108, 10, "ffe587", true, alpha) end
+      local lifted = u == mover and not ui.drag
+      if ghost[u] then alpha = alpha * 0.25 elseif u == mover then alpha = alpha * 0.55 end
+      at[u] = ghost[u] or { x = x, y = y }
+      if u == sel and not busy then -- the one picked: a gold ring at its feet
+        HD.col(C.sel, 0.9); love.graphics.setLineWidth(3)
+        love.graphics.ellipse("line", x, y - 2, 44, 11); love.graphics.setLineWidth(1)
+      end
+      self:kitFigure(u, x, y - (lifted and 14 or 0), 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
       if u.side ~= "ally" then self:kitHit(x - 50, y - 100, 100, 130, { kind = "band", unit = u }) end
       -- the pips under it, on a dark plate; a gold rim on the one acting, a red one on the one struck
       local have = math.max(0, math.ceil(shown / b:pipSize(u) - 1e-9))
+      local after = (fc and not busy and fc.hp[u]) or have
       local max = b:maxPips(u)
       local per = math.min(max, 10)
       local rows = math.ceil(max / per)
@@ -334,14 +625,96 @@ function Render:kitScene(b, ui)
       elseif bt and bt.target == u then HD.frame(bx, by, pw + 12, rows * 11 + 9, "ff7772", 2, alpha) end
       for r = 0, rows - 1 do
         local n = math.min(per, max - r * per)
-        HD.pips(bx + 6, by + 5 + r * 11, math.max(0, math.min(n, have - r * per)), n, 9, 8, 3, u.side ~= "ally", alpha)
+        fpips(bx + 6, by + 5 + r * 11, math.max(0, math.min(n, have - r * per)), math.max(0, math.min(n, after - r * per)),
+          n, 9, 8, 3, u.side ~= "ally", alpha)
       end
       if u.wounded and u.side == "ally" then HD.text("Wounded", x, by + rows * 11 + 12, "bold", 15, "ff9990", "center", 1, alpha) end
+      if p.foot and self:stageOf(u) == "foot" then
+        local ty = by + rows * 11 + 12
+        HD.rect(x - 17, ty, 34, 24, "100d1c", 0.85 * alpha); HD.frame(x - 17, ty, 34, 24, "4a3d5c", 1, 0.85 * alpha)
+        glyph("ladder", x - 7, ty + 12, 7, "c8bfd0", 0.9 * alpha)
+        HD.text(tostring(p.foot), x + 4, ty + 2, "bold", 16, "c8bfd0", nil, nil, 0.9 * alpha)
+      end
+      -- Over its head: what it will do this round, and whether it breaks.
+      if fc and not busy and have > 0 and not ghost[u] then
+        local items = self:kitChipItems(b, u, fc)
+        local top = y - 104
+        if after <= 0 then
+          if u.side == "ally" then
+            local p = pulse()
+            local tw = HD.width("bold", 17, "BREAKS", 2) + 22
+            HD.rect(x - tw / 2, top - 64, tw, 28, "3a0d14", 0.92)
+            HD.frame(x - tw / 2, top - 64, tw, 28, "ff5d55", 2, 0.4 + 0.6 * p)
+            HD.tag("Breaks", x, top - 59, "ff5d55", "center")
+          else items[#items + 1] = { glyph = "cross", colour = C.gold } end
+        end
+        chip(x, top, items, alpha)
+      end
+      if u.side == "ally" and b.phase == "orders" and u.moved and not busy then
+        HD.text("Moved", x, by + rows * 11 + (u.wounded and 30 or 12), "bold", 15, C.mute, "center", 1, alpha)
+      end
     end
   end
   if more > 0 then
     HD.rect(1040, GROUND_Y - 60, 64, 36, "100d1c", 0.9); HD.frame(1040, GROUND_Y - 60, 64, 36, "4a3d5c", 1)
     HD.text("+" .. more, 1072, GROUND_Y - 54, "bold", 20, C.green, "center")
+  end
+  -- Lines from the units in question to what they strike: the band or company pointed at, or the one picked.
+  if fc and not busy then
+    local focus = (pick and pick.kind == "band" and pick.unit) or (pick and pick.kind == "slot" and b:unitAt(pick.wall, pick.slot, pick.field))
+      or (pick and pick.kind == "card" and pick.unit) or sel
+    if focus and at[focus] then
+      local moreAt = more > 0 and { x = 1072, y = GROUND_Y + 50 } or nil -- bands beyond the scene: from their "+N"
+      local function line(from, to, amount, colour)
+        local a = at[from] or (from.side ~= "ally" and from.wall == wi and moreAt) or nil
+        local tx, ty
+        if to == "wall" then tx, ty = 486, WALL_Y + 70
+        elseif to ~= "keep" and at[to] then tx, ty = at[to].x, at[to].y - 60 end
+        if not (a and tx) then return end
+        local sx, sy = a.x, a.y - 110
+        local mx, my = (sx + tx) / 2, math.min(sy, ty) - 40
+        local pts = {}
+        for i = 0, 16 do
+          local t = i / 16
+          pts[#pts + 1] = (1 - t) ^ 2 * sx + 2 * (1 - t) * t * mx + t * t * tx
+          pts[#pts + 1] = (1 - t) ^ 2 * sy + 2 * (1 - t) * t * my + t * t * ty
+        end
+        HD.col("0c0a19", 0.6); love.graphics.setLineWidth(5); love.graphics.line(pts)
+        HD.col(colour, 0.95); love.graphics.setLineWidth(2.5); love.graphics.line(pts)
+        love.graphics.setLineWidth(1)
+        love.graphics.circle("fill", tx, ty, 5)
+      end
+      for u, acts in pairs(fc.acts) do
+        for _, a in ipairs(acts) do
+          if not a.now and (u == focus or a.to == focus) then
+            line(u, a.to, a.amount, u.side == "ally" and C.gold or "ff6f66")
+            break
+          end
+        end
+      end
+    end
+  end
+  -- The company held: its ghost where it would go (and the one it swaps with), and the keys.
+  if mover then
+    for u, g in pairs(ghost) do
+      self:kitFigure(u, g.x, g.y, 3, { alpha = 0.85 })
+      if fc then chip(g.x, g.y - 104, self:kitChipItems(b, u, fc), 1) end
+    end
+    if not ghost[mover] then
+      local _, mw, ms, mf = self:kitMoveTarget(b, ui)
+      local gx, gy
+      if ui.drag and self.kitHover then gx, gy = self.kitHover[1], self.kitHover[2] + 50
+      elseif mw == wi and ms and not (mw == mover.wall and ms == mover.slot and mf == (mover.field or false)) then gx, gy = self:kitSlotXY(b, wi, ms, mf) end
+      if gx then
+        self:kitFigure(mover, gx, gy, 3, { alpha = 0.35 })
+        if not ui.drag then glyph("cross", gx, gy - 50, 14, "ff5d55", 0.9) end
+      end
+    end
+    if not ui.drag then
+      notice(560, 186, { { text = short(mover), face = "serif", size = 22, colour = C.gold },
+                         { text = "Enter  place", face = "sans", size = 19, colour = C.cream, gap = 26 },
+                         { text = "Esc  cancel", face = "sans", size = 19, colour = C.cream, gap = 22 } })
+    end
   end
   -- Across the top: what is happening.
   if bt and bt.caption then
@@ -384,6 +757,16 @@ function Render:kitScene(b, ui)
                          face = "serif", size = 26, colour = C.gold } })
   end
   if bt and bt.type == "cut" and bt.cut then self:kitInset(b, bt) end
+  -- A refused order, or "Esc again", for a moment.
+  local t = self.kitToastMsg
+  if t then
+    t.round = t.round or b.round
+    local age = love.timer.getTime() - t.at
+    if age > 1.8 or t.round ~= b.round or busy then self.kitToastMsg = nil
+    else
+      notice(560, (mover and not ui.drag) and 246 or 186, { { text = t.text, face = "sans", size = 22, colour = t.info and C.cream or "ffb3a8" } })
+    end
+  end
 end
 
 -- Hand to hand: the inset across the foot of the scene, the company's men from the left and the band from the
@@ -444,19 +827,23 @@ function Render:kitRoster(b, ui)
   local cw = (1120 - 42 - 12 * (n - 1)) / n
   for i, u in ipairs(order) do
     local x, y, h = 21 + (i - 1) * (cw + 12), 753, 126
-    local picked = sel == u or (ui.drag and ui.drag.unit == u)
+    local mover = self:kitMover(ui)
+    local picked = (mover and mover == u) or (not mover and sel == u)
     local alive = u.health > 0
     local a = alive and 1 or 0.4
     if picked then selPlate(x, y, cw, h) else HD.rect(x, y, cw, h, "231f31", a); HD.frame(x, y, cw, h, "514658", 1, a) end
     local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
     local max = b:maxPips(u)
+    local fc = not self:boardBusy() and self.kitFcNow
+    local after = (fc and fc.hp[u]) or have
+    if fc and alive and after <= 0 then HD.frame(x - 2, y - 2, cw + 4, h + 4, "ff5d55", 2, 0.4 + 0.6 * pulse()) end
     if cw >= 210 then
       self:kitPortrait(u, x + 14, y + 21, 80, 84, a)
       HD.text(short(u), x + 105, y + 33, "serif", 26, C.gold, nil, nil, a)
       local per = math.min(max, math.max(4, math.floor((cw - 120) / 12)))
       for r = 0, math.ceil(max / per) - 1 do
         local k = math.min(per, max - r * per)
-        HD.pips(x + 105, y + 82 + r * 14, math.max(0, math.min(k, have - r * per)), k, 9, 11, 3, false, a)
+        fpips(x + 105, y + 82 + r * 14, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 9, 11, 3, false, a)
       end
     else
       self:kitPortrait(u, x + (cw - 60) / 2, y + 8, 60, 62, a)
@@ -465,7 +852,7 @@ function Render:kitRoster(b, ui)
       local pw = HD.pipsWidth(per, 6, 3)
       for r = 0, math.min(1, math.ceil(max / per) - 1) do
         local k = math.min(per, max - r * per)
-        HD.pips(x + (cw - pw) / 2, y + 104 + r * 10, math.max(0, math.min(k, have - r * per)), k, 6, 8, 3, false, a)
+        fpips(x + (cw - pw) / 2, y + 104 + r * 10, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 6, 8, 3, false, a)
       end
     end
     if u.second and alive then self:kitPortrait(u.second, x + cw - 40, y + 8, 32, 32, 1) end
@@ -488,6 +875,7 @@ function Render:kitPanel(b, ui)
   local busy = self:boardBusy()
   local y = Y + 30
   HD.tag(busy and "Combat report" or (PHASE_TAG[b.phase] or ""), px, y)
+  if b.phase == "orders" and not busy then HD.tag(("Round %d"):format(math.max(1, b.round - (self.waveRound or 1) + 1)), px + pw, y, C.mute, "right") end
   y = y + 36
   local bottom = 740 -- the main button's top, less a gap
   local hot = self.kitHover
@@ -506,20 +894,24 @@ function Render:kitPanel(b, ui)
     end
     return
   end
-  local u = b:unitAt(ui.bw, ui.bs, ui.bf)
+  local mover = not busy and self:kitMover(ui)
+  local u = mover or b:unitAt(ui.bw, ui.bs, ui.bf)
   local wi = U.clamp(ui.bw or 1, 1, #b.walls)
   local wall = b.walls[wi]
+  local fc = not busy and self.kitFcNow or nil
+  local have, after = 0, 0
   if u then
     self:kitPortrait(u, px, y, 96, 96, u.health > 0 and 1 or 0.4)
     HD.text(short(u), px + 116, y + 4, "serif", 40, C.gold)
     HD.text(cap(u.recruit.title or u.def.name), px + 116, y + 62, "sans", 22, C.body)
     y = y + 112
-    local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
+    have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
+    after = (fc and fc.hp[u]) or have
     local max = b:maxPips(u)
     local per = math.min(max, 20)
     for r = 0, math.ceil(max / per) - 1 do
       local k = math.min(per, max - r * per)
-      HD.pips(px, y + r * 16, math.max(0, math.min(k, have - r * per)), k, 16, 11, 4)
+      fpips(px, y + r * 16, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 16, 11, 4)
     end
     y = y + math.ceil(max / per) * 16 + 12
     if u.second then
@@ -527,68 +919,135 @@ function Render:kitPanel(b, ui)
       y = y + 22
     end
   else
-    local title = ui.bf and "The killing ground" or (ui.bs == 1 and "The vanguard's place" or (ui.bs <= b:ladderCount(wi) and "A ladder's place" or "An empty place"))
+    local title = ui.bf and "The killing ground" or (ui.bs <= b:ladderCount(wi) and ("Ladder %d"):format(ui.bs) or "An empty place")
     HD.text(title, px, y, "serif", 34, C.gold)
     y = y + 56
   end
   HD.rect(px, y, pw, 1, C.rule)
   y = y + 18
+  -- Its place, its traits, and (in a wave) what it does this round and what it takes.
   if wall then
-    local title, text = self:roleOf(b, u, wi, ui.bs, ui.bf)
-    if not u then
-      if not ui.bf and ui.bs <= b:ladderCount(wi) then title, text = ui.bs == 1 and "Vanguard" or "A ladder's place", "Empty: the band on this ladder will climb."
-      else text = "Drag a company here, or pick one below." end
+    local role, line, warn = self:kitRole(b, u, wi, ui.bs, ui.bf or false)
+    if mover then
+      local _, mw, ms, mf = self:kitMoveTarget(b, ui)
+      local ok, cost = false, nil
+      if mw then ok, cost = b:canMove(mover, mw, ms, mf) end
+      local other = ok and b:unitAt(mw, ms, mf)
+      if ok then
+        role, line, warn = self:kitRole(b, mover, mw, ms, mf)
+        role = (other and ("Swap with %s"):format(short(other)) or "Move") .. "  ·  " .. role
+          .. (cost and cost > 0 and ("  ·  %d order%s"):format(cost, cost == 1 and "" or "s") or "")
+      elseif cost ~= "already there" then
+        role, line, warn = "Cannot go there", cap(tostring(cost or "Choose a place")):gsub("([^%.])$", "%1."), true
+      else
+        role, line, warn = self:kitRole(b, mover, mover.wall, mover.slot, mover.field or false)
+      end
     end
-    local traits = { title }
+    local traits = { role }
     if u and b:armoured(u) then traits[#traits + 1] = "Armoured" end
+    if u then local et = self:kitEdge(b, u); if et then traits[#traits + 1] = et end end
     if u and u.wounded then traits[#traits + 1] = "Wounded" end
-    HD.tag(table.concat(traits, "   /   "), px, y)
-    y = y + 26
-    if u and b.phase == "orders" and u.moved then text = text .. " Has moved this round." end
-    y = y + HD.para(text, px, y, pw, "sans", 22, C.body) + 16
+    if u then y = y + HD.para(table.concat(traits, "  ·  "):upper(), px, y, pw, "bold", 15, C.gold, 1.5) + 8 end
+    if not u then
+      if not ui.bf and ui.bs <= b:ladderCount(wi) then line, warn = "Empty: the band on this ladder will climb.", true
+      else line, warn = "Empty.", false end
+    end
+    if u and fc then
+      -- Out: the blow it strikes, or why it waits.
+      local out
+      for _, a in ipairs(fc.acts[u] or {}) do if not a.now then out = a; break end end
+      if out then
+        glyph(out.ranged and "bow" or "sword", px + 11, y + 13, 10, C.gold)
+        local tgt = type(out.to) == "table" and b:bandName(out.to) or tostring(out.to)
+        HD.text(tgt, px + 32, y, "sans", 22, C.body)
+        HD.text(("−%d"):format(out.amount), px + pw, y, "bold", 22, C.gold, "right")
+        y = y + 32
+      elseif fc.idle[u] and fc.idle[u].what ~= "push" then
+        glyph("idle", px + 11, y + 13, 10, "8a8296")
+        local why = plain(fc.idle[u].text or ""):gsub("^.-:%s*", ""):gsub("%.$", "")
+        HD.text(cap(why), px + 32, y, "sans", 22, C.mute)
+        y = y + 32
+      end
+      -- In: what the round takes from it.
+      if after <= 0 and have > 0 then
+        glyph("cross", px + 11, y + 13, 9, "ff5d55")
+        HD.text(u.recruit.solitary and "Falls" or "Breaks", px + 32, y, "bold", 22, "ff5d55")
+        HD.text(("−%d"):format(have), px + pw, y, "bold", 22, "ff5d55", "right")
+        y = y + 32
+      elseif after < have then
+        glyph("sword", px + 11, y + 13, 9, "ff9990")
+        HD.text("Takes", px + 32, y, "sans", 22, C.body)
+        HD.text(("−%d"):format(have - after), px + pw, y, "bold", 22, "ff7772", "right")
+        y = y + 32
+      elseif after > have then
+        HD.text("Gains", px + 32, y, "sans", 22, C.body)
+        HD.text(("+%d"):format(after - have), px + pw, y, "bold", 22, C.gold, "right")
+        y = y + 32
+      end
+      if warn then y = y + HD.para(line, px, y, pw, "sans", 20, "ffb3a8") + 6 end
+      y = y + 10
+    else
+      y = y + HD.para(line, px, y, pw, "sans", 21, warn and "ffb3a8" or C.mute) + 16
+    end
   end
-  -- Order cards.
-  local function order(title, text, cost, key, action, spent)
-    local th = HD.paraHeight(text, pw - 30, "sans", 22)
-    local h = 30 + 34 + th
+  -- Order cards: what it costs, its key, and why not when it cannot be given now.
+  local function order(title, text, cost, key, action, why)
+    local th = HD.paraHeight(text, pw - 30, "sans", 20)
+    local h = 26 + 32 + th
     if y + h > bottom - 8 then return end
+    local spent = why ~= nil
     local a = spent and 0.45 or 1
     local live = action and not spent
     card(px, y, pw, h, live and hover(px, y, pw, h), a)
-    HD.text(title, px + 15, y + 12, "serif", 27, C.gold, nil, nil, a)
-    local chip = spent and "Used" or (cost == 0 and "Free") or (cost == 1 and "1 order" or ("%d orders"):format(cost))
+    HD.text(title, px + 15, y + 10, "serif", 26, C.gold, nil, nil, a)
+    local chip = why or (cost == 0 and "Free") or (cost == 1 and "1 order" or ("%d orders"):format(cost))
     local kx = px + pw - 15
-    if key and not spent then kx = kx - HD.kbd(key, kx, y + 13, C.cream, "right") - 18 end
-    HD.tag(chip, kx, y + 21, C.gold, "right")
-    HD.para(text, px + 15, y + 56, pw - 30, "sans", 22, C.body, nil, nil, a)
+    if key and not spent then kx = kx - HD.kbd(key, kx, y + 11, C.cream, "right") - 14 end
+    HD.tag(chip, kx, y + 19, spent and "ffb3a8" or C.gold, "right", 15)
+    HD.para(text, px + 15, y + 50, pw - 30, "sans", 20, C.body, nil, nil, a)
     if live then self:kitHit(px, y, pw, h, { kind = "button", action = action }) end
-    y = y + h + 14
+    y = y + h + 12
+  end
+  -- Why an order cannot be given now: spent, short of orders, or (from the forecast) nothing to do.
+  local function whyNot(action, cost, used)
+    if used then return "Used" end
+    if b.points < cost then return ("Need %d"):format(cost) end
+    local key, prep = self:kitOrderPrep(b, action, u, wi)
+    if key then
+      local f, why = self:kitForecast(b, key, prep)
+      if not f then return why and (why:match("^nobody") and "No target" or why:match("^no enemy") and "No target"
+        or why:match("whole") and "Whole" or why:match("already") and "Used" or "Not now") or "Not now" end
+    end
   end
   if not busy and b.phase == "orders" and u and u.recruit.ability then
     local ab = b.D.abilities[u.recruit.ability]
-    order(ab.name, ab.text, ab.cost, "A", "ability", u.used or b.points < ab.cost)
+    order(ab.name, ab.text, ab.cost, "A", "ability", whyNot("ability", ab.cost, u.used))
   end
   if not busy and b.phase == "orders" and u and u.second and u.second.recruit.ability then
     local ab = b.D.abilities[u.second.recruit.ability]
-    order(("%s: %s"):format(short(u.second), ab.name), ab.text, ab.cost, "S", "ability2", u.second.used or b.points < ab.cost)
+    order(("%s: %s"):format(short(u.second), ab.name), ab.text, ab.cost, "S", "ability2", whyNot("ability2", ab.cost, u.second.used))
   end
   if not busy and b.phase == "deploy" and u and not u.recruit.solitary then
-    local text = u.second and ("%s stands beside %s, with their men and their order. Next company, or none."):format(u.second.name, short(u))
-      or ("Join another company to %s's. They share men, orders and fate."):format(short(u))
-    order(u.second and "Second: " .. short(u.second) or "Take a second", text, 0, "S", "second", false)
+    local text = u.second and "Pips, orders and fate shared. S: the next company, or none."
+      or ("Another company joins %s's: pips, orders and fate shared."):format(short(u))
+    order(u.second and "Second: " .. short(u.second) or "Take a second", text, 0, "S", "second")
   end
   local f = wall and not ui.bf and wall.fitting
   if f and f.def.effect and not busy and b.phase == "orders" then
     order(("%s  %d/%d"):format(f.def.name, f.charges, f.def.charges), (f.def.text:gsub("^Order: ", "")), f.def.cost, "O",
-      "fitting", f.charges <= 0 or b.points < f.def.cost)
-  elseif f and b.phase == "deploy" then
-    order(f.def.name, f.def.text, 0, "F", nil, false)
+      "fitting", f.charges <= 0 and "Empty" or whyNot("fitting", f.def.cost, false))
+  elseif b.phase == "deploy" and wall and not ui.bf and #b.stock > 0 and not busy then
+    local kinds = {}
+    for _, id in ipairs(U.keys(b.D.fittings)) do if b:fittingsFree(id, wi) > 0 then kinds[#kinds + 1] = b.D.fittings[id].name end end
+    table.sort(kinds)
+    local text = f and f.def.text:gsub("^Order: ", "") or (#kinds > 0 and ("F: " .. table.concat(kinds, ", ") .. ".") or "None left.")
+    order(f and ("Fitting: " .. f.def.name) or "Fitting: none", text, 0, "F", "cycle_fitting")
   end
   if not busy and b.phase == "orders" and wall and not ui.bf and not wall.lost and wall.hp < wall.max_hp then
-    order("Mend the wall", ("Masons patch it before the host strikes: +%d."):format(b.G.board_repair),
-      b.G.board_repair_cost, "M", "repair", wall.repaired or b.points < b.G.board_repair_cost)
+    order("Mend the wall", ("+%d to the wall."):format(b.G.board_repair), b.G.board_repair_cost, "M", "repair",
+      (b.repaired and b.repaired[wi]) and "Used" or whyNot("repair", b.G.board_repair_cost, false))
   end
-  -- The band coming at this wall.
+  -- The band pointed at, or the head of the column at this wall.
   local top, foot, ground = {}, {}, {}
   if wall then top, foot, ground = b:column(wi) end
   local e = (busy and self.beat and ((self.beat.target and self.beat.target.side ~= "ally" and self.beat.target)
@@ -596,22 +1055,20 @@ function Render:kitPanel(b, ui)
   if hot and self.kitHoverPick and self.kitHoverPick.kind == "band" then e = self.kitHoverPick.unit end
   if e and e.health > 0 and (b.phase == "orders" or b.phase == "deploy") then
     local st = self:stageOf(e)
-    local where = (st == "wall" and "On the wall") or (st == "foot" and "On the ladders") or "In the column"
+    local where = (st == "wall" and "On the wall") or (st == "foot" and ("Ladder %d"):format(e.ladderAt or 1)) or "In the column"
     local behind = #top + #foot + #ground - 1
-    local what = b:bandName(e) .. (b:armoured(e) and "   ·   Armoured" or "")
-    local intent = self:intentWords(b, e) or (st == "ground" and "Advance to the foot of the wall.") or ""
+    local what = b:bandName(e) .. (b:armoured(e) and "  ·  Armoured" or "") .. (e.champion and ("  ·  " .. e.champion) or "")
+    local intent = self:intentWords(b, e) or (st == "ground" and "Comes on up the pass.") or ""
     intent = intent ~= "" and cap(intent):gsub("([^%.])$", "%1.") or ""
-    local h = 30 + 30 + HD.paraHeight(what, pw - 30, "sans", 22) + (intent ~= "" and HD.paraHeight(intent, pw - 30, "sans", 22) + 6 or 0)
+    local h = 26 + 28 + HD.paraHeight(what, pw - 30, "sans", 21) + (intent ~= "" and HD.paraHeight(intent, pw - 30, "sans", 21) + 4 or 0)
     if y + h <= bottom - 8 then
       card(px, y, pw, h, false)
-      HD.tag(where .. (behind > 0 and ("   ·   %d behind"):format(behind) or ""), px + 15, y + 17, C.green)
-      local yy = y + 46
-      yy = yy + HD.para(what, px + 15, yy, pw - 30, "sans", 22, C.body)
-      if intent ~= "" then HD.para(intent, px + 15, yy + 6, pw - 30, "sans", 22, C.green) end
-      y = y + h + 14
+      HD.tag(where .. (behind > 0 and ("  ·  %d behind"):format(behind) or ""), px + 15, y + 15, C.green, nil, 15)
+      local yy = y + 42
+      yy = yy + HD.para(what, px + 15, yy, pw - 30, "sans", 21, C.body)
+      if intent ~= "" then HD.para(intent, px + 15, yy + 4, pw - 30, "sans", 21, "ffb3a8") end
+      y = y + h + 12
     end
-  elseif b.phase == "deploy" and y + 70 < bottom then
-    HD.para("Place companies and fittings before the " .. (b.wave == 0 and "first" or "next") .. " wave begins.", px, y + 10, pw, "sans", 22, C.body)
   end
   -- The main button, and the keys under it.
   local label = busy and "Next" or (b.phase == "deploy" and (b.wave == 0 and "Begin wave" or "Next wave"))
@@ -619,11 +1076,13 @@ function Render:kitPanel(b, ui)
   if label then
     local bx, by, bw, bh = px, 757, pw + 2, 76
     local action = (b.phase == "won" or b.phase == "lost") and not busy and "end" or "go"
+    local ready = b.phase == "orders" and not busy and b.points <= 0
+    if ready then HD.frame(bx - 4, by - 4, bw + 8, bh + 8, C.sel, 2, 0.3 + 0.7 * pulse(5)) end
     goldButton(bx, by, bw, bh, label, (action == "end" and not b.inRun) and "R" or "Space", hover(bx, by, bw, bh))
     self:kitHit(bx, by, bw, bh, { kind = "button", action = action })
   end
-  local hint = busy and "Hold Space to run   ·   Enter to skip"
-    or (b.tabletop and "Esc   Leave the game") or (b.inRun and "Esc   Title (the campaign is lost)" or "R   Restart        Esc   Title")
+  local hint = busy and "Space  faster      Enter  skip the round"
+    or (b.tabletop and "Esc   Leave the game") or (b.inRun and "Tab  next company      Esc  leave" or "Tab  next company      R  restart      Esc  title")
   HD.text(hint, px + pw / 2, 848, "sans", 18, C.mute, "center")
   if busy then self:kitHit(px, 840, pw, 30, { kind = "button", action = "skip" }) end
 end
@@ -845,6 +1304,15 @@ function Render:drawSiegeHD(b, ui)
   end
   HD.grad(0, 0, HD.W, HD.H, "211c30", "0f101d", true)
   self:kitWatchDuel(b)
+  -- The round as it stands, and as it would be with the order pointed at (or the move held) given.
+  self.kitFcNow, self.kitSpend = nil, nil
+  if b.phase == "orders" and not self:boardBusy() then
+    local base = self:kitForecast(b)
+    local key, prep = self:kitPreview(b, ui)
+    local pv = key and self:kitForecast(b, key, prep)
+    self.kitFcNow = pv or base
+    if pv and pv.points then self.kitSpend = b.points - pv.points end
+  end
   local duel = (b.phase == "duel" or b.phase == "challenge" or self.kitDuel) and not (self.beat and not self.kitDuel)
   self.kitHits = {}
   self:kitHead(b, ui, duel)
