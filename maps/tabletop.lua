@@ -9,6 +9,7 @@ return {
   },
   keep_health = 120,
   waves = 1,
+  ladders = 1, -- pegs and beans: one ladder, so the lesson is the vanguard alone (the real walls take more)
   fittings = { "oil_vats" },
   -- As Hunlaf sets it up: the vanguard (slot 1) left bare, the way he has lost for forty years. Played as it
   -- stands it nearly always falls; with the spears moved to the vanguard it mostly holds; with the orders given

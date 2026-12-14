@@ -76,8 +76,14 @@ function Board.new(opts)
   b:msg("Deploy your companies and place your fittings, then start the first wave.")
   -- The first siege of a campaign teaches its rules as they come up, once each (Board:tip).
   b.teach = opts.teach and {} or nil
-  b:tip("vanguard", "The company in a wall's outer place, at its right-hand end, is the vanguard: the only one that "
-    .. "fights the band on the ladders. Put a strong spear or axe company there.")
+  if b:ladderCount(b.lost + 1) > 1 then
+    b:tip("vanguard", ("The host raises %d ladders at a wall: against its outer place (the vanguard, at the right-hand "
+      .. "end) and the places beside it. The company in a ladder's place fights the band on it; only spears and axes "
+      .. "push a ladder off. Put fighting companies at the ladders and archers further in."):format(b:ladderCount(b.lost + 1)))
+  else
+    b:tip("vanguard", "The company in a wall's outer place, at its right-hand end, is the vanguard: the only one that "
+      .. "fights the band on the ladders. Put a strong spear or axe company there.")
+  end
   for _, n in ipairs(opts.notes or {}) do b:msg(n) end -- what recruits' stories did to this siege (src/story.lua)
   if b.leaderOrders > 0 then
     b:msg(("Your experience in the field: {c2}%d more order%s{white} each round."):format(b.leaderOrders, b.leaderOrders == 1 and "" or "s"))
@@ -228,7 +234,26 @@ function Board:column(wall)
     local l = e.stage == "wall" and top or (e.stage == "foot" and foot or ground)
     l[#l + 1] = e
   end
+  table.sort(foot, function(a, b) return (a.ladderAt or 1) < (b.ladderAt or 1) end)
   return top, foot, ground
+end
+
+-- Ladders: the host raises up to board_ladders at a held wall at once (never more than the wall has places),
+-- the first against the outer place (the vanguard's), the next against the place beside it. The company in a
+-- ladder's place fights the band on it; only a company that fights hand to hand pushes a ladder off.
+function Board:ladderCount(wi)
+  local w = self.walls[wi]
+  return w and math.min(self.def.ladders or self.G.board_ladders, w.size) or 0 -- (a map may set fewer: Hunlaf's game)
+end
+function Board:pusher(wi, k)
+  local u = self:holder(wi) and self:holder(wi).slots[k]
+  return (u and u.health > 0 and not isRanged(self, u)) and u or nil
+end
+-- The band on ladder k of wall wi, or nil.
+function Board:onLadder(wi, k)
+  for _, e in ipairs(self:enemiesAt(wi)) do
+    if e.stage == "foot" and (e.ladderAt or 1) == k then return e end
+  end
 end
 
 -- Every place a company can stand, in order along the pass from the plain to the keep: wall 1's slots from
@@ -308,15 +333,18 @@ end
 -- Pips one blow of att's takes from tgt (a unit, or "wall").
 function Board:blow(att, tgt)
   if att.health <= 0 then return 0 end
-  local d = 1
+  -- A band of the host strikes a pip for every board_band_blow fighters still standing (rounded up): wear a band
+  -- down and it hits softer. A company above half its strength strikes 2, a worn one 1: rotate the tired out.
+  local d
+  if att.side == "ally" then d = (self:pips(att) * 2 > self:maxPips(att)) and 2 or 1
+  else d = U.clamp(math.ceil(self:pips(att) / self.G.board_band_blow), 1, self.G.board_band_blow_max) end
   local w = self:gearOf(att, "weapon")
   if self:edge(att, tgt) and not (tgt ~= "wall" and self:armoured(tgt) and not (w and w.pierce)) then d = d + 1 end
   -- A champion's extra blow, unless mail or better turns it aside (bible: Equipment).
   if att.champion and not (tgt ~= "wall" and armourOf(self, tgt) >= 2) then d = d + 1 end
   if w and w.bite and tgt ~= "wall" and tgt.champion then d = d + w.bite end
-  if tgt ~= "wall" and tgt.side == "ally" then -- a brace, a shield wall or plate blunts a blow, never below 1
-    if tgt.braced and d > 1 then d = d - 1 end
-    if not tgt.field and self.shielded and self.shielded[tgt.wall] and d > 1 then d = d - 1 end
+  if tgt ~= "wall" and tgt.side == "ally" then
+    -- Plate blunts a heavy blow, never below 1. (A brace or a shield wall turns whole blows aside: Board:hurt.)
     if armourOf(self, tgt) >= 3 and d > 1 then d = d - 1 end
   end
   return d
@@ -324,13 +352,20 @@ end
 -- What att's blow is against a plain foe: for the cards.
 function Board:atk(u)
   if u.health <= 0 then return 0 end
-  return 1 + (u.champion and 1 or 0)
+  if u.side == "ally" then return (self:pips(u) * 2 > self:maxPips(u)) and 2 or 1 end
+  return U.clamp(math.ceil(self:pips(u) / self.G.board_band_blow), 1, self.G.board_band_blow_max) + (u.champion and 1 or 0)
 end
 
 -- Take pips from u. A company that loses its last pip breaks: its captain (and any second) is carried off
 -- wounded, or dies if already wounded.
 function Board:hurt(u, pips)
   pips = math.max(0, pips)
+  -- Braced, or behind a shield wall: the first blow this round is turned aside (one each).
+  if u.side == "ally" and pips > 0 and (u.blocks or 0) > 0 then
+    u.blocks = u.blocks - 1
+    self:emit("block", { unit = u, text = ("%s's shields take the blow."):format(u.recruit.short or u.name:match("^%S+")) })
+    return
+  end
   local was = u.health
   u.health = u.health - pips * self:pipSize(u)
   self:emit("hit", { unit = u, amount = pips })
@@ -794,7 +829,8 @@ end
 -- Osric's militia brace behind their pikes: every blow against them takes a pip less this round.
 function ABILITY.brace(board, u, by)
   u.braced = true
-  board:msg(("%s braces the company: blows against it take a pip less this round."):format(by.name))
+  u.blocks = (u.blocks or 0) + 1
+  board:msg(("%s braces the company: the first blow against it this round is turned aside."):format(by.name))
   return true
 end
 
@@ -816,7 +852,7 @@ end
 function ABILITY.sally(board, u, by)
   if u.field then return false, "only from a wall" end
   local _, foot = board:column(u.wall)
-  local t = front(foot)
+  local t = board:onLadder(u.wall, u.slot) or front(foot)
   if not t then return false, "nobody at the foot of this wall" end
   board:msg(("%s leads them over the wall at the %s."):format(by.name, board:bandPlural(t)))
   board:newBeat()
@@ -853,8 +889,10 @@ end
 
 function ABILITY.shield_wall(board, u, by)
   if u.field then return false, "only on a wall" end
+  if board.shielded[u.wall] then return false, "shields are already locked on this wall" end
   board.shielded[u.wall] = true
-  board:msg(("%s locks shields: blows against the %s take a pip less this round."):format(by.name, board.walls[u.wall].name:lower()))
+  for _, c in ipairs(board:unitsOn(u.wall)) do c.blocks = (c.blocks or 0) + 1 end
+  board:msg(("%s locks shields: the first blow against each company on the %s this round is turned aside."):format(by.name, board.walls[u.wall].name:lower()))
   return true
 end
 
@@ -940,16 +978,17 @@ function Board:plan()
       for _, e in ipairs(foot) do
         if held and not e.intent then
           if not e.ladder then e.ladder = self:climbRounds(wi) end
-          local canClimb = (not self:vanguard(wi) or self:breached(wi)) and not front(top)
+          local k = e.ladderAt or 1
+          local canClimb = (not self:pusher(wi, k) or self:breached(wi)) and not front(top)
           local climb = canClimb and (e.ladder <= 1 and "climbs this round" or ("climbs in %d"):format(e.ladder)) or nil
           if R.rangedWeapon(self, e) then
-            local t = self:shotTarget(wi)
+            local t = self:holder(wi).slots[k] or self:shotTarget(wi)
             local d = self:blow(e, t)
             e.intent = { act = "shoot", target = t, dmg = d, climb = canClimb,
                          text = ("Shoot %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) .. (climb and (", " .. climb) or "") }
-          elseif self:holder(wi).slots[1] and not (e.def.board and e.def.board.hacks) then
-            -- From the ladders a band fights the company in the outer place, next to it (axemen hack the wall).
-            local t = self:holder(wi).slots[1]
+          elseif self:holder(wi).slots[k] and not (e.def.board and e.def.board.hacks) then
+            -- From its ladder a band fights the company in that ladder's place (axemen hack the wall).
+            local t = self:holder(wi).slots[k]
             local d = self:blow(e, t)
             e.intent = { act = "fight", target = t, dmg = d, climb = canClimb,
                          text = ("Fight %s %d"):format(t.recruit.short or t.name:match("^%S+"), d) .. (climb and (", " .. climb) or "") }
@@ -1076,9 +1115,9 @@ function Board:endRound()
         if not isRanged(self, u) and u.health > 0 then
           local t
           if front(top) then t = u == nearest and front(top) or nil
-          elseif u.slot == 1 then t = front(foot) end
+          elseif u.slot <= self:ladderCount(wi) then t = self:onLadder(wi, u.slot) end
           if t then self:newBeat(); self:strike(u, t, false)
-          elseif u.slot == 1 then
+          elseif u.slot <= self:ladderCount(wi) then
             self:newBeat()
             self:emit("idle", { unit = u, text = ("%s waits: no one is on the ladders."):format(short(u)) })
           end
@@ -1098,29 +1137,35 @@ function Board:endRound()
           if e.health > 0 and not (fieldHeld and e.stage == "ground") then advancing[#advancing + 1] = e end
         end
       else
-        local climber = front(foot)
-        if climber and not front(top) then
-          self:newBeat()
-          if not self:vanguard(wi) or self:breached(wi) then
-            climber.ladder = (climber.ladder or self:climbRounds(wi)) - 1
-            if climber.ladder <= 0 then
-              climber.stage, climber.ladder = "wall", nil
-              self:msg(("{warn}The %s win a foothold on the %s.{white}"):format(self:bandPlural(climber), self.walls[wi].name:lower()))
-              self:emit("move", { unit = climber, what = "climb", text = ("The %s %s onto the wall."):format(self:bandPlural(climber), self:size(climber) == 1 and "climbs" or "climb") })
+        for k = 1, self:ladderCount(wi) do
+          local climber = self:onLadder(wi, k)
+          if climber and climber.health > 0 and not front(top) then
+            self:newBeat()
+            local v = self:pusher(wi, k)
+            if not v or self:breached(wi) then
+              climber.ladder = (climber.ladder or self:climbRounds(wi)) - 1
+              if climber.ladder <= 0 then
+                climber.stage, climber.ladder, climber.ladderAt = "wall", nil, nil
+                self:msg(("{warn}The %s win a foothold on the %s.{white}"):format(self:bandPlural(climber), self.walls[wi].name:lower()))
+                self:emit("move", { unit = climber, what = "climb", text = ("The %s %s onto the wall."):format(self:bandPlural(climber), self:size(climber) == 1 and "climbs" or "climb") })
+              else
+                self:emit("move", { unit = climber, what = "ladder", text = ("The %s's ladders go higher: up in %d."):format(self:bandPlural(climber), climber.ladder) })
+              end
             else
-              self:emit("move", { unit = climber, what = "ladder", text = ("The %s's ladders go higher: up in %d."):format(self:bandPlural(climber), climber.ladder) })
+              self:emit("idle", { unit = v, what = "push", text = ("%s's men push the ladders off."):format(v.recruit.short or v.name:match("^%S+")) })
             end
-          else
-            local v = self:vanguard(wi)
-            self:emit("idle", { unit = v, what = "push", text = ("%s's men push the ladders off."):format(v.recruit.short or v.name:match("^%S+")) })
           end
         end
-        if not front(foot) and not fieldHeld then
-          local nextUp = front(ground)
-          if nextUp then
-            nextUp.stage = "foot"; nextUp.ladder = self:climbRounds(wi)
-            self:newBeat()
-            self:emit("move", { unit = nextUp, what = "ladder_set", text = ("The %s %s ladders against the wall."):format(self:bandPlural(nextUp), self:size(nextUp) == 1 and "sets" or "set") })
+        if not fieldHeld then
+          for k = 1, self:ladderCount(wi) do
+            if not self:onLadder(wi, k) then
+              local nextUp = front(select(3, self:column(wi)))
+              if nextUp then
+                nextUp.stage = "foot"; nextUp.ladder = self:climbRounds(wi); nextUp.ladderAt = k
+                self:newBeat()
+                self:emit("move", { unit = nextUp, what = "ladder_set", text = ("The %s %s ladders against the wall."):format(self:bandPlural(nextUp), self:size(nextUp) == 1 and "sets" or "set") })
+              end
+            end
           end
         end
       end
@@ -1136,7 +1181,7 @@ function Board:endRound()
   end
   local told = {}
   for _, e in ipairs(advancing) do
-    e.wall, e.stage, e.ladder = e.wall + 1, "ground", nil
+    e.wall, e.stage, e.ladder, e.ladderAt = e.wall + 1, "ground", nil, nil
     self.deepest = math.max(self.deepest, e.wall)
     if not told[e.wall] then -- one message per wall taken
       told[e.wall] = true
@@ -1148,8 +1193,8 @@ function Board:endRound()
       end
     end
   end
-  for _, u in ipairs(self.units) do u.braced = nil end
-  for _, u in ipairs(self.roster) do u.braced = nil end
+  for _, u in ipairs(self.units) do u.braced, u.blocks = nil, nil end
+  for _, u in ipairs(self.roster) do u.braced, u.blocks = nil, nil end
   self:newBeat()
   self:emit("move", { what = #advancing > 0 and "cross" or nil, text = #advancing > 0 and "The host crosses the killing ground." or nil }) -- everyone walks to where they now stand
   if self.keep.health <= 0 then

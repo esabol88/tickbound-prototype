@@ -156,7 +156,7 @@ function Render:kitPlaces(b, wi)
       end
     end
   end
-  return list, more, nT + nF > 0
+  return list, more, nT + nF > 0, nF
 end
 
 ---------------------------------------------------------------------------
@@ -254,8 +254,12 @@ end
 ---------------------------------------------------------------------------
 -- The scene
 ---------------------------------------------------------------------------
-function Render:kitLadder()
-  local x, y, w, h = 507, SCENE_Y + 295, 44, 294
+-- k: which ladder (1 = against the outer place, nearest); further ladders stand behind it, a little aside and
+-- in shadow, so three ladders read as three.
+function Render:kitLadder(k)
+  k = k or 1
+  local x, y, w, h = 507 + (k - 1) * 22, SCENE_Y + 295 - (k - 1) * 10, 44, 294
+  local dim = 1 - (k - 1) * 0.22
   local sk = math.tan(math.rad(11))
   local function px(ax, ay) return x + ax - (ay - h / 2) * sk, y + ay end
   local function quad(ax, ay, aw, ah, colour)
@@ -263,9 +267,13 @@ function Render:kitLadder()
     local x3, y3 = px(ax + aw, ay + ah); local x4, y4 = px(ax, ay + ah)
     HD.col(colour); love.graphics.polygon("fill", x1, y1, x2, y2, x3, y3, x4, y4)
   end
+  local function shade(hex)
+    local r, g, b2 = tonumber(hex:sub(1, 2), 16), tonumber(hex:sub(3, 4), 16), tonumber(hex:sub(5, 6), 16)
+    return ("%02x%02x%02x"):format(math.floor(r * dim), math.floor(g * dim), math.floor(b2 * dim))
+  end
   quad(-3, -3, w + 6, h + 6, "251925")
-  for ry = 0, h - 10, 27 do quad(8, ry, w - 16, 5, "bd8252"); quad(8, ry + 5, w - 16, 5, "51321f") end
-  quad(0, 0, 8, h, "795033"); quad(w - 8, 0, 8, h, "795033")
+  for ry = 0, h - 10, 27 do quad(8, ry, w - 16, 5, shade("bd8252")); quad(8, ry + 5, w - 16, 5, shade("51321f")) end
+  quad(0, 0, 8, h, shade("795033")); quad(w - 8, 0, 8, h, shade("795033"))
 end
 
 function Render:kitScene(b, ui)
@@ -273,8 +281,8 @@ function Render:kitScene(b, ui)
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(bg, 0, SCENE_Y, 0, 1120 / bg:getWidth(), 630 / bg:getHeight())
   local wi = U.clamp(ui.bw or 1, 1, #b.walls)
-  local list, more, ladder = self:kitPlaces(b, wi)
-  if ladder then self:kitLadder() end
+  local list, more, ladder, onLadders = self:kitPlaces(b, wi)
+  if ladder then for k = math.max(1, onLadders), 1, -1 do self:kitLadder(k) end end -- the furthest first
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local bt = self.beat
   local dt = love.timer.getDelta()
@@ -519,7 +527,7 @@ function Render:kitPanel(b, ui)
       y = y + 22
     end
   else
-    local title = ui.bf and "The killing ground" or (ui.bs == 1 and "The vanguard's place" or "An empty place")
+    local title = ui.bf and "The killing ground" or (ui.bs == 1 and "The vanguard's place" or (ui.bs <= b:ladderCount(wi) and "A ladder's place" or "An empty place"))
     HD.text(title, px, y, "serif", 34, C.gold)
     y = y + 56
   end
@@ -528,7 +536,7 @@ function Render:kitPanel(b, ui)
   if wall then
     local title, text = self:roleOf(b, u, wi, ui.bs, ui.bf)
     if not u then
-      if not ui.bf and ui.bs == 1 then title, text = "Vanguard", "Empty: the host can put its ladders up."
+      if not ui.bf and ui.bs <= b:ladderCount(wi) then title, text = ui.bs == 1 and "Vanguard" or "A ladder's place", "Empty: the band on this ladder will climb."
       else text = "Drag a company here, or pick one below." end
     end
     local traits = { title }

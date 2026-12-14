@@ -3,10 +3,10 @@
 return {
   volley      = { name = "Volley", cost = 2, effect = "volley",
                   text = "An extra volley now at the first enemy in reach." },
-  shield_wall = { name = "Shield wall", cost = 1, effect = "shield_wall",
-                  text = "This round, blows of 2 or more against companies on this wall take a pip less." },
+  shield_wall = { name = "Shield wall", cost = 2, effect = "shield_wall",
+                  text = "This round, the first blow against each company on this wall is turned aside." },
   brace       = { name = "Brace", cost = 1, effect = "brace",
-                  text = "This round, blows of 2 or more against this company take a pip less." },
+                  text = "This round, the first blow against this company is turned aside." },
   rally       = { name = "Rally", cost = 2, effect = "rally", pips = 2,
                   text = "The weakest company here gets 2 pips back." },
   sally       = { name = "Sally", cost = 2, effect = "sally",

@@ -200,7 +200,10 @@ function Playtest.boardState(b, ui, add)
     local lost = (b.lost or 0) >= wi
     add(("WALL %d, %s: %s%d/%d"):format(wi, plain(w.name or "?"), lost and "LOST, " or "", math.floor((w.hp or 0) + 0.5), w.max_hp or 0))
     if not lost then
-      for si = 1, w.size do add(("  place %d%s: %s"):format(si, si == 1 and " (outer end, vanguard)" or "", unit(b:unitAt(wi, si)))) end
+      for si = 1, w.size do
+        local tag = si == 1 and " (outer end, vanguard, ladder)" or (si <= b:ladderCount(wi) and " (ladder)" or "")
+        add(("  place %d%s: %s"):format(si, tag, unit(b:unitAt(wi, si))))
+      end
       if w.field then
         for si = 1, w.field.size do add(("  ground in front, place %d: %s"):format(si, unit(b:unitAt(wi, si, true)))) end
       end

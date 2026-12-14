@@ -106,13 +106,16 @@ return {
   board_move_cost        = 1,      -- moving one company during a wave (free before a wave)
   board_wave_threat      = 800,    -- threat budget of the board's first column (about 8 bands)
   board_wave_growth      = 1.3,    -- each column's budget = the last one's x this
+  board_band_blow        = 3,      -- a band of the host strikes 1 pip per this many fighters left (rounded up)
+  board_band_blow_max    = 3,      -- and never more than this (a champion's blow comes on top)
+  board_ladders          = 3,      -- ladders the host raises at a held wall at once (never more than its places)
   board_climb_rounds     = 2,      -- rounds a band at the foot needs to get its ladders up (no vanguard, or a breach)
   board_repair           = 2,      -- pips of a wall mended by one repair order
   board_repair_cost      = 1,
   board_champion_chance  = 0.5,    -- chance per wave after the first (x waves since) that a champion leads a band
   duel_wounds            = { 3, 4, 5, 6 }, -- wounds a captain can take in a duel, by their Arms (data/duels.lua)
   duel_champion_wounds   = 5,      -- wounds a champion can take
-  duel_tell              = 0.55,   -- chance that what a champion says gives his next move away truly: an Arms 2
+  duel_tell              = 0.5,    -- chance that what a champion says gives his next move away truly: an Arms 2
                                    -- captain who trusts it wins about 3 duels in 4 (Arms 1: 3 in 5; Arms 4: 19 in 20)
   prologue_wall_threat   = 2.5,    -- the outer wall's one wave, x the first siege's threat: blind play loses (20 seeds:
                                     -- ending rounds only wins 3; the vanguard and every order used wins 20)
@@ -137,7 +140,7 @@ return {
   board_enemy_reach      = 3,      -- the first this many bands queued on the ground can shoot the wall's defenders
   -- A run (bible: Run structure)
   run_sieges             = 3,      -- sieges in a run; survive them all to win
-  run_first_threat       = 1.0,    -- the first siege's waves x this (later sieges grow by run_siege_growth)
+  run_first_threat       = 1.7,    -- the first siege's waves x this (later sieges grow by run_siege_growth)
   run_siege_growth       = 1.3,
   run_gap_min            = 6,      -- days until the host returns, at least
   run_gap_max            = 10,     -- and at most (the day is random within the window)

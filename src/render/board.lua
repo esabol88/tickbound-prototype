@@ -567,6 +567,10 @@ function Render:caption(b, bt)
       bt.actor, bt.caption = e.unit, e.text
     end
   end
+  -- A blow turned aside by a brace or a shield wall: say so in place of "0 pips".
+  for _, e in ipairs(bt.events) do
+    if e.kind == "block" then bt.caption = (bt.caption and bt.caption:gsub(": 0 pips%.", ".") .. " " or "") .. e.text end
+  end
   if bt.brokenText then bt.caption = (bt.caption and (bt.caption .. " ") or "") .. bt.brokenText end
 end
 
@@ -1089,9 +1093,11 @@ function Render:ladderEnds(b, e)
   local L = self:passLayout(b)
   local w, k = L.walls[e.wall], 0
   for i, o in ipairs(self:bandsShownAt(b, e.wall)) do if o == e then k = i end end
+  k = e.ladderAt or k
+  -- Each band on its own ladder, from where it stands: several ladders fan out from the wall's face.
   local x1, top = self:V(w.x1, w.top)
-  local fx, fy = self:V(math.min(p.x + 4, w.x1 + 34) + (k - 1) * 10, L.ground(e.wall - 1))
-  return fx, fy, x1 + 2, top - 6
+  local fx, fy = self:V(p.x + 4, L.ground(e.wall - 1))
+  return fx, fy, x1 + 2 + (k - 1) * 6, top - 6 + (k - 1) * 10
 end
 
 function Render:ladder(fx, fy, tx, ty)
@@ -1463,9 +1469,14 @@ function Render:roleOf(b, u, wi, slot, field)
     end
     return "Killing ground", "Strikes the band crossing before this wall.", "fight"
   end
-  if u and R.rangedWeapon(b, u) then return "Archers", "Shoot enemy bowmen first; else the head of the column.", "sword" end
-  if slot == 1 then return "Vanguard", "Holds the ladders. Rotate tired men out of the front line.", "chevron" end
-  return "Behind the vanguard", "Cannot reach the ladders; fights a foothold if it is nearest. Swap it forward (1 order) to fight.", "tower"
+  local ladder = slot <= b:ladderCount(wi)
+  if u and R.rangedWeapon(b, u) then
+    if ladder then return "Archers at a ladder", "Shoot, but cannot push a ladder off: the band on it will climb. Swap a spear or axe company here.", "sword" end
+    return "Archers", "Shoot enemy bowmen first; else the head of the column.", "sword"
+  end
+  if slot == 1 then return "Vanguard", "Holds the first ladder. Fresh men strike harder: rotate tired companies out.", "chevron" end
+  if ladder then return "At a ladder", "Fights the band on this ladder and pushes it off. Fresh men strike harder.", "chevron" end
+  return "Behind the ladders", "No ladder here; fights a foothold if it is nearest. Swap it forward (1 order) to fight.", "tower"
 end
 
 -- The side panel, as cards: the wave and the orders left; the selected captain; what the company does there;
@@ -1530,7 +1541,7 @@ function Render:drawBoardPanel(b, ui)
   if wall then
     local title, text, icon = self:roleOf(b, u, ui.bw, ui.bs, ui.bf)
     if not u then
-      if not ui.bf and ui.bs == 1 then title, text, icon = "Vanguard's place", "Empty: the host can put its ladders up.", "chevron"
+      if not ui.bf and ui.bs <= b:ladderCount(ui.bw) then title, text, icon = ui.bs == 1 and "Vanguard's place" or "A ladder's place", "Empty: the band on this ladder will climb.", "chevron"
       else title, text = "An empty place", "Drag a company here, or pick one below." end
     end
     if u and b.phase == "orders" and u.moved then text = text .. " Has moved this round." end

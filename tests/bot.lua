@@ -111,13 +111,20 @@ end
 -- and swap a tired vanguard for the fresher company beside it during one.
 local SMART = true
 local function fresh(b, u) return b:pips(u) / b:maxPips(u) end
+-- The strongest hand-to-hand companies at the front wall's ladders (one a ladder), archers in the places beside.
 local function deployFront(b)
-  local fw = b:frontWall()
-  local best
-  for _, u in ipairs(b.units) do
-    if not Board.isRanged(b, u) and (not best or b:pips(u) > b:pips(best)) then best = u end
+  local fw = b.lost + 1
+  local ms, rs = {}, {}
+  for _, u in ipairs(b.units) do if Board.isRanged(b, u) then rs[#rs + 1] = u else ms[#ms + 1] = u end end
+  table.sort(ms, function(x, y) return b:pips(x) > b:pips(y) end)
+  local want = {}
+  for k = 1, b:ladderCount(fw) do want[#want + 1] = ms[k] end
+  for _, u in ipairs(rs) do want[#want + 1] = u end
+  for k = b:ladderCount(fw) + 1, #ms do want[#want + 1] = ms[k] end
+  for slot = 1, b.walls[fw].size do
+    local u = want[slot]
+    if u and not (u.wall == fw and u.slot == slot and not u.field) then b:move(u, fw, slot, false) end
   end
-  if best and not (best.wall == fw and best.slot == 1 and not best.field) then b:move(best, fw, 1, false) end
 end
 local function rotate(b)
   local fw = b:frontWall()

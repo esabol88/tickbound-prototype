@@ -307,7 +307,7 @@ end
 
 -- The war board's options for Hunlaf's game: his board, his pegs, one wave of beans, with the rules taught.
 function Prologue.tableOptions(game)
-  return { def = require("maps.tabletop"), seed = os.time() + game.frame, teach = true, threat_mult = 1.6,
+  return { def = require("maps.tabletop"), seed = os.time() + game.frame, teach = true, threat_mult = 2.0,
            label = "Hunlaf's game", tabletop = true,
            notes = { "Hunlaf's game: two walls, three companies of pegs, one wave of beans. Hold the keep." } }
 end

@@ -487,6 +487,13 @@ function love.load(args)
       love.event.quit(ok and 0 or 1)
       return
     end
+    if a == "--boardlab" then -- the war board measured per kind of player (tests/boardlab.lua)
+      local rest, on = {}, false
+      for _, b in ipairs(args) do if on then rest[#rest + 1] = b end; if b == "--boardlab" then on = true end end
+      local ok = require("tests.boardlab")(rest)
+      love.event.quit(ok and 0 or 1)
+      return
+    end
     if a == "--test" then
       local ok = runTests()
       love.event.quit(ok and 0 or 1)

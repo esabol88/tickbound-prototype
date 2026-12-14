@@ -366,15 +366,19 @@ test("board: archers shoot only at their own wall; a taken wall is crossed towar
   eq(band.stage, "foot", "after crossing it reaches the foot of the held wall")
 end)
 
-test("board: a shield wall takes a pip off blows of 2 or more against companies on that wall", function()
-  local b1, b2 = board(nil, 9), board(nil, 9)
-  local e1, e2 = b1:newBand("host_bowman", 4, 1), b2:newBand("host_bowman", 4, 1)
-  e1.champion, e2.champion = "Test", "Test"
-  b2.shielded = { [1] = true }
-  local u1, u2 = b1.units[1], b2.units[1]
-  eq(b1:blow(e1, u1), 2); eq(b2:blow(e2, u2), 1, "a champion's blow, blunted")
-  e2.champion = nil
-  eq(b2:blow(e2, u2), 1, "never below 1")
+test("board: a shield wall turns aside the first blow against each company on that wall, once a round", function()
+  local b = board(nil, 9)
+  b.phase = "orders"; b.points = 3; b.shielded, b.repaired = {}, {}
+  local u = b.units[1]
+  local garmund
+  for _, c in ipairs(b.units) do if c.rid == "aldo" then garmund = c end end
+  truthy(b:useAbility(garmund, 1), "Garmund locks shields")
+  eq(b.points, 1, "two orders")
+  local h = u.health
+  b:hurt(u, 2); eq(u.health, h, "the first blow is turned aside, however hard")
+  b:hurt(u, 1); truthy(u.health < h, "the second lands")
+  b.points = 3
+  eq(b:useAbility(garmund, 1), false, "once a round")
 end)
 
 test("board: strength is a row of pips; a blow takes 1, or 2 with an edge; armour turns edges aside", function()
@@ -385,20 +389,22 @@ test("board: strength is a row of pips; a blow takes 1, or 2 with an edge; armou
   eq(b:maxPips(aldo), 10)
   local axes = b:newBand("host_axeman", 4, 1)
   eq(b:pips(axes), 4, "one axeman to a pip")
-  eq(b:blow(axes, aldo), 1, "a plain blow")
-  eq(b:blow(axes, "wall"), 2, "axemen have an edge against the wall")
+  eq(b:blow(axes, aldo), 2, "a band strikes a pip per three fighters, rounded up: four strike 2")
+  eq(b:blow(axes, "wall"), 3, "axemen have an edge against the wall")
   axes.stage = "foot"
-  eq(b:blow(aldo, axes), 2, "spears have an edge against a band on the ladders")
+  eq(b:blow(aldo, axes), 3, "a fresh company strikes 2, and spears have an edge against a band on the ladders")
   local spears = b:newBand("host_spearman", 4, 1); spears.stage = "foot"
-  eq(b:blow(aldo, spears), 1, "armour turns the edge aside")
+  eq(b:blow(aldo, spears), 2, "armour turns the edge aside")
   axes.stage = "ground"
-  eq(b:blow(aldo, axes), 1, "no edge against a band still crossing")
+  eq(b:blow(aldo, axes), 2, "no edge against a band still crossing")
   local bows = b:newBand("host_bowman", 4, 1)
-  eq(b:blow(bows, aldo), 1, "bowmen have no edge against a company on a standing wall")
+  eq(b:blow(bows, aldo), 2, "bowmen have no edge against a company on a standing wall")
   b.walls[1].hp = 0
-  eq(b:blow(bows, b.units[2]), 2, "but through a breach the company stands in the open")
+  eq(b:blow(bows, b.units[2]), 3, "but through a breach the company stands in the open")
   b:hurt(axes, 1)
-  eq(b:pips(axes), 3)
+  eq(b:pips(axes), 3); eq(b:blow(axes, aldo), 1, "worn down to three, it strikes softer")
+  b:hurt(aldo, 5)
+  eq(b:blow(aldo, spears), 1, "at half strength or less a company strikes 1")
 end)
 
 test("board: each band shows what it will do; orders change it at once; the round does exactly that", function()
@@ -406,11 +412,11 @@ test("board: each band shows what it will do; orders change it at once; the roun
                     garrison = { { "aldo", 1, 1 } } })
   b.phase = "orders"; b.points = 3
   local aldo = b.units[1]
-  local axes = b:newBand("host_axeman", 4, 1) -- 4 pips: it outlasts the vanguard's 2
+  local axes = b:newBand("host_axeman", 4, 1) -- 4 pips: it outlasts the vanguard's 3
   axes.stage = "foot"
   local bows = b:newBand("host_bowman", 4, 1)
   b:plan()
-  eq(axes.intent.act, "hack"); eq(axes.intent.dmg, 2, "axemen take two pips of the wall")
+  eq(axes.intent.act, "hack"); eq(axes.intent.dmg, 3, "four axemen take three pips of the wall")
   eq(bows.intent.act, "shoot"); eq(bows.intent.target, aldo)
   local f = b:forecast()
   local wall0 = b.walls[1].hp
@@ -572,12 +578,15 @@ test("board: a wave is a column; when the band at the foot falls, the next steps
   b:startWave()
   truthy(b:bandsLeft() >= 5 and b:bandsLeft() <= 14, "a short column you can keep in your head: " .. b:bandsLeft())
   b.enemies = {}
-  local first, second, third = b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1)
-  first.stage = "foot"
+  local first, second, third, fourth = b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1),
+    b:newBand("host_spearman", 5, 1), b:newBand("host_spearman", 5, 1)
+  first.stage, first.ladderAt = "foot", 1
   b:hurt(first, first.health + 1)
+  eq(b:ladderCount(1), 2, "a wall of two places takes two ladders")
   b:endRound()
-  eq(second.stage, "foot", "the next band in line stepped up to the foot")
-  eq(third.stage, "ground", "the one behind it waits")
+  eq(second.stage, "foot", "the next band in line stepped up to the first ladder"); eq(second.ladderAt, 1)
+  eq(third.stage, "foot", "and the one after it to the second"); eq(third.ladderAt, 2)
+  eq(fourth.stage, "ground", "the one behind them waits")
 end)
 
 test("board: only bowmen near the head of the column can reach the wall's defenders", function()
@@ -679,7 +688,7 @@ test("board: the killing ground is open ground; a champion strikes a pip harder"
   local e1 = b1:newBand("host_bowman", 4, 2)
   local onWall = b1:blow(e1, b1.units[1])
   local inField = b1:blow(e1, { side = "ally", field = true, wall = 2, def = b1.units[1].def, status = {}, buffs = {}, health = 10 })
-  eq(onWall, 1); eq(inField, 2, "bowmen have an edge against companies in the open")
+  eq(onWall, 2); eq(inField, 3, "bowmen have an edge against companies in the open")
   local b3 = board(FIELD, 6)
   local plain, led = b3:newBand("host_axeman", 4, 2), b3:newBand("host_axeman", 4, 2)
   led.champion = "Test"
@@ -695,8 +704,8 @@ test("board: the captains' orders: brace, rally, sally; and mending a wall", fun
   local bows = b:newBand("host_bowman", 4, 1)
   bows.champion = "Test"
   aldo.recruit = D.recruits.tam
-  local before = b:blow(bows, aldo)
-  truthy(b:useAbility(aldo)); eq(b:blow(bows, aldo), before - 1, "braced: a pip less")
+  truthy(b:useAbility(aldo)); eq(aldo.blocks, 1, "braced: the first blow this round is turned aside")
+  local h = aldo.health; b:hurt(aldo, b:blow(bows, aldo)); eq(aldo.health, h, "even a champion's")
   aldo.used = false; aldo.recruit = D.recruits.bram
   local p = b:pips(band)
   truthy(b:useAbility(aldo)); eq(p - b:pips(band), math.min(p, b:blow(aldo, band) + 1), "the sally strikes a pip harder")
@@ -781,11 +790,13 @@ test("board: a company takes another as its second: their pips add up, both orde
   truthy(not b:unitAt(2, 1, false), "the second's place is empty")
   falsy(b:takeSecond(aldo, b.units[2]), "one second to a company")
   b:startWave()
+  b.points = 9
   aldo.health = aldo.max - 30
   local p = b:pips(aldo)
   truthy(b:useAbility(aldo, 2), "Ealhstan's rally is Garmund's company's second order")
   eq(b:pips(aldo), p + D.abilities.rally.pips)
   truthy(b:useAbility(aldo, 1), "and Garmund's shield wall its first")
+  aldo.blocks = nil -- (the shields would turn this blow aside)
   b:hurt(aldo, b:pips(aldo))
   truthy(aldo.wounded and hesk.wounded, "both carried off")
   b:splitSeconds()
@@ -896,8 +907,7 @@ test("run: the barracks doubles rest, the drill yard banks drill, the infirmary 
   local plain = Board.new(r:boardOptions()); for _, x in ipairs(plain.units) do x.drill = nil end
   local u2; for _, x in ipairs(plain.units) do if x.rid == "aldo" then u2 = x end end
   local e2 = plain:newBand("host_axeman", 4, 1)
-  eq(b:blow(u, e), 2, "drilled: an edge against every foe")
-  eq(plain:blow(u2, e2), 1)
+  eq(b:blow(u, e), plain:blow(u2, e2) + 1, "drilled: an edge against every foe")
   local start = u.health
   u.health = start - 60
   b.phase = "won"
@@ -934,9 +944,9 @@ test("run: gear gives a company an edge against every foe, and armour turns the 
   local function mirel(b) for _, u in ipairs(b.units) do if u.rid == "mirel" then return u end end end
   local u1, u2 = mirel(plain), mirel(geared)
   local e1, e2 = plain:newBand("host_spearman", 5, 1), geared:newBand("host_spearman", 5, 1)
-  eq(plain:blow(u1, e1), 1); eq(geared:blow(u2, e2), 1, "the spearmen are armoured")
+  eq(plain:blow(u1, e1), 2); eq(geared:blow(u2, e2), 2, "the spearmen are armoured")
   local a1, a2 = plain:newBand("host_axeman", 4, 1), geared:newBand("host_axeman", 4, 1)
-  eq(plain:blow(u1, a1), 1); eq(geared:blow(u2, a2), 2, "the forged bows have an edge")
+  eq(plain:blow(u1, a1), 2); eq(geared:blow(u2, a2), 3, "the forged bows have an edge")
   plain.walls[1].hp, geared.walls[1].hp = 0, 0
   local h1, h2 = plain:newBand("war_hound", 2, 1), geared:newBand("war_hound", 2, 1)
   eq(plain:blow(h1, u1), 2, "through a breach the hounds have their edge")
@@ -2113,10 +2123,18 @@ test("the outer wall is earned: ending rounds only loses it, the vanguard and th
     for _ = 1, 3000 do
       if b.phase == "won" or b.phase == "lost" then return b.phase == "won" end
       if b.phase == "deploy" then
-        if smart then
-          local fw = b:frontWall(); local best
-          for _, u in ipairs(b.units) do if not Board.isRanged(b, u) and (not best or b:pips(u) > b:pips(best)) then best = u end end
-          if best and not (best.wall == fw and best.slot == 1 and not best.field) then b:move(best, fw, 1, false) end
+        if smart then -- as the tip says: fighting companies at the ladders, archers further in
+          local fw = b.lost + 1
+          local ms, rs, want = {}, {}, {}
+          for _, u in ipairs(b.units) do if Board.isRanged(b, u) then rs[#rs + 1] = u else ms[#ms + 1] = u end end
+          table.sort(ms, function(x, y) return b:pips(x) > b:pips(y) end)
+          for k = 1, b:ladderCount(fw) do want[#want + 1] = ms[k] end
+          for _, u in ipairs(rs) do want[#want + 1] = u end
+          for k = b:ladderCount(fw) + 1, #ms do want[#want + 1] = ms[k] end
+          for slot = 1, b.walls[fw].size do
+            local u = want[slot]
+            if u and not (u.wall == fw and u.slot == slot and not u.field) then b:move(u, fw, slot, false) end
+          end
         end
         b:startWave()
       elseif b.phase == "event" then b:choose(1)
@@ -2449,7 +2467,7 @@ test("equipment: cost per man, kinds, steel and the war board", function()
   do
     b.phase = "orders"
     eq(b:moveCost(u), b.G.board_move_cost + 1)
-    local champ = { side = "enemy", def = { board = { edge = "ladders" } }, health = 99, champion = "X", stage = "wall" }
+    local champ = { side = "enemy", def = { health = 33, board = { edge = "ladders" } }, health = 99, champion = "X", stage = "wall" }
     eq(b:blow(champ, u), 1, "edge and champion both turned, never below 1")
   end
 end)

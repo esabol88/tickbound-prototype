@@ -17,5 +17,6 @@ return {
   waves = 3,
   fittings = { "oil_vats", "oil_vats", "ladder_poles" }, -- in stock; the player places them before a wave
   -- { recruit, wall, slot[, "field"] } at the start. The player may redeploy freely before each wave.
-  garrison = { { "aldo", 1, 1 }, { "mirel", 1, 2 }, { "tam", 1, 3 }, { "hesk", 2, 1 } },
+  -- Spears and pikes at the first wall's ladders (the outer three places), the bows at its inner end.
+  garrison = { { "aldo", 1, 1 }, { "tam", 1, 2 }, { "hesk", 1, 3 }, { "mirel", 1, 4 } },
 }
