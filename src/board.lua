@@ -451,17 +451,14 @@ function Board:challengeText(t)
     :gsub("{u}", called and (called.recruit and called.recruit.short or called.name:match("^%S+")) or "Captain"))
 end
 
--- The captains a champion may call out: the living companies that fight hand to hand (not the archers);
--- every living company if there are none.
+-- The captains a champion may call out: the living companies that fight hand to hand. Never the archers:
+-- with no one to meet him blade to blade, there is no challenge.
 function Board:meleeCaptains()
-  local l, any = {}, {}
+  local l = {}
   for _, u in ipairs(self.units) do
-    if u.health > 0 and not u.dead then
-      any[#any + 1] = u
-      if not isRanged(self, u) then l[#l + 1] = u end
-    end
+    if u.health > 0 and not u.dead and not isRanged(self, u) then l[#l + 1] = u end
   end
-  return #l > 0 and l or any
+  return l
 end
 
 -- Who may answer the challenge on the table: only the captain he called out.

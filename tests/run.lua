@@ -2117,10 +2117,24 @@ test("duels: a champion's challenge, refused, won and lost", function()
   truthy(called, "he calls a captain out")
   eq(#b:duelists(), 1, "only the captain called can answer")
   eq(b:duelists()[1], called)
-  local melee = 0
-  for _, u in ipairs(b.units) do if u.health > 0 and not R.rangedWeapon(b, u) then melee = melee + 1 end end
-  if melee > 0 then falsy(R.rangedWeapon(b, called), "an archer is never called out while a fighter stands") end
+  falsy(R.rangedWeapon(b, called), "an archer is never called out")
   truthy(b:challengeText(D.duels.challenge):find((called.recruit.short or called.name:match("^%S+")), 1, true), "by name")
+  -- With only archers on the walls, no one can meet him blade to blade: there is no challenge.
+  do
+    local b2
+    for k = 1, 200 do
+      b2 = board(nil, k)
+      b2.G = setmetatable({ board_champion_chance = 1 }, { __index = D.globals })
+      b2.wave = 1
+      for _, u in ipairs(b2.units) do if not R.rangedWeapon(b2, u) then u.health = 0 end end
+      eq(#b2:meleeCaptains(), 0)
+      b2:startWave()
+      local champ = false
+      for _, e in ipairs(b2.enemies) do if e.champion then champ = true end end
+      if champ then break end
+    end
+    falsy(b2.phase == "challenge", "no challenge without a fighter")
+  end
   -- Refused: two more bands like his join the column, and the wave goes on.
   local n = #b.enemies
   truthy(b:answerChallenge(0))
