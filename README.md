@@ -34,6 +34,18 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   inn to day 1, through the same bridge, and exits 0 if it got there or 1 with the step that failed
   (`src/route.lua`). Run it after any change to the prologue: it costs nothing.
 
+### Playtesting, cheapest first
+
+1. **No tokens:** `lovec . --test` (the simulations) and the route above. They catch broken paths and balance.
+2. **One read (a few thousand tokens):** `tools/playtest.sh transcript <1-5|all>` writes what a player saw and
+   did to `playtests/transcript-<n>.txt`; the `playtest-reader` agent (`.claude/agents/`) reads it once and
+   reports in 100 words. The default after any change.
+3. **Every choice at once:** the `playtest-chooser` agent reads a transcript and its route, writes its own
+   route with its choices, and `tools/playtest.sh replay <file> <n>` plays it. For duels and conversations.
+   Garmund's duel draws the same luck whatever you answer, so a plan made from a transcript meets the same duel.
+4. **Live, for new maps and systems only:** `tools/playtest.sh live <n>`, then the `playtest-player` agent,
+   at most 8 turns, with `brief` answers.
+
 ### The web build
 
 - It is LÖVE 11.4 compiled to WebAssembly by [love.js](https://github.com/Davidobot/love.js) (MIT), in its

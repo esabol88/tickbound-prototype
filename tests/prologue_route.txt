@@ -32,7 +32,7 @@ until IV. | wait
 # IV. Garmund's camp: the duel, won or lost, then the news from the north.
 go Garmund
 choose fight him
-until Ride north | choose spare; choose go on; choose strike
+until Ride north | choose strike; choose spare; choose go on
 choose ride north
 until V. | wait
 # V. The gate: Ealhstan, the letter, the outer wall on the war board.

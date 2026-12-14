@@ -759,16 +759,25 @@ local function duelPrompt(game, st, before)
   local options = {}
   for _, k in ipairs(D.order) do
     options[#options + 1] = { label = D.moves[k].text, act = function()
-      local said
+      -- One draw whatever the answer, so his next words don't depend on yours: a tester planning every answer
+      -- from a transcript (README, "Playtesting") meets the same Garmund it read.
+      local r, said = rng:int(1, 840), nil
       if k == actual and k == "strike" then
-        st.you, st.him = st.you - 1, st.him - 1; said = gd.both[rng:int(1, #gd.both)]
+        st.you, st.him = st.you - 1, st.him - 1; said = gd.both[r % #gd.both + 1]
       elseif D.moves[k].beats == actual then
-        st.him = st.him - 1; said = gd.hit[rng:int(1, #gd.hit)]
+        st.him = st.him - 1; said = gd.hit[r % #gd.hit + 1]
       elseif D.moves[actual].beats == k then
-        st.you = st.you - 1; said = gd.hurt[rng:int(1, #gd.hurt)]
+        st.you = st.you - 1; said = gd.hurt[r % #gd.hurt + 1]
       else
         said = "Steel meets steel, and you both step back."
       end
+      -- Say what he really did, and why it went that way (two cheap playtests could not learn the ford's trick
+      -- without it): the tells are learned in this duel, not guessed.
+      local DID = { strike = "struck", guard = "guarded", feint = "feinted" }
+      local why = k == actual and "The same move."
+        or D.moves[k].beats == actual and ("Your %s beats his %s."):format(D.moves[k].name:lower(), D.moves[actual].name:lower())
+        or ("His %s beats your %s."):format(D.moves[actual].name:lower(), D.moves[k].name:lower())
+      said = k == actual and k == "strike" and (said .. " (He struck too.)") or ("%s (He %s. %s)"):format(said, DID[actual], why)
       if st.him <= 0 and st.you > 0 then
         game.pro.f.duel = "won"
         return Prologue.yielded(game)
@@ -784,7 +793,7 @@ local function duelPrompt(game, st, before)
   return { title = "Garmund, the duel", speaker = "Garmund", portrait = FACE.garmund,
     -- The rule on every exchange (a blind playtest guessed at it): reading him is the game, not remembering a table.
     text = (before and (before .. " ") or "") .. line .. "\n\n" .. wounds()
-      .. "\nA strike beats a feint. A guard beats a strike. A feint beats a guard. When he talks of the ford, he lies.",
+      .. "\nA strike beats a feint. A guard beats a strike. A feint beats a guard. When he talks of the ford, what he shows you is bait: he'll beat the move that answers it.",
     options = options }
 end
 

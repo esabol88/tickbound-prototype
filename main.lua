@@ -476,7 +476,7 @@ function love.load(args)
   render.sound = sound
   showTitle()
   local quiet = false -- no splash for the test runs, or when a program plays
-  local playtestOn, routeFile, startChapter = false, nil, nil
+  local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
     if a == "--smoke" then quiet = true end
     if a == "--playtest" then playtestOn = true end
@@ -486,12 +486,13 @@ function love.load(args)
     -- --route <file>: replay a written playthrough through the bridge and exit 0 or 1 (src/route.lua).
     if a == "--route" and args[i + 1] then playtestOn, routeFile, prologueSeed = true, args[i + 1], 41 end
     -- --chapter <n>: start the prologue at chapter n (a short playtest of one chapter).
+    if a == "--transcript" and args[i + 1] then transcriptFile = args[i + 1] end
     if a == "--chapter" and tonumber(args[i + 1]) then startChapter, prologueSeed = tonumber(args[i + 1]), prologueSeed or 41 end
   end
   if playtestOn then
     quiet, ACC_MAX = true, 1.0
     io.stdout:setvbuf("no") -- each line out at once, for a program reading it
-    if routeFile then require("src.route").start(routeFile, function(code) love.event.quit(code) end) end
+    if routeFile then require("src.route").start(routeFile, function(code) love.event.quit(code) end, transcriptFile) end
     Playtest.start()
   end
   if startChapter then
