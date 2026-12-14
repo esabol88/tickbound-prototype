@@ -310,6 +310,8 @@ local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[
 local splash -- the studio splash at launch (src/splash.lua), until it ends or is skipped
 local intro  -- then the opening cutscene (src/intro.lua), until it ends on the menu or is skipped
 local Music = require("src.music")
+local Playtest = require("src.playtest") -- play by text (--playtest; the web page's ?playtest=1)
+local ACC_MAX = 0.25 -- the most game time one frame may catch up (more under --playtest: agents' browsers run slow)
 
 function love.mousepressed(x, y, button)
   if splash then splash:skip(); return end
@@ -433,8 +435,16 @@ function love.load(args)
   sound = Sound.new(game.D.sounds)
   render.sound = sound
   showTitle()
-  local quiet = false -- no splash for the test runs
-  for _, a in ipairs(args or {}) do if a == "--smoke" then quiet = true end end
+  local quiet = false -- no splash for the test runs, or when a program plays
+  for _, a in ipairs(args or {}) do
+    if a == "--smoke" then quiet = true end
+    if a == "--playtest" then
+      quiet, Playtest.on, Playtest.pending, ACC_MAX = true, true, true, 1.0
+      love.filesystem.remove(Playtest.IN)
+      io.stdout:setvbuf("no") -- each line out at once, for a program reading it
+      print("@@PT DIR " .. love.filesystem.getSaveDirectory())
+    end
+  end
   if not quiet then splash = require("src.splash").new() end
   ui.playIntro = not quiet
   Music.sound = sound
@@ -596,8 +606,28 @@ local function placeAmbience(dt)
   end
 end
 
+-- What the playtest bridge (src/playtest.lua) sees and does: main.lua's own handlers, as at the keyboard.
+local playtestCtx
+local function playtestBusy()
+  if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
+  if not game or board then return false end
+  if game.fade or game.prompt then return true end
+  return not ui.overlay and game.state == "play" and not game:canAct()
+end
+local function playtest()
+  playtestCtx = playtestCtx or {
+    busy = playtestBusy,
+    key = function(k) ui.lastTap = nil; love.keypressed(k) end, -- no double taps: each step is its own
+    text = function(t) if ui.nameEntry then ui.nameEntry.opened = 0 end; love.textinput(t) end,
+  }
+  local c = playtestCtx
+  c.game, c.board, c.ui, c.splash, c.intro, c.R = game, board, ui, splash, intro, R
+  Playtest.update(c)
+end
+
 function love.update(dt)
   Music.update(dt)
+  if Playtest.on then playtest() end
   if splash then
     splash:update(dt)
     if splash.done then
@@ -654,7 +684,7 @@ function love.update(dt)
     showPrompt(p)
   end
   if board and not ui.overlay then
-    acc = math.min(acc + dt, 0.25)
+    acc = math.min(acc + dt, ACC_MAX)
     while acc >= 1 / game.G.tick_rate do
       acc = acc - 1 / game.G.tick_rate
       -- When the fighting reaches a new wall, select it so the view follows.
@@ -671,7 +701,7 @@ function love.update(dt)
     end
     return
   end
-  acc = math.min(acc + dt, 0.25)
+  acc = math.min(acc + dt, ACC_MAX)
   local step = 1 / game.G.tick_rate
   while acc >= step do
     acc = acc - step

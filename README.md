@@ -18,6 +18,11 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   the summary of each run of the Web build workflow. Turn the phone sideways. A tap is a click; the buttons
   round the edge press Space, Enter, Esc and the other keys (Keys opens the rest, Arrows shows a pad).
   Build it yourself with `web/build.sh` (needs Node), then serve `web/dist` with any web server.
+- Playtest by text (for a browser agent such as ChatGPT's, or a script): add `?playtest=1` to the web address.
+  A panel beside the game shows the state as text (place, goal, a map, who is near, the open popup) and takes
+  commands: `n`/`s`/`e`/`w` [count], `wait`, `choose <n>`, `type <text>`, `enter`, `esc`, `key <name>`, `help`.
+  On the desktop, `lovec . --playtest` does the same through `playtest_in.txt` and `playtest_out.txt` in the
+  save folder (`src/playtest.lua`).
 
 ### The web build
 

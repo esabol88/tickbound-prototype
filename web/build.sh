@@ -18,12 +18,13 @@ npx --yes love.js@11.4.1 -c -t "Scyld" -m 67108864 "$stage/game" "$out" >/dev/nu
 rm -rf "$out/theme"
 # love.js keeps saves in the browser but only writes them out when the page unloads, which phones skip.
 # Let the page write them out too (index.html does it every few seconds and when the tab is hidden).
+# Module.FS lets the playtest panel (index.html, ?playtest=1) hand the game its commands as a file.
 node -e '
   const fs = require("fs"), f = process.argv[1];
   const a = "window.addEventListener(\"beforeunload\"";
   let s = fs.readFileSync(f, "utf8");
   if (!s.includes(a)) { console.error("love.js changed: save hook not found"); process.exit(1); }
-  s = s.replace(a, "Module.syncSaves=function(){FS.syncfs(false,function(err){if(err)Module.printErr(err)})};" + a);
+  s = s.replace(a, "Module.syncSaves=function(){FS.syncfs(false,function(err){if(err)Module.printErr(err)})};Module.FS=FS;" + a);
   fs.writeFileSync(f, s);' "$out/love.js"
 cp "$here/index.html" "$out/index.html"
 cp "$here/touch.js" "$out/touch.js"

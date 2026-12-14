@@ -1676,6 +1676,36 @@ local function takePrompt(g) local p = g.prompt; g.prompt = nil; return p end
 local function runFade(g) truthy(g.fade, "a fade to the next chapter"); local f = g.fade; g.fade = nil; f() end
 local function npc(g, id) for _, a in ipairs(g.world.actors) do if a.npc == id and not a.dead then return a end end end
 
+-- The playtest bridge (src/playtest.lua): commands in as text, through the same handlers as the keyboard;
+-- the state out as text an agent can play from.
+test("playtest: commands become key presses, and the state reads as text", function()
+  local PT = require("src.playtest")
+  PT.queue = {}
+  PT.push("s 3; e\nchoose 2;type Wiglaf; enter; key a; nonsense")
+  local keys = {}
+  for _, c in ipairs(PT.queue) do keys[#keys + 1] = c.kind == "key" and c.key or (c.kind .. ":" .. (c.text or "")) end
+  eq(table.concat(keys, " ", 1, 8), "down down down right 2 type:Wiglaf return a")
+  eq(PT.queue[9].kind, "note", "an unknown command answers with the list of commands")
+  -- Run the queue through a pretend main.lua: one step a frame, and the state when it has all run.
+  PT.queue, PT.on = {}, true
+  PT.push("s 2; wait")
+  local pressed, out = {}, nil
+  local P = require("modes.prologue")
+  P.pendingName = "Wiglaf"
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  g.prompt = nil
+  local ctx = { game = g, ui = {}, R = require("src.rules"), busy = function() return false end,
+    key = function(k) pressed[#pressed + 1] = k end, text = function() end }
+  local emit = PT.emit
+  PT.emit = function(s) out = s end
+  for _ = 1, 5 do PT.update(ctx) end
+  PT.emit, PT.on = emit, false
+  eq(table.concat(pressed, " "), "down down space")
+  truthy(out and out:find("GOAL: Leave the inn by the road south", 1, true), "the goal")
+  truthy(out:find("YOU: Wiglaf at x=13 y=3", 1, true), "where the captain stands")
+  truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true) == nil, "a map; Eadwig is out of sight")
+end)
+
 test("the prologue: five chapters, each a choice, and what they hand the campaign", function()
   local P = require("modes.prologue")
   local C = require("src.combat")
