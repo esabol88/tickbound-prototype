@@ -35,7 +35,7 @@ local Prologue = {
 Prologue.CHAPTERS = {
   { map = "prologue_inn", title = "I. The road south" },
   { map = "prologue_road", title = "II. The Graven road", legs = { "prologue_woods", "prologue_crossroads", "prologue_road" } },
-  { map = "prologue_croft", title = "III. The cold night", legs = { "prologue_track", "prologue_blizzard", "prologue_croft" } },
+  { map = "prologue_croft", title = "III. The cold night", legs = { "prologue_crossroads_north", "prologue_track", "prologue_blizzard", "prologue_croft" } },
   { map = "prologue_camp", title = "IV. The price of a company" },
   { map = "prologue_gate", title = "V. The outer wall" },
 }
@@ -100,6 +100,9 @@ function Prologue.enter(game, n)
   if n > 1 or game.mapId ~= ch.map then enterMap(game, first)
   else pro.leg, pro.legSteps, pro.said = first, 0, pro.said or {} end
   heal(game)
+  if pro.handMight and n >= 3 and game.player.attr then -- the hand, bound up again after the ambush
+    game.player.attr.might, pro.handMight = pro.handMight, nil
+  end
   game:msg("{c1}" .. ch.title .. "{white}")
   startLeg(game, first)
 end
@@ -249,8 +252,11 @@ local function cuthredChoices(game, a, stay)
     { label = "Put him out in the snow", fade = true, act = function() cuthredGoes(game, a, "thrown") end },
     { label = "Tell him to go home", fade = true, act = function() cuthredGoes(game, a, "sent") end },
     { label = stay, act = function()
-      game.pro.f.cuthred = game.pro.f.cuthred or "silent"
-      game:msg("He laughs, and it turns into a cough, and he puts his head down on the table.")
+      local f = game.pro.f
+      f.cuthred = f.cuthred or "silent"
+      f.heardTell = true
+      -- Silence gets him talking: about the ford, and young Garmund's tell (data/duels.lua: the front foot).
+      game:msg("He laughs, and it turns into a cough. \"Garmund was there. Young Garmund. Put all his weight on his front foot before he went for you, every time. Every time. We used to laugh at him.\" Then his head goes down on the table.")
     end },
   }
 end
@@ -361,10 +367,7 @@ local function bumpUp(game, other, tx, ty)
     end
     return true
   end
-  local mine = def.spots.my_bed
-  if (id == "bed" or id == "bed_foot") and tx == mine[1] then
-    game:msg("Your bed, these three nights. There's blood on the bolster, and the shape of you still in the straw.")
-  elseif id == "bed" or id == "bed_foot" then game:msg("Someone else's bed. Someone else's boots under it.")
+  if id == "bed" or id == "bed_foot" then game:msg("Someone else's bed. Someone else's boots under it.")
   elseif id == "lectern" and tx == def.spots.tally[1] and ty == def.spots.tally[2] then
     game:msg("A writing desk, and Eadwig's tally on it. Three nights, a meal each night, a basin of hot water. Your name, spelled wrong.")
   elseif id == "lectern" then game:msg("A writing desk. The ink has frozen in the pot.")
@@ -391,10 +394,18 @@ local function bump1(game, other, tx, ty)
       game.prompt = { title = "Eadwig, the innkeeper", speaker = "Eadwig",
         text = "He fills the doorway. \"Three nights, and you're short. I've a daughter to feed.\" He looks at your hand, then out at the dark. \"Carters say the host is over the border. You'll want to be well ahead of it. Split me some wood, or put Cuthred out in the snow, and we're square.\"",
         options = {
-          { label = "I'll work it off", act = function()
+          { label = "I'll work it off", fade = true, act = function()
+            -- The logs, folded into the scene (no chore): an hour, one-handed, then his answer.
+            f.agreed = true
+            f.worked = "wood"
+            return { layout = "dialogue", title = "The logs",
+              text = "The axe is too heavy for the hand that works, and the other won't close. You split the pile anyway, badly, one-handed, for an hour. Hildeburh watches from the stair and doesn't laugh. When you straighten up, Eadwig is standing in the doorway.",
+              options = { { label = "Go on", act = function() return refusal(game, other) end } } }
+          end },
+          { label = "Put Cuthred out instead", act = function()
             f.agreed = true
             stepAside(game, other)
-            objective(game, "Split the logs by the hearth, or put Cuthred out.")
+            objective(game, "Put Cuthred out, or tell him to go.")
           end },
           { label = "Not now" },
         } }
@@ -535,13 +546,30 @@ local function tick2(game)
         { label = "Help her", act = function()
           f.helped = true
           for _, a in ipairs(world.actors) do if a.outrider then a.awareness = "alert"; a.target = p end end
-          objective(game, "Break the outriders. The pond is thin ice: shove (V) them onto it.")
+          -- The hand: your sword hand won't close. You fight with the other, and hit softer.
+          if p.attr and not pro.handMight then
+            pro.handMight = p.attr.might
+            p.attr.might = math.floor(p.attr.might * game.G.prologue_hand_might + 0.5)
+          end
+          game:msg("You go for your sword, and your right hand won't close on it. You draw with the left.")
+          objective(game, "Break the outriders.")
         end },
         { label = "Keep to the trees", act = function()
           f.helped = false
-          objective(game, "Get past them to the road south. (The pond is thin ice; V shoves.)")
+          objective(game, "Get past them to the road south.")
         end },
       } }
+  end
+  -- Freawyn sees the ice before you do (the shove is yours to find).
+  if pro.stage == "seen" and f.helped and not pro.iceCall then
+    for _, a in ipairs(world.actors) do
+      if a.outrider and not a.dead then
+        for dy = -1, 1 do for dx = -1, 1 do
+          if world:inBounds(a.x + dx, a.y + dy) and world:terrainId(a.x + dx, a.y + dy) == "ice" then pro.iceCall = true end
+        end end
+      end
+    end
+    if pro.iceCall then game:msg('{c1}Freawyn{white}: "The ice! Get them onto the ice!"') end
   end
   -- Thin ice: anyone stunned on it (a shove stuns) goes through.
   for _, a in ipairs(world.actors) do
@@ -574,9 +602,9 @@ end
 setup[3] = function(game, def)
   game.pro.wood, game.pro.moves, game.pro.lastPos = 0, 0, nil
   game.prompt = { title = "The light is going", speaker = "Freawyn", portrait = FACE.freawyn,
-    text = "Snow comes sideways off the hills. Freawyn is grey in the face. There's a croft ahead with no roof, and a cold hearth. You need a fire before dark.",
-    options = { { label = "Find wood" } } }
-  objective(game, "Gather dead wood, then light the croft's hearth.")
+    text = "Snow comes sideways off the hills. Freawyn is grey in the face. There's a croft ahead with no roof, and a cold hearth. You need a fire before dark, and everything under that roofless sky is soaked through.",
+    options = { { label = "Go in" } } }
+  objective(game, "Light the croft's hearth.")
 end
 
 local DARK_STEPS = 140 -- steps before the light is gone
@@ -670,6 +698,16 @@ function Prologue.fordVoice(b, kind, u)
   end
 end
 
+-- The outer wall, rhyming with the ford: when the host gets a foothold, she says it; how it ends, she says that too.
+function Prologue.wallVoice(b, kind, u)
+  b.voice = b.voice or {}
+  local v = b.voice
+  local function once(key, text) if v[key] then return nil end; v[key] = true; return text end
+  if kind == "start" then return once("start", FV("Same as the ford. First light, and up the stones.")) end
+  if kind == "climb" then return once("climb", FV("Not the one beside it. Not this time.")) end
+  if kind == "hurt" and u and u.name == "Garmund" then return once("garmund", "Garmund's line bends. It doesn't break.") end
+end
+
 -- After the ford (or refusing to think of it): what happened next, and the night.
 function Prologue.afterFord(game, refused)
   local f = game.pro.f
@@ -722,15 +760,32 @@ local function bump3(game, other, tx, ty)
     return true
   end
   if id == "cold_hearth" then
-    if pro.wood < game.G.prologue_croft_wood then game:msg("Nothing to burn yet. There's dead wood under the snow outside."); return true end
-    world:setTerrain(tx, ty, "campfire")
-    pro.f.cold = pro.moves > DARK_STEPS
-    if pro.f.cold then game:msg("You light it by feel, in the dark. Freawyn is shaking.") end
-    game.prompt = fireside(game)
+    local function light(how)
+      world:setTerrain(tx, ty, "campfire")
+      pro.f.cold = pro.moves > DARK_STEPS
+      if how then game:msg(how) end
+      if pro.f.cold then game:msg("You light it by feel, in the dark. Freawyn is shaking.") end
+      return fireside(game)
+    end
+    if pro.wood >= game.G.prologue_croft_wood then game.prompt = light(); return true end
+    -- Nothing dry. The fire can cost something (bible: the prologue's A+ moments): her bow, or the time.
+    game.prompt = { title = "Nothing dry", speaker = "Freawyn", portrait = FACE.freawyn,
+      text = "The thatch is wet through, the door is wet through. Freawyn unslings her bow, the one thing in the croft that is dry, and holds it out to you. The string is cut. \"I've no arrows anyway. Burn it.\"",
+      options = {
+        { label = "Burn her bow", act = function()
+          pro.f.bowBurned = true
+          return light("It catches slowly, then all at once. She watches it burn and doesn't say anything.")
+        end },
+        { label = "Find dead wood outside", act = function()
+          game:msg("She lowers the bow. Out in the snow somewhere there's dead wood under the drifts, if the light holds.")
+          objective(game, "Find dry wood in the snow, before dark.")
+        end },
+      } }
     return true
   end
   if other and other.npc == "freawyn" then
-    game:msg("{c1}Freawyn{white}: \"Wood. Then the fire. Then we can talk.\"")
+    game:msg(pro.wood >= game.G.prologue_croft_wood and "{c1}Freawyn{white}: \"The fire. Then we can talk.\""
+      or "{c1}Freawyn{white} holds her bow across her knees and doesn't look at the hearth.")
     return true
   end
   return false
@@ -764,7 +819,18 @@ end
 local function news(game)
   return { layout = "dialogue", title = "A rider from the north",
     text = "Wynstan, one of Hrothmund's, white with cold, almost falls from his horse. \"He's dead. Three days ago. The old lord's dead.\" Freawyn looks at the letter in your coat. It is an order from a dead man now.",
-    options = { { label = "Ride north", act = function() Prologue.go(game, 5) end } } }
+    options = {
+      { label = "Then it's mine to finish", act = function()
+        game.pro.f.took = "finish"
+        game:msg('{c1}Freawyn{white}: "That\'s what he said you\'d say. The second time."')
+        Prologue.go(game, 5)
+      end },
+      { label = "A dead man's order isn't an order", act = function()
+        game.pro.f.took = "doubt"
+        game:msg('{c1}Freawyn{white}: "No. It\'s a debt." She turns her horse north, and doesn\'t look back to see if you follow. You follow.')
+        Prologue.go(game, 5)
+      end },
+    } }
 end
 
 local function yielded(game, g)
@@ -826,6 +892,11 @@ local function duelPrompt(game, st, before)
     actual = D.order[rng:int(1, #D.order)]
     local t = gd.tells[actual]
     line = t[rng:int(1, #t)]
+  end
+  -- Cuthred told you: his weight goes onto his front foot before he strikes, every time. Even when he talks of
+  -- the ford to fool you. (Same luck drawn either way; only what you see changes.)
+  if game.pro.f.heardTell and actual == "strike" then
+    line = line:find("front foot", 1, true) and line or (line .. " His weight goes onto his front foot.")
   end
   local function wounds()
     return ("You: %d of %d.   Garmund: %d of %d."):format(st.you, G.prologue_duel_wounds, st.him, G.prologue_duel_wounds)
@@ -970,13 +1041,28 @@ local function bump5(game, other)
   end
   if other and other.npc == "ealhstan" then
     game.prompt = { title = "Old Ealhstan, keeper of the guard", speaker = "Old Ealhstan", portrait = FACE.ealhstan,
-      text = "\"Hrothmund's dead, and the host is at the first wall. I don't take orders from a man I don't know.\" He looks past you at Freawyn. \"Unless you've brought something from him.\"",
-      options = { { label = "Turn to Freawyn", act = function()
-        pro.stage = "letter"
-        return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
-          text = "She takes the letter from your coat and puts it in your hand. \"Now. Here. Those were his words.\"",
-          options = { { label = "Look at it", act = function() return readOrBurn(game) end } } }
-      end } } }
+      text = "\"Hrothmund's dead, and the host is at the first wall. I don't take orders from a man I don't know.\" He looks you up and down. \"So. The first wall. Who stands at its outer end?\"",
+      options = (function()
+        local function letter() -- then Freawyn and the letter, as before
+          pro.stage = "letter"
+          return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
+            text = "She takes the letter from your coat and puts it in your hand. \"Now. Here. Those were his words.\"",
+            options = { { label = "Look at it", act = function() return readOrBurn(game) end } } }
+        end
+        local function answer(right, said)
+          return function()
+            game.pro.f.ealhstan = right
+            return { title = "Old Ealhstan", speaker = "Old Ealhstan", portrait = FACE.ealhstan, text = said,
+              options = { { label = "Turn to Freawyn", act = letter } } }
+          end
+        end
+        -- Hunlaf's lesson in the inn: the strongest spears at the outer end, the vanguard.
+        return {
+          { label = "The strongest spears", act = answer(true, "He grunts. \"Hrothmund said that. Near word for word.\" He turns to his men. \"You heard him.\" Then, to you, lower: \"Unless you've brought something from him, it's still only words.\"") },
+          { label = "The archers, to see them coming", act = answer(false, "He looks at you a long while. \"The archers.\" He doesn't say anything else. He doesn't have to. \"Unless you've brought something from him.\"") },
+          { label = "Whoever's freshest", act = answer(false, "\"Whoever's freshest,\" he says, flat. \"Hunlaf used to say that, losing at pegs.\" He looks past you at Freawyn. \"Unless you've brought something from him.\"") },
+        }
+      end)() }
     return true
   end
   if other and other.npc == "cuthred_gate" then
@@ -1016,6 +1102,13 @@ function Prologue.boardOptions(game, run)
     for _, r in ipairs(run.recruits) do if r.rid == "cuthred" then has = true end end
     if not has then run:addRecruit("cuthred") end
   end
+  -- Her bow went on the croft's fire: her company shoots with borrowed bows (and starts the campaign so).
+  if f.bowBurned and not run.bowNoted then
+    run.bowNoted = true
+    for _, r in ipairs(run.recruits) do
+      if r.rid == "mirel" then r.health = math.floor(r.max * game.G.prologue_bow_burned + 0.5) end
+    end
+  end
   local o = run:boardOptions()
   -- Garmund and Cuthred were both at the ford: side by side, they fight harder (bible: Bonds).
   local gid
@@ -1034,6 +1127,19 @@ function Prologue.boardOptions(game, run)
   o.notes = { game.pro.f.duel == "lost" and "Hrothmund's handful and half of Garmund's spears. Hold the first wall."
     or "Hrothmund's handful and Garmund's spears. Hold the first wall." }
   if o.bonds then o.notes[#o.notes + 1] = "Garmund and Cuthred stood together at the ford. Put them side by side and both strike harder." end
+  if f.bowBurned then o.notes[#o.notes + 1] = "Freawyn shoots with a borrowed bow." end
+  -- Ealhstan, who asked you who stands at the outer end, and liked the answer: his guard stands taller.
+  if f.ealhstan then
+    for _, u in ipairs(o.units) do
+      if run.D.recruits[u.rid] and run.D.recruits[u.rid].short == "Ealhstan" then
+        local k = game.G.prologue_ealhstan_bonus
+        u.health = u.health * k
+        if u.max then u.max = u.max * k end
+      end
+    end
+  end
+  -- The outer wall answers the ford: Freawyn's voice again, this time on your side of the river.
+  o.commentary = Prologue.wallVoice
   o.hesitant = game.pro.f.burned or nil
   return o
 end
@@ -1164,6 +1270,13 @@ LEG.prologue_crossroads = {
       if f.metMother then game:msg("{c1}The woman{white} is already pushing again. South."); return true end
       f.metMother = true
       local options = { { label = "Nod, and walk on" } }
+      if (game.player.gold or 0) >= 9 and not (f.bread and not f.gaveBread) then -- no bread to give: the pennies
+        table.insert(options, 1, { label = "Give her Eadwig's nine pennies", act = function()
+          f.gavePennies = true
+          game.player.gold = game.player.gold - 9
+          game:msg("She looks at the coins a long time before she takes them. \"Nine pennies,\" she says, as if it were a field, or a cow.")
+        end })
+      end
       if f.bread and not f.gaveBread then
         table.insert(options, 1, { label = "Give the boy Hildeburh's bread", act = function()
           f.gaveBread = true
@@ -1179,6 +1292,50 @@ LEG.prologue_crossroads = {
   end,
 }
 
+-- III. The crossroads again, going north with her. The signpost still says what it said.
+LEG.prologue_crossroads_north = {
+  setup = function(game)
+    game:msg("The crossroads again, from the other side. The family has gone on. The child's shoe is still there.")
+    objective(game, "North, past the crossroads.")
+  end,
+  talk = {
+    { at = 4, key = "xn1", text = function(game)
+      return game.pro.f.gallows and ("Freawyn looks at the gallows, then at you, and walks a little faster.")
+        or F("They hang them here. The ones who run. He never did. Not once, in thirty years.")
+    end },
+  },
+  tick = function(game)
+    local p, w = game.player, game.world
+    walkTalk(game, LEG.prologue_crossroads_north.talk)
+    for dy = -3, 3 do for dx = -3, 3 do
+      if w:inBounds(p.x + dx, p.y + dy) and w:terrainId(p.x + dx, p.y + dy) == "signpost" then
+        once(game, "xnSign", T("The signpost. NORTH, scratched out. You did that, once, on another post, at another crossroads."))
+      end
+    end end
+  end,
+  bump = function(game, other, tx, ty)
+    local f, id = game.pro.f, game.world:terrainId(tx, ty)
+    if id == "signpost" then
+      if f.carved ~= nil then
+        game:msg(f.carved and "NORTH, cut fresh into the post, the cuts still pale." or "NORTH, scratched out.")
+        return true
+      end
+      game.prompt = { layout = "dialogue", title = "The signpost",
+        text = "SOUTH: the coast, eleven days. NORTH: the pass, three. Somebody has scratched a line through NORTH, hard, with a knife. Your knife is in your belt.",
+        options = {
+          { label = "Cut NORTH back into the post", act = function()
+            f.carved = true
+            game:msg("It takes a while, left-handed. Freawyn watches you do it and doesn't ask.")
+          end },
+          { label = "Leave it", act = function() f.carved = false end },
+        } }
+      return true
+    end
+    if id == "gallows" then game:msg("The rope still hasn't moved."); return true end
+    return false
+  end,
+}
+
 -- III. The north track: Freawyn, wounded, talking as you walk. A stream: the ice or the long way.
 LEG.prologue_track = {
   setup = function(game)
@@ -1186,6 +1343,9 @@ LEG.prologue_track = {
     objective(game, "Find shelter north before dark.")
   end,
   talk = {
+    { at = 1, key = "carved", text = function(game)
+      return game.pro.f.carved and F("Somebody will see that, going south. And turn round, maybe.") or nil
+    end },
     { at = 3, key = "name", text = "She tells you her name without being asked. Freawyn. " .. '"I rode for him, before he sent the riders away."' },
     { at = 9, key = "twelve", text = F("A month ago he sent us all south and kept twelve men. I asked him why those twelve. He said, 'Because they'll stay.'") },
     { at = 15, key = "tracks", text = function(game)
@@ -1331,6 +1491,16 @@ end
 -- In the dark, a step or a key cuts it short; slumped, the first step stands him up.
 function Prologue.on_move(game)
   local o = opening(game)
+  -- Carrying Freawyn through the blizzard: every other step is spent shifting her weight. You feel it in the keys.
+  local pro = game.pro
+  if not o and pro and pro.leg == "prologue_blizzard" and pro.f.carried then
+    pro.heavy = not pro.heavy
+    if pro.heavy then
+      if not pro.said.heavy then pro.said.heavy = true; game:msg("{quiet}Every step is two. You shift her weight and go on.{white}") end
+      return true
+    end
+    return false
+  end
   if not o then return false end
   if o.stage == "dark" then o.t, o.stage = OPEN.fade_full, "slumped" else stand(game) end
   return true
@@ -1429,7 +1599,8 @@ end
 function Prologue.results(game)
   local f = game.pro.f
   return { heard = f.heard, inn = f.inn or "paid", cuthred = f.cuthred, board = f.board, kept = f.kept == true, helped = f.helped ~= false, stayed = f.stayed ~= false, spared = f.spared ~= false,
-           read = not f.burned, burned = f.burned == true, cold = f.cold == true }
+           read = not f.burned, burned = f.burned == true, cold = f.cold == true,
+           gavePennies = f.gavePennies == true, bowBurned = f.bowBurned == true, carved = f.carved == true }
 end
 
 return Prologue

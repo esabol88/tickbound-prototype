@@ -325,6 +325,10 @@ do
     while TL.roster32[i] and taken[TL.roster32[i][1]:sub(7)] do i = i + 1 end
     if TL.roster32[i] then TL.rosterNamed[id] = TL.roster32[i][1]:sub(7); taken[TL.rosterNamed[id]] = true; i = i + 1 end
   end
+  -- Freawyn (mirel) is chosen, not dealt: figure 32 (Mara Yarrow), brown hair and a green tunic, a rider who
+  -- shoots. The figure she was dealt goes back to the residents.
+  taken[TL.rosterNamed.mirel or ""] = nil
+  TL.rosterNamed.mirel, taken["32"] = "32", true
   for id, num in pairs(TL.rosterNamed) do
     if TL.people[id] then TL.people[id].hd32 = TL.people["resident" .. num].hd32 end
   end

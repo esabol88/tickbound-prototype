@@ -605,7 +605,7 @@ function Board:duelMove(move)
     d.won = false
     self.duel = nil
     self.duelDone = d
-    if #self.units == 0 then self.phase = "lost"; return true end
+    if #self.units == 0 then self.phase = "lost"; self:comment("lost"); return true end
     self.phase = "orders"
     self:beginRound()
     return true
@@ -1157,6 +1157,7 @@ function Board:endRound()
     -- In a run, the prologue or Hunlaf's game there is no retry (main.lua sets inRun): Space goes on.
     self:msg(("{warn}The keep has fallen{white} in wave %d. %s"):format(self.wave,
       self.inRun and "Press Space to go on." or "Press R to try again."))
+    self:comment("lost")
     return true
   end
   if not self:checkWaveOver() then self:beginRound() end
@@ -1254,6 +1255,7 @@ function Board:checkWaveOver()
   if self.wave >= self.def.waves then
     self.phase = "won"
     self:msg("{c2}The last wave breaks.{white} The keep stands.")
+    self:comment("won")
     return true
   end
   self:msg(("Wave %d is broken."):format(self.wave))

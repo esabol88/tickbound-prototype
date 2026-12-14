@@ -220,7 +220,8 @@ end
 -- Messages: the latest one in a box at the bottom of the view; a new one replaces it, and it fades once it has had
 -- time to be read.
 ---------------------------------------------------------------------------
-local MSG_HOLD, MSG_FADE, MSG_MAX = 6, 1.2, 1 -- seconds shown, seconds fading, how many at once
+-- Two at once, so a spoken line isn't wiped by the next; a long line stays up long enough to read (MSG_WORD a word).
+local MSG_HOLD, MSG_FADE, MSG_MAX, MSG_WORD = 6, 1.2, 2, 0.35 -- seconds shown, seconds fading, how many at once
 
 function Render:noteMessages()
   local g, now = self.game, love.timer.getTime()
@@ -235,7 +236,10 @@ function Render:noteMessages()
   if n > self.msgCount then fresh = n - self.msgCount
   elseif log[n] ~= self.msgLast then fresh = 1 end -- the log is full: it dropped its oldest line for this one
   for k = n - math.min(fresh, MSG_MAX) + 1, n do
-    if log[k] then self.recent[#self.recent + 1] = { text = log[k], t = now } end
+    if log[k] then
+      local _, words = tostring(log[k]):gsub("%S+", "")
+      self.recent[#self.recent + 1] = { text = log[k], t = now, hold = math.max(MSG_HOLD, words * MSG_WORD) }
+    end
   end
   while #self.recent > MSG_MAX do table.remove(self.recent, 1) end
   self.msgCount, self.msgLast = n, log[n]
@@ -247,7 +251,8 @@ function Render:drawMessages()
   local shown = {}
   for _, m in ipairs(self.recent) do
     local age = now - m.t
-    if age < MSG_HOLD + MSG_FADE then shown[#shown + 1] = { m = m, a = age < MSG_HOLD and 1 or 1 - (age - MSG_HOLD) / MSG_FADE } end
+    local hold = m.hold or MSG_HOLD
+    if age < hold + MSG_FADE then shown[#shown + 1] = { m = m, a = age < hold and 1 or 1 - (age - hold) / MSG_FADE } end
   end
   if #shown == 0 then return end
   local font = self.font

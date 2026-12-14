@@ -232,14 +232,17 @@ local function finishPrologue(held)
   if res.cuthred ~= "thrown" then who[#who + 1] = "Cuthred" end -- he walked north unless thrown out
   who[#who + 1] = "Ealhstan"
   local list = #who > 1 and (table.concat(who, ", ", 1, #who - 1) .. " and " .. who[#who]) or who[1]
+  -- The ford, answered: this time nobody ran (held), or Garmund shouts your name across the stones again (fell).
   local text = (held and "The vanguard falls back down the pass to wait for the rest of the host. "
-      or "The first wall did not hold. You carried who you could back through the gate, and the host's vanguard, bloodied too, falls back down the pass to wait for the rest. Next time it will not stop. ")
+        .. (res.helped and "Freawyn says it first: \"This time nobody ran.\" " or "This time nobody ran. ")
+      or "The first wall did not hold. Across the stones, somebody shouts your name, the way Garmund did at the ford. This time you go back for him. You carried who you could back through the gate, and the host's vanguard, bloodied too, falls back down the pass to wait for the rest. Next time it will not stop. ")
     .. "The hall has no roof, and the high seat is cold. You sit in it anyway. Your hand has opened again. "
     .. (res.helped and "Freawyn drops a rag in your lap. \"You're bleeding on your own floor now.\" "
         or "Somebody drops a rag in your lap. Nobody says anything about the floor. ")
     .. list .. (#who > 1 and " sit down along the cold hearth, one by one, and nobody leaves." or " stays by the door.")
   if res.burned then text = text .. " Ealhstan's men watch you from the doorway. They'll come when you call. Not quickly." end
-  if res.kept then text = text .. " In your coat, Eadwig's nine pennies. You still owe him three nights. You mean to pay." end
+  if res.gavePennies then text = text .. " Your coat is empty. You still owe Eadwig three nights."
+  elseif res.kept then text = text .. " In your coat, Eadwig's nine pennies. You still owe him three nights. You mean to pay." end
   showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1", act = function()
     if not require("src.playtest").on then ui.card = { t = 0 } end
   end } } })
@@ -526,6 +529,8 @@ function love.load(args)
   if startChapter then
     quiet = true
     startPrologue("Wulfstan")
+    -- What a player has done by then: Freawyn saved (and with you from chapter III on).
+    if startChapter > 2 then game.pro.f.helped, game.pro.f.rider = true, true end
     if startChapter > 1 then require("modes.prologue").go(game, startChapter) end
   end
   if not quiet then splash = require("src.splash").new() end

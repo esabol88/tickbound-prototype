@@ -1830,23 +1830,19 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   local ford = choose(cp, "You've mistaken me")
   truthy(ford.text:find("the ford", 1, true), "where did you go?")
   choose(ford, "Say nothing"); eq(g.pro.f.cuthred, "silent"); truthy(npc(g, "drunk"), "he stays")
+  truthy(g.pro.f.heardTell and g.log[#g.log]:find("front foot", 1, true), "silence gets you Garmund's tell")
   -- Hunlaf's game of siege: the war board in miniature.
   local h = npc(g, "hunlaf")
   truthy(g.mode.on_bump(g, h, h.x, h.y))
   eq(choose(takePrompt(g), "Take the walls"), "tabletop")
   truthy(g.mode.on_bump(g, nil, spots.game[1], spots.game[2]), "the board on the table opens it too"); takePrompt(g)
   P.afterTable(g, true); truthy(takePrompt(g).text:find("Keep it", 1, true)); eq(g.pro.f.board, "won")
-  -- Eadwig: work it off at the woodpile; then he won't take your money.
+  -- Eadwig: the logs are a scene, not a chore; then he won't take your money.
   truthy(g.mode.on_bump(g, k, k.x, k.y))
-  choose(takePrompt(g), "I'll work it off")
-  truthy(g.pro.f.agreed)
-  frames(60); eq(g.world:actorAt(spots.innkeeper[1], spots.innkeeper[2]), nil, "he steps aside")
-  eq(g.world:terrainId(spots.wood[1], spots.wood[2]), "stash_wood", "the logs by the hearth")
-  truthy(g.mode.on_bump(g, nil, spots.wood[1], spots.wood[2]), "one beat: the logs")
-  eq(g.pro.f.worked, "wood"); eq(g.pro.f.paid, nil, "not square until you've gone back to him")
-  eq(g.pro.goal, "Go back to Eadwig.")
-  truthy(g.mode.on_bump(g, k, k.x, k.y))
-  local keep = takePrompt(g)
+  local logs = choose(takePrompt(g), "I'll work it off")
+  truthy(g.pro.f.agreed); eq(g.pro.f.worked, "wood")
+  truthy(logs.text:find("one-handed", 1, true), "an hour with the axe, told")
+  local keep = choose(logs, "Go on")
   truthy(keep.text:find("Keep it. You'll need it on the road.", 1, true), "he won't take it")
   choose(keep, "Go on")
   eq(g.pro.f.paid, "wood"); truthy(g.pro.f.kept); eq(g.player.gold, 9, "the nine pennies are still yours")
@@ -1856,7 +1852,6 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(g.world.def.floor, "up"); eq(g.player.x, 19); eq(g.player.y, 3)
   local hb = npc(g, "daughter"); truthy(hb and hb.name == "Hildeburh", "Eadwig's daughter, baking")
   truthy(g.mode.on_bump(g, hb, hb.x, hb.y)); truthy(g.pro.f.bread)
-  truthy(g.mode.on_bump(g, nil, 1, 3)); truthy(g.log[#g.log]:find("Your bed", 1, true))
   truthy(g.mode.on_bump(g, nil, 19, 2)); runFade(g)
   eq(g.world, down, "the same taproom"); eq(npc(g, "innkeeper"), k)
   local ex = g.world.def.exit[1]
@@ -1899,6 +1894,10 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(g.pro.f.rider)
   choose(why, "Take her north"); runFade(g)
   eq(g.pro.ch, 3); truthy(npc(g, "freawyn"), "Freawyn comes with you")
+  -- The crossroads again, going north: NORTH can be cut back into the post.
+  eq(g.pro.leg, "prologue_crossroads_north")
+  truthy(g.mode.on_bump(g, nil, 15, 5)); choose(takePrompt(g), "Cut NORTH back into the post"); truthy(g.pro.f.carved)
+  walkTo(13, 0); runFade(g)
   -- The north track: she talks as you walk (a winding trail); the stream, by the ice or the stones.
   eq(g.pro.leg, "prologue_track")
   local function walkPath(pts) -- step along straight lines, a tile a tick, answering "Nothing. I ran." if asked
@@ -1934,7 +1933,9 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
     if g.world:terrainId(x, y) == "stash_wood" then woods[#woods + 1] = { x, y } end
   end end
   truthy(#woods >= 3)
-  truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.prompt, nil, "not enough wood yet")
+  truthy(g.mode.on_bump(g, nil, 10, 5))
+  local dry = takePrompt(g); eq(dry.title, "Nothing dry"); truthy(pick(dry, "Burn her bow"), "her bow is the one dry thing")
+  choose(dry, "Find dead wood outside"); eq(g.pro.f.bowBurned, nil)
   for i = 1, 3 do g.mode.on_bump(g, nil, woods[i][1], woods[i][2]) end
   truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.world:terrainId(10, 5), "campfire")
   -- The ford is played on the war board, and it breaks however well it goes.
@@ -1996,12 +1997,13 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   local spared = choose(p4, "Spare him")
   eq(g.pro.f.spared, true); eq(gm.faction, "neutral")
   local newsP = choose(spared, "Go on")
-  choose(newsP, "Ride north"); runFade(g)
+  choose(newsP, "Then it's mine to finish"); runFade(g); eq(g.pro.f.took, "finish")
   eq(g.pro.ch, 5)
   -- V. The gate: Ealhstan, the letter, and the crisis (burn it); then the outer wall.
   local eh = npc(g, "ealhstan")
   truthy(g.mode.on_bump(g, eh, eh.x, eh.y))
-  local letter = choose(takePrompt(g), "Turn to Freawyn")
+  local test = takePrompt(g); truthy(test.text:find("outer end", 1, true), "Ealhstan tests you")
+  local letter = choose(choose(test, "The strongest spears"), "Turn to Freawyn"); truthy(g.pro.f.ealhstan)
   local rb = choose(letter, "Look at it")
   local burned = choose(rb, "Burn it")
   eq(choose(burned, "To the wall"), "prologue_siege")
@@ -2016,6 +2018,40 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(r.def.waves > 1, "the campaign's own sieges keep their waves")
   local b = Board.new(o)
   eq(b.hesitant, true)
+end)
+
+test("the prologue's A+ moments off the main path: the pennies, the hand, the carrying, the bow", function()
+  local P = require("modes.prologue")
+  P.pendingName = "Wiglaf"
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  P.go(g, 2); runFade(g); g.prompt = nil
+  eq(g.pro.leg, "prologue_woods")
+  P.nextLeg(g); runFade(g); g.prompt = nil
+  eq(g.pro.leg, "prologue_crossroads")
+  g.player.gold = 9
+  local mo = npc(g, "mother"); truthy(g.mode.on_bump(g, mo, mo.x, mo.y))
+  choose(takePrompt(g), "Give her Eadwig's nine pennies")
+  truthy(g.pro.f.gavePennies); eq(g.player.gold, 0)
+  P.nextLeg(g); runFade(g); g.prompt = nil
+  local might = g.player.attr.might
+  g.world:moveActor(g.player, 13, 7); g.mode.on_tick(g)
+  choose(takePrompt(g), "Help her")
+  truthy(g.player.attr.might < might, "the off hand"); eq(g.pro.handMight, might)
+  g.pro.f.helped, g.pro.f.rider = true, true
+  P.go(g, 3); runFade(g); g.prompt = nil
+  eq(g.player.attr.might, might, "bound up again"); eq(g.pro.handMight, nil)
+  eq(g.pro.leg, "prologue_crossroads_north")
+  P.nextLeg(g); runFade(g); g.prompt = nil
+  P.nextLeg(g); runFade(g); g.prompt = nil
+  eq(g.pro.leg, "prologue_blizzard")
+  g.pro.f.carried = true
+  eq(g.mode.on_move(g, 0, -1), true, "a step spent shifting her")
+  eq(g.mode.on_move(g, 0, -1), false, "a step taken")
+  P.nextLeg(g); runFade(g); g.prompt = nil
+  eq(g.pro.leg, "prologue_croft")
+  truthy(g.mode.on_bump(g, nil, 10, 5))
+  local fire = choose(takePrompt(g), "Burn her bow")
+  truthy(g.pro.f.bowBurned); eq(g.world:terrainId(10, 5), "campfire"); truthy(fire, "then the fireside")
 end)
 
 test("the prologue's secrets: Hunlaf's sally port, the drover's grain, Cuthred at the gate, a lost duel", function()
@@ -2060,6 +2096,14 @@ test("the prologue's secrets: Hunlaf's sally port, the drover's grain, Cuthred a
   local won = P.boardOptions(g, r2).threat_mult
   g.pro.f.duel = "lost"
   truthy(P.boardOptions(g, Run.new({ data = D, seed = 41 })).threat_mult > won)
+end)
+
+test("Freawyn wears roster figure 32, and nobody else does", function()
+  local TL = D.tiles
+  eq(TL.rosterNamed.mirel, "32")
+  eq(TL.people.mirel.hd32, TL.people.resident32.hd32, "her 32 px figure")
+  for _, r in ipairs(TL.residents) do truthy(r ~= "resident32", "not a resident's face as well") end
+  for id, num in pairs(TL.rosterNamed) do if id ~= "mirel" then truthy(num ~= "32", id .. " has another figure") end end
 end)
 
 test("the outer wall is earned: ending rounds only loses it, the vanguard and the orders hold it", function()

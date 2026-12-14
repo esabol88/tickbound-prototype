@@ -62,7 +62,7 @@ local KEYS = { enter = "return", ["return"] = "return", space = "space", esc = "
 
 local HELP = [[Commands: state | n, s, e, w [count] (step; bump a person to talk) | wait [count] | choose <n or words> |
 type <text> then enter | enter | space | esc | tab | back | key <LOVE key name> | go <name> (walk to someone and bump them) | to <x> <y> | fight (the nearest enemy, until none is
-in sight) | brief [off] | help.
+in sight) | brief [off] | shot (save the screen as shot.png) | help.
 Several at once: split them with ";" (for example: n 3; e 2; choose 1).]]
 
 -- Text with the game's colour codes ({c1}, {white}) taken out.
@@ -100,6 +100,9 @@ function Playtest.push(text)
       elseif verb == "fight" then
         -- fight: go to the nearest enemy and strike it until none is in sight.
         Playtest.queue[#Playtest.queue + 1] = { kind = "go", target = "enemy", left = 120, fight = true, step = true, walk = true }
+      elseif verb == "shot" then
+        -- shot: save the screen as shot.png beside the answers (to look at, not to read).
+        Playtest.queue[#Playtest.queue + 1] = { kind = "shot" }
       elseif verb == "brief" then
         -- brief on: each answer is only what changed (no map unless asked with "state"); brief off: everything.
         Playtest.brief = words[2] ~= "off"
@@ -370,6 +373,15 @@ function Playtest.update(ctx)
             c = { kind = "key", key = key, step = true }
           end
         end
+      end
+      if c and c.kind == "shot" then
+        local file = (Playtest.dir and (Playtest.dir .. "/") or (love.filesystem.getSaveDirectory() .. "/")) .. "shot.png"
+        love.graphics.captureScreenshot(function(img)
+          local f = io.open(file, "wb")
+          if f then f:write(img:encode("png"):getString()); f:close() end
+        end)
+        notes[#notes + 1] = "(The screen is saved as " .. file .. ".)"
+        c = nil
       end
       if c and c.kind == "label" then
         local pr = ctx.ui and ctx.ui.overlay == "prompt" and ctx.ui.prompt and ctx.ui.prompt.p

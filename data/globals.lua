@@ -121,6 +121,9 @@ return {
   prologue_croft_wood    = 1,      -- armfuls of dead wood before the croft's hearth will light
   bond_friend            = 0.25,   -- bonds (bible: Bonds): a company strikes this much harder beside a friend
   bond_rival             = 0.15,   -- and this much softer beside a rival
+  prologue_hand_might    = 0.7,    -- the ambush: your sword hand won't close; you fight with the other (x might)
+  prologue_bow_burned    = 0.7,    -- Freawyn's bow on the croft's fire: her company's strength after (outer wall, day 1)
+  prologue_ealhstan_bonus = 1.25,  -- Ealhstan liked your answer at the gate: his guard's strength on the outer wall
   prologue_ford_rounds   = 4,      -- rounds the ford holds in the croft's flashback before it breaks, whatever you do
   prologue_ford_threat   = 2.0,    -- the ford's wave: heavy enough to feel, before the break
   prologue_duel_wounds   = 4,      -- wounds each side can take in Garmund's duel (modes/prologue.lua)

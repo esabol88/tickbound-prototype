@@ -6,10 +6,10 @@ until Leave the inn | e
 go Eadwig
 until work it off | wait
 choose work it off
-to 2 3
-expect Go back to Eadwig
-go Eadwig
-choose Go on
+expect one-handed
+choose go on
+expect Keep it
+choose go on
 to 21 6
 choose Walk on
 until II. | wait
@@ -26,12 +26,16 @@ until Why me | fight
 choose why me
 choose take her north
 until III. | wait
+# the crossroads again, going north: cut NORTH back into the post
+to 15 5
+choose cut north
+to 13 0
 # III. North with Freawyn: she talks as you walk; the ice; the blizzard (carry her); then the croft.
 until popup - The blizzard | to 25 0; to 13 0; choose nothing
 choose carry her
 until popup - The light is going | to 13 0
 # The croft: one armful of dead wood, the fire, the ford, sit with her.
-choose find wood
+choose go in
 to 18 9
 to 10 5
 choose the ford
@@ -46,14 +50,15 @@ go Garmund
 choose fight him
 until Go on || Spare him | choose strike
 choose spare
-until Ride north | choose go on
-choose ride north
+until mine to finish | choose go on
+choose mine to finish
 until V. | wait
 # V. The gate: Ealhstan, the letter, the outer wall on the war board.
 go Cuthred
 choose I ran
 choose go on
 go Ealhstan
+choose the strongest spears
 choose turn to freawyn
 choose look at it
 choose read it
