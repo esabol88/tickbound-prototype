@@ -219,6 +219,7 @@ function Playtest.update(ctx)
     Playtest.pending = #Playtest.queue > 0
     Playtest.busySince = nil
     if stuck then notes[#notes + 1] = "(The game has been busy for 8 seconds; here is where it stands.)" end
+    if ctx.refresh then ctx:refresh() end
     local s = Playtest.state(ctx)
     if #notes > 0 then s = table.concat(notes, "\n") .. "\n\n" .. s end
     Playtest.emit(s)

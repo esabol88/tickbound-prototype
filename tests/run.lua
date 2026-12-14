@@ -1748,12 +1748,12 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(g.prompt, nil, "no card of explanation: the inn opens in the dark")
   local function frames(n) for _ = 1, n do g.frame = g.frame + 1; g.mode.on_frame(g) end end
   -- I. The inn. A line in the dark, no interface, the captain slumped (a placeholder: no art yet).
-  truthy(g.mode.busy(g), "the opening plays"); truthy(g.mode.hudHidden(g), "no interface")
+  eq(g.pro.open.stage, "dark", "the opening plays"); truthy(g.mode.hudHidden(g), "no interface")
   local c = g.mode.curtain(g); eq(c.dark, 1); truthy(c.line:find("bleeding on my floor", 1, true))
   eq(g.mode.pose(g, g.player), "placeholder")
   truthy(g.player.health < require("src.rules").maxHealth(g, g.player), "the blood is his")
   frames(145); truthy(g.mode.curtain(g).lineAlpha > 0.9, "the line comes up in the dark"); eq(g.mode.curtain(g).dark, 1)
-  frames(290); falsy(g.mode.busy(g), "the inn fades in"); truthy(g.mode.hudHidden(g), "still no interface")
+  frames(290); eq(g.pro.open.stage, "slumped", "the inn fades in"); truthy(g.mode.hudHidden(g), "still no interface")
   local k = npc(g, "innkeeper")
   eq(k.x, 3); eq(k.y, 6, "Eadwig stands over him")
   -- The first step stands him up; it doesn't move him. Eadwig goes back to his door.
@@ -1764,7 +1764,7 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(g.world:actorAt(14, 6), k, "Eadwig walks back to stand in the doorway")
   -- Any key cuts the dark short (a second game).
   local g2 = Game.new({ data = D, mode = "prologue", seed = 42 })
-  truthy(g2.mode.on_key(g2, "return")); falsy(g2.mode.busy(g2)); truthy(g2.mode.hudHidden(g2), "slumped still")
+  truthy(g2.mode.on_key(g2, "return")); eq(g2.pro.open.stage, "slumped"); truthy(g2.mode.hudHidden(g2), "slumped still")
   -- Overheard: the two at the near table disagree about the fortress.
   g.world:moveActor(g.player, 6, 6)
   frames(600)

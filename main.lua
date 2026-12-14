@@ -158,7 +158,8 @@ local function firstEnabled(p, from, step)
   return from
 end
 local function showPrompt(p)
-  ui.prompt = { p = p, sel = p.sel or firstEnabled(p, 1, 1) }
+  -- t0: when the words began typing out (a conversation, src/render/board.lua); the playtest bridge reads them whole.
+  ui.prompt = { p = p, sel = p.sel or firstEnabled(p, 1, 1), t0 = love.timer.getTime(), full = require("src.playtest").on or nil }
   ui.overlay, ui.walk = "prompt", nil
 end
 local function handleResult(result)
@@ -345,6 +346,7 @@ function love.mousepressed(x, y, button)
     return
   end
   if ui.overlay == "prompt" and render and not ui.fade then
+    if render:promptRevealing(ui) then ui.prompt.full = true; return end -- a click shows the rest of the words
     local cx, cy = render:toCanvas(x, y)
     for i, r in ipairs(render.promptRects or {}) do
       if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then choose(i); return end
@@ -632,7 +634,6 @@ local function playtestBusy()
   if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
   if not game or board then return false end
   if game.fade or game.prompt then return true end
-  if game.mode.busy and game.mode.busy(game) then return true end -- a scene playing (the prologue's opening)
   return not ui.overlay and game.state == "play" and not game:canAct()
 end
 local function playtest()
@@ -640,10 +641,11 @@ local function playtest()
     busy = playtestBusy,
     key = function(k) ui.lastTap = nil; love.keypressed(k) end, -- no double taps: each step is its own
     text = function(t) if ui.nameEntry then ui.nameEntry.opened = 0 end; love.textinput(t) end,
+    -- A key can replace the game (naming the captain starts a new one): the state is read from what is there now.
+    refresh = function(c) c.game, c.board, c.ui, c.splash, c.intro, c.R = game, board, ui, splash, intro, R end,
   }
-  local c = playtestCtx
-  c.game, c.board, c.ui, c.splash, c.intro, c.R = game, board, ui, splash, intro, R
-  Playtest.update(c)
+  playtestCtx:refresh()
+  Playtest.update(playtestCtx)
 end
 
 function love.update(dt)
@@ -852,6 +854,8 @@ function love.keypressed(key)
       ui.prompt.sel = firstEnabled(p, to > n and (ui.prompt.sel == n and 1 or n) or to, 1)
     elseif key == "up" or key == "w" then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
     elseif key == "down" or key == "s" then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
+    elseif (key == "return" or key == "kpenter" or key == "space") and render and render:promptRevealing(ui) then
+      ui.prompt.full = true -- the words still typing out: the first press shows them all
     elseif key == "return" or key == "kpenter" or key == "space" then choose(ui.prompt.sel)
     elseif tonumber(key) then choose(tonumber(key))
     elseif key == "escape" then

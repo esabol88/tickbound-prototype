@@ -2232,8 +2232,193 @@ end
 
 -- The war table lives in src/render/wartable.lua.
 
+-- A conversation (bible: Art direction > Interface): a box along the foot of the screen with the scene still in
+-- view above it. The speaker's face at the left, framed; their name on a plate on the box's top edge; the words
+-- at the right, typing out (Enter or a click shows the rest at once); the choices under the words once they are
+-- all there. A popup with a face or a speaker is a conversation; a mode may ask for one (layout = "dialogue")
+-- for narration, which has no face. A face with no art yet is the purple placeholder with the name on it.
+local DIALOGUE_CPS = 60 -- letters a second
+local function plainText(t) return (tostring(t or ""):gsub("{%w+}", "")) end
+local function letterCount(t) local _, n = plainText(t):gsub("[^\128-\191]", ""); return n end
+function Render:isDialogue(p)
+  return p.layout == "dialogue" or (not p.layout and (p.portrait ~= nil or p.speaker ~= nil))
+end
+-- How many letters are showing, and how many there are.
+function Render:dialogueShown(ui)
+  local pr = ui.prompt
+  local total = letterCount(pr.p.text)
+  if pr.full or not pr.t0 then return total, total end
+  return math.min(total, math.floor((love.timer.getTime() - pr.t0) * DIALOGUE_CPS)), total
+end
+function Render:promptRevealing(ui)
+  if not (ui.prompt and self:isDialogue(ui.prompt.p)) then return false end
+  local shown, total = self:dialogueShown(ui)
+  return shown < total
+end
+-- The name plate: the speaker, or the title up to its comma; what follows the comma is said quietly beside it.
+local function dialogueName(p)
+  local title = plainText(p.title)
+  if p.speaker then
+    if title:sub(1, #p.speaker + 2) == p.speaker .. ", " then return p.speaker, title:sub(#p.speaker + 3) end
+    return p.speaker, nil
+  end
+  local name, rest = title:match("^(.-), (.+)$")
+  return name or title, rest
+end
+-- Coloured text with only its first n letters showing: the rest is there but clear, so lines never re-wrap.
+local function revealSegments(segs, n)
+  local out, left = {}, n
+  for i = 1, #segs, 2 do
+    local c, str = segs[i], segs[i + 1]
+    if left <= 0 then
+      out[#out + 1] = { c[1], c[2], c[3], 0 }; out[#out + 1] = str
+    else
+      local count, cut = 0, nil
+      for b = 1, #str do
+        local byte = str:byte(b)
+        if byte < 128 or byte >= 192 then
+          count = count + 1
+          if count > left then cut = b - 1; break end
+        end
+      end
+      if not cut then
+        out[#out + 1] = c; out[#out + 1] = str; left = left - count
+      else
+        out[#out + 1] = c; out[#out + 1] = str:sub(1, cut)
+        out[#out + 1] = { c[1], c[2], c[3], 0 }; out[#out + 1] = str:sub(cut + 1)
+        left = 0
+      end
+    end
+  end
+  return out
+end
+
+-- The face, 80 canvas pixels square inside its frame.
+function Render:dialogueFace(p, x, y)
+  local name = dialogueName(p)
+  self:frame("row", x, y, 88, 88, true)
+  local pid = p.portrait and (PORTRAIT16[p.portrait[1] or ""] or PORTRAIT16["portrait_" .. (p.portrait[3] or "")])
+  if pid then
+    self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
+    self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
+    self.portrait16Quad:setViewport(pid * 16, 0, 16, 16, self.portrait16Img:getDimensions())
+    local r = self.P.ramp[p.portrait[2]] or self.P.ramp.stone
+    rgb(r[2]); love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * self.scale, 80 * self.scale)
+    rgb(r[1]); love.graphics.rectangle("fill", self:wx(x + 8), self:wy(y + 8), 72 * self.scale, 72 * self.scale)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(self.portrait16Img, self.portrait16Quad, self:wx(x + 4), self:wy(y + 4), 0, 5 * self.scale, 5 * self.scale)
+  elseif p.portrait and p.portrait[1] then -- a figure with no face drawn: its tone-keyed sprite, large
+    hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * self.scale, 80 * self.scale)
+    love.graphics.setShader(self.shader)
+    self:sprite(p.portrait[1], self:wx(x + 8), self:wy(y + 8), p.portrait[2], 0, false, false, false, 1, 6 * self.scale)
+    love.graphics.setShader()
+  else -- no art yet: the placeholder, with whose face it is
+    local s = self.scale
+    love.graphics.setColor(0.78, 0.0, 1.0, 1)
+    love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * s, 80 * s)
+    love.graphics.setColor(0.25, 0.0, 0.35, 1)
+    love.graphics.setLineWidth(2 * s)
+    love.graphics.rectangle("line", self:wx(x + 6), self:wy(y + 6), 76 * s, 76 * s)
+    love.graphics.line(self:wx(x + 10), self:wy(y + 10), self:wx(x + 78), self:wy(y + 78))
+    love.graphics.line(self:wx(x + 78), self:wy(y + 10), self:wx(x + 10), self:wy(y + 78))
+    love.graphics.setLineWidth(1)
+    love.graphics.setFont(self.smallFont)
+    love.graphics.setColor(1, 1, 1, 0.9)
+    love.graphics.printf(name, self:wx(x + 4), self:wy(y + 70), 80 * s, "center")
+  end
+end
+
+function Render:drawDialogue(ui)
+  local p, s, P = ui.prompt.p, self.scale, self.P
+  love.graphics.setColor(0, 0, 0, 0.3) -- a light shade: the scene stays in view
+  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  local f, hf = self.smallFont, self.headFont
+  local lh = f:getHeight() * f:getLineHeight() / s
+  local function count(text, width)
+    local _, wrapped = f:getWrap(plainText(text), width * s)
+    return math.max(1, #wrapped)
+  end
+  local face = p.layout ~= "dialogue" or p.portrait ~= nil or p.speaker ~= nil
+  local x, w = 56, 528
+  local tx = face and x + 110 or x + 18
+  local tw = x + w - 16 - tx
+  local text = p.text or ""
+  local textN = text ~= "" and count(text, tw) or 0
+  local textH = textN * lh
+  local shown, total = self:dialogueShown(ui)
+  local done = shown >= total
+  local single = #p.options == 1
+  -- The choices: a row each, under the words; a lone "Go on" is a mark at the foot instead.
+  local rows, rowsH = {}, 0
+  if not single then
+    for i, o in ipairs(p.options) do
+      local ln = count(("%d  %s"):format(i, o.label), tw - 16)
+      local dn = (o.detail and o.detail ~= "") and count(o.detail, tw - 26) or 0
+      rows[i] = { ln = ln, dn = dn, h = math.ceil(5 + (ln + dn) * lh + 4) }
+      rowsH = rowsH + rows[i].h + 3
+    end
+  end
+  local inner = 16 + textH + (single and 18 or (10 + rowsH)) + 6
+  local h = math.max(face and 112 or 0, inner)
+  local y = CH - h - 8
+  self.promptBox = { x = x, y = y, w = w, h = h }
+  hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 2), self:wy(y + 2), (w - 4) * s, (h - 4) * s) -- solid: no messages show through
+  self:box(x, y, w, h)
+  if face then self:dialogueFace(p, x + 12, y + 12) end
+  -- The name plate on the top edge.
+  local name, sub = dialogueName(p)
+  if name ~= "" then
+    local nw = math.ceil(hf:getWidth(name:upper()) / s) + 18
+    local sw = sub and math.ceil(f:getWidth(sub) / s) + 10 or 0
+    hex(NIGHT); love.graphics.rectangle("fill", self:wx(tx - 6), self:wy(y - 9), (nw + sw) * s, 18 * s) -- solid: the box's edge stays behind it
+    self:frame("chosen", tx - 6, y - 9, nw + sw, 18, true)
+    love.graphics.setFont(hf); rgb(P.uiRGB.c1)
+    self:capsPrint(hf, name, self:wx(tx + 3), self:wy(y - 5))
+    if sub then
+      love.graphics.setFont(f); rgb(P.uiRGB.quiet)
+      love.graphics.print(sub, self:wx(tx + nw - 4), self:wy(y - 4))
+    end
+  end
+  -- The words.
+  love.graphics.setFont(f)
+  love.graphics.setColor(1, 1, 1, 1)
+  if textN > 0 then
+    love.graphics.printf(revealSegments(self:coloured(text), shown), self:wx(tx), self:wy(y + 16), tw * s)
+  end
+  self.promptRects = {}
+  if not done then return end
+  if single then
+    -- Click anywhere on the box, or Enter, to go on.
+    self.promptRects[1] = { x = x, y = y, w = w, h = h }
+    local label = p.options[1].label or "Go on"
+    local lw = math.ceil(f:getWidth(label) / s)
+    local bob = math.floor(self.game.frame / 14) % 2
+    rgb(P.uiRGB.c1)
+    love.graphics.print(label, self:wx(x + w - 26 - lw), self:wy(y + h - 18))
+    self:diamond(self:wx(x + w - 16), self:wy(y + h - 13 + bob), 2.5 * s)
+    return
+  end
+  local ry = y + 16 + textH + 10
+  for i, o in ipairs(p.options) do
+    local row = rows[i]
+    local r = { x = tx - 4, y = ry, w = tw + 8, h = row.h }
+    self.promptRects[i] = r
+    local sel = i == ui.prompt.sel
+    self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
+    if sel then self:diamond(self:wx(r.x - 4 + math.sin(self.game.frame / 9) * 0.6), self:wy(r.y + r.h / 2), 2.5 * s) end
+    love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
+    local label = ("{quiet}%d{white}  %s"):format(i, o.disabled and ("{quiet}" .. o.label) or o.label)
+    love.graphics.printf(self:coloured(label), self:wx(r.x + 7), self:wy(r.y + 4), (r.w - 10) * s)
+    if row.dn > 0 then
+      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 17), self:wy(r.y + 4 + row.ln * lh), (r.w - 20) * s)
+    end
+    ry = ry + row.h + 3
+  end
+end
+
 function Render:drawPrompt(ui)
   local p, s, P = ui.prompt.p, self.scale, self.P
+  if self:isDialogue(p) then return self:drawDialogue(ui) end
   if p.layout == "cards" then return self:drawCardPrompt(ui) end
   if p.layout == "wartable" then return self:drawWarTable(ui) end
   if p.layout == "vista" then return self:drawVista(ui) end

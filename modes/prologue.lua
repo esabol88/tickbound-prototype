@@ -238,7 +238,7 @@ end
 -- He won't take it. (The old lord's "Not today", a rung lower.)
 local function refusal(game, k)
   local f = game.pro.f
-  return { title = "Eadwig, the innkeeper",
+  return { title = "Eadwig, the innkeeper", speaker = "Eadwig",
     text = "You put your purse on the counter: nine pennies, all you have. He looks at it a while, then pushes it back across the wood. \"Keep it. You'll need it on the road.\" He wipes the counter where your hand was. \"Three nights I watched you sit in that corner and bleed. I didn't want your money. I wanted you on your feet.\"",
     options = { { label = "Go on", act = function()
       f.settled, f.paid, f.kept = true, f.worked, true
@@ -271,22 +271,22 @@ end
 local function cuthred(game, a)
   local f, name = game.pro.f, N(game)
   if f.metCuthred then
-    return { title = "Cuthred, very drunk",
+    return { title = "Cuthred, very drunk", speaker = "Cuthred",
       text = "He has his head on the table. He doesn't look up. \"Where did you go, captain?\"",
       options = cuthredChoices(game, a, "Leave him") }
   end
   f.metCuthred = true
   local ask = "\"When the line broke at the ford, I looked for you. Where did you go?\""
-  return { title = "Cuthred, very drunk",
+  return { title = "Cuthred, very drunk", speaker = "Cuthred",
     text = ("He has a hand in a sleeping carter's coat. He sees you and goes still, and takes the hand out. \"Captain.\" He tries to sit up straight, and doesn't manage it. \"Captain %s. Eleven years.\""):format(name),
     options = {
       { label = "You've mistaken me", act = function()
-        return { title = "Cuthred, very drunk",
+        return { title = "Cuthred, very drunk", speaker = "Cuthred",
           text = "He laughs. \"I carried your shield three years. I'd know you dead.\" He leans in, all ale. " .. ask,
           options = cuthredChoices(game, a, "Say nothing") }
       end },
       { label = "Cuthred", act = function()
-        return { title = "Cuthred, very drunk",
+        return { title = "Cuthred, very drunk", speaker = "Cuthred",
           text = "\"So you do know me.\" He sits back, hard. " .. ask,
           options = cuthredChoices(game, a, "Say nothing") }
       end },
@@ -297,12 +297,12 @@ end
 local function hunlaf(game)
   local f = game.pro.f
   if f.board then
-    return { title = "Old Hunlaf, at a game of siege",
+    return { title = "Old Hunlaf, at a game of siege", speaker = "Old Hunlaf",
       text = f.board == "won" and "He's setting the pegs up again, and humming. \"The walls held. I saw it. Nobody'll believe me.\" He nods at your side of the board. \"Again?\""
         or "He sets the pegs up again. \"Another game?\"",
       options = { { label = "Take the walls", act = function() return "tabletop" end }, { label = "Not now" } } }
   end
-  return { title = "Old Hunlaf, at a game of siege",
+  return { title = "Old Hunlaf, at a game of siege", speaker = "Old Hunlaf",
     text = "Two walls and a keep scratched into the tabletop. Painted pegs for the companies, beans for the host. Old Hunlaf has the walls; a carter has the beans, and is winning. \"Forty years I've played the walls,\" Hunlaf says, \"and never held them once.\" He looks at your hands, and the way you stand. \"You've held a wall. Take my side for a game?\"",
     options = {
       { label = "Take the walls", act = function() return "tabletop" end },
@@ -334,20 +334,20 @@ function Prologue.afterTable(game, won, left)
     text = "The beans spill over the last wall, and the carter sweeps up his winnings. Hunlaf only shrugs. \"Now you know how it feels.\" He sets the pegs up again."
     f.board = f.board or "lost"
   end
-  game.prompt = { title = "Hunlaf's game", text = text, options = { { label = "Go on" } } }
+  game.prompt = { title = "Hunlaf's game", speaker = "Old Hunlaf", text = text, options = { { label = "Go on" } } }
 end
 
 local function bump1(game, other, tx, ty)
   local f, world = game.pro.f, game.world
   if other and other.npc == "innkeeper" then
     if f.settled then
-      game.prompt = { title = "Eadwig, the innkeeper", text = "\"Safe road. Whatever's south of here.\"", options = { { label = "Go on" } } }
+      game.prompt = { title = "Eadwig, the innkeeper", speaker = "Eadwig", text = "\"Safe road. Whatever's south of here.\"", options = { { label = "Go on" } } }
     elseif f.worked then
       game.prompt = refusal(game, other)
     elseif f.agreed then
       game:msg("{c1}Eadwig{white} jerks his head at the yard. \"The woodpile. Or Cuthred.\"")
     else
-      game.prompt = { title = "Eadwig, the innkeeper",
+      game.prompt = { title = "Eadwig, the innkeeper", speaker = "Eadwig",
         text = "He fills the doorway. \"Three nights, and you're short. I've a daughter to feed.\" He looks at your hand, then out at the dark. \"Carters say the host is over the border. You'll want to be well ahead of it. Split me some wood, or put Cuthred out in the snow, and we're square.\"",
         options = {
           { label = "I'll work it off", act = function()
@@ -453,7 +453,7 @@ local function tick1(game)
       elseif f.worked then text = "You did the work and didn't go back to say so. The light comes up grey, and the road goes south."
       elseif f.agreed then text = "You said you'd work it off. You didn't. The road goes south, and you don't look back."
       else text = "You don't look back. Eadwig will be counting those three nights for a long time." end
-      game.prompt = { title = "The road south", text = text,
+      game.prompt = { layout = "dialogue", title = "The road south", text = text,
         options = { { label = "Walk on", act = function() Prologue.go(game, 2) end } } }
     end
   end
@@ -486,7 +486,7 @@ local function tick2(game)
   local p, f, pro, world = game.player, game.pro.f, game.pro, game.world
   if not pro.stage and p.y >= world.def.spots.see then
     pro.stage = "seen"
-    game.prompt = { title = "On the road ahead",
+    game.prompt = { layout = "dialogue", title = "On the road ahead",
       text = "A horse lies dead across the road. Its rider crouches behind it with an empty quiver, and three men in the host's colours close in. It isn't your fight.",
       options = {
         { label = "Help her", act = function()
@@ -511,11 +511,11 @@ local function tick2(game)
   if pro.stage == "seen" and outridersLeft(game) == 0 then
     pro.stage = "won"
     f.rider = true
-    game.prompt = { title = "Freawyn", portrait = FACE.freawyn,
+    game.prompt = { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
       text = ("She lowers the bow and looks at you a long moment. \"You're %s.\" It isn't a question. \"I've ridden two days to find you. Lord Hrothmund sent me.\" She holds up a letter sealed in green wax. \"It's for you. But not here. At the fortress. Those were his words.\""):format(N(game)),
       options = {
         { label = "Why me?", act = function()
-          return { title = "Freawyn", portrait = FACE.freawyn,
+          return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
             text = "\"He didn't say. He said you'd know.\" She tries to stand, and doesn't. The wound in her side is worse than she's letting on. \"The fortress is north. I can't get there alone.\"",
             options = { { label = "Take her north", act = function() Prologue.go(game, 3) end } } }
         end },
@@ -530,7 +530,7 @@ end
 ---------------------------------------------------------------------------
 setup[3] = function(game, def)
   game.pro.wood, game.pro.moves, game.pro.lastPos = 0, 0, nil
-  game.prompt = { title = "The light is going", portrait = FACE.freawyn,
+  game.prompt = { title = "The light is going", speaker = "Freawyn", portrait = FACE.freawyn,
     text = "Snow comes sideways off the hills. Freawyn is grey in the face. There's a croft ahead with no roof, and a cold hearth. You need a fire before dark.",
     options = { { label = "Find wood" } } }
   objective(game, "Gather three armfuls of dead wood, then light the croft's hearth.")
@@ -540,13 +540,13 @@ local DARK_STEPS = 140 -- steps before the light is gone
 
 local function fireside(game)
   local f = game.pro.f
-  return { title = "By the fire", portrait = FACE.freawyn,
+  return { title = "By the fire", speaker = "Freawyn", portrait = FACE.freawyn,
     text = "\"He kept the fortress when everyone else rode away. Twelve men and a hall with no roof, and the host coming back.\" She watches the fire. \"He told me about you. About the ford.\"",
     options = { { label = "The ford", act = function()
-      return { title = "The ford",
+      return { layout = "dialogue", title = "The ford",
         text = "Eleven years ago the line broke at the river ford, and you ran. Hrothmund's riders caught you on the south road. Deserters hang. He looked at you for a long time and said: \"Not today.\" You never knew why.",
         options = { { label = "Go on", act = function()
-          return { title = "The night", portrait = FACE.freawyn,
+          return { title = "The night", speaker = "Freawyn", portrait = FACE.freawyn,
             text = "\"He's calling it in,\" she says, and then she's asleep. The track south is a mile behind you, and no one would follow.",
             options = {
               { label = "Sit with her through the night", fade = true, act = function()
@@ -556,7 +556,7 @@ local function fireside(game)
               end },
               { label = "Slip away south while she sleeps", fade = true, act = function()
                 f.stayed = false
-                return { title = "The track south",
+                return { layout = "dialogue", title = "The track south",
                   text = "Two miles on, the snow stops, and you see them: campfires along the southern road, hundreds, in the host's colours. The war is behind you and ahead of you. You are back at the croft before she wakes. She never knows.",
                   options = { { label = "Go on", act = function() Prologue.go(game, 4) end } } }
               end },
@@ -615,19 +615,19 @@ setup[4] = function(game, def)
 end
 
 local function news(game)
-  return { title = "A rider from the north",
+  return { layout = "dialogue", title = "A rider from the north",
     text = "Wynstan, one of Hrothmund's, white with cold, almost falls from his horse. \"He's dead. Three days ago. The old lord's dead.\" Freawyn looks at the letter in your coat. It is an order from a dead man now.",
     options = { { label = "Ride north", act = function() Prologue.go(game, 5) end } } }
 end
 
 local function yielded(game, g)
   local f = game.pro.f
-  return { title = "Garmund yields", portrait = FACE.garmund,
+  return { title = "Garmund yields", speaker = "Garmund", portrait = FACE.garmund,
     text = "He's on one knee in the snow, his spear out of reach. \"Finish it or don't. They'll follow you either way.\"",
     options = {
       { label = "Spare him", act = function()
         f.spared = true
-        return { title = "Garmund", portrait = FACE.garmund,
+        return { title = "Garmund", speaker = "Garmund", portrait = FACE.garmund,
           text = "He takes your hand and gets up. \"The ford,\" he says. \"I ran too.\" His men are already striking the tents.",
           options = { { label = "Go on", act = function() return news(game) end } } }
       end },
@@ -643,7 +643,7 @@ end
 local function bump4(game, other, tx, ty)
   local pro, f = game.pro, game.pro.f
   if other and other.npc == "garmund" and not pro.duel then
-    game.prompt = { title = "Garmund, captain of spears", portrait = FACE.garmund,
+    game.prompt = { title = "Garmund, captain of spears", speaker = "Garmund", portrait = FACE.garmund,
       text = ("He looks at you, then at the green seal in your coat. \"I know your name, %s. I was at the ford.\" A long breath out. \"My men follow whoever beats me. It's the only law we keep.\""):format(N(game)),
       options = {
         { label = "Fight him", act = function()
@@ -704,18 +704,18 @@ end
 
 local function readOrBurn(game)
   local f = game.pro.f
-  return { title = "The letter",
+  return { layout = "dialogue", title = "The letter",
     text = ("Green wax, Hrothmund's seal, and your name in an old man's hand: %s. Read it aloud and the fortress is yours, and everything coming up the pass. Or put it in the brazier. The road south is behind you, and nobody would ever know what it said."):format(N(game)),
     options = {
       { label = "Break the seal and read it aloud", act = function()
         f.read, f.burned = true, false
-        return { title = "Hrothmund's order",
+        return { layout = "dialogue", title = "Hrothmund's order",
           text = ("\"To %s, once of my riders. I spared you at the ford because I believed a man who runs once may yet stand. If you are reading this, I am dead. The fortress is yours to hold. Hold it.\" Ealhstan takes off his helmet. Osric grounds his pike."):format(N(game)),
           options = { { label = "To the wall", act = function() return "prologue_siege" end } } }
       end },
       { label = "Burn it", act = function()
         f.read, f.burned = false, true
-        return { title = "The brazier",
+        return { layout = "dialogue", title = "The brazier",
           text = "The wax spits and the paper curls. Nobody knows what it said, and nobody ever will. Ealhstan watches you. \"The host is at the wall. Are you staying or not?\" You stay. They'll follow you because you stayed, not because of any letter, and they'll be slower about it.",
           options = { { label = "To the wall", act = function() return "prologue_siege" end } } }
       end },
@@ -725,17 +725,17 @@ end
 local function bump5(game, other)
   local pro = game.pro
   if other and other.npc == "osric" then
-    game.prompt = { title = "Osric, a farmer with a pike", portrait = FACE.osric,
+    game.prompt = { title = "Osric, a farmer with a pike", speaker = "Osric", portrait = FACE.osric,
       text = "\"Came up from the valley when I heard the old man was on his own. Somebody had to.\" He holds the pike like a hoe.",
       options = { { label = "Go on" } } }
     return true
   end
   if other and other.npc == "ealhstan" then
-    game.prompt = { title = "Old Ealhstan, keeper of the guard", portrait = FACE.ealhstan,
+    game.prompt = { title = "Old Ealhstan, keeper of the guard", speaker = "Old Ealhstan", portrait = FACE.ealhstan,
       text = "\"Hrothmund's dead, and the host is at the first wall. I don't take orders from a man I don't know.\" He looks past you at Freawyn. \"Unless you've brought something from him.\"",
       options = { { label = "Turn to Freawyn", act = function()
         pro.stage = "letter"
-        return { title = "Freawyn", portrait = FACE.freawyn,
+        return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
           text = "She takes the letter from your coat and puts it in your hand. \"Now. Here. Those were his words.\"",
           options = { { label = "Look at it", act = function() return readOrBurn(game) end } } }
       end } } }
@@ -792,7 +792,6 @@ function Prologue.on_key(game, key)
   end
   return false
 end
-function Prologue.busy(game) local o = opening(game); return o ~= nil and o.stage == "dark" end
 function Prologue.hudHidden(game) return opening(game) ~= nil end
 -- No art yet for the captain slumped at the table: the placeholder until he stands.
 function Prologue.pose(game, a) return (a.is_player and opening(game)) and "placeholder" or nil end
