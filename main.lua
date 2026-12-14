@@ -636,7 +636,13 @@ end
 local playtestCtx
 local function playtestBusy()
   if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
-  if not game or board then return false end
+  if board then
+    -- A round playing back on the war board: a program has no eyes for the beats, so show the rest at once
+    -- and answer when the round is done (not one beat per Space).
+    if render and render:boardBusy() then render:skipBeats(); return true end
+    return false
+  end
+  if not game then return false end
   if game.fade or game.prompt then return true end
   return not ui.overlay and game.state == "play" and not game:canAct()
 end
@@ -921,6 +927,8 @@ function love.keypressed(key)
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
       boardAction("duel_" .. b.D.duels.order[tonumber(key)])
     elseif key == "r" then if not board.inRun then newBoard() end
+    elseif key == "escape" and board.tabletop and (b.phase == "won" or b.phase == "lost") then
+      if not render:boardBusy() then endSiege() end -- the game is over: Esc goes on, like Space
     elseif key == "escape" and board.tabletop then -- leave Hunlaf's game half played, back to the inn
       board = nil
       require("modes.prologue").afterTable(game, nil, true)

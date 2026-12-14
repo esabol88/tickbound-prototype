@@ -90,7 +90,8 @@ function Actor.removeItem(a, id, n)
 end
 
 function Actor.displayName(a, capital)
-  local s = a.is_player and "you" or ("the " .. a.name)
+  -- A name with a capital (Garmund, Old Hunlaf) is a person's own: no "the" before it.
+  local s = a.is_player and "you" or (a.name:match("^%u") and a.name or ("the " .. a.name))
   if capital then s = s:gsub("^%l", string.upper) end
   return s
 end

@@ -82,7 +82,15 @@ function Board:tip(id, text)
   self:msg("{c1}Tip:{white} " .. text)
 end
 
+-- Tidy a line built from names: a name ending in s takes a bare apostrophe ("the green bows' archers"),
+-- and a name that brings its own "the" doesn't get a second one.
+function Board.tidy(text)
+  if type(text) ~= "string" then return text end
+  return (text:gsub("(%a)s's(%f[%A])", "%1s'%2"):gsub("([Tt])he [Tt]he ", "%1he "))
+end
+
 function Board:msg(text)
+  text = Board.tidy(text)
   self.log[#self.log + 1] = text
   if #self.log > 200 then table.remove(self.log, 1) end
 end
@@ -91,6 +99,7 @@ end
 -- shows on its own (a volley, a clash, oil, the keep struck, the bands moving).
 function Board:emit(kind, data)
   data.kind, data.beat = kind, self.beat
+  data.text = Board.tidy(data.text)
   self.events[#self.events + 1] = data
 end
 function Board:newBeat() self.beat = self.beat + 1 end
@@ -1091,7 +1100,9 @@ function Board:endRound()
   self:emit("move", { what = #advancing > 0 and "cross" or nil, text = #advancing > 0 and "The host crosses the killing ground." or nil }) -- everyone walks to where they now stand
   if self.keep.health <= 0 then
     self.phase = "lost"
-    self:msg(("{warn}The keep has fallen{white} in wave %d. Press R to try again."):format(self.wave))
+    -- In a run, the prologue or Hunlaf's game there is no retry (main.lua sets inRun): Space goes on.
+    self:msg(("{warn}The keep has fallen{white} in wave %d. %s"):format(self.wave,
+      self.inRun and "Press Space to go on." or "Press R to try again."))
     return true
   end
   if not self:checkWaveOver() then self:beginRound() end

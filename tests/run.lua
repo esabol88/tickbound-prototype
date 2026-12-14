@@ -1739,6 +1739,32 @@ test("playtest: commands become key presses, and the state reads as text", funct
   truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true), "a map; Eadwig stands over him")
 end)
 
+test("playtest fixes: names, possessives, popups and the war board as text", function()
+  local B = require("src.board")
+  eq(B.tidy("The green bows's archer company breaks."), "The green bows' archer company breaks.")
+  eq(B.tidy("a foothold on the the outer wall"), "a foothold on the outer wall")
+  eq(B.tidy("Beorn's men"), "Beorn's men")
+  local A = require("src.actor")
+  eq(A.displayName({ name = "Garmund" }, true), "Garmund")
+  eq(A.displayName({ name = "clan spearman" }, true), "The clan spearman")
+  local PT = require("src.playtest")
+  PT.queue, PT.on, PT.pending = {}, true, true
+  PT.push("s 2; wait")
+  local pressed, out = {}, nil
+  local ctx = { ui = { overlay = "prompt", prompt = { p = { title = "T", text = "x", options = { { label = "a" } } } } },
+    busy = function() return false end, key = function(k) pressed[#pressed + 1] = k end, text = function() end }
+  local emit = PT.emit; PT.emit = function(t) out = t end
+  for _ = 1, 4 do PT.update(ctx) end
+  PT.emit, PT.on = emit, false
+  eq(#pressed, 0, "no arrow or Space reaches a popup")
+  truthy(out and out:find("A popup is open", 1, true))
+  local b = B.new({ data = D, map = "tabletop" })
+  local lines = {}
+  PT.boardState(b, { bw = 1, bs = 1 }, function(l) lines[#lines + 1] = l end)
+  local t = table.concat(lines, "\n")
+  truthy(t:find("KEEP: ", 1, true) and t:find("WALL 1, Outer wall", 1, true) and t:find("vanguard", 1, true), t)
+end)
+
 test("playtest: --playtest-dir puts the bridge's files in any folder, and every answer is numbered", function()
   local PT = require("src.playtest")
   local dir = love.filesystem.getSaveDirectory() .. "/pt_dir_test"

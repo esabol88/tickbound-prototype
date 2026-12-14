@@ -4,8 +4,8 @@
 return {
   name = "Hunlaf's board",
   walls = {
-    { name = "The outer wall", slots = 3 },
-    { name = "The inner wall", slots = 2, field = 1 },
+    { name = "Outer wall", slots = 3 },
+    { name = "Inner wall", slots = 2, field = 1 },
   },
   keep_health = 120,
   waves = 1,

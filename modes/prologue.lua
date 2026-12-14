@@ -239,7 +239,7 @@ end
 local function refusal(game, k)
   local f = game.pro.f
   return { title = "Eadwig, the innkeeper", speaker = "Eadwig",
-    text = "You put your purse on the counter: nine pennies, all you have. He looks at it a while, then pushes it back across the wood. \"Keep it. You'll need it on the road.\" He wipes the counter where your hand was. \"Three nights I watched you sit in that corner and bleed. I didn't want your money. I wanted you on your feet.\"",
+    text = "You hold out your purse: nine pennies, all you have. He looks at it a while, then closes your hand back over it. \"Keep it. You'll need it on the road.\" He wipes his hands on his apron. \"Three nights I watched you sit in that corner and bleed. I didn't want your money. I wanted you on your feet.\"",
     options = { { label = "Go on", act = function()
       f.settled, f.paid, f.kept = true, f.worked, true
       stepAside(game, k)
@@ -695,6 +695,18 @@ local function yielded(game, g)
     } }
 end
 
+-- The duel is one man against one: Freawyn stands back while it lasts ("the only law we keep"), then follows again.
+local function standBack(game, back)
+  local fw = find(game, "freawyn")
+  if not fw then return end
+  if back then
+    game.pro.fwBrain = fw.def.brain
+    fw.def = U.copy(fw.def); fw.def.brain = "none"; fw.target = nil
+  elseif game.pro.fwBrain then
+    fw.def = U.copy(fw.def); fw.def.brain = game.pro.fwBrain; game.pro.fwBrain = nil
+  end
+end
+
 local function bump4(game, other, tx, ty)
   local pro, f = game.pro, game.pro.f
   if other and other.npc == "garmund" and not pro.duel then
@@ -706,6 +718,7 @@ local function bump4(game, other, tx, ty)
           other.def = U.copy(other.def)
           other.def.brain = "brain_normal"
           other.faction, other.awareness, other.target = "enemy", "alert", game.player
+          standBack(game, true)
           objective(game, "Beat Garmund. He'll yield when he's had enough.")
         end },
         { label = "Not yet" },
@@ -728,6 +741,7 @@ local function tick4(game)
       pro.duelOver = true
       g.def = U.copy(g.def); g.def.brain = "none"
       g.faction, g.target = "neutral", nil
+      standBack(game, false)
       game.prompt = yielded(game, g)
     end
   end
@@ -736,6 +750,7 @@ end
 local function kill4(game, a)
   if a.npc == "garmund" and not game.pro.duelOver then -- struck down before he could yield
     game.pro.duelOver = true
+    standBack(game, false)
     game.pro.f.spared = false
     game:msg("You meant to stop. Your arm didn't.")
     game.prompt = news(game)

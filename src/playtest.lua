@@ -68,6 +68,7 @@ Several at once: split them with ";" (for example: n 3; e 2; choose 1).]]
 local function plain(t) return (tostring(t or ""):gsub("{[%w_]+}", "")) end
 
 function Playtest.push(text)
+  Playtest.warnedPopup = nil -- a new batch: warn again if it walks into a popup
   for line in tostring(text):gmatch("[^\r\n;]+") do
     local words = {}
     for w in line:gmatch("%S+") do words[#words + 1] = w end
@@ -75,9 +76,9 @@ function Playtest.push(text)
       local verb = words[1]:lower()
       local n = tonumber(words[2])
       if DIRS[verb] then
-        for _ = 1, math.max(1, math.min(n or 1, 50)) do Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = DIRS[verb], step = true } end
+        for _ = 1, math.max(1, math.min(n or 1, 50)) do Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = DIRS[verb], step = true, walk = true } end
       elseif verb == "wait" then
-        for _ = 1, math.max(1, math.min(n or 1, 50)) do Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = "space", step = true } end
+        for _ = 1, math.max(1, math.min(n or 1, 50)) do Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = "space", step = true, walk = true } end
       elseif verb == "choose" or verb == "pick" or tonumber(verb) then
         local k = tonumber(verb) and verb or words[2]
         if k then Playtest.queue[#Playtest.queue + 1] = { kind = "key", key = k:lower() } end
@@ -151,6 +152,47 @@ local function mapView(game, R)
 end
 
 -- ctx: { game, board, ui, splash, intro, R }
+-- The war board as text: the keep, the orders left, the cursor, and wall by wall who stands where and what
+-- comes at them, so a program can play it with judgement and not blind.
+function Playtest.boardState(b, ui, add)
+  local function unit(u)
+    if not u then return "empty" end
+    local t = ("%s (%s), %d/%d strength, %d pips"):format(plain(u.name or "?"), plain(u.def and u.def.name or "?"),
+      math.floor((u.health or 0) + 0.5), math.floor((u.max or u.health or 0) + 0.5), b:pips(u))
+    if u.recruit and u.recruit.ability then t = t .. ", ability: " .. tostring(u.recruit.ability) end
+    if u.second then t = t .. ", second: " .. plain(u.second.name or "?") end
+    return t
+  end
+  local function bands(list)
+    local out = {}
+    for _, e in ipairs(list) do
+      out[#out + 1] = ("%s x%d (%d health)%s"):format(plain(e.name or "?"), e.count or 1, math.floor((e.health or 0) + 0.5),
+        e.champion and (", led by " .. plain(e.champion)) or "")
+    end
+    return #out > 0 and table.concat(out, "; ") or "none"
+  end
+  add(("KEEP: %d/%d. Wave %s. Orders left this round: %s."):format(math.floor(b.keep.health + 0.5), b.keep.max,
+    tostring(b.wave or 0), tostring(b.points or 0)))
+  if ui.bw then
+    add(("CURSOR: wall %d, %s %d%s"):format(ui.bw, ui.bf and "ground in front, place" or "walkway, place", ui.bs or 1,
+      ui.held and ("; holding " .. plain(ui.held.name or "?")) or ""))
+  end
+  for wi, w in ipairs(b.walls) do
+    local lost = (b.lost or 0) >= wi
+    add(("WALL %d, %s: %s%d/%d"):format(wi, plain(w.name or "?"), lost and "LOST, " or "", math.floor((w.hp or 0) + 0.5), w.max_hp or 0))
+    if not lost then
+      for si = 1, w.size do add(("  place %d%s: %s"):format(si, si == 1 and " (outer end, vanguard)" or "", unit(b:unitAt(wi, si)))) end
+      if w.field then
+        for si = 1, w.field.size do add(("  ground in front, place %d: %s"):format(si, unit(b:unitAt(wi, si, true)))) end
+      end
+      local top, foot, ground = b:column(wi)
+      if #top + #foot + #ground > 0 then
+        add("  host on the wall: " .. bands(top)); add("  host at the foot: " .. bands(foot)); add("  host crossing: " .. bands(ground))
+      end
+    end
+  end
+end
+
 function Playtest.state(ctx)
   local out = {}
   local function add(s) out[#out + 1] = s end
@@ -181,6 +223,8 @@ function Playtest.state(ctx)
     add("Send: choose <key>   (esc goes back)")
   elseif board then
     add("SCREEN: war board (siege). Phase: " .. tostring(board.phase))
+    Playtest.boardState(board, ui, add)
+    add("LOG:")
     for i = math.max(1, #board.log - 5), #board.log do add("  " .. plain(board.log[i])) end
     add("Keys: space = go on / next action; enter = pick up or put down a unit; arrows (key left/right/up/down) move the cursor;")
     add("key a / key s = abilities, key m = repair, key o = fitting, key f = change fitting. space again when the siege ends.")
@@ -242,12 +286,19 @@ function Playtest.update(ctx)
     elseif ctx.busy() then break
     else
       table.remove(Playtest.queue, 1)
-      if c.kind == "type" then
+      if c.walk and ctx.ui and ctx.ui.overlay == "prompt" then
+        -- n/s/e/w and wait are arrow keys and Space: in a popup they would move the choice or answer it.
+        if not Playtest.warnedPopup then
+          notes[#notes + 1] = "(A popup is open, so the walk and wait commands were not sent. Answer it with choose <n>.)"
+          Playtest.warnedPopup = true
+        end
+        c = nil
+      elseif c.kind == "type" then
         for ch in c.text:gmatch(".") do ctx.text(ch) end
-      else
+      elseif c then
         ctx.key(c.key)
       end
-      if c.step then break end -- one step a frame: let the game move and the world answer
+      if c and c.step then break end -- one step a frame: let the game move and the world answer
     end
   end
   local now = love and love.timer and love.timer.getTime() or os.clock()

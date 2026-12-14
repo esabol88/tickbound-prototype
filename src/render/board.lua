@@ -529,7 +529,8 @@ function Render:caption(b, bt)
     if u.side == "ally" then return u.recruit.short or u.name:match("^%S+") end
     return "the " .. b:bandPlural(u)
   end
-  local function cap(t) return (t:gsub("^%l", string.upper)) end
+  local tidy = require("src.board").tidy -- "the green bows' archers", never "bows's"
+  local function cap(t) return (tidy(t):gsub("^%l", string.upper)) end
   local function v(u, many, one) return (u.side ~= "ally" and b:size(u) == 1) and one or many end
   local hits = {}
   for _, e in ipairs(bt.events) do if e.kind == "hit" then hits[e.unit] = (hits[e.unit] or 0) + e.amount end end
@@ -546,6 +547,7 @@ function Render:caption(b, bt)
         local alone = e.from.recruit and e.from.recruit.solitary -- a solitary champion strikes in person
         bt.caption = (e.ranged and "%s's archers shoot %s: %s%s." or (alone and "%s strikes %s: %s%s." or "%s's men strike %s: %s%s."))
           :format(who(e.from), who(e.to), pips(n), tail)
+        bt.caption = tidy(bt.caption)
       else
         bt.caption = cap(("%s %s %s: %s%s."):format(who(e.from), e.ranged and v(e.from, "shoot", "shoots") or v(e.from, "fight", "fights"), who(e.to), pips(n), tail))
       end
@@ -560,6 +562,7 @@ function Render:caption(b, bt)
       local u = e.unit
       bt.brokenText = u.second and ("%s's company breaks. %s and %s are carried off."):format(who(u), who(u), u.second.recruit.short or u.second.name:match("^%S+"))
         or ("%s's company breaks. %s is carried off%s."):format(who(u), who(u), u.dead and ", and does not get up" or ", wounded")
+      bt.brokenText = tidy(bt.brokenText)
     elseif (e.kind == "idle" or e.kind == "move") and e.text then
       bt.actor, bt.caption = e.unit, e.text
     end
