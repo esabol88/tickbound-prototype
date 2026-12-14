@@ -1461,7 +1461,7 @@ function Render:roleOf(b, u, wi, slot, field)
     return "Killing ground", "Strikes the band crossing before this wall.", "fight"
   end
   if u and R.rangedWeapon(b, u) then return "Archers", "Shoot enemy bowmen first; else the head of the column.", "sword" end
-  if slot == 1 then return "Vanguard", "Fights the band on the ladders and takes its blows. Swap in a fresh company when it tires.", "chevron" end
+  if slot == 1 then return "Vanguard", "Holds the ladders. Rotate tired men out of the front line.", "chevron" end
   return "Behind the vanguard", "Cannot reach the ladders; fights a foothold if it is nearest. Swap it forward (1 order) to fight.", "tower"
 end
 
@@ -1855,7 +1855,7 @@ function Render:drawChallenge(b)
     local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
     local arms = u.recruit.arms or 2
     self.buttons[#self.buttons + 1] = { x = x + 12 + col * 176, y = y + 96 + row * 18, w = 170, h = 15,
-      label = ("%d  %s (%d wounds)"):format(i, u.name, b.G.duel_wounds[arms] or 4), action = "challenge" .. i }
+      label = ("%d  %s answers (%d wounds)"):format(i, u.name, b.G.duel_wounds[arms] or 4), action = "challenge" .. i }
     plate(x + 8 + col * 176, y + 93 + row * 18, 172, 16, "night")
   end
   self.buttons[#self.buttons + 1] = { x = x + 12, y = y + 96 + rows * 18 + 4, w = 344, h = 15,

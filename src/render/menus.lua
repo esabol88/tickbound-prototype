@@ -317,34 +317,11 @@ function Render:drawTitle(ui)
   love.graphics.rectangle("fill", 0, 0, W, H)
   local x0, y = 46, 124
   if A.film then
-    -- The last scene of the opening cutscene (src/intro.lua): the host's camp under the SCYLD title, covering the
-    -- window. The menu stands centred under the title, on a soft band of night.
-    -- The picture is pinned to the canvas, so the menu always sits under the title; a wider or taller window
-    -- shows a blurred fill beyond it (src/backdrop.lua), never a crop.
-    Backdrop.draw(A.film, 1, { self:wx(0), self:wy(0), CW * s, CH * s })
-    -- The band of night behind the menu: strongest in the middle, fading out to the sides and in at the top.
-    local band, top, ramp = 330, 112, 24
-    local v = {}
-    for i = 0, 32 do
-      local u = i / 32
-      local a = 0.78 * math.sin(math.pi * u) ^ 1.3 * fadeIn
-      local bx = self:wx(CW / 2 - band / 2 + u * band)
-      v[#v + 1] = { bx, self:wy(top), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, 0 }
-      v[#v + 1] = { bx, self:wy(top + ramp), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, a }
-      v[#v + 1] = { bx, self:wy(CH), 0, 0, 0x10 / 255, 0x0c / 255, 0x1c / 255, a }
-    end
-    local map = {}
-    for i = 0, 31 do
-      local a, b = i * 3 + 1, i * 3 + 4
-      for _, q in ipairs({ { a, b, a + 1 }, { b, b + 1, a + 1 }, { a + 1, b + 1, a + 2 }, { b + 1, b + 2, a + 2 } }) do
-        map[#map + 1] = q[1]; map[#map + 1] = q[2]; map[#map + 1] = q[3]
-      end
-    end
-    self.bandMesh = self.bandMesh or love.graphics.newMesh(#v, "triangles", "stream")
-    self.bandMesh:setVertices(v)
-    self.bandMesh:setVertexMap(map)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(self.bandMesh)
+    -- Pinned to the art kit's 1600 x 900 (src/render/hd.lua), where Screens/01-Title.png puts the menu under it.
+    local HD = require("src.render.hd")
+    HD.fit()
+    Backdrop.draw(A.film, 1, { HD.x0, HD.y0, HD.W * HD.k, HD.H * HD.k })
+    self:titleNight(fadeIn)
     x0, y = CW / 2 - 134, 130
   else
     love.graphics.setColor(1, 1, 1, 1)
@@ -423,6 +400,7 @@ function Render:drawNameEntry(ui)
 end
 
 function Render:drawTitleMenu(ui, menu, sel, f, x0, y, A)
+  if A.film then return self:drawTitleMenuHD(ui, menu, sel) end -- the art kit's menu (src/render/titlehd.lua)
   local s = self.scale
   if ui.nameEntry then
     self:drawNameEntry(ui)

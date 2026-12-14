@@ -22,8 +22,8 @@ return {
                "His eyes flick to your left side.",
                "\"Which way, little man? Which way?\" His point dances." },
   },
-  -- The challenge, and what he says when it is refused. {c} is the champion, {b} his band.
-  challenge = "{c} walks out alone in front of the {b} and plants his blade in the ground. \"Send me your best,\" he "
-    .. "shouts up at the walls. \"If your man kills me, my people go home today. If I kill him, we come on.\"",
-  refused = "{c} laughs, and pulls his blade out of the ground. Behind him, more of the host comes up the pass.",
+  -- The challenge, and what he says when it is refused. {c} is the champion, {b} his band, {u} the captain he calls out.
+  challenge = "{c} walks out alone in front of the {b} and plants his blade in the ground. He points it up at the "
+    .. "walls. \"{u}! Come down and face me. If you kill me, my people go home today. If I kill you, we come on.\"",
+  refused = "{c} laughs at {u}, and pulls his blade out of the ground. Behind him, more of the host comes up the pass.",
 }

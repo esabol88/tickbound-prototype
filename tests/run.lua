@@ -2112,7 +2112,15 @@ test("duels: a champion's challenge, refused, won and lost", function()
   truthy(b, "a champion challenges")
   local band = b.challenge.band
   truthy(band.champion)
-  truthy(#b:duelists() >= 1)
+  -- He calls out one captain by name, one who fights hand to hand: the player does not pick.
+  local called = b.challenge.called
+  truthy(called, "he calls a captain out")
+  eq(#b:duelists(), 1, "only the captain called can answer")
+  eq(b:duelists()[1], called)
+  local melee = 0
+  for _, u in ipairs(b.units) do if u.health > 0 and not R.rangedWeapon(b, u) then melee = melee + 1 end end
+  if melee > 0 then falsy(R.rangedWeapon(b, called), "an archer is never called out while a fighter stands") end
+  truthy(b:challengeText(D.duels.challenge):find((called.recruit.short or called.name:match("^%S+")), 1, true), "by name")
   -- Refused: two more bands like his join the column, and the wave goes on.
   local n = #b.enemies
   truthy(b:answerChallenge(0))

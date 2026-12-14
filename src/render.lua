@@ -1151,6 +1151,8 @@ require("src.render.panel")
 require("src.render.menus")
 require("src.render.board")
 require("src.render.wartable")
+require("src.render.titlehd")
+require("src.render.siege")
 require("src.render.atmos")
 require("src.render.vista")
 return Render

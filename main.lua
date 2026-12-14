@@ -16,7 +16,7 @@ local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu 
 -- Shortcut keys work from either page.
 local SAVE = "campaign.lua" -- the campaign under way, saved each morning (src/run.lua Run:save)
 local TITLE_MENU = {
-  { key = "c", name = "Continue", icon = "continue", sub = "The campaign you left", heading = "Continue",
+  { key = "c", name = "Continue", icon = "continue", sub = "Resume your campaign", heading = "Continue",
     text = { "Wake in the fortress on the morning you last saw, as you left it." }, act = "continue",
     show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
   { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
@@ -28,7 +28,7 @@ local TITLE_MENU = {
   { key = "f", name = "Begin at the fortress", page = "campaign", icon = "campaign", sub = "Skip the prologue; you miss nothing you need", heading = "Begin at the fortress",
     text = { "Wake in the ruined keep on the first day." }, act = "fortress" },
   { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
-  { key = "6", name = "The chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
+  { key = "6", name = "The Chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
     text = { "Each campaign you finish is written down: how long you held, what you rebuilt, and who fell." },
     act = "chronicle" },
   { key = "t", name = "Tests", icon = "tests", sub = "One system at a time", heading = "Tests",
@@ -268,6 +268,10 @@ boardAction = function(action, held)
   local b = board
   if b.hesitant and HELD_ORDERS[action] and not held and not render:boardBusy() then holdOrder(action); return end  if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
     if action == "skip" then render:skipBeats() elseif action == "go" then render:nextBeat() end
+    return
+  end
+  if action == "end" then -- the main button once the siege is won or lost (src/render/siege.lua)
+    if b.inRun then endSiege() else newBoard() end
     return
   end
   if action == "go" then

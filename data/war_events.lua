@@ -10,9 +10,9 @@ return {
       { label = "Let them go", effects = {
         { "chance", 0.6,
           { { "weaken_next_wave", 0.3 }, { "msg", "The ladders burn. The next wave comes up short." } },
-          { { "unit_loss", "tam", 0.3 }, { "msg", "The sortie is caught in the open. Brennick comes back with fewer men." } } } } },
+          { { "unit_loss", "tam", 0.3 }, { "msg", "The sortie is caught in the open. Osric comes back with fewer men." } } } } },
       { label = "Keep them on the wall", effects = {
-        { "msg", "The militia stays on the wall. Brennick says nothing, loudly." } } },
+        { "msg", "The militia stays on the wall. Osric says nothing, loudly." } } },
     },
   },
 }

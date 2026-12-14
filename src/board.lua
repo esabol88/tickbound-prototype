@@ -425,11 +425,13 @@ function Board:startWave()
   if biggest and biggest.champion then
     self:msg(("{warn}%s{white} leads the %s."):format(biggest.champion, self:bandPlural(biggest)))
     -- He offers a duel for an end to the wave (bible: Defense mode > Duels).
-    if #self:duelists() > 0 then
-      self.challenge = { band = biggest }
+    -- He calls one of your fighting captains out by name: the choice is his, not yours.
+    local pool = self:meleeCaptains()
+    if #pool > 0 then
+      self.challenge = { band = biggest, called = self.rng:pick(pool) }
       self.phase = "challenge"
-      self:tip("duel", "Win the duel and the wave goes home; lose it and your captain dies. Refuse, and more "
-        .. "bands come.")
+      self:tip("duel", "He has called out one of your captains. Win the duel and the wave goes home; lose it and "
+        .. "that captain dies. Refuse, and more bands come.")
       self:msg(self:challengeText(self.D.duels.challenge))
       return true
     end
@@ -444,14 +446,31 @@ end
 function Board:challengeText(t)
   local c = self.challenge or self.duel
   local band = c.band or c.foe
-  return (t:gsub("{c}", band.champion or "The champion"):gsub("{b}", self:bandPlural(band)))
+  local called = c.called or c.ally
+  return (t:gsub("{c}", band.champion or "The champion"):gsub("{b}", self:bandPlural(band))
+    :gsub("{u}", called and (called.recruit and called.recruit.short or called.name:match("^%S+")) or "Captain"))
 end
 
--- The captains who may answer a challenge: every company on the board, in roster order (at most 8).
+-- The captains a champion may call out: the living companies that fight hand to hand (not the archers);
+-- every living company if there are none.
+function Board:meleeCaptains()
+  local l, any = {}, {}
+  for _, u in ipairs(self.units) do
+    if u.health > 0 and not u.dead then
+      any[#any + 1] = u
+      if not isRanged(self, u) then l[#l + 1] = u end
+    end
+  end
+  return #l > 0 and l or any
+end
+
+-- Who may answer the challenge on the table: only the captain he called out.
 function Board:duelists()
-  local l = {}
-  for _, u in ipairs(self.units) do if u.health > 0 and #l < 8 then l[#l + 1] = u end end
-  return l
+  if self.challenge and self.challenge.called then
+    local u = self.challenge.called
+    return (u.health > 0 and not u.dead) and { u } or {}
+  end
+  return {}
 end
 
 local function tell(board, move)
@@ -469,7 +488,7 @@ local function nextMove(board, d)
   d.tell = tell(board, d.next)
 end
 
--- Answer the challenge: i is a duelist (Board:duelists()), or anything else to refuse.
+-- Answer the challenge: 1 sends the captain he called out; anything else refuses.
 function Board:answerChallenge(i)
   if self.phase ~= "challenge" then return false end
   local band = self.challenge.band

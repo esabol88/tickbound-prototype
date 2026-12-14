@@ -1,0 +1,110 @@
+[
+  {
+    "id": "strike-strike",
+    "left": "Strike",
+    "right": "Strike",
+    "title": "Blade clash",
+    "side": "tie",
+    "file": "Art/Duels/01-strike-strike.png",
+    "sample": "Both blades meet. Neither side yields."
+  },
+  {
+    "id": "strike-guard",
+    "left": "Strike",
+    "right": "Guard",
+    "title": "Enemy counter",
+    "side": "right",
+    "file": "Art/Duels/02-strike-guard.png",
+    "sample": "Hama catches Freawyn’s strike and counters."
+  },
+  {
+    "id": "strike-feint",
+    "left": "Strike",
+    "right": "Feint",
+    "title": "Clean hit",
+    "side": "left",
+    "file": "Art/Duels/03-strike-feint.png",
+    "sample": "Freawyn strikes through Hama’s feint."
+  },
+  {
+    "id": "guard-strike",
+    "left": "Guard",
+    "right": "Strike",
+    "title": "Guard and counter",
+    "side": "left",
+    "file": "Art/Duels/04-guard-strike.png",
+    "sample": "Freawyn turns Hama’s blade aside."
+  },
+  {
+    "id": "guard-guard",
+    "left": "Guard",
+    "right": "Guard",
+    "title": "Standoff",
+    "side": "tie",
+    "file": "Art/Duels/05-guard-guard.png",
+    "sample": "Both fighters hold their guard."
+  },
+  {
+    "id": "guard-feint",
+    "left": "Guard",
+    "right": "Feint",
+    "title": "Enemy feint",
+    "side": "right",
+    "file": "Art/Duels/06-guard-feint.png",
+    "sample": "Hama slips past Freawyn’s guard."
+  },
+  {
+    "id": "feint-strike",
+    "left": "Feint",
+    "right": "Strike",
+    "title": "Enemy strike",
+    "side": "right",
+    "file": "Art/Duels/07-feint-strike.png",
+    "sample": "Hama strikes before Freawyn can finish her feint."
+  },
+  {
+    "id": "feint-guard",
+    "left": "Feint",
+    "right": "Guard",
+    "title": "Guard broken",
+    "side": "left",
+    "file": "Art/Duels/08-feint-guard.png",
+    "sample": "Freawyn slips past Hama’s guard."
+  },
+  {
+    "id": "feint-feint",
+    "left": "Feint",
+    "right": "Feint",
+    "title": "Mutual evasion",
+    "side": "tie",
+    "file": "Art/Duels/09-feint-feint.png",
+    "sample": "Both fighters pull clear."
+  },
+  {
+    "id": "critical-hit",
+    "left": "",
+    "right": "",
+    "title": "Critical hit",
+    "side": "either",
+    "file": "Art/Duels/10-critical-hit.png",
+    "sample": "Freawyn lands a critical hit."
+  },
+  {
+    "id": "disarm",
+    "left": "",
+    "right": "",
+    "title": "Disarm",
+    "side": "either",
+    "file": "Art/Duels/11-disarm.png",
+    "sample": "Hama loses his grip."
+  },
+  {
+    "id": "killing-blow",
+    "left": "",
+    "right": "",
+    "title": "Killing blow",
+    "side": "either",
+    "file": "Art/Duels/12-killing-blow.png",
+    "sample": "Freawyn ends the duel."
+  }
+]
