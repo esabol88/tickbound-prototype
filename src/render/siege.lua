@@ -211,7 +211,7 @@ function Render:kitHead(b, ui, duel)
   if crest then love.graphics.setColor(1, 1, 1, 1); love.graphics.draw(crest, 38, 34, 0, 1, 1) end
   local wi = U.clamp(ui.bw or 1, 1, #b.walls)
   local w = b.walls[wi]
-  HD.tag("Fortress defense", 102, 22)
+  HD.tag(b.tabletop and "A game of siege" or "Fortress defense", 102, 22)
   HD.text(titleCase(w.name), 102, 40, "serif", 32, C.gold)
   local hp = math.floor((self.wallShown and self.wallShown[wi]) or w.hp)
   local max = w.max_hp
@@ -369,7 +369,10 @@ function Render:kitScene(b, ui)
       notice(560, 126, parts)
     end
   elseif b.phase == "won" or b.phase == "lost" then
-    notice(560, 126, { { text = b.phase == "won" and "The last wave breaks. The keep stands." or "The fortress falls.",
+    local won = b.phase == "won"
+    local text = b.tabletop and (won and "The beans are off the board. Hunlaf's walls hold." or "The beans are over the last wall.")
+      or (won and "The last wave breaks. The keep stands." or "The fortress falls.")
+    notice(560, 126, { { text = text,
                          face = "serif", size = 26, colour = C.gold } })
   end
   if bt and bt.type == "cut" and bt.cut then self:kitInset(b, bt) end
@@ -612,7 +615,7 @@ function Render:kitPanel(b, ui)
     self:kitHit(bx, by, bw, bh, { kind = "button", action = action })
   end
   local hint = busy and "Hold Space to run   ·   Enter to skip"
-    or (b.inRun and "Esc   Title (the campaign is lost)" or "R   Restart        Esc   Title")
+    or (b.tabletop and "Esc   Leave the game") or (b.inRun and "Esc   Title (the campaign is lost)" or "R   Restart        Esc   Title")
   HD.text(hint, px + pw / 2, 848, "sans", 18, C.mute, "center")
   if busy then self:kitHit(px, 840, pw, 30, { kind = "button", action = "skip" }) end
 end

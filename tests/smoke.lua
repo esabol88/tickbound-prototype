@@ -29,6 +29,12 @@ return function(GET)
     KEY("return"); WAIT(3)
     local pg = GET("game")
     local P = require("modes.prologue")
+    -- The inn: the line in the dark (drawn above), cut short; slumped; the first step stands him up. Then
+    -- Hunlaf's game on the war board, left half played with Esc, and his word about it.
+    step("the inn"); WAIT(5); KEY("right"); WAIT(10); KEY("right"); WAIT(5)
+    step("Hunlaf's game")
+    pg.prompt = { title = "Hunlaf", options = { { label = "Take the walls", act = function() return "tabletop" end } } }
+    WAIT(3); KEY("return"); WAIT(10); KEY("space"); WAIT(20); KEY("escape"); WAIT(5); KEY("return"); WAIT(3)
     for n = 2, 5 do
       step("prologue chapter " .. n); pg.pro.f.rider = true; P.enter(pg, n); WAIT(8); KEY("escape"); WAIT(3)
       for _, k in ipairs({ "down", "up", "left", "right" }) do KEY(k); WAIT(2) end

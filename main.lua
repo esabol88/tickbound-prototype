@@ -168,6 +168,9 @@ local function handleResult(result)
     game.pro.run = game.pro.run or Run.new({ seed = os.time() })
     newBoard(require("modes.prologue").boardOptions(game, game.pro.run))
     board.prologue = true
+  elseif result == "tabletop" then -- Hunlaf's game of siege in the prologue's inn (modes/prologue.lua)
+    newBoard(require("modes.prologue").tableOptions(game))
+    board.tabletop = true
   elseif result == "newrun" then newRun()
   elseif result == "title" then saveRun(); board, run = nil, nil; showTitle() end
 end
@@ -223,6 +226,12 @@ end
 
 local function endSiege()
   if board.prologue then finishPrologue(); return end -- the outer wall: on to day 1, won or lost
+  if board.tabletop then -- Hunlaf's game: back to the inn
+    local won = board.phase == "won"
+    board = nil
+    require("modes.prologue").afterTable(game, won)
+    return
+  end
   run:afterSiege(board)
   board = nil
   if run.chronicle then saveToChronicle(run.chronicle) end
@@ -603,7 +612,14 @@ local function placeAmbience(dt)
       else wind = 0.25 end
     end
   end
-  sound:ambience("wind", wind); sound:ambience("room", room); sound:ambience("crowd", 0)
+  -- A mode may set its own (the prologue's inn: the room, the fire, people talking low).
+  local hearth, crowd = 0, 0
+  if game and not board and game.mode.ambience and ui.overlay ~= "title" then
+    local a = game.mode.ambience(game) or {}
+    wind, room, hearth, crowd = a.wind or 0, a.room or 0, a.hearth or 0, a.crowd or 0
+  end
+  sound:ambience("wind", wind); sound:ambience("room", room); sound:ambience("crowd", crowd)
+  sound:ambience("hearth", hearth)
   if drips then
     dripIn = dripIn - (dt or 0)
     if dripIn <= 0 then sound:play("drip", 0, 0.6); dripIn = 1.5 + love.math.random() * 4 end
@@ -616,6 +632,7 @@ local function playtestBusy()
   if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
   if not game or board then return false end
   if game.fade or game.prompt then return true end
+  if game.mode.busy and game.mode.busy(game) then return true end -- a scene playing (the prologue's opening)
   return not ui.overlay and game.state == "play" and not game:canAct()
 end
 local function playtest()
@@ -890,6 +907,9 @@ function love.keypressed(key)
     elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
       boardAction("duel_" .. b.D.duels.order[tonumber(key)])
     elseif key == "r" then if not board.inRun then newBoard() end
+    elseif key == "escape" and board.tabletop then -- leave Hunlaf's game half played, back to the inn
+      board = nil
+      require("modes.prologue").afterTable(game, nil, true)
     elseif key == "escape" then board, run = nil, nil; showTitle() end
     return
   end
@@ -945,6 +965,9 @@ function love.keypressed(key)
     elseif key == "escape" or key == "c" then ui.overlay = nil end
     return
   end
+
+  -- A mode may take a key for itself (the prologue's opening: any key cuts the dark short).
+  if not board and not ui.overlay and game.mode.on_key and game.mode.on_key(game, key) then return end
 
   -- Aiming: F or V, then a direction.
   if ui.aim then

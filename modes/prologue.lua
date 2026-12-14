@@ -29,7 +29,7 @@ local Prologue = {
   name = "The road to the fortress",
   map = "prologue_inn",
   globals = { food_drain_ticks = 1e9 },
-  intro = "Arrows move; walk into people and things to use them. F1 for help.",
+  intro = "Arrows move; walk into people and things to use them. F1 for help.", -- logged at the start; the opening hides it
 }
 
 Prologue.CHAPTERS = {
@@ -126,75 +126,266 @@ end
 
 ---------------------------------------------------------------------------
 -- I. The road south: the Ox and Ember. Debt, rung one: three nights you can't pay for.
---   inciting: you leave before dawn; complication: Eadwig stands in the door, owed; turning point: he offers a
---   way to square it; crisis: work it off, or slip out the back; climax: you do one; resolution: the road.
+--   inciting: you come to at a table, bleeding, owing; complication: Eadwig stands in the door, and Cuthred
+--   knows your face; turning point: Eadwig offers a way to square it; crisis: work it off, or slip out the back;
+--   climax: you do one; resolution: he won't take your money. (The inn brief, Erik, 2026-12-13.)
+--
+-- The opening: black, a line spoken in the dark, the room heard before it is seen; then the inn fades in with no
+-- interface, the captain slumped at the table. The first step the player takes stands him up, and the interface
+-- comes with him. Any key cuts the dark short.
 ---------------------------------------------------------------------------
+local OPEN = { creak = 30, dice = 62, cough = 96, line_in = 110, line_full = 140, line_out = 280, line_gone = 330,
+               fade_in = 310, fade_full = 420, hint = 600 } -- frames, at 40 a second
+local OPEN_LINE = "“You’re bleeding on my floor again.”"
+
+-- What the two at the near table argue about, set by set: the world explained by people disagreeing about it.
+local RUMOURS = {
+  { { "traveller", "They say the fortress in the pass has grain enough for six years." },
+    { "drover", "Six months. I carted it up there myself, two summers back." },
+    { "traveller", "Then the old lord had better hope the host can't count." } },
+  { { "drover", "Hrothmund sent his riders away. Kept twelve men, no more." },
+    { "traveller", "Twelve? I heard he's a thousand in the hills, waiting for the host." },
+    { "drover", "You heard it from someone who wanted it to be true." } },
+  { { "traveller", "The host burned Wyrmstead to the ground. Every house." },
+    { "drover", "Wyrmstead burned itself. Lamp oil and a drunk. The host's a week off yet." },
+    { "traveller", "Then why are you sitting by the door with your boots on?" } },
+}
+local TALK_GAP, TALK_REST = 140, 480 -- frames between lines, and between one argument and the next
+
+local function say(game, text, delay)
+  local q = game.pro.later
+  q[#q + 1] = { at = game.frame + (delay or 0), text = text }
+end
+
 setup[1] = function(game, def)
   local s = def.spots
-  person(game, "innkeeper", s.innkeeper[1], s.innkeeper[2], "Eadwig", resident(game, 1))
+  local pro, p = game.pro, game.player
+  person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", resident(game, 1))
   person(game, "drunk", s.drunk[1], s.drunk[2], "Cuthred", resident(game, 2))
-  person(game, "guest", s.guest1[1], s.guest1[2], "a traveller", resident(game, 3))
-  person(game, "guest", s.guest2[1], s.guest2[2], "a carter", resident(game, 4))
-  game.prompt = { title = "Before dawn",
-    text = ("Your name is %s, and until a week ago you were a captain in the border wars. Your resignation is folded in your coat. The war is coming south, and you mean to be well ahead of it."):format(N(game)),
-    options = { { label = "Go" } } }
+  person(game, "carter", s.carter[1], s.carter[2], "a carter", resident(game, 4))
+  person(game, "traveller", s.traveller[1], s.traveller[2], "a traveller", resident(game, 3))
+  person(game, "drover", s.drover[1], s.drover[2], "a drover", resident(game, 5))
+  person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", resident(game, 6))
+  person(game, "opponent", s.opponent[1], s.opponent[2], "a carter at the game", resident(game, 7))
+  p.health = math.floor(R.maxHealth(game, p) * 0.6) -- the blood on the floor is his
+  p.gold = 9
+  p.facing = 2
+  pro.later, pro.talkSet, pro.talkRest = {}, 0, 0
+  if game.mapId == "prologue_inn" and not pro.retry then
+    pro.open = { t = 0, stage = "dark" }
+    pro.goal = "Get up. (Any arrow key.)"
+  else -- come back to the chapter after a fall: no second opening
+    pro.open = { t = OPEN.hint, stage = "up" }
+    objective(game, "Leave the inn by the road south.")
+  end
+end
+
+-- An actor walking somewhere on its own, a tile at a time (Eadwig back to his door).
+local function walkTo(game, a, x, y, face)
+  game.pro.walk = { a = a, x = x, y = y, face = face, next = game.frame + 10 }
+end
+local function stepWalk(game)
+  local w, world = game.pro.walk, game.world
+  if not w or game.frame < w.next then return end
+  local a = w.a
+  if a.dead or (a.x == w.x and a.y == w.y) then
+    if not a.dead then a.facing = w.face end
+    game.pro.walk = nil
+    return
+  end
+  w.next = game.frame + 9
+  local sx, sy = U.sign(w.x - a.x), U.sign(w.y - a.y)
+  for _, d in ipairs({ { sx, 0 }, { 0, sy } }) do
+    if (d[1] ~= 0 or d[2] ~= 0) and world:isFree(a, a.x + d[1], a.y + d[2]) then
+      a.fx, a.fy = a.x, a.y
+      world:moveActor(a, a.x + d[1], a.y + d[2])
+      a.move_fraction, a.warp = 0, false
+      a.facing = (d[1] > 0 and 2) or (d[1] < 0 and 4) or (d[2] < 0 and 1) or 3
+      return
+    end
+  end
+end
+
+-- The first step: he gets up. The interface comes with him.
+local function stand(game)
+  local pro = game.pro
+  pro.open.stage = "up"
+  game.block = 24
+  game:emit("sound", { name = "creak", volume = 0.8 })
+  local k = find(game, "innkeeper")
+  say(game, "{c1}Eadwig{white} drops a rag on the table. \"Wrap that hand. Then we'll talk about the three nights you owe me.\"")
+  if k then
+    local s = game.world.def.spots.innkeeper
+    walkTo(game, k, s[1], s[2], 4)
+  end
+  say(game, "Walk into people and things to use them.", 260)
   objective(game, "Leave the inn by the road south.")
 end
 
-local function paid(game, how)
-  local f = game.pro.f
-  if f.paid then return end
-  f.paid = how
-  game:msg("Eadwig, from the door: \"That'll do. We're square.\"")
-  local k = find(game, "innkeeper")
+local function stepAside(game, k)
   local s = game.world.def.spots.innkeeper_aside
-  if k and game.world:isFree(k, s[1], s[2]) then game.world:moveActor(k, s[1], s[2]); k.dx, k.dy = s[1], s[2] end
-  objective(game, "Leave the inn by the road south.")
+  if k and game.world:isFree(k, s[1], s[2]) then walkTo(game, k, s[1], s[2], 4) end
+end
+
+-- The work is done (the wood split, or Cuthred gone): go back and settle with Eadwig.
+local function worked(game, how)
+  local f = game.pro.f
+  if f.worked then return end
+  f.worked = how
+  objective(game, "Go back to Eadwig.")
+end
+
+-- He won't take it. (The old lord's "Not today", a rung lower.)
+local function refusal(game, k)
+  local f = game.pro.f
+  return { title = "Eadwig, the innkeeper",
+    text = "You put your purse on the counter: nine pennies, all you have. He looks at it a while, then pushes it back across the wood. \"Keep it. You'll need it on the road.\" He wipes the counter where your hand was. \"Three nights I watched you sit in that corner and bleed. I didn't want your money. I wanted you on your feet.\"",
+    options = { { label = "Go on", act = function()
+      f.settled, f.paid, f.kept = true, f.worked, true
+      stepAside(game, k)
+      objective(game, "Leave the inn by the road south.")
+    end } } }
+end
+
+local function cuthredGoes(game, a, how)
+  local f = game.pro.f
+  f.cuthred = how
+  game.world:remove(a)
+  if how == "thrown" then
+    game:msg("You haul him out. He doesn't fight you. At the door he says, \"You left us.\" Then the snow has him.")
+  else
+    game:msg("\"Go home, Cuthred.\" He looks at you a long time. Then he takes his coat and goes out into the snow on his own feet.")
+  end
+  worked(game, "drunk")
+end
+local function cuthredChoices(game, a, stay)
+  return {
+    { label = "Put him out in the snow", fade = true, act = function() cuthredGoes(game, a, "thrown") end },
+    { label = "Tell him to go home", fade = true, act = function() cuthredGoes(game, a, "sent") end },
+    { label = stay, act = function()
+      game.pro.f.cuthred = game.pro.f.cuthred or "silent"
+      game:msg("He laughs, and it turns into a cough, and he puts his head down on the table.")
+    end },
+  }
+end
+local function cuthred(game, a)
+  local f, name = game.pro.f, N(game)
+  if f.metCuthred then
+    return { title = "Cuthred, very drunk",
+      text = "He has his head on the table. He doesn't look up. \"Where did you go, captain?\"",
+      options = cuthredChoices(game, a, "Leave him") }
+  end
+  f.metCuthred = true
+  local ask = "\"When the line broke at the ford, I looked for you. Where did you go?\""
+  return { title = "Cuthred, very drunk",
+    text = ("He has a hand in a sleeping carter's coat. He sees you and goes still, and takes the hand out. \"Captain.\" He tries to sit up straight, and doesn't manage it. \"Captain %s. Eleven years.\""):format(name),
+    options = {
+      { label = "You've mistaken me", act = function()
+        return { title = "Cuthred, very drunk",
+          text = "He laughs. \"I carried your shield three years. I'd know you dead.\" He leans in, all ale. " .. ask,
+          options = cuthredChoices(game, a, "Say nothing") }
+      end },
+      { label = "Cuthred", act = function()
+        return { title = "Cuthred, very drunk",
+          text = "\"So you do know me.\" He sits back, hard. " .. ask,
+          options = cuthredChoices(game, a, "Say nothing") }
+      end },
+    } }
+end
+
+-- Old Hunlaf's game of siege: the war board in miniature (maps/tabletop.lua). main.lua plays it on "tabletop".
+local function hunlaf(game)
+  local f = game.pro.f
+  if f.board then
+    return { title = "Old Hunlaf, at a game of siege",
+      text = f.board == "won" and "He's setting the pegs up again, and humming. \"The walls held. I saw it. Nobody'll believe me.\" He nods at your side of the board. \"Again?\""
+        or "He sets the pegs up again. \"Another game?\"",
+      options = { { label = "Take the walls", act = function() return "tabletop" end }, { label = "Not now" } } }
+  end
+  return { title = "Old Hunlaf, at a game of siege",
+    text = "Two walls and a keep scratched into the tabletop. Painted pegs for the companies, beans for the host. Old Hunlaf has the walls; a carter has the beans, and is winning. \"Forty years I've played the walls,\" Hunlaf says, \"and never held them once.\" He looks at your hands, and the way you stand. \"You've held a wall. Take my side for a game?\"",
+    options = {
+      { label = "Take the walls", act = function() return "tabletop" end },
+      { label = "Watch a while", act = function()
+        game:msg("{c1}Hunlaf{white}: \"See? I left the end of the wall bare, and up the ladders they come. Your stoutest pegs go at the vanguard, there, and the bows behind them.\"")
+      end },
+      { label = "Not now" },
+    } }
+end
+
+-- The war board's options for Hunlaf's game: his board, his pegs, one wave of beans, with the rules taught.
+function Prologue.tableOptions(game)
+  return { def = require("maps.tabletop"), seed = os.time() + game.frame, teach = true, threat_mult = 1.6,
+           label = "Hunlaf's game", tabletop = true,
+           notes = { "Hunlaf's game: two walls, three companies of pegs, one wave of beans. Hold the keep." } }
+end
+
+-- Back from the table: won, lost, or left half played (won = nil).
+function Prologue.afterTable(game, won, left)
+  local f = game.pro.f
+  local text
+  if left then
+    text = "You leave the game half played. Hunlaf takes his side back without a word."
+  elseif won then
+    text = f.board == "won" and "The beans go off the edge of the table again. Hunlaf claps you on the back. \"Twice! Wait till I tell them.\""
+      or "Hunlaf looks at the board a long time. The beans are swept off the edge, and his pegs still stand. \"Forty years,\" he says, and laughs, and keeps laughing. He presses the red peg from the vanguard into your hand. \"Keep it. Something to remember how.\""
+    f.board = "won"
+  else
+    text = "The beans spill over the last wall, and the carter sweeps up his winnings. Hunlaf only shrugs. \"Now you know how it feels.\" He sets the pegs up again."
+    f.board = f.board or "lost"
+  end
+  game.prompt = { title = "Hunlaf's game", text = text, options = { { label = "Go on" } } }
 end
 
 local function bump1(game, other, tx, ty)
   local f, world = game.pro.f, game.world
   if other and other.npc == "innkeeper" then
-    if f.paid then
+    if f.settled then
       game.prompt = { title = "Eadwig, the innkeeper", text = "\"Safe road. Whatever's south of here.\"", options = { { label = "Go on" } } }
-      return true
+    elseif f.worked then
+      game.prompt = refusal(game, other)
+    elseif f.agreed then
+      game:msg("{c1}Eadwig{white} jerks his head at the yard. \"The woodpile. Or Cuthred.\"")
+    else
+      game.prompt = { title = "Eadwig, the innkeeper",
+        text = "He fills the doorway. \"Three nights, and you're short. I've a daughter to feed.\" He looks at your hand, then out at the dark. \"Carters say the host is over the border. You'll want to be well ahead of it. Split me some wood, or put Cuthred out in the snow, and we're square.\"",
+        options = {
+          { label = "I'll work it off", act = function()
+            f.agreed = true
+            stepAside(game, other)
+            objective(game, "Split three logs at the woodpile in the yard, or put Cuthred out.")
+          end },
+          { label = "Not now" },
+        } }
     end
-    game.prompt = { title = "Eadwig, the innkeeper",
-      text = "He fills the doorway. \"Three nights, and you're short. I've a daughter to feed.\" He nods at the yard. \"Split me some wood, or put that drunk out in the snow, and we're square.\"",
-      options = {
-        { label = "I'll work it off", act = function()
-          f.agreed = true
-          local s = world.def.spots.innkeeper_aside
-          if world:isFree(other, s[1], s[2]) then world:moveActor(other, s[1], s[2]); other.dx, other.dy = s[1], s[2] end
-          objective(game, "Split three logs at the woodpile in the yard, or throw out the drunk.")
-        end },
-        { label = "Not now" },
-      } }
     return true
   end
   if other and other.npc == "drunk" then
-    game.prompt = { title = "Cuthred, very drunk",
-      text = "He has a hand in a sleeping carter's coat and is singing about the war, badly.",
-      options = {
-        { label = "Throw him out", fade = true, act = function()
-          world:remove(other)
-          game:msg("You haul him out into the snow. He'll be cold; he'll live.")
-          paid(game, "drunk")
-        end },
-        { label = "Leave him" },
-      } }
+    game.prompt = cuthred(game, other)
     return true
   end
-  if other and other.npc == "guest" then
-    game:msg(("{c1}%s{white} is asleep with their head on the table."):format(U.capitalise(other.name)))
+  if other and other.npc == "carter" then
+    game:msg("{c1}A carter{white} is asleep with his head on the table, his purse still on his belt.")
+    return true
+  end
+  if other and (other.npc == "traveller" or other.npc == "drover") then
+    if game.pro.talk then game:msg(("{c1}%s{white} holds up a hand: they're arguing."):format(U.capitalise(other.name)))
+    elseif game.pro.talkSet < #RUMOURS then game.pro.talkRest = 0 -- they start up again with you standing there
+    else game:msg(("{c1}%s{white} has said all they mean to say to a stranger."):format(U.capitalise(other.name))) end
+    return true
+  end
+  if (other and (other.npc == "hunlaf" or other.npc == "opponent")) or world:terrainId(tx, ty) == "siege_game" then
+    game.prompt = hunlaf(game)
     return true
   end
   if world:terrainId(tx, ty) == "stash_wood" then
+    if f.worked then game:msg("There's wood enough split for a week."); return true end
     game.pro.wood = game.pro.wood + 1
+    game:emit("sound", { name = "hack", volume = 0.7 })
     if game.pro.wood >= 3 then
       world:setTerrain(tx, ty, "snow")
       game:msg("You split the last log and stack it by the door.")
-      paid(game, "wood")
+      worked(game, "wood")
     else
       game:msg(("You split a log. (%d of 3)"):format(game.pro.wood))
     end
@@ -203,16 +394,66 @@ local function bump1(game, other, tx, ty)
   return false
 end
 
+local function near(a, b, r) return a and b and math.max(math.abs(a.x - b.x), math.abs(a.y - b.y)) <= r end
+
+-- The clock of the inn, running whether or not you move: the opening, Eadwig's walk, the argument at the table,
+-- and lines said a moment after something happens.
+local function frame1(game)
+  local pro = game.pro
+  local o = pro.open
+  if o then
+    o.t = o.t + 1
+    if o.stage == "dark" then
+      if o.t == OPEN.creak then game:emit("sound", { name = "creak", volume = 0.6 }) end
+      if o.t == OPEN.dice then game:emit("sound", { name = "dice", volume = 0.9 }) end
+      if o.t == OPEN.cough then game:emit("sound", { name = "cough", volume = 0.7 }) end
+      if o.t >= OPEN.fade_full then o.stage = "slumped" end
+    end
+  end
+  -- The fire.
+  if (pro.crackle or 0) <= game.frame then
+    pro.crackle = game.frame + 50 + (game.frame * 37) % 130
+    local h = game.world.def.spots.hearth or { 3, 2 }
+    game:emit("sound", { name = "crackle", x = h[1], y = h[2], volume = 0.6 })
+  end
+  stepWalk(game)
+  -- Lines said a moment after the thing that prompts them.
+  for i = #pro.later, 1, -1 do
+    local l = pro.later[i]
+    if game.frame >= l.at then table.remove(pro.later, i); game:msg(l.text) end
+  end
+  -- The argument at the near table, a line at a time, when you're close enough to hear it.
+  if o and o.stage ~= "up" then return end
+  local t = pro.talk
+  if t then
+    if game.frame >= t.next then
+      local line = RUMOURS[t.set][t.line]
+      local who = find(game, line[1])
+      if who then game:msg(("{c1}%s{white}: \"%s\""):format(U.capitalise(who.name), line[2])) end
+      t.line, t.next = t.line + 1, game.frame + TALK_GAP
+      if t.line > #RUMOURS[t.set] then pro.talk, pro.talkRest = nil, game.frame + TALK_REST end
+    end
+  elseif pro.talkSet < #RUMOURS and game.frame >= pro.talkRest and not game.prompt then
+    local p = game.player
+    if near(p, find(game, "traveller"), 2) or near(p, find(game, "drover"), 2) then
+      pro.talkSet = pro.talkSet + 1
+      pro.talk = { set = pro.talkSet, line = 1, next = game.frame + 20 }
+    end
+  end
+end
+
 local function tick1(game)
   local p, f = game.player, game.pro.f
   for _, e in ipairs(game.world.def.exit) do
     if p.x == e[1] and p.y == e[2] and not game.pro.leaving then
       game.pro.leaving = true
-      f.inn = f.paid and "paid" or "slipped"
-      game.prompt = { title = "The road south",
-        text = f.paid and "The light comes up grey. You owe nobody anything, and the road goes south."
-          or (f.agreed and "You said you'd work it off. You didn't. The road goes south, and you don't look back."
-            or "You don't look back. Eadwig will be counting those three nights for a long time."),
+      f.inn = (f.settled or f.worked) and "paid" or "slipped"
+      local text
+      if f.settled then text = ("The light comes up grey. You have %d pennies, and a debt he wouldn't let you pay. The road goes south."):format(p.gold or 9)
+      elseif f.worked then text = "You did the work and didn't go back to say so. The light comes up grey, and the road goes south."
+      elseif f.agreed then text = "You said you'd work it off. You didn't. The road goes south, and you don't look back."
+      else text = "You don't look back. Eadwig will be counting those three nights for a long time." end
+      game.prompt = { title = "The road south", text = text,
         options = { { label = "Walk on", act = function() Prologue.go(game, 2) end } } }
     end
   end
@@ -525,6 +766,61 @@ end
 ---------------------------------------------------------------------------
 local BUMP = { bump1, function() return false end, bump3, bump4, bump5 }
 local TICK = { tick1, tick2, tick3, tick4, function() end }
+local FRAME = { frame1 }
+
+-- The inn's clock runs whether or not anyone moves (src/game.lua on_frame).
+function Prologue.on_frame(game)
+  if game.pro and FRAME[game.pro.ch] then FRAME[game.pro.ch](game) end
+end
+
+local function opening(game)
+  local o = game.pro and game.pro.ch == 1 and game.pro.open
+  return o and o.stage ~= "up" and o or nil
+end
+-- In the dark, a step or a key cuts it short; slumped, the first step stands him up.
+function Prologue.on_move(game)
+  local o = opening(game)
+  if not o then return false end
+  if o.stage == "dark" then o.t, o.stage = OPEN.fade_full, "slumped" else stand(game) end
+  return true
+end
+function Prologue.on_key(game, key)
+  local o = opening(game)
+  if o and o.stage == "dark" and key ~= "f2" and key ~= "f3" and key ~= "f5" then
+    o.t, o.stage = OPEN.fade_full, "slumped"
+    return true
+  end
+  return false
+end
+function Prologue.busy(game) local o = opening(game); return o ~= nil and o.stage == "dark" end
+function Prologue.hudHidden(game) return opening(game) ~= nil end
+-- No art yet for the captain slumped at the table: the placeholder until he stands.
+function Prologue.pose(game, a) return (a.is_player and opening(game)) and "placeholder" or nil end
+-- Black, the line in the dark, the inn fading in; then, if he sits too long, a quiet word at the foot.
+function Prologue.curtain(game)
+  local o = opening(game)
+  if not o then return nil end
+  local t = o.t
+  local function ramp(a, b) return U.clamp((t - a) / (b - a), 0, 1) end
+  local dark = 1 - ramp(OPEN.fade_in, OPEN.fade_full)
+  dark = dark * dark * (3 - 2 * dark)
+  local line = ramp(OPEN.line_in, OPEN.line_full) * (1 - ramp(OPEN.line_out, OPEN.line_gone))
+  return { dark = dark, line = OPEN_LINE, lineAlpha = line,
+           hint = "Press any arrow key", hintAlpha = o.stage == "slumped" and 0.75 * ramp(OPEN.hint, OPEN.hint + 80) or 0 }
+end
+
+-- What you hear (main.lua placeAmbience): the inn's room and fire, quieter as you leave them; wind outside.
+function Prologue.ambience(game)
+  local pro, p = game.pro, game.player
+  if not pro or not p then return nil end
+  if pro.ch == 1 then
+    if p.x >= 15 or p.y >= 10 then return { wind = 0.4, hearth = 0.04 } end
+    local d = U.dist(p.x, p.y, 3, 2)
+    return { room = 0.28, wind = 0.06, hearth = U.clamp(0.42 - d * 0.03, 0.1, 0.42) }
+  end
+  if pro.ch == 3 then return { wind = 0.6 } end
+  return { wind = 0.38 }
+end
 
 function Prologue.on_bump(game, other, tx, ty)
   if not game.pro then return false end
@@ -545,6 +841,7 @@ end
 
 -- Falling: the chapter starts again.
 function Prologue.on_death(game)
+  game.pro.retry = true
   game.fade = function()
     heal(game)
     game.mapId = nil
@@ -567,7 +864,7 @@ end
 -- What the campaign keeps (main.lua finishPrologue): the choices, as data.
 function Prologue.results(game)
   local f = game.pro.f
-  return { inn = f.inn or "paid", helped = f.helped ~= false, stayed = f.stayed ~= false, spared = f.spared ~= false,
+  return { inn = f.inn or "paid", cuthred = f.cuthred, board = f.board, kept = f.kept == true, helped = f.helped ~= false, stayed = f.stayed ~= false, spared = f.spared ~= false,
            read = not f.burned, burned = f.burned == true, cold = f.cold == true }
 end
 

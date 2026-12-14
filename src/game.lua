@@ -195,6 +195,8 @@ end
 function Game:tick()
   self.frame = self.frame + 1
   self:updateVisuals()
+  -- A mode's clock that runs whether or not anyone acts (the prologue's opening: a line in the dark, a fade in).
+  if self.mode.on_frame then self.mode.on_frame(self) end
   if self.block > 0 then self.block = self.block - 1 end
   if self.state ~= "play" then return end
 
@@ -345,6 +347,8 @@ end
 -- the key held acts on it, and holding on against the same thing does nothing more.
 function Game:playerMove(dx, dy, held)
   if not self:canAct() then return false end
+  -- A mode may take a step for itself (the prologue: the first step stands the slumped captain up).
+  if self.mode.on_move and self.mode.on_move(self, dx, dy) then return true end
   local p = self.player
   if A.repeatsWhenHeld(self, p, dx, dy) then
     self.heldBump = nil

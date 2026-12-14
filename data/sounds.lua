@@ -148,4 +148,21 @@ return {
     { wave = "square", freq = 440, slide = -200, dur = 0.06, attack = 0.002, vol = 0.07, duty = 0.3 },
     { wave = "noise", freq = 0, lp = 300, dur = 0.06, attack = 0.002, decay = 40, vol = 0.25 } } },
   ui_refuse = { pitch = { 1, 1 }, wave = "square", freq = 110, slide = -20, dur = 0.14, attack = 0.002, vol = 0.10, duty = 0.3 },
+  -- The inn in the prologue (modes/prologue.lua): a low fire, its crackle, dice on a table, a cough. Synthesised
+  -- stand-ins until there are recordings.
+  hearth = { bus = "amb", loop = true, layers = {
+    { wave = "noise", freq = 0, lp = 260, hp = 30, dur = 8.0, attack = 0.5, vol = 0.55, trem = { 0.375, 0.35 } },
+    { wave = "noise", freq = 0, lp = 1200, hp = 600, dur = 8.0, attack = 0.5, vol = 0.05, trem = { 1.75, 0.8 } } } },
+  crackle = { variants = 4, max = 3, pitch = { 0.8, 1.3 }, layers = {
+    { wave = "noise", freq = 0, lp = 4000, hp = 900, dur = 0.03, attack = 0.001, decay = 160, vol = 0.30 },
+    { wave = "noise", freq = 0, lp = 3000, hp = 700, dur = 0.03, attack = 0.001, decay = 180, vol = 0.18, delay = 0.07 } } },
+  dice = { variants = 3, max = 2, pitch = { 0.9, 1.1 }, layers = {
+    { wave = "sine", freq = 1900, slide = -200, dur = 0.03, attack = 0.001, decay = 120, vol = 0.18 },
+    { wave = "sine", freq = 2300, slide = -300, dur = 0.03, attack = 0.001, decay = 120, vol = 0.14, delay = 0.09 },
+    { wave = "sine", freq = 1700, slide = -200, dur = 0.03, attack = 0.001, decay = 140, vol = 0.10, delay = 0.16 },
+    { wave = "noise", freq = 0, lp = 2500, hp = 900, dur = 0.04, attack = 0.001, decay = 90, vol = 0.10, delay = 0.21 } } },
+  cough = { variants = 3, max = 2, pitch = { 0.85, 1.1 }, layers = {
+    { wave = "noise", freq = 0, lp = 1400, hp = 250, dur = 0.16, attack = 0.01, decay = 16, vol = 0.30 },
+    { wave = "saw", freq = 130, slide = -60, dur = 0.12, attack = 0.01, decay = 18, vol = 0.10, lp = 600 },
+    { wave = "noise", freq = 0, lp = 1200, hp = 250, dur = 0.14, attack = 0.01, decay = 18, vol = 0.22, delay = 0.24 } } },
 }

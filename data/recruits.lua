@@ -29,6 +29,14 @@ return {
   ruk   = { name = "Eormen", title = "from under the mine", arms = 4, hands = 1, field = 2,
             company = "ruk_alone", solitary = true, ability = "breaker", portrait = "portrait_ruk", crest = "cross",
             story = "deep_knocking", upkeep = { stone = 2 } },
+  -- The pegs of Hunlaf's game of siege in the prologue's inn (modes/prologue.lua, maps/tabletop.lua): wooden
+  -- companies on a scratched board. toy: never recruited, never in a campaign.
+  toy_spears = { name = "The red spears", short = "Red spears", title = "pegs painted red", arms = 2, hands = 1, field = 1,
+                 company = "infantry_company", ability = "shield_wall", crest = "chevron", toy = true },
+  toy_bows   = { name = "The green bows", short = "Green bows", title = "pegs painted green", arms = 2, hands = 1, field = 1,
+                 company = "archer_company", ability = "volley", crest = "pale", toy = true },
+  toy_pikes  = { name = "The white pikes", short = "White pikes", title = "pegs painted white", arms = 2, hands = 1, field = 1,
+                 company = "militia_company", ability = "brace", crest = "bar", toy = true },
   hanna = { name = "Eadburh", short = "Eadburh", title = "a baker from the valley farms", arms = 1, hands = 3, field = 2,
             sprite = "bearer", ramp = "bone", portrait = "portrait_hanna", story = "hanna" },
 }

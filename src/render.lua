@@ -1016,8 +1016,13 @@ function Render:draw(ui)
       tile, flip = self:heroTile(tile, a); frame = 0
       if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
     end
-    self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
-      a.flash > 0 and not self.calm, alpha, frame, outline)
+    -- A pose with no art yet (the prologue's slumped captain): the loud placeholder square in its place.
+    if g.mode.pose and g.mode.pose(g, a) == "placeholder" then
+      love.graphics.setShader(); self:blankTile(px, py); love.graphics.setShader(self.lit)
+    else
+      self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
+        a.flash > 0 and not self.calm, alpha, frame, outline)
+    end
   end
   -- Tall pieces (a brazier's flame, a pillar's capital) rise into the tile north of them: whoever stands there
   -- is behind them, so draw those tops again over the figures.

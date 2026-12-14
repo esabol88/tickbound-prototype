@@ -1676,6 +1676,39 @@ local function takePrompt(g) local p = g.prompt; g.prompt = nil; return p end
 local function runFade(g) truthy(g.fade, "a fade to the next chapter"); local f = g.fade; g.fade = nil; f() end
 local function npc(g, id) for _, a in ipairs(g.world.actors) do if a.npc == id and not a.dead then return a end end end
 
+-- Hunlaf's game (maps/tabletop.lua, modes/prologue.lua tableOptions) teaches the war board: as he sets it up, with
+-- the vanguard bare, it nearly always falls; with the spears moved to the vanguard and the orders given, it holds.
+test("the prologue: Hunlaf's game of siege teaches the vanguard and the orders", function()
+  local P = require("modes.prologue")
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  local function play(seed, fix, orders)
+    local o = P.tableOptions(g)
+    o.data, o.seed = D, seed
+    local b = Board.new(o)
+    if fix then truthy(b:move(b:unitAt(1, 3, false), 1, 1, false)) end
+    for _ = 1, 400 do
+      if b.phase == "deploy" then b:startWave()
+      elseif b.phase == "event" then b:choose(1)
+      elseif b.phase == "orders" then
+        if orders then for _, u in ipairs(b.units) do if u.recruit.ability then b:useAbility(u) end end end
+        if b.phase == "orders" then b:endRound() end
+      else break end
+    end
+    return b.phase
+  end
+  eq(play(1), play(1), "the same game twice")
+  local asSet, fixed = 0, 0
+  for seed = 1, 20 do
+    if play(seed) == "won" then asSet = asSet + 1 end
+    if play(seed, true, true) == "won" then fixed = fixed + 1 end
+  end
+  truthy(asSet <= 6, "as Hunlaf sets it up, it falls (" .. asSet .. " of 20 held)")
+  truthy(fixed >= 18, "with the vanguard held and the orders given, it holds (" .. fixed .. " of 20)")
+  for id, r in pairs(D.recruits) do
+    if r.toy then truthy(id:find("^toy_"), id .. ": a peg's id starts toy_"); falsy(r.story, id .. ": a peg has no story") end
+  end
+end)
+
 -- The playtest bridge (src/playtest.lua): commands in as text, through the same handlers as the keyboard;
 -- the state out as text an agent can play from.
 test("playtest: commands become key presses, and the state reads as text", function()
@@ -1701,9 +1734,9 @@ test("playtest: commands become key presses, and the state reads as text", funct
   for _ = 1, 5 do PT.update(ctx) end
   PT.emit, PT.on = emit, false
   eq(table.concat(pressed, " "), "down down space")
-  truthy(out and out:find("GOAL: Leave the inn by the road south", 1, true), "the goal")
-  truthy(out:find("YOU: Wiglaf at x=13 y=3", 1, true), "where the captain stands")
-  truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true) == nil, "a map; Eadwig is out of sight")
+  truthy(out and out:find("GOAL: Get up", 1, true), "the goal: the captain comes to slumped at a table")
+  truthy(out:find("YOU: Wiglaf at x=3 y=5", 1, true), "where the captain sits")
+  truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true), "a map; Eadwig stands over him")
 end)
 
 test("the prologue: five chapters, each a choice, and what they hand the campaign", function()
@@ -1712,17 +1745,62 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   P.pendingName = "Wiglaf"
   local g = Game.new({ data = D, mode = "prologue", seed = 41 })
   eq(g.pro.name, "Wiglaf"); eq(g.pro.ch, 1)
-  takePrompt(g)
-  -- I. The inn: Eadwig fills the door until you settle with him; work it off at the woodpile.
+  eq(g.prompt, nil, "no card of explanation: the inn opens in the dark")
+  local function frames(n) for _ = 1, n do g.frame = g.frame + 1; g.mode.on_frame(g) end end
+  -- I. The inn. A line in the dark, no interface, the captain slumped (a placeholder: no art yet).
+  truthy(g.mode.busy(g), "the opening plays"); truthy(g.mode.hudHidden(g), "no interface")
+  local c = g.mode.curtain(g); eq(c.dark, 1); truthy(c.line:find("bleeding on my floor", 1, true))
+  eq(g.mode.pose(g, g.player), "placeholder")
+  truthy(g.player.health < require("src.rules").maxHealth(g, g.player), "the blood is his")
+  frames(145); truthy(g.mode.curtain(g).lineAlpha > 0.9, "the line comes up in the dark"); eq(g.mode.curtain(g).dark, 1)
+  frames(290); falsy(g.mode.busy(g), "the inn fades in"); truthy(g.mode.hudHidden(g), "still no interface")
   local k = npc(g, "innkeeper")
-  eq(g.world:actorAt(14, 6), k, "the innkeeper stands in the doorway")
+  eq(k.x, 3); eq(k.y, 6, "Eadwig stands over him")
+  -- The first step stands him up; it doesn't move him. Eadwig goes back to his door.
+  truthy(g.mode.on_move(g, 1, 0)); eq(g.player.x, 3)
+  falsy(g.mode.hudHidden(g), "the interface comes with him"); eq(g.mode.pose(g, g.player), nil)
+  eq(g.pro.goal, "Leave the inn by the road south.")
+  frames(200)
+  eq(g.world:actorAt(14, 6), k, "Eadwig walks back to stand in the doorway")
+  -- Any key cuts the dark short (a second game).
+  local g2 = Game.new({ data = D, mode = "prologue", seed = 42 })
+  truthy(g2.mode.on_key(g2, "return")); falsy(g2.mode.busy(g2)); truthy(g2.mode.hudHidden(g2), "slumped still")
+  -- Overheard: the two at the near table disagree about the fortress.
+  g.world:moveActor(g.player, 6, 6)
+  frames(600)
+  local heard = table.concat(g.log, "\n")
+  truthy(heard:find("six years", 1, true) and heard:find("Six months", 1, true), "they contradict each other")
+  -- Cuthred carried the captain's shield, and asks about the ford.
+  local cu = npc(g, "drunk")
+  truthy(g.mode.on_bump(g, cu, cu.x, cu.y))
+  local cp = takePrompt(g)
+  truthy(cp.text:find("Captain Wiglaf", 1, true), "he knows the captain")
+  local ford = choose(cp, "You've mistaken me")
+  truthy(ford.text:find("the ford", 1, true), "where did you go?")
+  choose(ford, "Say nothing"); eq(g.pro.f.cuthred, "silent"); truthy(npc(g, "drunk"), "he stays")
+  -- Hunlaf's game of siege: the war board in miniature.
+  local h = npc(g, "hunlaf")
+  truthy(g.mode.on_bump(g, h, h.x, h.y))
+  eq(choose(takePrompt(g), "Take the walls"), "tabletop")
+  truthy(g.mode.on_bump(g, nil, 12, 7), "the board on the table opens it too"); takePrompt(g)
+  P.afterTable(g, true); truthy(takePrompt(g).text:find("Keep it", 1, true)); eq(g.pro.f.board, "won")
+  -- Eadwig: work it off at the woodpile; then he won't take your money.
   truthy(g.mode.on_bump(g, k, k.x, k.y))
   choose(takePrompt(g), "I'll work it off")
-  truthy(g.pro.f.agreed); eq(g.world:actorAt(14, 6), nil, "he steps aside")
+  truthy(g.pro.f.agreed)
+  frames(60); eq(g.world:actorAt(14, 6), nil, "he steps aside")
   for _ = 1, 3 do truthy(g.mode.on_bump(g, nil, 17, 3)) end
-  eq(g.pro.f.paid, "wood")
+  eq(g.pro.f.worked, "wood"); eq(g.pro.f.paid, nil, "not square until you've gone back to him")
+  eq(g.pro.goal, "Go back to Eadwig.")
+  truthy(g.mode.on_bump(g, k, k.x, k.y))
+  local keep = takePrompt(g)
+  truthy(keep.text:find("Keep it. You'll need it on the road.", 1, true), "he won't take it")
+  choose(keep, "Go on")
+  eq(g.pro.f.paid, "wood"); truthy(g.pro.f.kept); eq(g.player.gold, 9, "the nine pennies are still yours")
   g.world:moveActor(g.player, 21, 12); g.mode.on_tick(g)
-  choose(takePrompt(g), "Walk on"); runFade(g)
+  local road = takePrompt(g)
+  truthy(road.text:find("he wouldn't let you pay", 1, true))
+  choose(road, "Walk on"); runFade(g)
   eq(g.pro.ch, 2); eq(g.pro.f.inn, "paid")
   -- II. The Graven road: the ambush. The thin ice takes anyone shoved onto it.
   local out = {}
@@ -1780,6 +1858,7 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(choose(burned, "To the wall"), "prologue_siege")
   local res = P.results(g)
   eq(res.inn, "paid"); eq(res.helped, true); eq(res.stayed, false); eq(res.spared, true)
+  eq(res.cuthred, "silent"); eq(res.board, "won"); eq(res.kept, true)
   eq(res.burned, true); eq(res.read, false)
   -- The outer wall: one wave, the four captains, held orders (the order burned); the campaign's map untouched.
   local r = Run.new({ data = D, seed = 41 })

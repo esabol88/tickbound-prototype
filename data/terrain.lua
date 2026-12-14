@@ -139,6 +139,9 @@ return {
     walkable = false },
   long_table = tile { name = "a long table", sprite = "workbench", ramp = "ember", burns_into = "ash",
     walkable = false, flammable = 0.3 },
+  -- Hunlaf's game of siege in the prologue's inn (modes/prologue.lua): a board scratched with walls, on a table.
+  siege_game = tile { name = "a game of siege on a table", sprite = "workbench", ramp = "ember", burns_into = "ash",
+    walkable = false, flammable = 0.3 },
   table_broken = tile { name = "a broken table", sprite = "workbench", ramp = "ember", burns_into = "ash",
     walkable = false, flammable = 0.3 },
   bench_broken = tile { name = "a broken bench", sprite = "workbench", ramp = "ember", burns_into = "ash",

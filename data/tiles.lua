@@ -131,6 +131,7 @@ local TL = {
     forest_snow = { wall = "forest_snow" },
     boulder = { "cmisc", 2, 7 },
     tent = { blank = "tent" },
+    siege_game = { blank = "siege game" }, -- Hunlaf's board in the prologue's inn: no art yet
     ice = { blank = "thin ice" },          -- the prologue's pond (modes/prologue.lua): no art yet
     dead_horse = { blank = "dead horse" }, -- the rider's horse on the Graven road: no art yet
     campfire = { "kmisc", 0, 29, frames = 2 },
@@ -221,6 +222,8 @@ local TL = {
     marsh_spitter = { "marsh_spitter16", 0, 0, hero = true, size = 16 },
     stone_sentry = { "stone_sentry16", 0, 0, hero = true, size = 16 },
     bearer = hd16({ "monsters", 0, 8, frames = 2, step = 2 }, "bearer16"),
+    -- The pegs of Hunlaf's game (data/recruits.lua toy_*): no art yet.
+    toy_spears = { blank = "toy spears" }, toy_bows = { blank = "toy bows" }, toy_pikes = { blank = "toy pikes" },
   },
   -- People at 16 px, drawn from pose sheets (tools/drawfolk16.py), not yet anyone in the game.
   folk16 = {

@@ -293,7 +293,9 @@ function Render:drawText(ui)
   local panel = not side and g.mode.panel and g.mode.panel(g)
   -- Measure first (draw invisibly), then wash, then draw, so the wash fits what it sits behind.
   local w, h
-  if side then
+  local hidden = g.mode.hudHidden and g.mode.hudHidden(g) -- a scene with no interface yet (the prologue's opening)
+  if hidden then
+  elseif side then
     love.graphics.setColorMask(false, false, false, false); w, h = self:hudFortress(side); love.graphics.setColorMask(true, true, true, true)
     self:hudWash(w, h); self:hudFortress(side)
   elseif panel then
@@ -303,9 +305,30 @@ function Render:drawText(ui)
     love.graphics.setColorMask(false, false, false, false); w, h = self:hudVitals(); love.graphics.setColorMask(true, true, true, true)
     self:hudWash(w, h); self:hudVitals()
   end
-  self:drawMessages()
+  if not hidden then self:drawMessages() end
   self:drawFloaters()
+  if g.mode.curtain then self:drawCurtain(g.mode.curtain(g)) end
   if ui.overlay then self:drawOverlay(ui) end
+end
+
+-- A mode's curtain over the whole window (the prologue's opening): black at `dark`, a line spoken in the dark,
+-- and a quiet hint at the foot. Laid out in the art kit's 1600 x 900 (src/render/hd.lua).
+function Render:drawCurtain(c)
+  if not c then return end
+  local HD = require("src.render.hd")
+  if (c.dark or 0) > 0 then
+    love.graphics.setColor(0, 0, 0, math.min(1, c.dark))
+    love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
+  end
+  HD.fit(); HD.push()
+  if c.line and (c.lineAlpha or 0) > 0 then
+    HD.text(c.line, HD.W / 2, 418, "serif", 40, "efe3c8", "center", nil, c.lineAlpha)
+  end
+  if c.hint and (c.hintAlpha or 0) > 0 then
+    HD.text(c.hint, HD.W / 2, 840, "sans", 20, "b9b0c5", "center", 1, c.hintAlpha)
+  end
+  HD.pop()
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 -- A mode's own lines (mode.panel): "#" a heading, "" a gap, the rest text, compact in the corner.
