@@ -23,19 +23,91 @@
   #bar { width: 220px; height: 6px; background: #2b2340; border-radius: 3px; overflow: hidden; }
   #bar i { display: block; height: 100%; width: 0; background: #ebb85c; transition: width .2s; }
   #build { position: fixed; left: 6px; bottom: 4px; font-size: 11px; opacity: .45; z-index: 5; pointer-events: none; }
+  /* The playtest panel (?playtest=1): the game as text, and buttons, for a browser agent or a tester. */
+  #pt { display: none; position: fixed; top: 0; right: 0; bottom: 0; width: 380px; background: #191329;
+    border-left: 1px solid #3a2f55; padding: 10px; overflow: hidden; flex-direction: column; gap: 8px;
+    user-select: text; -webkit-user-select: text; touch-action: auto; z-index: 10; }
+  body.playtest #pt { display: flex; }
+  body.playtest #stage { right: 380px; }
+  #pt h1 { margin: 0; font-size: 15px; color: #ebb85c; }
+  #pt .row { display: flex; flex-wrap: wrap; gap: 4px; }
+  #pt button { font: 13px system-ui, sans-serif; padding: 5px 9px; background: #2b2340; color: #ede0c2;
+    border: 1px solid #4a3d6b; border-radius: 4px; cursor: pointer; }
+  #pt button:hover { background: #3a2f55; }
+  #pt input { flex: 1; font: 13px ui-monospace, monospace; padding: 5px; background: #0f0b1a; color: #ede0c2;
+    border: 1px solid #4a3d6b; border-radius: 4px; }
+  #pt-state { flex: 1; margin: 0; overflow: auto; white-space: pre-wrap; font: 12px/1.35 ui-monospace, Consolas, monospace;
+    background: #0f0b1a; padding: 8px; border-radius: 4px; }
+  #pt-help { font-size: 12px; opacity: .8; margin: 0; }
 </style>
 </head>
 <body>
 <div id="stage"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas></div>
 <div id="loading"><b>SCYLD</b><span id="status">Loading…</span><div id="bar"><i></i></div></div>
 <div id="build"></div>
+<div id="pt" aria-label="Playtest panel">
+  <h1>Scyld playtest panel</h1>
+  <p id="pt-help">Play by text. Press a button, or type a command and press Send. Commands: <b>n</b>, <b>s</b>, <b>e</b>, <b>w</b> [count] to walk (walk into a person or thing to use it); <b>wait</b>; <b>choose</b> &lt;n&gt;; <b>type</b> &lt;text&gt; then <b>enter</b>; <b>esc</b>; <b>key</b> &lt;name&gt;; <b>help</b>. Split several with ";". The game's answer appears in the box below.</p>
+  <div class="row">
+    <button data-cmd="n">North (n)</button><button data-cmd="s">South (s)</button>
+    <button data-cmd="w">West (w)</button><button data-cmd="e">East (e)</button><button data-cmd="wait">Wait</button>
+  </div>
+  <div class="row">
+    <button data-cmd="choose 1">Choose 1</button><button data-cmd="choose 2">Choose 2</button>
+    <button data-cmd="choose 3">Choose 3</button><button data-cmd="choose 4">Choose 4</button>
+    <button data-cmd="enter">Enter</button><button data-cmd="esc">Esc</button><button data-cmd="state">Refresh</button>
+  </div>
+  <div class="row"><input id="pt-cmd" type="text" placeholder="for example: s 3; e 2" autocomplete="off"><button id="pt-send">Send</button></div>
+  <pre id="pt-state" aria-live="polite">Waiting for the game to load…</pre>
+</div>
+<script>
+  // The playtest panel (?playtest=1): the game runs with --playtest (src/playtest.lua). Commands go to it as the
+  // file playtest_in.txt in its save folder; its answers come back as printed lines starting "@@PT ".
+  var PT = /[?&]playtest\b/.test(location.search);
+  var ptDir = null, ptLines = [], ptQueue = [];
+  if (PT) document.body.classList.add('playtest');
+  function ptWrite() {
+    var FS = window.Module && Module.FS;
+    if (!FS || !ptDir || !ptQueue.length) return;
+    try {
+      try { FS.mkdirTree(ptDir); } catch (e) {}
+      var path = ptDir + '/playtest_in.txt', old = '';
+      try { old = FS.readFile(path, { encoding: 'utf8' }); } catch (e) {}
+      FS.writeFile(path, (old ? old + '\n' : '') + ptQueue.join('\n'));
+      ptQueue = [];
+    } catch (e) { console.error('playtest: ' + e); }
+  }
+  function ptSend(cmd) {
+    cmd = String(cmd || '').trim();
+    if (!cmd) return;
+    ptQueue.push(cmd);
+    document.getElementById('pt-state').textContent = '> ' + cmd + '\n(waiting for the game…)';
+    ptWrite();
+  }
+  window.scyldPlaytest = ptSend; // for an agent that can run script on the page
+  setInterval(ptWrite, 250);
+  (function () {
+    var box = document.getElementById('pt-cmd');
+    Array.prototype.forEach.call(document.querySelectorAll('#pt button[data-cmd]'), function (b) {
+      b.addEventListener('click', function () { ptSend(b.getAttribute('data-cmd')); });
+    });
+    document.getElementById('pt-send').addEventListener('click', function () { ptSend(box.value); box.value = ''; box.focus(); });
+    // Keys typed in the box are for the box, not the game.
+    ['keydown', 'keyup', 'keypress'].forEach(function (t) {
+      box.addEventListener(t, function (e) {
+        e.stopPropagation();
+        if (t === 'keydown' && e.key === 'Enter') { ptSend(box.value); box.value = ''; }
+      });
+    });
+  })();
+</script>
 <script>
   // Set the canvas to the CSS viewport size before love.js loads, so LÖVE sees the right dimensions.
   var loveStarted = false;
   function fit() {
     var c = document.getElementById('canvas');
     var vv = window.visualViewport;
-    var w = Math.round(vv ? vv.width : window.innerWidth);
+    var w = Math.round(vv ? vv.width : window.innerWidth) - (PT ? 380 : 0);
     var h = Math.round(vv ? vv.height : window.innerHeight);
     if (!loveStarted) {
       // Before LÖVE starts: set canvas to CSS pixel viewport so LÖVE boots at the right size.
@@ -59,9 +131,17 @@
     .then(function (t) { document.getElementById('build').textContent = t.trim(); }).catch(function () {});
 
   var Module = {
-    arguments: ['./'],
+    arguments: PT ? ['./', '--playtest'] : ['./'],
     INITIAL_MEMORY: 67108864,
     printErr: console.error.bind(console),
+    print: function (line) {
+      line = String(line);
+      if (line.indexOf('@@PT ') !== 0) { console.log(line); return; }
+      line = line.slice(5);
+      if (line.indexOf('DIR ') === 0) { ptDir = line.slice(4); try { Module.FS.mkdirTree(ptDir); } catch (e) {} return; }
+      if (line === 'END') { document.getElementById('pt-state').textContent = ptLines.join('\n'); ptLines = []; return; }
+      ptLines.push(line);
+    },
     canvas: (function () {
       var c = document.getElementById('canvas');
       c.addEventListener('webglcontextlost', function (e) {
@@ -109,9 +189,9 @@
     }, true);
   });
 </script>
-<script src="touch.js?v=676873e"></script>
-<script src="game-data.js?v=676873e"></script>
-<script src="game.js?v=676873e"></script>
-<script async src="love.js?v=676873e" onload="Love(Module)"></script>
+<script src="touch.js?v=4a28654"></script>
+<script src="game-data.js?v=4a28654"></script>
+<script src="game.js?v=4a28654"></script>
+<script async src="love.js?v=4a28654" onload="Love(Module)"></script>
 </body>
 </html>
