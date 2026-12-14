@@ -178,6 +178,14 @@ return {
     flyable = false, blocks_sight = true, flammable = 0.3 },
   -- The prologue (modes/prologue.lua). Thin ice holds a walker; anyone shoved onto it goes through.
   ice = tile { name = "thin ice", sprite = "water", ramp = "sea", burns_into = "ice", noise_mult = 1.5 },
+  -- The prologue's road and track (maps/prologue_woods.lua and after): things to read on the way.
+  hoofprints = tile { name = "hoofprints in the snow", sprite = "grass", ramp = "stone", burns_into = "hoofprints" },
+  cairn = tile { name = "a soldiers' cairn", sprite = "heap", ramp = "stone", burns_into = "cairn", walkable = false },
+  gallows = tile { name = "a gallows", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false, flammable = 0.2 },
+  signpost = tile { name = "a signpost", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false },
+  handcart = tile { name = "a handcart", sprite = "heap", ramp = "ember", burns_into = "ash", walkable = false },
+  stream = tile { name = "black water", sprite = "water", ramp = "sea", burns_into = "stream", walkable = false, flyable = true },
+  stepping_stones = tile { name = "stepping stones", sprite = "heap", ramp = "stone", burns_into = "stepping_stones" },
   dead_horse = tile { name = "a dead horse", sprite = "heap", ramp = "ember", burns_into = "dead_horse",
     walkable = false, flyable = true },
   campfire = tile { name = "a campfire", sprite = "brazier", ramp = "ember", burns_into = "campfire",

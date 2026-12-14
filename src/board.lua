@@ -49,6 +49,9 @@ function Board.new(opts)
   -- Bonds (bible: Bonds): { a = rid, b = rid, kind = "friend" | "rival", why = text }. Side by side on a wall, a
   -- friend makes each strike harder, a rival softer: felt in where you put them.
   b.bonds, b.bondSaid = opts.bonds or {}, {}
+  -- A voice over the battle (the prologue's ford: Freawyn telling it as Hrothmund told her): called with what
+  -- just happened ("start", "round", "kill", "hurt", "climb") and the board; returns a line or nil.
+  b.commentary, b.killed, b.fordSaid = opts.commentary, 0, opts.fordSaid
   b.leaderOrders = opts.leader_orders or 0 -- the leader's experience: more order points a round (src/run.lua leaderOrders)
   b.next_wave_mult = 1
   b.stock = opts.fittings or b.def.fittings or {}
@@ -328,8 +331,10 @@ end
 -- wounded, or dies if already wounded.
 function Board:hurt(u, pips)
   pips = math.max(0, pips)
+  local was = u.health
   u.health = u.health - pips * self:pipSize(u)
   self:emit("hit", { unit = u, amount = pips })
+  if u.side == "ally" and u.max and was > u.max / 2 and u.health <= u.max / 2 and u.health > 0 then self:comment("hurt", u) end
   if u.health <= 1e-9 then
     u.health = 0
     if u.side == "ally" then
@@ -354,6 +359,8 @@ function Board:hurt(u, pips)
       self:emit("broken", { unit = u })
     else
       self:msg(("The %s are destroyed."):format(Board.plural(u.def.name, u.count)))
+      self.killed = (self.killed or 0) + 1
+      self:comment("kill", u)
       if u.champion then self:msg(("{c2}%s, their champion, falls.{white}"):format(u.champion)) end
     end
   end
@@ -371,6 +378,12 @@ function Board:bondBeside(u)
     end
   end
 end
+function Board:comment(kind, u)
+  if not self.commentary then return end
+  local line = self.commentary(self, kind, u)
+  if line then self:msg(line) end
+end
+
 function Board:bondMult(u)
   if u.side ~= "ally" then return 1 end
   local _, bd = self:bondBeside(u)
@@ -427,6 +440,7 @@ end
 function Board:startWave()
   if self.phase ~= "deploy" then return false end
   self.wave = self.wave + 1
+  self:comment("start")
   local level = 2 * self.wave - 1
   local pool = {}
   for _, id in ipairs(U.keys(self.D.war_host)) do
@@ -624,6 +638,8 @@ end
 
 function Board:beginRound()
   self.round = self.round + 1
+  self:comment("round")
+  for _, e in ipairs(self.enemies) do if e.health > 0 and e.stage == "foot" then self:comment("climb"); break end end
   if self.breakAfter and self.round > self.breakAfter then
     self.phase = "lost"
     if self.breakText then self:msg(self.breakText) end

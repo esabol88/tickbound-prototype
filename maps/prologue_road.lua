@@ -27,7 +27,7 @@ FFFFFFFFFFFFF::FFFFFFFFFFFFFFF
     ["F"] = "forest_snow", [","] = "snow", [":"] = "trail", ["P"] = "pine", ["b"] = "boulder", ["i"] = "ice",
     ["h"] = "dead_horse",
   },
-  start = { 13, 4 }, -- two steps from the ambush: the road before it was walking without a choice
+  start = { 13, 1 }, -- you hear it from the crossroads; the ambush comes into view a few steps on
   spots = { rider = { 14, 9 }, see = 6 }, -- see: the row where the ambush comes into view
   outriders = { { "host_spearman", 12, 11 }, { "host_spearman", 16, 11 }, { "host_bowman", 14, 13 } },
   actors = {},

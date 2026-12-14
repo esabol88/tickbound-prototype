@@ -70,9 +70,15 @@ local LETTER_KIND = { loose = "a loose stone", bricked = "a bricked-up door", ch
 -- who stayed to listen finds he was right, and that the old lord fed twelve men on something else.
 function Fortress.grainLine(game)
   local run = game.run
-  if run.grainSaid or not (run.prologue and run.prologue.heard and run.prologue.heard.grain) then return end
+  local heard = run.prologue and run.prologue.heard
+  if run.grainSaid or not heard then return end
   run.grainSaid = true
-  game:msg("{c1}The storehouse is half empty. Six months, the drover said, not six years. Yet Hrothmund fed twelve men here all last winter, and the cellar stair is worn smooth.{white}")
+  if heard.grain then
+    game:msg("{c1}The storehouse is half empty. Six months, the drover said, not six years. Yet Hrothmund fed twelve men here all last winter, and the cellar stair is worn smooth.{white}")
+  end
+  if heard.cellar then -- Freawyn's secret, for half a loaf on the north track (modes/prologue.lua)
+    game:msg("{c1}Freawyn said he went down to the cellar every night with a lamp, and let nobody follow.{white}")
+  end
 end
 
 function Fortress.letterLine(game)

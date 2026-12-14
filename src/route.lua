@@ -42,7 +42,7 @@ function Route.transcriber(file)
       if keep(l) and not last[l] and line ~= goal then
         if not wrote then flushSent(); wrote = true end
         if inLog then
-          if not logged[line] then logged[line] = true; table.insert(log, 1, line) end -- newest first: write oldest first
+          if not logged[line] then logged[line] = true; log[#log + 1] = line end -- (the log comes oldest first)
         else f:write(line, "\n") end
       end
     end
@@ -67,6 +67,7 @@ function Route.start(path, quit, transcript)
     quit(1)
   end
   local T = transcript and Route.transcriber(transcript)
+  if T then Playtest.recent = 14 end -- a transcript keeps every line of a busy moment
   local send = function(cmds, repeated)
     -- a repeated step is written as its first command (the rest are its fallbacks: "choose strike; choose spare")
     if T and not cmds:match("^wait") then T.sent(repeated and cmds:match("^[^;]+") or cmds) end

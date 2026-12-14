@@ -1865,6 +1865,21 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(road.text:find("he wouldn't let you pay", 1, true))
   choose(road, "Walk on"); runFade(g)
   eq(g.pro.ch, 2); eq(g.pro.f.inn, "paid")
+  -- The road south is walked, not skipped: the wood below the inn, then the crossroads, then the ambush.
+  eq(g.pro.leg, "prologue_woods")
+  local function walkTo(x, y) g.world:moveActor(g.player, x, y); g.mode.on_tick(g) end
+  walkTo(13, 7); truthy(g.pro.f.tracks, "hoofprints read by walking over them")
+  truthy(g.mode.on_bump(g, nil, 16, 10)); choose(takePrompt(g), "Add a stone"); truthy(g.pro.f.cairn)
+  walkTo(13, 17); runFade(g)
+  eq(g.pro.leg, "prologue_crossroads")
+  walkTo(13, 4); walkTo(13, 5)
+  truthy(table.concat(g.log, "\n"):find("You don't look at it", 1, true), "the gallows, seen in passing")
+  truthy(g.mode.on_bump(g, nil, 11, 5)); truthy(g.pro.f.gallows, "the gallows")
+  local mo = npc(g, "mother"); truthy(g.mode.on_bump(g, mo, mo.x, mo.y))
+  choose(takePrompt(g), "Give the boy Hildeburh's bread"); truthy(g.pro.f.gaveBread, "Hildeburh's loaf, given away")
+  walkTo(13, 14); truthy(table.concat(g.log, "\n"):find("horse screaming", 1, true), "you hear it first")
+  walkTo(13, 17); runFade(g)
+  eq(g.pro.leg, "prologue_road")
   -- II. The Graven road: the ambush. The thin ice takes anyone shoved onto it.
   local out = {}
   for _, a in ipairs(g.world.actors) do if a.outrider then out[#out + 1] = a end end
@@ -1884,6 +1899,34 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(g.pro.f.rider)
   choose(why, "Take her north"); runFade(g)
   eq(g.pro.ch, 3); truthy(npc(g, "freawyn"), "Freawyn comes with you")
+  -- The north track: she talks as you walk (a winding trail); the stream, by the ice or the stones.
+  eq(g.pro.leg, "prologue_track")
+  local function walkPath(pts) -- step along straight lines, a tile a tick, answering "Nothing. I ran." if asked
+    for k = 2, #pts do
+      local x, y = g.player.x, g.player.y
+      local tx, ty = pts[k][1], pts[k][2]
+      while x ~= tx or y ~= ty do
+        x = x + (tx > x and 1 or tx < x and -1 or 0); y = y + (ty > y and 1 or ty < y and -1 or 0)
+        walkTo(x, y)
+        if g.prompt and g.prompt.title == "Freawyn" and pick(g.prompt, "Nothing. I ran.") then choose(takePrompt(g), "Nothing. I ran.") end
+        if g.prompt then return end
+      end
+    end
+  end
+  walkPath({ { 13, 16 }, { 13, 13 }, { 3, 13 }, { 3, 5 }, { 25, 5 }, { 25, 1 } })
+  local heardT = table.concat(g.log, "\n")
+  truthy(heardT:find("Because they'll stay", 1, true), "she talks as you walk")
+  truthy(heardT:find("hoofprints below the inn", 1, true), "she remembers what you read")
+  truthy(heardT:find("not yours. His", 1, true) or heardT:find("Not yours. His", 1, true), "all of it, on the way")
+  eq(g.pro.f.crossed, "ice"); truthy(heardT:find("look down", 1, true))
+  walkTo(25, 0); runFade(g)
+  eq(g.pro.leg, "prologue_blizzard")
+  walkPath({ { 13, 16 }, { 13, 14 }, { 25, 14 }, { 25, 9 } })
+  choose(takePrompt(g), "Carry her"); eq(npc(g, "freawyn"), nil, "on your back")
+  walkPath({ { 25, 9 }, { 4, 9 }, { 4, 3 }, { 13, 3 }, { 13, 1 } })
+  truthy(table.concat(g.log, "\n"):find("Don't, though", 1, true), "what she says when carried")
+  walkTo(13, 0); runFade(g)
+  eq(g.pro.leg, "prologue_croft"); truthy(npc(g, "freawyn"), "on her feet again at the croft")
   takePrompt(g)
   -- III. The croft: wood, the hearth, the ford, and the night (slip away, this time).
   local woods = {}
@@ -1895,9 +1938,10 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   for i = 1, 3 do g.mode.on_bump(g, nil, woods[i][1], woods[i][2]) end
   truthy(g.mode.on_bump(g, nil, 10, 5)); eq(g.world:terrainId(10, 5), "campfire")
   -- The ford is played on the war board, and it breaks however well it goes.
-  eq(choose(takePrompt(g), "The ford"), "ford")
+  eq(choose(choose(takePrompt(g), "The ford"), "I ran"), "ford"); eq(g.pro.f.fordSaid, "ran")
   local fb = Board.new(P.fordOptions(g))
   eq(#fb.units, 3, "your riders, Garmund's spears, Cuthred's file"); eq(fb.label, "The ford, eleven years ago")
+  local function fbSaid(t) return table.concat(fb.log, "\n"):find(t, 1, true) end
   local named = {}; for _, u in ipairs(fb.units) do named[u.name] = true end
   truthy(named["Garmund, aged twenty"] and named["Cuthred's file"])
   fb:startWave()
@@ -1910,6 +1954,8 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
     else fb:startWave() end
   end
   eq(fb.phase, "lost", "the line breaks"); truthy(fb.round <= g.G.prologue_ford_rounds + 1)
+  truthy(fbSaid("Show me, then") and fbSaid("first light"), "Freawyn tells it as you play it, after your answer")
+  truthy(fbSaid("The fire cracks"), "and goes quiet before it breaks")
   truthy(table.concat(fb.log, "\n"):find("you run", 1, true))
   local p = P.afterFord(g)
   truthy(p.text:find("Not today", 1, true))

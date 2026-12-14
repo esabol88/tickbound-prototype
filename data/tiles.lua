@@ -133,7 +133,10 @@ local TL = {
     tent = { blank = "tent" },
     siege_game = { blank = "siege game" }, -- Hunlaf's board in the prologue's inn: no art yet
     ice = { blank = "thin ice" },          -- the prologue's pond (modes/prologue.lua): no art yet
-    dead_horse = { blank = "dead horse" }, -- the rider's horse on the Graven road: no art yet
+    dead_horse = { blank = "dead horse" },
+    hoofprints = { blank = "hoofprints" }, cairn = { blank = "cairn" }, gallows = { blank = "gallows" }, -- no art yet
+    signpost = { blank = "signpost" }, handcart = { blank = "handcart" }, stream = { blank = "black water" },
+    stepping_stones = { blank = "stepping stones" }, -- the rider's horse on the Graven road: no art yet
     campfire = { "kmisc", 0, 29, frames = 2 },
     stash_wood = { "kmisc", 0, 1 },
     stash_stone = { "cmisc", 2, 7 },

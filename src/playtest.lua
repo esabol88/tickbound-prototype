@@ -241,7 +241,7 @@ function Playtest.state(ctx)
     add("SCREEN: war board (siege). Phase: " .. tostring(board.phase))
     Playtest.boardState(board, ui, add)
     add("LOG:")
-    for i = math.max(1, #board.log - 5), #board.log do add("  " .. plain(board.log[i])) end
+    for i = math.max(1, #board.log - (Playtest.recent or 6) + 1), #board.log do add("  " .. plain(board.log[i])) end
     add("Keys: space = go on / next action; enter = pick up or put down a unit; arrows (key left/right/up/down) move the cursor;")
     add("key a / key s = abilities, key m = repair, key o = fitting, key f = change fitting. space again when the siege ends.")
   elseif ui.overlay then
@@ -265,7 +265,7 @@ function Playtest.state(ctx)
     if #legend > 0 then add("Other ground: " .. table.concat(legend, "; ")) end
     for _, a in ipairs(actors) do add("  " .. a) end
     add("RECENT:")
-    for i = math.max(1, #game.log - 4), #game.log do add("  " .. plain(game.log[i])) end
+    for i = math.max(1, #game.log - (Playtest.recent or 5) + 1), #game.log do add("  " .. plain(game.log[i])) end
     if not ui.overlay then add("Send: n/s/e/w [count] to walk (walk into a person or thing to use it), wait, help") end
   end
   return table.concat(out, "\n")
@@ -355,7 +355,8 @@ function Playtest.update(ctx)
       if c.kind == "go" and not (ctx.ui and ctx.ui.overlay == "prompt") then
         -- One step of a go or a fight: put it back for the next frame unless it has arrived.
         local g = ctx.game
-        local t = g and g.player and g.world and (c.tile or Playtest.findTarget(g, c.target))
+        c.world = c.world or (g and g.world) -- a walk ends where its screen ends
+        local t = g and g.player and g.world and g.world == c.world and (c.tile or Playtest.findTarget(g, c.target))
         if c.tile and g and g.player and g.player.x == c.tile.x and g.player.y == c.tile.y then t = nil; c.target = "" end
         if not t then
           if not c.fight and not c.tile then notes[#notes + 1] = "(No one here called \"" .. c.target .. "\".)" end

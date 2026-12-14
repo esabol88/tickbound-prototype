@@ -14,18 +14,28 @@ to 21 6
 choose Walk on
 until II. | wait
 expect II.
-# II. The ambush: help Freawyn, kill the three riders, take her north.
-until Help her | s
+# II. The road south: the wood (hoofprints, the cairn), the crossroads (the family), then the ambush.
+to 16 10
+choose add a stone
+until a tree that isn't a tree | to 13 17
+go woman
+choose nod
+until Help her | to 13 17; s
 choose help her
 until Why me | fight
 choose why me
 choose take her north
 until III. | wait
-# III. The croft: one armful of dead wood, the fire, the ford, sit with her.
+# III. North with Freawyn: she talks as you walk; the ice; the blizzard (carry her); then the croft.
+until popup - The blizzard | to 25 0; to 13 0; choose nothing
+choose carry her
+until popup - The light is going | to 13 0
+# The croft: one armful of dead wood, the fire, the ford, sit with her.
 choose find wood
 to 18 9
 to 10 5
 choose the ford
+choose I ran
 # the ford, eleven years ago, on the war board: it breaks whatever you do
 until Not today | space
 choose go on

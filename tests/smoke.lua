@@ -35,9 +35,16 @@ return function(GET)
     step("Hunlaf's game")
     pg.prompt = { title = "Hunlaf", options = { { label = "Take the walls", act = function() return "tabletop" end } } }
     WAIT(3); KEY("return"); WAIT(10); KEY("space"); WAIT(20); KEY("escape"); WAIT(5); KEY("return"); WAIT(3)
+    -- Each chapter, and each screen of the chapters that run over several (P.nextLeg). Esc only where a popup
+    -- is open: with none, it goes to the title, and Esc on the title quits.
+    local function closePopup() if pg.prompt then KEY("escape"); WAIT(3) end end
     for n = 2, 5 do
-      step("prologue chapter " .. n); pg.pro.f.rider = true; P.enter(pg, n); WAIT(8); KEY("escape"); WAIT(3)
+      step("prologue chapter " .. n); pg.pro.f.rider = true; P.enter(pg, n); WAIT(8); closePopup()
       for _, k in ipairs({ "down", "up", "left", "right" }) do KEY(k); WAIT(2) end
+      for _ = 2, #(P.CHAPTERS[n].legs or {}) do
+        P.nextLeg(pg); WAIT(40); step("  " .. tostring(pg.pro.leg)); closePopup()
+        for _, k in ipairs({ "down", "up" }) do KEY(k); WAIT(2) end
+      end
     end
     step("the outer wall"); pg.pro.f.burned = true
     pg.prompt = { title = "To the wall", options = { { label = "To the wall", act = function() return "prologue_siege" end } } }

@@ -34,8 +34,8 @@ local Prologue = {
 
 Prologue.CHAPTERS = {
   { map = "prologue_inn", title = "I. The road south" },
-  { map = "prologue_road", title = "II. The Graven road" },
-  { map = "prologue_croft", title = "III. The cold night" },
+  { map = "prologue_road", title = "II. The Graven road", legs = { "prologue_woods", "prologue_crossroads", "prologue_road" } },
+  { map = "prologue_croft", title = "III. The cold night", legs = { "prologue_track", "prologue_blizzard", "prologue_croft" } },
   { map = "prologue_camp", title = "IV. The price of a company" },
   { map = "prologue_gate", title = "V. The outer wall" },
 }
@@ -91,31 +91,17 @@ function Prologue.go(game, n)
   game.fade = function() Prologue.enter(game, n) end
 end
 
+local enterMap, startLeg -- (the legs, below)
 function Prologue.enter(game, n)
   local ch = Prologue.CHAPTERS[n]
   local pro = game.pro
   pro.ch, pro.stage = n, nil
-  if n > 1 or game.mapId ~= ch.map then
-    local def = require("maps." .. ch.map)
-    local w = game:makeWorld(def)
-    game:enterWorld(w, def.start[1], def.start[2])
-  end
+  local first = ch.legs and ch.legs[1] or ch.map
+  if n > 1 or game.mapId ~= ch.map then enterMap(game, first)
+  else pro.leg, pro.legSteps, pro.said = first, 0, pro.said or {} end
   heal(game)
-  -- Freawyn comes with you once you have saved her.
-  if pro.f.rider and n >= 3 then
-    local p = game.player
-    for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 } }) do
-      if game.world:isFree(p, p.x + d[1], p.y + d[2]) then
-        local a = game:spawn("pro_rider", p.x + d[1], p.y + d[2])
-        a.npc = "freawyn"
-        break
-      end
-    end
-  end
   game:msg("{c1}" .. ch.title .. "{white}")
-  setup[n](game, game.world.def)
-  game.world.dirty = true
-  game.world:refresh(game.player)
+  startLeg(game, first)
 end
 
 function Prologue.on_start(game)
@@ -601,7 +587,15 @@ local function fireside(game)
     text = "\"He kept the fortress when everyone else rode away. Twelve men and a hall with no roof, and the host coming back.\" She watches the fire. \"He told me about you. About the ford.\"",
     -- The ford is played, not told (bible: the prologue): the same war board as the outer wall, eleven years
     -- earlier. It breaks after a few rounds however it is played. Prologue.afterFord picks the story up again.
-    options = { { label = "The ford", act = function() f.fordTold = true; return "ford" end },
+    options = { { label = "The ford", act = function()
+        f.fordTold = true
+        return { title = "The ford", speaker = "Freawyn", portrait = FACE.freawyn,
+          text = "\"He said you held the left bank, at the start.\" She waits. \"Did you?\"",
+          options = {
+            { label = "For a while", act = function() f.fordSaid = "held"; return "ford" end },
+            { label = "I ran", act = function() f.fordSaid = "ran"; return "ford" end },
+          } }
+      end },
       { label = "Don't think about it", act = function() return Prologue.afterFord(game, true) end } } }
 end
 
@@ -635,9 +629,45 @@ function Prologue.fordOptions(game)
   o.teach = true
   o.label = "The ford, eleven years ago"
   o.notes = { "The river ford, eleven years ago. Your riders, Garmund's spears, Cuthred's file. Hold the crossing." }
+  o.commentary = Prologue.fordVoice
+  o.fordSaid = game.pro.f.fordSaid
   o.breakAfter = game.G.prologue_ford_rounds
   o.breakText = "The line breaks. Not your wall: the one beside it. Garmund is shouting your name across the water. You turn your horse south, and you run."
   return o
+end
+
+-- Freawyn, by the fire, telling the ford as Hrothmund told it to her, while you play it: what she says follows
+-- what happens on the board (Board:comment). Each kind of line once, or as the battle turns.
+local function FV(text) return '{c1}Freawyn{white}: "' .. text .. '"' end
+function Prologue.fordVoice(b, kind, u)
+  b.voice = b.voice or {}
+  local v = b.voice
+  local function once(key, text) if v[key] then return nil end; v[key] = true; return text end
+  if kind == "start" then
+    local said = b.fordSaid
+    return once("start", (said == "ran" and (FV("Show me, then. From the start.") .. " ") or (said == "held" and (FV("Show me.") .. " ") or ""))
+      .. FV("He said they came across at first light. Out of the mist, on the stones. Like this."))
+  elseif kind == "kill" then
+    if b.killed == 1 then return once("kill1", FV("One band,") .. " she says quietly. " .. '"He told me you counted them."') end
+    if b.killed == 3 then return once("kill3", "You count them. You always counted them.") end
+  elseif kind == "hurt" then
+    if u and u.name and u.name:find("Garmund", 1, true) then
+      return once("garmund", FV("Garmund's line bent first. Not yours. He was twenty. He'd never stood in a line before."))
+    end
+    return once("hurt", FV("He said the water was red to the knee."))
+  elseif kind == "climb" then
+    return once("climb", FV("They came up out of the river onto the bank. You could see their faces, couldn't you?"))
+  elseif kind == "round" then
+    if b.round == 2 then
+      return once("r2", b.killed >= 1 and FV("He said you broke the first of them at the water's edge. He'd never seen it done better.")
+        or FV("He said the first of them were over the stones before anyone had drawn a blade."))
+    elseif b.round == 3 then
+      return once("r3", b.killed >= 2 and FV("You were winning,") .. " she says. " .. '"That\'s the part he never understood. You were winning."'
+        or FV("How long did you hold?") .. " You don't answer. You're there.")
+    elseif b.round == b.breakAfter then
+      return once("last", "She stops talking. The fire cracks. You can hear the river.")
+    end
+  end
 end
 
 -- After the ford (or refusing to think of it): what happened next, and the night.
@@ -959,7 +989,9 @@ local function bump5(game, other)
         { label = "I ran", act = function()
           f.cuthredAnswered = "ran"
           return { title = "Cuthred", speaker = "Cuthred", portrait = FACE.cuthred,
-            text = 'He nods slowly, as if you\'d paid him something. "So did I. An hour after you." He takes his place on the wall.',
+            text = 'He nods slowly, as if you\'d paid him something. "So did I. An hour after you."'
+              .. (f.cairn and ' He looks at your hands. "Somebody put a new stone on the cairn below the inn. That you?" He doesn\'t wait for an answer.' or '')
+              .. ' He takes his place on the wall.',
             options = { { label = "Go on" } } }
         end },
         { label = "Say nothing again", act = function()
@@ -1009,6 +1041,280 @@ end
 ---------------------------------------------------------------------------
 -- Hooks
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Legs: a chapter can run over several screens (Prologue.CHAPTERS[n].legs), walked slowly, Red Dead fashion:
+-- never empty. Each screen has things to read in the world, small choices, and talk as you walk (by steps taken,
+-- not by clock). Walking onto a screen's leg_exit fades to the next; the chapter's own map comes last.
+---------------------------------------------------------------------------
+local LEG = {}
+local TALK_GAP = 5 -- steps between one walking line and the next
+
+local function once(game, key, text)
+  local said = game.pro.said
+  if said[key] then return false end
+  said[key] = true
+  if text then game:msg(text) end
+  return true
+end
+local function F(text) return '{c1}Freawyn{white}: "' .. text .. '"' end -- she speaks
+local function T(text) return "{quiet}" .. text .. "{white}" end -- your own thoughts
+
+-- Lines said as you walk: { at = steps, key = id, text = string or function(game) -> string or nil }.
+local function walkTalk(game, lines, from) -- from: count the lines' steps from here (default: the screen's start)
+  local pro = game.pro
+  if pro.legSteps - (pro.lastTalk or -99) < TALK_GAP then return end
+  local steps = pro.legSteps - (from or 0)
+  for _, l in ipairs(lines) do
+    if steps >= l.at and not pro.said[l.key] then
+      pro.said[l.key] = true
+      local text = l.text
+      if type(text) == "function" then text = text(game) end -- (nil: nothing to say this time)
+      if type(text) == "table" then game.prompt = text elseif text then game:msg(text) end
+      pro.lastTalk = pro.legSteps
+      return
+    end
+  end
+end
+
+-- I. (continued) The wood below the inn: alone, going south. Running again, and the world says so.
+LEG.prologue_woods = {
+  setup = function(game)
+    game:msg("The snow has stopped. The trail goes south through the trees, and nobody is on it but you.")
+    objective(game, "Follow the trail south.")
+  end,
+  talk = {
+    { at = 3, key = "hand", text = T("Your hand throbs with every step. Eadwig's rag is already red.") },
+    { at = 10, key = "nights", text = T("Three nights in that corner. You hadn't meant to stay one.") },
+    { at = 18, key = "quiet", text = T("No birds. Snow this deep, there should be crows at least.") },
+  },
+  tick = function(game)
+    local p, w = game.player, game.world
+    if w:terrainId(p.x, p.y) == "hoofprints" and once(game, "prints") then
+      game.pro.f.tracks = true
+      game:msg("Hoofprints across the trail. Shod horses, twenty at least, going north. A day old, no more. Nobody rides north this winter but the host.")
+    end
+    walkTalk(game, LEG.prologue_woods.talk)
+    if p.y >= 14 then once(game, "ahead", T("Ahead, through the trees, the old road.")) end
+  end,
+  bump = function(game, other, tx, ty)
+    if game.world:terrainId(tx, ty) ~= "cairn" then return false end
+    local f = game.pro.f
+    if f.cairn ~= nil then game:msg(f.cairn and "Your stone is on the top. Snow on it already." or "The cairn. You walk on."); return true end
+    game.prompt = { layout = "dialogue", title = "A cairn",
+      text = "A cairn by the trail, chest high. Soldiers make these: a stone for each one who didn't come home. Somebody has kept it up. The top stones are new.",
+      options = {
+        { label = "Add a stone", act = function()
+          f.cairn = true
+          game:msg("You find a flat one under the snow and set it on the top. You don't say who it's for.")
+        end },
+        { label = "Walk on", act = function() f.cairn = false end },
+      } }
+    return true
+  end,
+}
+
+-- The crossroads: a signpost, a gallows, a family going south. East is the river country: the ford.
+LEG.prologue_crossroads = {
+  setup = function(game, def)
+    local s = def.spots
+    person(game, "mother", s.mother[1], s.mother[2], "a woman with a handcart", resident(game, 21))
+    person(game, "boy", s.boy[1], s.boy[2], "a boy", resident(game, 22))
+    game:msg("The trail comes out on the old road. A signpost, and a tree that isn't a tree.")
+  end,
+  talk = {
+    { at = 2, key = "ruts", text = T("The old road is rutted deep. Carts, hundreds of them, all going the same way. South.") },
+    { at = 9, key = "shoe", text = "A child's shoe in the snow by the road, frozen to it. You leave it." },
+  },
+  tick = function(game)
+    local p, w = game.player, game.world
+    walkTalk(game, LEG.prologue_crossroads.talk)
+    -- Seen in passing, as you would: the gallows, and the signpost. Walk into them for more.
+    for dy = -3, 3 do for dx = -3, 3 do
+      local id = w:inBounds(p.x + dx, p.y + dy) and w:terrainId(p.x + dx, p.y + dy)
+      if id == "gallows" then once(game, "seeGallows", T("A gallows, beside the road. You don't look at it. You look at it.")) end
+      if id == "signpost" then once(game, "seeSign", T("The signpost. Somebody has scratched out NORTH.")) end
+    end end
+    if p.x <= 0 and once(game, "west") then game:msg(T("West: the hill farms. There's nobody for you there.")) end
+    if p.x >= 29 and once(game, "east") then game:msg(T("East: the river country. The ford. Your feet stop on their own.")) end
+    if p.y >= 13 and once(game, "hear") then
+      game:emit("sound", { name = "hack", volume = 0.4 })
+      game:msg("Through the trees to the south: a horse screaming, and men shouting. Then the horse stops.")
+    end
+  end,
+  bump = function(game, other, tx, ty)
+    local f, id = game.pro.f, game.world:terrainId(tx, ty)
+    if id == "gallows" then
+      f.gallows = true
+      game:msg("A gallows. The rope is frozen stiff in the shape of the last neck it held. The king's mark is burned into the post. You wore that mark once. Deserters hang.")
+      return true
+    end
+    if id == "signpost" then
+      game:msg("SOUTH: the coast, eleven days. NORTH: the pass, three. Somebody has scratched a line through NORTH.")
+      return true
+    end
+    if id == "handcart" then
+      game:msg("Everything they own, under a sheet: a pot, a chair, a grandmother's chest. The boy sits on top of it.")
+      return true
+    end
+    if other and other.npc == "boy" then
+      game:msg(f.gaveBread and "The boy has crumbs on his chin. He watches you all the way to the trees." or "The boy stares at your bandaged hand and says nothing.")
+      return true
+    end
+    if other and other.npc == "mother" then
+      if f.metMother then game:msg("{c1}The woman{white} is already pushing again. South."); return true end
+      f.metMother = true
+      local options = { { label = "Nod, and walk on" } }
+      if f.bread and not f.gaveBread then
+        table.insert(options, 1, { label = "Give the boy Hildeburh's bread", act = function()
+          f.gaveBread = true
+          game:msg("He eats it in four bites without taking his eyes off you. His mother says nothing, and then: \"Thank you.\"")
+        end })
+      end
+      game.prompt = { layout = "dialogue", title = "Going south",
+        text = "She doesn't stop pushing for long. \"You're going the right way, at least. Everyone with sense is going south. They burned Aldmere to the ground.\" The boy on the cart is staring at your hand.",
+        options = options }
+      return true
+    end
+    return false
+  end,
+}
+
+-- III. The north track: Freawyn, wounded, talking as you walk. A stream: the ice or the long way.
+LEG.prologue_track = {
+  setup = function(game)
+    game:msg("North, now. Freawyn walks with one hand pressed to her side. The light is going.")
+    objective(game, "Find shelter north before dark.")
+  end,
+  talk = {
+    { at = 3, key = "name", text = "She tells you her name without being asked. Freawyn. " .. '"I rode for him, before he sent the riders away."' },
+    { at = 9, key = "twelve", text = F("A month ago he sent us all south and kept twelve men. I asked him why those twelve. He said, 'Because they'll stay.'") },
+    { at = 15, key = "tracks", text = function(game)
+      return game.pro.f.tracks and F("You saw the hoofprints below the inn? Those were them, the three on the road. There are twenty more. We'll go around.")
+        or F("There'll be more of them. They came over the border in the night, twenty at least.")
+    end },
+    { at = 21, key = "debt", text = F("He talked about you like a debt. Not yours. His.") },
+    { at = 26, key = "ask", text = function(game)
+      return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
+        text = "She looks at you sideways. \"What did you do, that a lord would owe you?\"",
+        options = {
+          { label = "Nothing. I ran.", act = function() game:msg(F("That's what he said you'd say.")) end },
+          { label = "I don't know", act = function() game:msg(F("No. I don't think he did either. Not all of it.")) end },
+        } }
+    end },
+    { at = 34, key = "bread", text = function(game)
+      local f = game.pro.f
+      if not f.bread or f.gaveBread then return nil end
+      return { title = "Freawyn", speaker = "Freawyn", portrait = FACE.freawyn,
+        text = "\"You've got bread in your coat. I can smell it.\" She tries to smile. \"Half of it, and I'll tell you something nobody else knows.\"",
+        options = {
+          { label = "Share it", act = function()
+            f.heard = f.heard or {}; f.heard.cellar = true
+            game:msg("She eats her half slowly. " .. F("The fortress has a cellar he never let anyone into. Not Ealhstan. Not me. He went down there every night with a lamp."))
+          end },
+          { label = "Keep it", act = function() game:msg("She doesn't ask again.") end },
+        } }
+    end },
+  },
+  tick = function(game)
+    local p, w, f, def = game.player, game.world, game.pro.f, game.world.def
+    walkTalk(game, LEG.prologue_track.talk)
+    if p.y <= def.spots.bank + 1 then once(game, "rivers", F("Hrothmund said you'd know about rivers.") .. " She doesn't say why.") end
+    local id = w:terrainId(p.x, p.y)
+    if id == "ice" and once(game, "ice") then
+      f.crossed = "ice"
+      game:msg("The ice groans under you. Behind you, Freawyn stops at the edge. " .. F("Not with me on it.") .. " Then she comes anyway.")
+    elseif id == "stepping_stones" and once(game, "stones") then
+      f.crossed = "stones"
+      game:msg("The stones are glazed, and the water under them is black. It takes a long time. She doesn't complain once.")
+    end
+    if p.y <= def.spots.across and f.crossed and once(game, "over") then
+      game:msg(f.crossed == "ice" and F("You didn't even look down.") or F("The long way. He'd have liked that."))
+    end
+  end,
+}
+
+-- The blizzard: the snow closes in; she goes down. Carry her, or keep her walking. Then the croft.
+LEG.prologue_blizzard = {
+  setup = function(game)
+    game:msg("The snow comes sideways. You can't see the trees ten paces off.")
+  end,
+  talk = {
+    { at = 3, key = "keep", text = F("Keep talking. If you stop, I'll know you've gone.") },
+  },
+  carried = {
+    { at = 2, key = "c1", text = F("My father held the pass eleven winters ago. Not the ford. The pass. He's still up there, under the second wall.") },
+    { at = 8, key = "c2", text = F("Put me down if you have to. Everyone does, in the end.") },
+    { at = 14, key = "c3", text = "A long while later, against your ear: " .. F("Don't, though.") },
+  },
+  leaning = {
+    { at = 2, key = "l1", text = "You tell her about the inn. About Cuthred, and Eadwig's rag. She laughs once, and it hurts her." },
+    { at = 8, key = "l2", text = F("Don't let go.") .. " You don't." },
+  },
+  tick = function(game)
+    local p, f, pro, def = game.player, game.pro.f, game.pro, game.world.def
+    if p.y <= def.spots.falter and once(game, "falter") then
+      pro.falterAt = pro.legSteps
+      game.prompt = { layout = "dialogue", title = "The blizzard",
+        text = "Freawyn goes down on one knee in the snow and doesn't get up. Her lips are blue.",
+        options = {
+          { label = "Carry her", act = function()
+            f.carried = true
+            local fr = find(game, "freawyn")
+            if fr then game.world:remove(fr) end
+            game:msg("You get her onto your back. She weighs nothing, and then everything.")
+          end },
+          { label = "Get her up, and keep her walking", act = function()
+            f.carried = false
+            game:msg("You get her arm over your shoulder. She leans on you, hard.")
+          end },
+        } }
+      return
+    end
+    if pro.falterAt then -- (the lines count from where she went down)
+      walkTalk(game, f.carried and LEG.prologue_blizzard.carried or LEG.prologue_blizzard.leaning, pro.falterAt)
+    else
+      walkTalk(game, LEG.prologue_blizzard.talk)
+    end
+    if p.y <= def.spots.croft then once(game, "croft", "There: a wall in the snow, and half a roof.") end
+  end,
+}
+
+-- Into a screen: the map, Freawyn beside you if she's with you (and not on your back), the walking count.
+enterMap = function(game, id)
+  local pro = game.pro
+  local def = require("maps." .. id)
+  game:enterWorld(game:makeWorld(def), def.start[1], def.start[2])
+  pro.leg, pro.legSteps, pro.legPos, pro.lastTalk, pro.leaving, pro.falterAt = id, 0, nil, nil, nil, nil
+  pro.said = pro.said or {}
+  if pro.f.rider and pro.ch >= 3 then
+    local p = game.player
+    for _, d in ipairs({ { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 } }) do
+      if game.world:isFree(p, p.x + d[1], p.y + d[2]) then
+        local a = game:spawn("pro_rider", p.x + d[1], p.y + d[2])
+        a.npc = "freawyn"
+        if pro.f.carried and id == "prologue_blizzard" then game.world:remove(a) end
+        break
+      end
+    end
+  end
+end
+startLeg = function(game, id)
+  local L = LEG[id]
+  if L then L.setup(game, game.world.def) else setup[game.pro.ch](game, game.world.def) end
+  game.world.dirty = true
+  game.world:refresh(game.player)
+end
+function Prologue.nextLeg(game)
+  local pro = game.pro
+  local legs = Prologue.CHAPTERS[pro.ch].legs or {}
+  local nextId
+  for k, id in ipairs(legs) do if id == pro.leg then nextId = legs[k + 1] end end
+  if not nextId then return end
+  pro.leaving = true
+  game.fade = function() enterMap(game, nextId); startLeg(game, nextId) end
+end
+Prologue.LEG = LEG
+
 local BUMP = { bump1, function() return false end, bump3, bump4, bump5 }
 local TICK = { tick1, tick2, tick3, tick4, function() end }
 local FRAME = { frame1 }
@@ -1072,11 +1378,25 @@ function Prologue.on_bump(game, other, tx, ty)
     game:msg("{c1}Freawyn{white}: \"Behind you!\"")
     return true
   end
+  local L = LEG[game.pro.leg]
+  if L then return L.bump and L.bump(game, other, tx, ty) or false end
   return BUMP[game.pro.ch](game, other, tx, ty)
 end
 
 function Prologue.on_tick(game)
-  if game.pro and not game.prompt then TICK[game.pro.ch](game) end
+  local pro = game.pro
+  if not pro or game.prompt then return end
+  local p = game.player
+  local key = p.x * 4096 + p.y -- steps walked on this screen: what the walking lines count
+  if pro.legPos and pro.legPos ~= key then pro.legSteps = (pro.legSteps or 0) + 1 end
+  pro.legPos = key
+  local def = game.world.def
+  if def.leg_exit and not pro.leaving then
+    for _, e in ipairs(def.leg_exit) do if p.x == e[1] and p.y == e[2] then Prologue.nextLeg(game); return end end
+  end
+  local L = LEG[pro.leg]
+  if L then if L.tick then L.tick(game) end; return end
+  TICK[pro.ch](game)
 end
 
 function Prologue.on_kill(game, a)
