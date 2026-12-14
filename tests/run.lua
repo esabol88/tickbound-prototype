@@ -1739,6 +1739,31 @@ test("playtest: commands become key presses, and the state reads as text", funct
   truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true), "a map; Eadwig stands over him")
 end)
 
+test("playtest: --playtest-dir puts the bridge's files in any folder, and every answer is numbered", function()
+  local PT = require("src.playtest")
+  local dir = love.filesystem.getSaveDirectory() .. "/pt_dir_test"
+  love.filesystem.createDirectory("pt_dir_test")
+  local saved = { dir = PT.dir, on = PT.on, pending = PT.pending, seq = PT.seq, queue = PT.queue }
+  PT.dir, PT.seq, PT.queue = dir, 0, {}
+  local f = io.open(dir .. "/playtest_in.txt", "wb"); f:write("stale"); f:close()
+  PT.start()
+  eq(io.open(dir .. "/playtest_in.txt", "rb"), nil, "old commands are cleared at start")
+  local r = io.open(dir .. "/playtest_ready.txt", "rb"); truthy(r, "a ready file"); truthy(r:read("*a"):find("READY " .. dir, 1, true)); r:close()
+  f = io.open(dir .. "/playtest_in.txt", "wb"); f:write("wait"); f:close()
+  local ctx = { busy = function() return false end, key = function() end, text = function() end,
+    ui = {}, game = Game.new({ data = D, mode = "dungeon", seed = 3 }), R = require("src.rules") }
+  local print0 = print; print = function() end
+  for _ = 1, 4 do PT.update(ctx) end
+  PT.emit("again")
+  print = print0
+  eq(io.open(dir .. "/playtest_in.txt", "rb"), nil, "commands are read and removed")
+  local o = io.open(dir .. "/playtest_out.txt", "rb"); local out = o:read("*a"); o:close()
+  eq(out, "SEQ 1\nagain", "the answer is in the folder, numbered")
+  for _, n in ipairs({ "playtest_out.txt", "playtest_ready.txt" }) do os.remove(dir .. "/" .. n) end
+  love.filesystem.remove("pt_dir_test")
+  PT.dir, PT.on, PT.pending, PT.seq, PT.queue = saved.dir, saved.on, saved.pending, saved.seq, saved.queue
+end)
+
 test("the prologue: five chapters, each a choice, and what they hand the campaign", function()
   local P = require("modes.prologue")
   local C = require("src.combat")

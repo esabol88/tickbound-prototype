@@ -451,14 +451,18 @@ function love.load(args)
   render.sound = sound
   showTitle()
   local quiet = false -- no splash for the test runs, or when a program plays
-  for _, a in ipairs(args or {}) do
+  local playtestOn = false
+  for i, a in ipairs(args or {}) do
     if a == "--smoke" then quiet = true end
-    if a == "--playtest" then
-      quiet, Playtest.on, Playtest.pending, ACC_MAX = true, true, true, 1.0
-      love.filesystem.remove(Playtest.IN)
-      io.stdout:setvbuf("no") -- each line out at once, for a program reading it
-      print("@@PT DIR " .. love.filesystem.getSaveDirectory())
-    end
+    if a == "--playtest" then playtestOn = true end
+    -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
+    local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
+    if d then playtestOn, Playtest.dir = true, (d:gsub("[/\\]+$", "")) end
+  end
+  if playtestOn then
+    quiet, ACC_MAX = true, 1.0
+    io.stdout:setvbuf("no") -- each line out at once, for a program reading it
+    Playtest.start()
   end
   if not quiet then splash = require("src.splash").new() end
   ui.playIntro = not quiet

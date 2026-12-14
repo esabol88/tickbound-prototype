@@ -139,6 +139,7 @@
       if (line.indexOf('@@PT ') !== 0) { console.log(line); return; }
       line = line.slice(5);
       if (line.indexOf('DIR ') === 0) { ptDir = line.slice(4); try { Module.FS.mkdirTree(ptDir); } catch (e) {} return; }
+      if (line.indexOf('READY ') === 0) return;
       if (line === 'END') { document.getElementById('pt-state').textContent = ptLines.join('\n'); ptLines = []; return; }
       ptLines.push(line);
     },

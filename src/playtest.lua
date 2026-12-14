@@ -2,10 +2,14 @@
 -- On with `--playtest` (the web page passes it for ?playtest=1). Commands come in as lines of text; after they
 -- have all run and the game has settled, the state goes out as text.
 --
---   In:  the file playtest_in.txt in the save folder (the web page's panel writes it), read and removed each
+--   In:  the file playtest_in.txt in the bridge's folder (the web page's panel writes it), read and removed each
 --        frame. One command a line, or several on a line split by ";".
 --   Out: print() lines, each starting "@@PT " and ending with "@@PT END" (the web page's panel shows them),
---        and the same text in playtest_out.txt in the save folder.
+--        and the same text in playtest_out.txt in the bridge's folder. Its first line is "SEQ <n>", counting up
+--        from 0 at every answer, so a program can tell a fresh answer from one left over.
+--   The folder: the save folder (%APPDATA%\LOVE\scyld on Windows), or any folder the program can write to,
+--        given as `--playtest-dir <folder>`. At start the game says where it is listening, in the lines
+--        "@@PT DIR <folder>" and "@@PT READY <folder>", and in the file playtest_ready.txt in that folder.
 --
 -- Commands (case does not matter):
 --   state                    say where things stand (also sent after every batch)
@@ -16,7 +20,40 @@
 --   enter | space | esc | tab | back
 --   key <name>               any LOVE key name, for anything else (the war board: key a, key m, ...)
 --   help                     this list
-local Playtest = { on = false, queue = {}, log = {}, IN = "playtest_in.txt", OUT = "playtest_out.txt" }
+local Playtest = { on = false, queue = {}, log = {}, IN = "playtest_in.txt", OUT = "playtest_out.txt",
+  READY = "playtest_ready.txt", seq = 0 }
+
+-- The bridge's files: through love.filesystem in the save folder, or plain io in Playtest.dir.
+local function path(name) return Playtest.dir .. "/" .. name end
+function Playtest.read(name)
+  if Playtest.dir then
+    local f = io.open(path(name), "rb"); if not f then return nil end
+    local t = f:read("*a"); f:close(); return t
+  end
+  local fs = love and love.filesystem
+  if fs and fs.getInfo(name) then return fs.read(name) end
+end
+function Playtest.write(name, text)
+  if Playtest.dir then
+    local f = io.open(path(name), "wb"); if f then f:write(text); f:close() end
+  elseif love and love.filesystem then pcall(love.filesystem.write, name, text) end
+end
+function Playtest.remove(name)
+  if Playtest.dir then os.remove(path(name))
+  elseif love and love.filesystem then love.filesystem.remove(name) end
+end
+function Playtest.where()
+  return Playtest.dir or (love and love.filesystem and love.filesystem.getSaveDirectory()) or "?"
+end
+-- Start listening: clear old commands, say where.
+function Playtest.start()
+  Playtest.on, Playtest.pending = true, true
+  Playtest.remove(Playtest.IN)
+  local w = Playtest.where()
+  print("@@PT DIR " .. w) -- the web page's panel writes its commands there
+  print("@@PT READY " .. w)
+  Playtest.write(Playtest.READY, "READY " .. w .. "\nWrite commands to playtest_in.txt here; answers come in playtest_out.txt.\n")
+end
 
 local DIRS = { n = "up", north = "up", up = "up", s = "down", south = "down", down = "down",
   e = "right", east = "right", right = "right", w = "left", west = "left", left = "left" }
@@ -175,10 +212,12 @@ function Playtest.state(ctx)
 end
 
 function Playtest.emit(text)
+  text = ("SEQ %d\n"):format(Playtest.seq) .. text
+  Playtest.seq = Playtest.seq + 1
   Playtest.last = text
   for line in (text .. "\n"):gmatch("(.-)\n") do print("@@PT " .. line) end
   print("@@PT END")
-  if love and love.filesystem then pcall(love.filesystem.write, Playtest.OUT, text) end
+  Playtest.write(Playtest.OUT, text)
 end
 
 ---------------------------------------------------------------------------
@@ -187,11 +226,10 @@ end
 ---------------------------------------------------------------------------
 function Playtest.update(ctx)
   if not Playtest.on then return end
-  local fs = love and love.filesystem
-  if fs and fs.getInfo(Playtest.IN) then
-    local text = fs.read(Playtest.IN)
-    fs.remove(Playtest.IN)
-    if text and text:match("%S") then Playtest.push(text) end
+  local text = Playtest.read(Playtest.IN)
+  if text then
+    Playtest.remove(Playtest.IN)
+    if text:match("%S") then Playtest.push(text) end
   end
   if not Playtest.pending then return end
   local notes = {}

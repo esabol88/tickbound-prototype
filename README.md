@@ -22,7 +22,9 @@ matches a section of the bible. When the two disagree, the bible wins: fix the c
   A panel beside the game shows the state as text (place, goal, a map, who is near, the open popup) and takes
   commands: `n`/`s`/`e`/`w` [count], `wait`, `choose <n>`, `type <text>`, `enter`, `esc`, `key <name>`, `help`.
   On the desktop, `lovec . --playtest` does the same through `playtest_in.txt` and `playtest_out.txt` in the
-  save folder (`src/playtest.lua`).
+  save folder (`src/playtest.lua`). If a program cannot write to the save folder, give it its own:
+  `lovec . --playtest-dir <folder>`. At start the game writes `playtest_ready.txt` there, naming the folder it
+  listens in. Every answer starts with `SEQ <n>`, counting up, so a fresh answer is never confused with an old one.
 
 ### The web build
 
