@@ -197,7 +197,15 @@ function Render:camGoal()
   local g = self.game
   local W = g.world
   if W.def.fixed then return (W.w - 1) / 2, (W.h - 1) / 2 end
-  return g.player.dx or g.player.x, g.player.dy or g.player.y
+  local x, y = g.player.dx or g.player.x, g.player.dy or g.player.y
+  if W.def.baked then -- a room drawn as one picture: the view stays on the picture, no night past its walls
+    local function keep(v, n, view)
+      if n <= view then return (n - 1) / 2 end
+      return math.max((view - 1) / 2, math.min(n - 1 - (view - 1) / 2, v))
+    end
+    x, y = keep(x, W.w, VIEW_W), keep(y, W.h, VIEW_H)
+  end
+  return x, y
 end
 
 -- Plain text in a heading font at window (X, Y), digits in its Atkinson partner (digitFor), sitting on the same
@@ -791,7 +799,32 @@ local WALL_DECOR = { walltop = true, walltop2 = true, walltop3 = true, stair_up 
   alcove_up = true, alcove_down = true,
   cobweb_w = true, cobweb_e = true, banner = true, banner_torn = true, sconce = true, shield_mount = true,
   maps = true, pans = true, window = true, chimney = true }
+-- A map drawn from one picture (def.baked: the owner's Golden Hart study, 32 px cells with the light and the
+-- shadows painted in): each cell is its own square of the picture, at one canvas pixel to the picture's pixel.
+-- The map's rows only say what stands where. A piece with no art in the picture yet (def.placeholders) gets the
+-- purple square over it.
+function Render:bakedTerrain(x, y, tr, px, py, shift, memory)
+  local def = self.game.world.def
+  self.bakedImages = self.bakedImages or {}
+  local img = self.bakedImages[def.baked]
+  if not img then
+    img = love.graphics.newImage(def.baked)
+    img:setFilter("nearest", "nearest")
+    self.bakedImages[def.baked] = img
+  end
+  self.bakedQuad = self.bakedQuad or love.graphics.newQuad(0, 0, 32, 32, img:getDimensions())
+  self.bakedQuad:setViewport(x * 32, y * 32, 32, 32, img:getDimensions())
+  setLit(self.lit, 0, memory, false)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(img, self.bakedQuad, px, py, 0, T / 32, T / 32)
+  if def.placeholders and def.placeholders[tr.id] then
+    self:blankTile(px, py)
+    love.graphics.setShader(self.lit)
+  end
+end
+
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
+  if self.game.world.def.baked then return self:bakedTerrain(x, y, tr, px, py, shift, memory) end
   local list = HD and self.game.world:inBounds(x, y) and self:decorAt(x, y)
   local run = self.game.run
   local function dressing(onWalls)
@@ -899,7 +932,8 @@ function Render:heroTile(t, a)
   if a.facing == 1 then row = 1 elseif a.facing == 2 then row = 2 elseif a.facing == 4 then row, flip = 2, true end
   local col
   -- Hurt: for a moment after a new hit. Timed by animation frames, since the crypt's clock stops when you do.
-  if a.since_hurt < (a.lastHurt or math.huge) then a.hurtUntil = self.game.frame + 12 end
+  -- (Not the first time a figure is drawn: a new place's hero has no last hit to compare with.)
+  if a.lastHurt and a.since_hurt < a.lastHurt then a.hurtUntil = self.game.frame + 12 end
   a.lastHurt = a.since_hurt
   local walk0, lunge, hurt = 2, 6, 7 -- the 8 px sheet's columns
   if (t.size or 8) >= 16 then walk0, lunge, hurt = 1, 5, 6 end -- the 16 and 32 px sheets: one idle frame
@@ -1029,7 +1063,7 @@ function Render:draw(ui)
   love.graphics.setShader(self.lit)
   for _, a in ipairs(list) do
     local x, y = a.x, a.y + 1
-    if W:inBounds(x, y) and W:isVisible(x, y) and not self:wallStyle(x, y) then
+    if W:inBounds(x, y) and W:isVisible(x, y) and not W.def.baked and not self:wallStyle(x, y) then
       local t = g.D.tiles.terrain[W:terrain(x, y).id]
       local h = t and ((HD32 and t.hd32) or (HD and t.hd) or t)
       if h and HD32 and h.hd32 then h = h.hd32 end -- the 32 px twin
@@ -1046,7 +1080,9 @@ function Render:draw(ui)
   end
   love.graphics.setShader()
   self:drawMotes(false) -- smoke, lit like the room
-  self:lightPass(x0, y0, VIEW_W + 3, VIEW_H + 3) -- the light, the grade and the vignette (src/render/atmos.lua)
+  if not W.def.baked then -- a baked picture has its light painted in
+    self:lightPass(x0, y0, VIEW_W + 3, VIEW_H + 3) -- the light, the grade and the vignette (src/render/atmos.lua)
+  end
   self:drawMotes(true) -- embers, dust and snow shine through it
 
   -- Particles and projectiles: plain squares in palette colours.

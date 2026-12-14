@@ -125,7 +125,7 @@ function Prologue.on_start(game)
 end
 
 ---------------------------------------------------------------------------
--- I. The road south: the Ox and Ember. Debt, rung one: three nights you can't pay for.
+-- I. The road south: the Golden Hart. Debt, rung one: three nights you can't pay for.
 --   inciting: you come to at a table, bleeding, owing; complication: Eadwig stands in the door, and Cuthred
 --   knows your face; turning point: Eadwig offers a way to square it; crisis: work it off, or slip out the back;
 --   climax: you do one; resolution: he won't take your money. (The inn brief, Erik, 2026-12-13.)
@@ -182,11 +182,11 @@ end
 
 -- An actor walking somewhere on its own, a tile at a time (Eadwig back to his door).
 local function walkTo(game, a, x, y, face)
-  game.pro.walk = { a = a, x = x, y = y, face = face, next = game.frame + 10 }
+  game.pro.walk = { a = a, x = x, y = y, face = face, next = game.frame + 10, world = game.world }
 end
 local function stepWalk(game)
   local w, world = game.pro.walk, game.world
-  if not w or game.frame < w.next then return end
+  if not w or game.frame < w.next or w.world ~= world then return end -- (you're upstairs: he waits)
   local a = w.a
   if a.dead or (a.x == w.x and a.y == w.y) then
     if not a.dead then a.facing = w.face end
@@ -337,15 +337,70 @@ function Prologue.afterTable(game, won, left)
   game.prompt = { title = "Hunlaf's game", speaker = "Old Hunlaf", text = text, options = { { label = "Go on" } } }
 end
 
+-- The stair between the taproom and the lodgings: each floor is kept as it was left (game.pro.floors).
+local function changeFloor(game, up)
+  local pro = game.pro
+  game.fade = function()
+    pro.floors = pro.floors or {}
+    pro.floors[game.world.def.floor] = game.world
+    local key = up and "up" or "down"
+    local w, fresh = pro.floors[key], false
+    if not w then
+      w, fresh = game:makeWorld(require(up and "maps.prologue_inn_up" or "maps.prologue_inn")), true
+      pro.floors[key] = w
+    end
+    local a = w.def.stairs.arrive
+    game:enterWorld(w, a[1], a[2])
+    game.player.facing = 3
+    if fresh and up then
+      local s = w.def.spots.daughter
+      person(game, "daughter", s[1], s[2], "Hildeburh", game.D.tiles.people.resident46 and "resident46" or resident(game, 8))
+    end
+    w.dirty = true
+    w:refresh(game.player)
+    game:msg(up and "You go up to the lodgings. It's colder up here, and quiet." or "You go back down to the taproom.")
+  end
+end
+
+-- Upstairs: nothing needed, a look at the man he has been these three nights.
+local function bumpUp(game, other, tx, ty)
+  local f, world, def = game.pro.f, game.world, game.world.def
+  local id = world:terrainId(tx, ty)
+  if other and other.npc == "daughter" then
+    if f.bread then
+      game:msg("{c1}Hildeburh{white} is kneading the next batch. She doesn't look up. \"Go on. He's waiting for you.\"")
+    else
+      f.bread = true
+      game:msg("{c1}Hildeburh{white}, Eadwig's daughter, is pulling loaves out of the oven. \"Father says you're to eat before you go.\" She puts one in your hand. It's too hot to hold.")
+    end
+    return true
+  end
+  local mine = def.spots.my_bed
+  if (id == "bed" or id == "bed_foot") and tx == mine[1] then
+    game:msg("Your bed, these three nights. There's blood on the bolster, and the shape of you still in the straw.")
+  elseif id == "bed" or id == "bed_foot" then game:msg("Someone else's bed. Someone else's boots under it.")
+  elseif id == "lectern" and tx == def.spots.tally[1] and ty == def.spots.tally[2] then
+    game:msg("A writing desk, and Eadwig's tally on it. Three nights, a meal each night, a basin of hot water. Your name, spelled wrong.")
+  elseif id == "lectern" then game:msg("A writing desk. The ink has frozen in the pot.")
+  elseif id == "chest_open" then game:msg("Someone's things, folded small. Not yours.")
+  elseif id == "oven" then game:msg("The ovens are hot. Bread, onions, a ham hung in the smoke. None of it yours.")
+  elseif id == "long_table" then game:msg("Dice, and somebody's cold supper.")
+  else return false end
+  return true
+end
+
 local function bump1(game, other, tx, ty)
   local f, world = game.pro.f, game.world
+  local id = world:terrainId(tx, ty)
+  if id == "stairs_up" or id == "stairs_down" then changeFloor(game, id == "stairs_up"); return true end
+  if world.def.floor == "up" then return bumpUp(game, other, tx, ty) end
   if other and other.npc == "innkeeper" then
     if f.settled then
       game.prompt = { title = "Eadwig, the innkeeper", speaker = "Eadwig", text = "\"Safe road. Whatever's south of here.\"", options = { { label = "Go on" } } }
     elseif f.worked then
       game.prompt = refusal(game, other)
     elseif f.agreed then
-      game:msg("{c1}Eadwig{white} jerks his head at the yard. \"The woodpile. Or Cuthred.\"")
+      game:msg("{c1}Eadwig{white} jerks his head at the hearth. \"The logs. Or Cuthred.\"")
     else
       game.prompt = { title = "Eadwig, the innkeeper", speaker = "Eadwig",
         text = "He fills the doorway. \"Three nights, and you're short. I've a daughter to feed.\" He looks at your hand, then out at the dark. \"Carters say the host is over the border. You'll want to be well ahead of it. Split me some wood, or put Cuthred out in the snow, and we're square.\"",
@@ -353,7 +408,7 @@ local function bump1(game, other, tx, ty)
           { label = "I'll work it off", act = function()
             f.agreed = true
             stepAside(game, other)
-            objective(game, "Split three logs at the woodpile in the yard, or put Cuthred out.")
+            objective(game, "Split three logs by the hearth, or put Cuthred out.")
           end },
           { label = "Not now" },
         } }
@@ -383,8 +438,8 @@ local function bump1(game, other, tx, ty)
     game.pro.wood = game.pro.wood + 1
     game:emit("sound", { name = "hack", volume = 0.7 })
     if game.pro.wood >= 3 then
-      world:setTerrain(tx, ty, "snow")
-      game:msg("You split the last log and stack it by the door.")
+      if not world.def.baked then world:setTerrain(tx, ty, "snow") end -- (a picture's logs stay where they are)
+      game:msg("You split the last log and stack it by the fire.")
       worked(game, "wood")
     else
       game:msg(("You split a log. (%d of 3)"):format(game.pro.wood))

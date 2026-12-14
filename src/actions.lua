@@ -462,6 +462,7 @@ function A.tryMove(game, a, dx, dy)
     dx, dy = d[1], d[2]
   end
   local tx, ty = a.x + dx, a.y + dy
+  face(a, dx, dy) -- whatever happens (a step, a bump, a word), turn toward it first
   local world = game.world
   local ctx = { tx = tx, ty = ty, dir = { dx, dy } }
   local other = world:actorAt(tx, ty)

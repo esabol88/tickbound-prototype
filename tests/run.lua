@@ -1735,7 +1735,7 @@ test("playtest: commands become key presses, and the state reads as text", funct
   PT.emit, PT.on = emit, false
   eq(table.concat(pressed, " "), "down down space")
   truthy(out and out:find("GOAL: Get up", 1, true), "the goal: the captain comes to slumped at a table")
-  truthy(out:find("YOU: Wiglaf at x=3 y=5", 1, true), "where the captain sits")
+  truthy(out:find("YOU: Wiglaf at x=2 y=6", 1, true), "where the captain sits")
   truthy(out:find("@", 1, true) and out:find("Eadwig", 1, true), "a map; Eadwig stands over him")
 end)
 
@@ -1755,18 +1755,19 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   frames(145); truthy(g.mode.curtain(g).lineAlpha > 0.9, "the line comes up in the dark"); eq(g.mode.curtain(g).dark, 1)
   frames(290); eq(g.pro.open.stage, "slumped", "the inn fades in"); truthy(g.mode.hudHidden(g), "still no interface")
   local k = npc(g, "innkeeper")
-  eq(k.x, 3); eq(k.y, 6, "Eadwig stands over him")
+  local spots = g.world.def.spots
+  eq(k.x, spots.innkeeper_open[1]); eq(k.y, spots.innkeeper_open[2], "Eadwig stands over him")
   -- The first step stands him up; it doesn't move him. Eadwig goes back to his door.
-  truthy(g.mode.on_move(g, 1, 0)); eq(g.player.x, 3)
+  truthy(g.mode.on_move(g, 1, 0)); eq(g.player.x, g.world.def.start[1])
   falsy(g.mode.hudHidden(g), "the interface comes with him"); eq(g.mode.pose(g, g.player), nil)
   eq(g.pro.goal, "Leave the inn by the road south.")
-  frames(200)
-  eq(g.world:actorAt(14, 6), k, "Eadwig walks back to stand in the doorway")
+  frames(400)
+  eq(g.world:actorAt(spots.innkeeper[1], spots.innkeeper[2]), k, "Eadwig walks back to stand by the door")
   -- Any key cuts the dark short (a second game).
   local g2 = Game.new({ data = D, mode = "prologue", seed = 42 })
   truthy(g2.mode.on_key(g2, "return")); eq(g2.pro.open.stage, "slumped"); truthy(g2.mode.hudHidden(g2), "slumped still")
   -- Overheard: the two at the near table disagree about the fortress.
-  g.world:moveActor(g.player, 6, 6)
+  g.world:moveActor(g.player, 13, 6)
   frames(600)
   local heard = table.concat(g.log, "\n")
   truthy(heard:find("six years", 1, true) and heard:find("Six months", 1, true), "they contradict each other")
@@ -1782,14 +1783,15 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   local h = npc(g, "hunlaf")
   truthy(g.mode.on_bump(g, h, h.x, h.y))
   eq(choose(takePrompt(g), "Take the walls"), "tabletop")
-  truthy(g.mode.on_bump(g, nil, 12, 7), "the board on the table opens it too"); takePrompt(g)
+  truthy(g.mode.on_bump(g, nil, spots.game[1], spots.game[2]), "the board on the table opens it too"); takePrompt(g)
   P.afterTable(g, true); truthy(takePrompt(g).text:find("Keep it", 1, true)); eq(g.pro.f.board, "won")
   -- Eadwig: work it off at the woodpile; then he won't take your money.
   truthy(g.mode.on_bump(g, k, k.x, k.y))
   choose(takePrompt(g), "I'll work it off")
   truthy(g.pro.f.agreed)
-  frames(60); eq(g.world:actorAt(14, 6), nil, "he steps aside")
-  for _ = 1, 3 do truthy(g.mode.on_bump(g, nil, 17, 3)) end
+  frames(60); eq(g.world:actorAt(spots.innkeeper[1], spots.innkeeper[2]), nil, "he steps aside")
+  eq(g.world:terrainId(spots.wood[1], spots.wood[2]), "stash_wood", "the logs by the hearth")
+  for _ = 1, 3 do truthy(g.mode.on_bump(g, nil, spots.wood[1], spots.wood[2])) end
   eq(g.pro.f.worked, "wood"); eq(g.pro.f.paid, nil, "not square until you've gone back to him")
   eq(g.pro.goal, "Go back to Eadwig.")
   truthy(g.mode.on_bump(g, k, k.x, k.y))
@@ -1797,7 +1799,17 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   truthy(keep.text:find("Keep it. You'll need it on the road.", 1, true), "he won't take it")
   choose(keep, "Go on")
   eq(g.pro.f.paid, "wood"); truthy(g.pro.f.kept); eq(g.player.gold, 9, "the nine pennies are still yours")
-  g.world:moveActor(g.player, 21, 12); g.mode.on_tick(g)
+  -- Up the stair to the lodgings and back: each floor as it was left; nothing up there is needed.
+  local down = g.world
+  truthy(g.mode.on_bump(g, nil, 19, 2)); runFade(g)
+  eq(g.world.def.floor, "up"); eq(g.player.x, 19); eq(g.player.y, 3)
+  local hb = npc(g, "daughter"); truthy(hb and hb.name == "Hildeburh", "Eadwig's daughter, baking")
+  truthy(g.mode.on_bump(g, hb, hb.x, hb.y)); truthy(g.pro.f.bread)
+  truthy(g.mode.on_bump(g, nil, 1, 3)); truthy(g.log[#g.log]:find("Your bed", 1, true))
+  truthy(g.mode.on_bump(g, nil, 19, 2)); runFade(g)
+  eq(g.world, down, "the same taproom"); eq(npc(g, "innkeeper"), k)
+  local ex = g.world.def.exit[1]
+  g.world:moveActor(g.player, ex[1], ex[2]); g.mode.on_tick(g)
   local road = takePrompt(g)
   truthy(road.text:find("he wouldn't let you pay", 1, true))
   choose(road, "Walk on"); runFade(g)

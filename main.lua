@@ -745,6 +745,7 @@ function love.update(dt)
       game:tick()
     else
       game.frame = game.frame + 1
+      game:updateVisuals() -- a step under way finishes (the picture only), so no one walks on the spot behind a popup
     end
     render:consume(sound)
     render:tick()
@@ -826,8 +827,9 @@ function love.keypressed(key)
       -- The war table: 1-5 open a tab; Tab goes to the next one.
       local want = tonumber(key) or (p.tab % #p.tabs + 1)
       for i, o in ipairs(p.options) do if o.kind == "tab" and o.tab == want then choose(i); break end end
-    elseif p.layout == "wartable" and DIRS[key] then
-      -- The war table: the arrows go to the nearest chamber that way on the plan.
+    elseif (p.layout == "wartable" or (render and render:isDialogue(p) and n > 1)) and DIRS[key] then
+      -- The war table: the arrows go to the nearest chamber that way on the plan. A conversation's choices, two
+      -- to a row: the nearest plate that way, or the next one in order when there is none.
       local dir, rects = DIRS[key], render and render.promptRects or {}
       local from = rects[ui.prompt.sel]
       if dir and from then
@@ -837,12 +839,16 @@ function love.keypressed(key)
           local dx, dy = r.x + r.w / 2 - fx, r.y + r.h / 2 - fy
           local along = dx * dir[1] + dy * dir[2]
           local across = math.abs(dx * dir[2] - dy * dir[1])
-          if i ~= ui.prompt.sel and along > 0 and across <= along * 2 then
+          if i ~= ui.prompt.sel and not (p.layout ~= "wartable" and (p.options[i] or {}).disabled) and along > 0 and across <= along * 2 then
             local d = along + across * 2
             if not bestD or d < bestD then best, bestD = i, d end
           end
         end
-        if best then ui.prompt.sel = best end
+        if best then ui.prompt.sel = best
+        elseif p.layout ~= "wartable" then
+          local fwd = dir[1] + dir[2] > 0
+          ui.prompt.sel = firstEnabled(p, fwd and ui.prompt.sel % n + 1 or (ui.prompt.sel - 2) % n + 1, fwd and 1 or -1)
+        end
       elseif dir then ui.prompt.sel = 1 end
     elseif cards and (key == "left" or key == "a") then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
     elseif cards and (key == "right" or key == "d") then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)

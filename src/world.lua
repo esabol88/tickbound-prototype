@@ -195,8 +195,9 @@ function World:computeView(player)
       self.vis[j], self.seen[j], self.inview[j] = true, true, true
     end
   end
-  -- An open screen beyond the gates (src/expedition.lua): out under the sky, the whole of it is in sight.
-  if self.def.open then
+  -- An open screen beyond the gates (src/expedition.lua): out under the sky, the whole of it is in sight. So is
+  -- a room drawn as one picture (def.baked: the Golden Hart): a small, lit place, all of it there to see.
+  if self.def.open or self.def.baked then
     for i = 1, self.w * self.h do self.vis[i], self.seen[i], self.inview[i] = true, true, true end
   end
 end

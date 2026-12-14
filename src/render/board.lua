@@ -2232,12 +2232,11 @@ end
 
 -- The war table lives in src/render/wartable.lua.
 
--- A conversation (bible: Art direction > Interface): a box along the foot of the screen with the scene still in
--- view above it. The speaker's face at the left, framed; their name on a plate on the box's top edge; the words
--- at the right, typing out (Enter or a click shows the rest at once); the choices under the words once they are
--- all there. A popup with a face or a speaker is a conversation; a mode may ask for one (layout = "dialogue")
--- for narration, which has no face. A face with no art yet is the purple placeholder with the name on it.
-local DIALOGUE_CPS = 60 -- letters a second
+-- A conversation (bible: Art direction > Interface): a panel along the foot of the screen with the scene still in
+-- view above it (the look: Render:drawDialogue below). The words type out (Enter or a click shows the rest at
+-- once); the choices come once they are all there. A popup with a face or a speaker is a conversation; a mode
+-- may ask for one (layout = "dialogue") for narration, which has no portrait.
+local DIALOGUE_CPS = 180 -- letters a second (Erik: much faster than 60)
 local function plainText(t) return (tostring(t or ""):gsub("{%w+}", "")) end
 local function letterCount(t) local _, n = plainText(t):gsub("[^\128-\191]", ""); return n end
 function Render:isDialogue(p)
@@ -2293,127 +2292,251 @@ local function revealSegments(segs, n)
   return out
 end
 
--- The face, 80 canvas pixels square inside its frame.
-function Render:dialogueFace(p, x, y)
-  local name = dialogueName(p)
-  self:frame("row", x, y, 88, 88, true)
-  local pid = p.portrait and (PORTRAIT16[p.portrait[1] or ""] or PORTRAIT16["portrait_" .. (p.portrait[3] or "")])
-  if pid then
-    self.portrait16Img = self.portrait16Img or self:loadSheet("art/board16/portraits.png")
-    self.portrait16Quad = self.portrait16Quad or love.graphics.newQuad(0, 0, 16, 16, self.portrait16Img:getDimensions())
-    self.portrait16Quad:setViewport(pid * 16, 0, 16, 16, self.portrait16Img:getDimensions())
-    local r = self.P.ramp[p.portrait[2]] or self.P.ramp.stone
-    rgb(r[2]); love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * self.scale, 80 * self.scale)
-    rgb(r[1]); love.graphics.rectangle("fill", self:wx(x + 8), self:wy(y + 8), 72 * self.scale, 72 * self.scale)
-    love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.draw(self.portrait16Img, self.portrait16Quad, self:wx(x + 4), self:wy(y + 4), 0, 5 * self.scale, 5 * self.scale)
-  elseif p.portrait and p.portrait[1] then -- a figure with no face drawn: its tone-keyed sprite, large
-    hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * self.scale, 80 * self.scale)
-    love.graphics.setShader(self.shader)
-    self:sprite(p.portrait[1], self:wx(x + 8), self:wy(y + 8), p.portrait[2], 0, false, false, false, 1, 6 * self.scale)
-    love.graphics.setShader()
-  else -- no art yet: the placeholder, with whose face it is
-    local s = self.scale
-    love.graphics.setColor(0.78, 0.0, 1.0, 1)
-    love.graphics.rectangle("fill", self:wx(x + 4), self:wy(y + 4), 80 * s, 80 * s)
-    love.graphics.setColor(0.25, 0.0, 0.35, 1)
-    love.graphics.setLineWidth(2 * s)
-    love.graphics.rectangle("line", self:wx(x + 6), self:wy(y + 6), 76 * s, 76 * s)
-    love.graphics.line(self:wx(x + 10), self:wy(y + 10), self:wx(x + 78), self:wy(y + 78))
-    love.graphics.line(self:wx(x + 78), self:wy(y + 10), self:wx(x + 10), self:wy(y + 78))
-    love.graphics.setLineWidth(1)
-    love.graphics.setFont(self.smallFont)
-    love.graphics.setColor(1, 1, 1, 0.9)
-    love.graphics.printf(name, self:wx(x + 4), self:wy(y + 70), 80 * s, "center")
+-- The conversation box, after the owner's Cuthred kit (2026-12, SCYLD-Cuthred: Dialogue.html, UI/). Laid out in
+-- the kit's own pixels, 1428 x 804 over the canvas, and drawn in window pixels: the painted portrait at the left,
+-- standing up out of the panel, bottom aligned; the name in gold with how they are beside it in italic and a
+-- rule to the right edge; the words in Noto Serif 23 on 33, what is said aloud brighter; the choices as plates
+-- two to a row along the foot. The panel grows upward when the words and choices need more room. A speaker with
+-- no painted portrait (art/portraits/<Name>.png) gets the purple placeholder in the portrait's place.
+local KIT_W, CW = 1428, K.CW
+local DIALOGUE_FONTS = { serif = "art/fonts/NotoSerif-Regular.ttf", sans = "art/fonts/LiberationSans-Regular.ttf" }
+local function kitColour(h, a)
+  love.graphics.setColor(tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255, a or 1)
+end
+local function kitRGB(h, a)
+  return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255, a or 1 }
+end
+-- Straight quotes set as curly ones, for the page: an opening mark after a space or at the start.
+local function curly(s)
+  s = s:gsub("(%s)\"", "%1\226\128\156"):gsub("^\"", "\226\128\156"):gsub("\"", "\226\128\157")
+  return (s:gsub("'", "\226\128\153"))
+end
+local OPEN_Q, CLOSE_Q = "\226\128\156", "\226\128\157"
+-- Coloured text with what is said aloud (between quotes, the marks included) picked out.
+local function speechSegments(self, text)
+  local body, said = kitRGB("d4cdd1"), kitRGB("fff0cb")
+  local out, inside = {}, false
+  local segs = self:coloured(text)
+  local white = self.P.uiRGB.white
+  for i = 1, #segs, 2 do
+    local c, str = segs[i], curly(segs[i + 1])
+    local plain = c[1] == white[1] and c[2] == white[2] and c[3] == white[3]
+    local pos = 1
+    while pos <= #str do
+      local a = str:find(inside and CLOSE_Q or OPEN_Q, pos, true)
+      local stop = a and (inside and a + #CLOSE_Q - 1 or a - 1) or #str
+      if stop >= pos then
+        out[#out + 1] = plain and (inside and said or body) or c
+        out[#out + 1] = str:sub(pos, stop)
+      end
+      pos = stop + 1
+      if a then inside = not inside end
+    end
   end
+  if #out == 0 then return { body, "" } end
+  return out
+end
+
+function Render:dialogueFont(face, size, u)
+  local px = math.max(6, math.floor(size * u + 0.5))
+  self.dialogueFonts = self.dialogueFonts or {}
+  local key = face .. px
+  if not self.dialogueFonts[key] then
+    local f = love.graphics.newFont(DIALOGUE_FONTS[face], px, "normal")
+    f:setFilter("linear", "linear")
+    self.dialogueFonts[key] = f
+  end
+  return self.dialogueFonts[key]
+end
+function Render:dialogueImage(path)
+  self.dialogueImages = self.dialogueImages or {}
+  local img = self.dialogueImages[path]
+  if img == nil then
+    img = love.filesystem.getInfo(path) and love.graphics.newImage(path, { mipmaps = true }) or false
+    if img then img:setFilter("linear", "linear"); img:setMipmapFilter("linear") end
+    self.dialogueImages[path] = img
+  end
+  return img or nil
 end
 
 function Render:drawDialogue(ui)
-  local p, s, P = ui.prompt.p, self.scale, self.P
-  love.graphics.setColor(0, 0, 0, 0.3) -- a light shade: the scene stays in view
-  love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
-  local f, hf = self.smallFont, self.headFont
-  local lh = f:getHeight() * f:getLineHeight() / s
-  local function count(text, width)
-    local _, wrapped = f:getWrap(plainText(text), width * s)
+  local p = ui.prompt.p
+  local u = self.scale * CW / KIT_W           -- window pixels per kit pixel
+  local KH = CH * KIT_W / CW                  -- 804
+  local toC = CW / KIT_W                      -- kit pixels to canvas pixels, for the mouse
+  local function X(x) return self.ox + x * u end
+  local function Y(y) return self.oy + y * u end
+  local function img(i, x, y, w, h)
+    local iw, ih = i:getDimensions()
+    love.graphics.draw(i, X(x), Y(y), 0, w * u / iw, h * u / ih)
+  end
+
+  local face = p.layout ~= "dialogue" or p.portrait ~= nil or p.speaker ~= nil
+  local tx = face and 426 or 48
+  local tw = 1382 - tx
+  local name, sub = dialogueName(p)
+  local body = self:dialogueFont("serif", 23, u)
+  body:setLineHeight(33 * u / body:getHeight())
+  local function lines(f, text, width)
+    local _, wrapped = f:getWrap(plainText(text), width * u)
     return math.max(1, #wrapped)
   end
-  local face = p.layout ~= "dialogue" or p.portrait ~= nil or p.speaker ~= nil
-  local x, w = 56, 528
-  local tx = face and x + 110 or x + 18
-  local tw = x + w - 16 - tx
   local text = p.text or ""
-  local textN = text ~= "" and count(text, tw) or 0
-  local textH = textN * lh
+  local textH = text ~= "" and lines(body, curly(plainText(text)), tw) * 33 or 0
   local shown, total = self:dialogueShown(ui)
   local done = shown >= total
   local single = #p.options == 1
-  -- The choices: a row each, under the words; a lone "Go on" is a mark at the foot instead.
-  local rows, rowsH = {}, 0
+
+  -- The choices: plates two to a row (a lone choice is a "go on" mark at the foot instead).
+  local labelF, detailF = self:dialogueFont("serif", 24, u), self:dialogueFont("serif", 19, u)
+  local PW, GAP, RGAP = 468, 20, 12
+  local plates, rowH, nRows = {}, {}, 0
   if not single then
     for i, o in ipairs(p.options) do
-      local ln = count(("%d  %s"):format(i, o.label), tw - 16)
-      local dn = (o.detail and o.detail ~= "") and count(o.detail, tw - 26) or 0
-      rows[i] = { ln = ln, dn = dn, h = math.ceil(5 + (ln + dn) * lh + 4) }
-      rowsH = rowsH + rows[i].h + 3
+      local ln = lines(labelF, curly(o.label or ""), PW - 73 - 40)
+      local dn = (o.detail and o.detail ~= "") and lines(detailF, curly(o.detail), PW - 73 - 24) or 0
+      local h = math.max(62, 18 + ln * 30 + dn * 25 + 14)
+      local r = math.floor((i - 1) / 2) + 1
+      plates[i] = { row = r, col = (i - 1) % 2, ln = ln, dn = dn }
+      rowH[r] = math.max(rowH[r] or 0, h)
+      nRows = math.max(nRows, r)
     end
   end
-  local inner = 16 + textH + (single and 18 or (10 + rowsH)) + 6
-  local h = math.max(face and 112 or 0, inner)
-  local y = CH - h - 8
-  self.promptBox = { x = x, y = y, w = w, h = h }
-  hex(NIGHT); love.graphics.rectangle("fill", self:wx(x + 2), self:wy(y + 2), (w - 4) * s, (h - 4) * s) -- solid: no messages show through
-  self:box(x, y, w, h)
-  if face then self:dialogueFace(p, x + 12, y + 12) end
-  -- The name plate on the top edge.
-  local name, sub = dialogueName(p)
-  if name ~= "" then
-    local nw = math.ceil(hf:getWidth(name:upper()) / s) + 18
-    local sw = sub and math.ceil(f:getWidth(sub) / s) + 10 or 0
-    hex(NIGHT); love.graphics.rectangle("fill", self:wx(tx - 6), self:wy(y - 9), (nw + sw) * s, 18 * s) -- solid: the box's edge stays behind it
-    self:frame("chosen", tx - 6, y - 9, nw + sw, 18, true)
-    love.graphics.setFont(hf); rgb(P.uiRGB.c1)
-    self:capsPrint(hf, name, self:wx(tx + 3), self:wy(y - 5))
-    if sub then
-      love.graphics.setFont(f); rgb(P.uiRGB.quiet)
-      love.graphics.print(sub, self:wx(tx + nw - 4), self:wy(y - 4))
-    end
-  end
-  -- The words.
-  love.graphics.setFont(f)
+  local choicesH = 0
+  for r = 1, nRows do choicesH = choicesH + rowH[r] + (r > 1 and RGAP or 0) end
+  local need = 75 + textH + (single and 48 or (16 + choicesH)) + 24
+  local PH = math.max(292, need)
+  local top = KH - PH
+  self.promptBox = { x = 0, y = top * toC, w = CW, h = PH * toC }
+
+  -- The panel.
   love.graphics.setColor(1, 1, 1, 1)
-  if textN > 0 then
-    love.graphics.printf(revealSegments(self:coloured(text), shown), self:wx(tx), self:wy(y + 16), tw * s)
+  local panel = self:dialogueImage("art/dialogue/Panel.png")
+  if panel then img(panel, 0, top, KIT_W, PH)
+  else kitColour("1b1a29"); love.graphics.rectangle("fill", X(0), Y(top), KIT_W * u, PH * u) end
+  kitColour("d6a664"); love.graphics.rectangle("fill", X(0), Y(top), KIT_W * u, math.max(1, 2 * u))
+
+  -- The portrait: 390 square, bottom aligned, standing up out of the panel.
+  if face then
+    local art = p.speaker and self:dialogueImage("art/portraits/" .. p.speaker .. ".png")
+    local px, py, ps = 12, KH - 390, 390
+    if art then
+      love.graphics.setColor(0.035, 0.03, 0.07, 0.5) -- the drop shadow
+      img(art, px + 6, py - 3, ps, ps)
+      love.graphics.setColor(1, 1, 1, 1)
+      img(art, px, py, ps, ps)
+    else -- no portrait yet: the placeholder, with whose it is
+      love.graphics.setColor(0.78, 0.0, 1.0, 1)
+      love.graphics.rectangle("fill", X(px + 40), Y(py + 40), (ps - 80) * u, (ps - 40) * u)
+      love.graphics.setColor(0.25, 0.0, 0.35, 1)
+      love.graphics.setLineWidth(math.max(1, 6 * u))
+      love.graphics.rectangle("line", X(px + 48), Y(py + 48), (ps - 96) * u, (ps - 56) * u)
+      love.graphics.line(X(px + 56), Y(py + 56), X(px + ps - 56), Y(KH - 16))
+      love.graphics.line(X(px + ps - 56), Y(py + 56), X(px + 56), Y(KH - 16))
+      love.graphics.setLineWidth(1)
+      local nf = self:dialogueFont("serif", 30, u)
+      love.graphics.setFont(nf)
+      love.graphics.setColor(1, 1, 1, 0.95)
+      love.graphics.printf(name, X(px + 40), Y(KH - 70), (ps - 80) * u, "center")
+    end
+    local fade = self:dialogueImage("art/dialogue/Fade.png")
+    love.graphics.setColor(1, 1, 1, 1)
+    if fade then img(fade, 0, KH - 74, 420, 74) end
   end
+
+  -- The header: the name, how they are, and a rule to the edge.
+  local hy = top + 17
+  local nameF, subF = self:dialogueFont("serif", 36, u), self:dialogueFont("serif", 22, u)
+  local cx = tx
+  if name ~= "" then
+    love.graphics.setFont(nameF); kitColour("ffda8a")
+    love.graphics.print(name, X(cx), Y(hy + 24) - nameF:getHeight() / 2)
+    cx = cx + nameF:getWidth(name) / u + 20
+  end
+  if sub then
+    love.graphics.setFont(subF); kitColour("c6b6ae")
+    love.graphics.push()
+    love.graphics.translate(X(cx), Y(hy + 25))
+    love.graphics.shear(-0.2, 0) -- the italic the kit asks for, from the upright face
+    love.graphics.print(sub, 0, -subF:getHeight() / 2)
+    love.graphics.pop()
+    cx = cx + subF:getWidth(sub) / u + 20
+  end
+  if name ~= "" or sub then
+    local ry = hy + 24
+    if 1382 - cx > 40 then
+      self:gradRect(X(cx + 4), Y(ry), (1382 - cx - 4) * u, math.max(1, u), kitRGB("ab8150"), kitRGB("9e7244", 0.12), true)
+      kitColour("c69756")
+      love.graphics.polygon("fill", X(cx), Y(ry - 4), X(cx + 4), Y(ry), X(cx), Y(ry + 4), X(cx - 4), Y(ry))
+    end
+  end
+
+  -- The words.
+  if textH > 0 then
+    love.graphics.setFont(body)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.printf(revealSegments(speechSegments(self, text), shown), X(tx), Y(top + 75), tw * u)
+  end
+
   self.promptRects = {}
   if not done then return end
   if single then
-    -- Click anywhere on the box, or Enter, to go on.
-    self.promptRects[1] = { x = x, y = y, w = w, h = h }
-    local label = p.options[1].label or "Go on"
-    local lw = math.ceil(f:getWidth(label) / s)
+    -- Click anywhere on the panel, or Enter, to go on.
+    self.promptRects[1] = { x = 0, y = top * toC, w = CW, h = PH * toC }
+    local label = curly(p.options[1].label or "Go on")
+    love.graphics.setFont(labelF); kitColour("ffda8a")
+    local lw = labelF:getWidth(label) / u
+    local by = KH - 24 - 18
+    love.graphics.print(label, X(1382 - 26 - lw), Y(by) - labelF:getHeight() / 2)
     local bob = math.floor(self.game.frame / 14) % 2
-    rgb(P.uiRGB.c1)
-    love.graphics.print(label, self:wx(x + w - 26 - lw), self:wy(y + h - 18))
-    self:diamond(self:wx(x + w - 16), self:wy(y + h - 13 + bob), 2.5 * s)
+    kitColour("ffdb8b")
+    local dx, dy = 1382 - 8, by + bob * 2
+    love.graphics.polygon("fill", X(dx), Y(dy - 6), X(dx + 6), Y(dy), X(dx), Y(dy + 6), X(dx - 6), Y(dy))
     return
   end
-  local ry = y + 16 + textH + 10
+  local def, selImg = self:dialogueImage("art/dialogue/Default.png"), self:dialogueImage("art/dialogue/Selected.png")
+  local kbdF = self:dialogueFont("sans", 19, u)
+  local py = KH - 24 - choicesH
+  local rowY = {}
+  for r = 1, nRows do rowY[r] = py; py = py + rowH[r] + RGAP end
   for i, o in ipairs(p.options) do
-    local row = rows[i]
-    local r = { x = tx - 4, y = ry, w = tw + 8, h = row.h }
-    self.promptRects[i] = r
+    local pl = plates[i]
+    local x, y, w, h = tx + pl.col * (PW + GAP), rowY[pl.row], PW, rowH[pl.row]
+    self.promptRects[i] = { x = x * toC, y = y * toC, w = w * toC, h = h * toC }
     local sel = i == ui.prompt.sel
-    self:frame(sel and "chosen" or "row", r.x, r.y, r.w, r.h, true, o.disabled and 0.5 or 1)
-    if sel then self:diamond(self:wx(r.x - 4 + math.sin(self.game.frame / 9) * 0.6), self:wy(r.y + r.h / 2), 2.5 * s) end
-    love.graphics.setColor(1, 1, 1, o.disabled and 0.5 or 1)
-    local label = ("{quiet}%d{white}  %s"):format(i, o.disabled and ("{quiet}" .. o.label) or o.label)
-    love.graphics.printf(self:coloured(label), self:wx(r.x + 7), self:wy(r.y + 4), (r.w - 10) * s)
-    if row.dn > 0 then
-      love.graphics.printf(self:coloured("{quiet}" .. o.detail), self:wx(r.x + 17), self:wy(r.y + 4 + row.ln * lh), (r.w - 20) * s)
+    local a = o.disabled and 0.5 or 1
+    -- The plate.
+    local pi = sel and selImg or def
+    love.graphics.setColor(1, 1, 1, a)
+    if pi then img(pi, x, y, w, h)
+    else kitColour(sel and "664328" or "2b2839", a); love.graphics.rectangle("fill", X(x), Y(y), w * u, h * u) end
+    if sel then kitColour("ffdb85", a); love.graphics.rectangle("fill", X(x), Y(y), 4 * u, h * u) end
+    -- The number, in its key.
+    local ky = y + (h - 30) / 2
+    if pl.dn > 0 then ky = y + 16 end
+    if sel then kitColour("ffda8d", a); love.graphics.rectangle("fill", X(x + 24), Y(ky), 30 * u, 30 * u)
+    else kitColour("867256", a); love.graphics.setLineWidth(math.max(1, u)); love.graphics.rectangle("line", X(x + 24), Y(ky), 30 * u, 30 * u) end
+    love.graphics.setFont(kbdF); kitColour(sel and "362419" or "ddcaa5", a)
+    love.graphics.printf(tostring(i), X(x + 24), Y(ky + 15) - kbdF:getHeight() / 2, 30 * u, "center")
+    -- The words.
+    local ly = pl.dn > 0 and y + 16 or y + (h - pl.ln * 30) / 2
+    love.graphics.setFont(labelF)
+    labelF:setLineHeight(30 * u / labelF:getHeight())
+    kitColour(sel and "ffe6a8" or "e7dde1", a)
+    love.graphics.printf(curly(plainText(o.label or "")), X(x + 73), Y(ly) + (30 * u - labelF:getHeight()) / 2, (w - 73 - 40) * u)
+    if pl.dn > 0 then
+      love.graphics.setFont(detailF)
+      detailF:setLineHeight(25 * u / detailF:getHeight())
+      kitColour("b9b0c5", a)
+      love.graphics.printf(curly(plainText(o.detail)), X(x + 73), Y(ly + pl.ln * 30 + 2), (w - 73 - 24) * u)
     end
-    ry = ry + row.h + 3
+    if sel then
+      kitColour("ffdb8b", a)
+      local dx, dy = x + w - 26, y + h / 2
+      love.graphics.polygon("fill", X(dx), Y(dy - 6), X(dx + 6), Y(dy), X(dx), Y(dy + 6), X(dx - 6), Y(dy))
+    end
   end
+  love.graphics.setColor(1, 1, 1, 1)
 end
 
 function Render:drawPrompt(ui)
