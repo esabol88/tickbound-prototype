@@ -1014,7 +1014,7 @@ function Render:kitHero(b, u, X, Y, tag)
     HD.grad(X, Y, W * 0.55, H, "191522", "351624", true, 1, 0.67)
     HD.grad(X + W * 0.55, Y, W * 0.45, H, "351624", "150f1c", true, 0.67, 0.27)
     if u then
-      local path = HERO[u.rid] and ("art/siege/heroes/" .. HERO[u.rid] .. ".png")
+      local path = (HERO[u.rid] and ("art/siege/heroes/" .. HERO[u.rid] .. ".png")) or (u.side == "ally" and self:portraitPath(u.recruit.name, u.rid))
       local img = path and HD.image(path, true)
       love.graphics.setColor(1, 1, 1, u.health > 0 and 1 or 0.45)
       if img then

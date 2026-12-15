@@ -2159,6 +2159,19 @@ test("Freawyn wears roster figure 32, and nobody else does", function()
   for id, num in pairs(TL.rosterNamed) do if id ~= "mirel" then truthy(num ~= "32", id .. " has another figure") end end
 end)
 
+test("the roster pool: 73 people, each with a 32 px sheet and a painted portrait on disk", function()
+  local pool = require("data.roster")
+  eq(#pool, 73)
+  local seen = {}
+  for _, e in ipairs(pool) do
+    truthy(not seen[e.id], e.id .. " once"); seen[e.id] = true
+    truthy(love.filesystem.getInfo(e.sprite), e.sprite)
+    truthy(love.filesystem.getInfo(e.portrait), e.portrait)
+    truthy(D.tiles.rosterById[e.id] == e, e.id .. " indexed")
+  end
+  eq(D.tiles.rosterById["48"].name, "Eadburh", "the game's names win over the sheets'")
+end)
+
 test("the outer wall is earned: ending rounds only loses it, the vanguard and the orders hold it", function()
   local Run = require("src.run")
   local P = require("modes.prologue")

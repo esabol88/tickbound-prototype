@@ -2374,6 +2374,34 @@ function Render:dialogueFont(face, size, u)
   end
   return self.dialogueFonts[key]
 end
+-- A person's painted portrait, by name or recruit id: their own painting (art/portraits/<Name>.png), else the
+-- war board's (art/siege/heroes/<Name>.png), else the pool's portrait of the figure they are drawn as (data/roster.lua
+-- by data/tiles.lua TL.rosterNamed). Returns the path, or nil.
+function Render:portraitPath(name, rid)
+  self.portraitPaths = self.portraitPaths or {}
+  local key = tostring(name) .. "|" .. tostring(rid)
+  local hit = self.portraitPaths[key]
+  if hit ~= nil then return hit or nil end
+  local R0 = require("data.recruits")
+  local rec = rid and R0[rid]
+  if not rid then
+    for id, r in pairs(R0) do if r.name == name or r.short == name then rid, rec = id, r; break end end
+  end
+  local found
+  for _, n in ipairs({ name, rec and rec.name, rec and rec.short }) do
+    for _, dir in ipairs({ "art/portraits/", "art/siege/heroes/" }) do
+      if not found and n and love.filesystem.getInfo(dir .. n .. ".png") then found = dir .. n .. ".png" end
+    end
+  end
+  if not found and rid then
+    local TL = require("data.tiles")
+    local e = TL.rosterNamed and TL.rosterById and TL.rosterById[TL.rosterNamed[rid] or ""]
+    found = e and e.portrait
+  end
+  self.portraitPaths[key] = found or false
+  return found
+end
+
 function Render:dialogueImage(path)
   self.dialogueImages = self.dialogueImages or {}
   local img = self.dialogueImages[path]
@@ -2444,7 +2472,8 @@ function Render:drawDialogue(ui)
 
   -- The portrait: 390 square, bottom aligned, standing up out of the panel.
   if face then
-    local art = p.speaker and self:dialogueImage("art/portraits/" .. p.speaker .. ".png")
+    local path = p.speaker and self:portraitPath(p.speaker)
+    local art = path and self:dialogueImage(path)
     local px, py, ps = 12, KH - 390, 390
     if art then
       love.graphics.setColor(0.035, 0.03, 0.07, 0.5) -- the drop shadow

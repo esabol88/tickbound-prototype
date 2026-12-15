@@ -944,13 +944,13 @@ function Render:heroTile(t, a)
     if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
   else col = (t.size or 8) >= 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
   if t.layout == "roster" then
-    -- Erik's roster sheets (art/roster32/Layout.txt): two rows per facing, down, up, left, right, with a real
-    -- left. First row idle, walk01-04, guard; second shove, hurt, collapse, lunge, interact, fallen.
-    local r = (row == 1 and 2) or (row == 2 and (flip and 4 or 6)) or 0
-    flip = false
-    if col == 6 then row, col = r + 1, 1      -- hurt
-    elseif col == 5 then row, col = r + 1, 3  -- lunge
-    else row = r end                           -- idle and the four walk frames: columns 0-4
+    -- Erik's roster sheets (data/roster.lua): a row per facing, front, right, back (left is the right row
+    -- mirrored: flip stays); columns idle, stride A, stride B, crouch. A walk steps A, idle, B, idle; a lunge is
+    -- stride A; a hit is the crouch.
+    row = (row == 1 and 2) or (row == 2 and 1) or 0
+    if col == 6 then col = 3
+    elseif col == 5 then col = 1
+    elseif col >= 1 then col = ({ 1, 0, 2, 0 })[col] end
   end
   self.heroTiles = self.heroTiles or {}
   local key = t[1] .. row .. ":" .. col

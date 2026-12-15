@@ -305,14 +305,16 @@ end
 TL.decor.alcove_down = { "env_stairs", 0, 0, size = 32, w = 2, h = 2 }
 TL.decor.alcove_up = { "env_stairs", 2, 0, size = 32, w = 2, h = 2 }
 
--- Erik's 32 px roster (data/roster32.lua, tools/importroster32.py): four facings, twelve poses (layout = "roster",
--- src/render.lua heroTile). For now the figures populate the fortress: the named people get one each, and the
--- rest are its residents (modes/fortress.lua). TL.roster32 lists them in order.
+-- The pool of characters (data/roster.lua, tools/importroster.py): Erik's complete roster, 32 px, three facings
+-- and a mirrored left (layout = "roster", src/render.lua heroTile), each with a painted portrait. The named people
+-- get one each, and the rest are the fortress's residents (modes/fortress.lua). TL.roster32 lists them in order.
 TL.roster32 = {}
-for _, e in ipairs(require("data.roster32")) do
+TL.rosterById = {}
+for _, e in ipairs(require("data.roster")) do
   local key = "roster" .. e.id
-  sheets[key] = "art/roster32/" .. e.id .. ".png"
-  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", note = e.note }
+  sheets[key] = e.sprite
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", note = e.name, portrait = e.portrait }
+  TL.rosterById[e.id] = e
   TL.roster32[#TL.roster32 + 1] = t
   TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t }
 end

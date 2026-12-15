@@ -1,8 +1,0 @@
-SCYLD | Roster 04–76
-Each sheet is 192 × 256 px. Use 32 × 32 cells, zero padding and zero spacing.
-Each direction takes two rows. In order from the top, they are Down, Up, Left and Right.
-First row      Idle   Walk01   Walk02    Walk03   Walk04    Guard
-Second row     Shove  Hurt     Collapse  Lunge    Interact  Fallen
-The overview is 256 × 320 px, eight columns in numerical order. Its final seven cells are empty.
-Verification.csv records zero-based rows and columns. PASS means the individual PNG is exactly 32 × 32, has transparent and opaque pixels, and matches the sheet cell pixel for pixel.
-These are static frames. Animation timing is up to the game.
