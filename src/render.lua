@@ -928,6 +928,7 @@ end
 -- The frame of a four-way figure (art/hero, tools/drawhero.py): row 0 facing down, 1 up, 2 right (left
 -- mirrored); columns 0-1 idle, 2-5 walk, 6 lunge, 7 hurt. Returns the tile and whether to mirror it.
 function Render:heroTile(t, a)
+  if t.still then return t, false end -- one frame, whatever the facing (data/tiles.lua captain_slumped)
   local row, flip = 0, false
   if a.facing == 1 then row = 1 elseif a.facing == 2 then row = 2 elseif a.facing == 4 then row, flip = 2, true end
   local col
@@ -1034,7 +1035,9 @@ function Render:draw(ui)
     local ramp = a.def.ramp
     if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
     local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
-    local tile = (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
+    -- The mode may dress someone for a scene (the prologue's captain carrying Freawyn): a key of TL.people.
+    local dressed = g.mode.figure and g.mode.figure(g, a)
+    local tile = (dressed and TL.people[dressed]) or (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
     -- The 32 px figure wherever there is one (the hero, the roster): a figure is one tile, 32 canvas px, at ZOOM 4
     -- whether the ground is 16 or 32 px art. Else the 16 px figure.
     if tile and HD and tile.hd32 and tile.hd32.hero then tile = tile.hd32

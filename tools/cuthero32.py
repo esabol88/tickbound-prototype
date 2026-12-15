@@ -170,6 +170,48 @@ def alternate_legs(step_a, step_b, seam=LEG_SEAM, x0=9, x1=24):
                 po[x, y] = pa[sx, y]
     return out
 
+def _red(p):
+    return p[3] and p[0] > 110 and p[1] < 80 and p[2] < 75 and p[0] > 2 * p[1]
+
+
+def _gold(p):
+    return p[3] and p[0] > 150 and p[2] < 70 and p[1] > 0.57 * p[0]  # not the hands' skin, which has more blue
+
+
+def plain_cape(frame):
+    """The source sheets put a gold tower on the back of the cape; Erik wants it plain red (2026-12-15). The tower
+    is the gold set deep in red (a gold pixel with a lot of red around it, so Freawyn's hair over his shoulder is
+    left alone); every pixel in its box, outline included, takes the cape's red from the same row, blended from
+    the nearest red left of the box to the nearest red right of it, so the cape's shading runs straight through."""
+    px = frame.load()
+    W, H = frame.size
+    deep = []
+    for y in range(H):
+        for x in range(W):
+            if _gold(px[x, y]):
+                n = sum(_red(px[i, j]) for j in range(max(0, y - 3), min(H, y + 4))
+                        for i in range(max(0, x - 3), min(W, x + 4)))
+                if n >= 12:
+                    deep.append((x, y))
+    if not deep:
+        return frame
+    x0, x1 = min(x for x, _ in deep) - 1, max(x for x, _ in deep) + 1
+    y0, y1 = min(y for _, y in deep) - 1, max(y for _, y in deep) + 1
+    for y in range(max(0, y0), min(H, y1 + 1)):
+        left = next((x for x in range(x0 - 1, -1, -1) if _red(px[x, y])), None)
+        right = next((x for x in range(x1 + 1, W) if _red(px[x, y])), None)
+        if left is None and right is None:
+            continue
+        a, b = px[left if left is not None else right, y], px[right if right is not None else left, y]
+        lx, rx = (left if left is not None else x0 - 1), (right if right is not None else x1 + 1)
+        for x in range(max(0, x0), min(W, x1 + 1)):
+            if not px[x, y][3]:
+                continue
+            t = (x - lx) / (rx - lx)
+            px[x, y] = tuple(int(round(a[k] + (b[k] - a[k]) * t)) for k in range(3)) + (255,)
+    return frame
+
+
 def main():
     im, mask = load()
     cs = cells(im, mask)
@@ -190,6 +232,8 @@ def main():
             if game_row == 0 and col < 6:  # facing down, not the hurt frame (its eyes are shut)
                 f = even_eyes(f)
             f = dark_eyes(f)
+            if game_row == 1:  # the back: a plain red cape (plain_cape)
+                f = plain_cape(f)
             if game_row == 0 and col == 1:
                 step_a = f
             if game_row == 0 and col == 3:  # the other foot forward (alternate_legs)

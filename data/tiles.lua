@@ -22,6 +22,8 @@ local sheets = {
   hero = "art/hero/captain.png",       -- 8 px (tools/drawhero.py)
   hero16 = "art/hero/captain16.png",   -- 16 px (tools/drawhero16.py)
   hero32 = "art/hero/captain32.png",   -- 32 px, cut from Erik's red-caped captain sheet (tools/cuthero32.py)
+  hero_carry32 = "art/hero/captain_carry32.png", -- carrying Freawyn (tools/cutpeople32.py cut_carry)
+  hero_wounded32 = "art/hero/captain_wounded32.png", -- hurt: sitting, kneeling, falling (cutpeople32.py cut_wounded)
   keep16 = "art/tiles16/keep.png",     -- the keep's floor, walls, door, bed, brazier (tools/drawroom16.py)
   keep32 = "art/tiles32/keep32.png",   -- 32 px keep room art assembled from Erik's Atlas (tools/assembleroom32.py)
   -- Erik's 32 px environment collection (art/env32/README.txt, tools/importenv32.py).
@@ -346,5 +348,24 @@ do
   for _, t in ipairs(TL.roster32) do
     if not taken[t[1]:sub(7)] then TL.residents[#TL.residents + 1] = "resident" .. t[1]:sub(7) end
   end
+end
+-- The prologue's people, cut from Erik's captain-format sheets (SCYLD-Prologue-Redrawn.zip, tools/cutpeople32.py):
+-- art/people32/<file>.png in the roster's layout. They replace the dealt roster figures; the portraits stay as
+-- they are (TL.rosterNamed, TL.speakerFigure). Keyed by the tile the game asks for.
+-- The captain carrying Freawyn through the blizzard, in the hero's own layout (modes/prologue.lua Prologue.figure).
+TL.people.captain_carry = { "hero_carry32", 0, 0, hero = true, size = 32,
+  hd32 = { "hero_carry32", 0, 0, hero = true, size = 32 } }
+-- The captain slumped over the inn's table at the start (art/hero/captain_wounded32.png, row 0 column 3, facing
+-- the table to his right): one still frame (still: src/render.lua heroTile).
+TL.people.captain_slumped = { "hero_wounded32", 3, 0, hero = true, still = true, size = 32,
+  hd32 = { "hero_wounded32", 3, 0, hero = true, still = true, size = 32 } }
+TL.drawn32 = { mirel = "freawyn", aldo = "garmund", tam = "osric", hesk = "old_ealhstan", cuthred = "cuthred",
+               eadwig = "eadwig", hunlaf = "old_hunlaf", hildeburh = "hildeburh" }
+for id, file in pairs(TL.drawn32) do
+  local key = "p32_" .. file
+  sheets[key] = "art/people32/" .. file .. ".png"
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster" }
+  if TL.people[id] then TL.people[id].hd32 = t
+  else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t } end
 end
 return TL

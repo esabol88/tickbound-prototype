@@ -1851,10 +1851,10 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(g.pro.name, "Wiglaf"); eq(g.pro.ch, 1)
   eq(g.prompt, nil, "no card of explanation: the inn opens in the dark")
   local function frames(n) for _ = 1, n do g.frame = g.frame + 1; g.mode.on_frame(g) end end
-  -- I. The inn. A line in the dark, no interface, the captain slumped (a placeholder: no art yet).
+  -- I. The inn. A line in the dark, no interface, the captain slumped over the table (captain_slumped).
   eq(g.pro.open.stage, "dark", "the opening plays"); truthy(g.mode.hudHidden(g), "no interface")
   local c = g.mode.curtain(g); eq(c.dark, 1); truthy(c.line:find("bleeding on my floor", 1, true))
-  eq(g.mode.pose(g, g.player), "placeholder")
+  eq(g.mode.figure(g, g.player), "captain_slumped")
   truthy(g.player.health < require("src.rules").maxHealth(g, g.player), "the blood is his")
   frames(145); truthy(g.mode.curtain(g).lineAlpha > 0.9, "the line comes up in the dark"); eq(g.mode.curtain(g).dark, 1)
   frames(290); eq(g.pro.open.stage, "slumped", "the inn fades in"); truthy(g.mode.hudHidden(g), "still no interface")
@@ -1863,7 +1863,7 @@ test("the prologue: five chapters, each a choice, and what they hand the campaig
   eq(k.x, spots.innkeeper_open[1]); eq(k.y, spots.innkeeper_open[2], "Eadwig stands over him")
   -- The first step stands him up; it doesn't move him. Eadwig goes back to his door.
   truthy(g.mode.on_move(g, 1, 0)); eq(g.player.x, g.world.def.start[1])
-  falsy(g.mode.hudHidden(g), "the interface comes with him"); eq(g.mode.pose(g, g.player), nil)
+  falsy(g.mode.hudHidden(g), "the interface comes with him"); eq(g.mode.figure(g, g.player), nil)
   eq(g.pro.goal, "Leave the inn by the road south.")
   frames(400)
   eq(g.world:actorAt(spots.innkeeper[1], spots.innkeeper[2]), k, "Eadwig walks back to stand by the door")
@@ -2151,12 +2151,37 @@ test("the prologue's secrets: Hunlaf's sally port, the drover's grain, Cuthred a
   truthy(P.boardOptions(g, Run.new({ data = D, seed = 41 })).threat_mult > won)
 end)
 
-test("Freawyn wears roster figure 32, and nobody else does", function()
+test("Freawyn keeps roster 32 for her portrait, and nobody else has it", function()
   local TL = D.tiles
   eq(TL.rosterNamed.mirel, "32")
-  eq(TL.people.mirel.hd32, TL.people.resident32.hd32, "her 32 px figure")
   for _, r in ipairs(TL.residents) do truthy(r ~= "resident32", "not a resident's face as well") end
   for id, num in pairs(TL.rosterNamed) do if id ~= "mirel" then truthy(num ~= "32", id .. " has another figure") end end
+end)
+
+test("the prologue's people wear their cut figures (art/people32), each on disk", function()
+  local TL = D.tiles
+  for id, file in pairs(TL.drawn32) do
+    local t = TL.people[id] and TL.people[id].hd32
+    truthy(t and t[1] == "p32_" .. file and t.layout == "roster", id .. " wears " .. file)
+    truthy(love.filesystem.getInfo("art/people32/" .. file .. ".png"), file .. ".png on disk")
+  end
+  for _, id in ipairs({ "mirel", "aldo", "tam", "hesk", "cuthred", "eadwig", "hunlaf", "hildeburh" }) do
+    truthy(TL.drawn32[id], id .. " has a cut figure")
+  end
+end)
+
+test("carrying Freawyn through the blizzard, the captain wears the two of them, and only then", function()
+  local P = require("modes.prologue")
+  truthy(love.filesystem.getInfo("art/hero/captain_carry32.png"), "the carry sheet on disk")
+  truthy(D.tiles.people.captain_carry and D.tiles.people.captain_carry.hd32.hero, "a four-way figure")
+  local player, other = { is_player = true }, {}
+  local g = { pro = { leg = "prologue_blizzard", f = { carried = true } } }
+  eq(P.figure(g, player), "captain_carry")
+  eq(P.figure(g, other), nil, "nobody else")
+  g.pro.f.carried = false
+  eq(P.figure(g, player), nil, "leaning on you, he is himself")
+  g.pro.f.carried, g.pro.leg = true, "prologue_croft"
+  eq(P.figure(g, player), nil, "set down at the croft")
 end)
 
 test("the roster pool: 73 people, each with a 32 px sheet and a painted portrait on disk", function()

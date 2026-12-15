@@ -149,12 +149,12 @@ end
 setup[1] = function(game, def)
   local s = def.spots
   local pro, p = game.pro, game.player
-  person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", "resident" .. game.D.tiles.speakerFigure["Eadwig"])
-  person(game, "drunk", s.drunk[1], s.drunk[2], "Cuthred", resident(game, 2))
+  person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", "eadwig")
+  person(game, "drunk", s.drunk[1], s.drunk[2], "Cuthred", "cuthred")
   person(game, "carter", s.carter[1], s.carter[2], "a carter", resident(game, 4))
   person(game, "traveller", s.traveller[1], s.traveller[2], "a traveller", resident(game, 3))
   person(game, "drover", s.drover[1], s.drover[2], "a drover", resident(game, 5))
-  person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", "resident" .. game.D.tiles.speakerFigure["Old Hunlaf"])
+  person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", "hunlaf")
   person(game, "opponent", s.opponent[1], s.opponent[2], "a carter at the game", resident(game, 7))
   p.health = math.floor(R.maxHealth(game, p) * 0.6) -- the blood on the floor is his
   p.gold = 9
@@ -346,7 +346,7 @@ local function changeFloor(game, up)
     game.player.facing = 3
     if fresh and up then
       local s = w.def.spots.daughter
-      person(game, "daughter", s[1], s[2], "Hildeburh", game.D.tiles.people.resident46 and "resident46" or resident(game, 8))
+      person(game, "daughter", s[1], s[2], "Hildeburh", "hildeburh")
     end
     w.dirty = true
     w:refresh(game.player)
@@ -1004,7 +1004,7 @@ setup[5] = function(game, def)
   -- from the inn is still open (a callback to "Where did you go?").
   local cf = game.pro.f.cuthred
   for k, g in ipairs(s.guards) do
-    if k == 1 and cf ~= "thrown" then person(game, "cuthred_gate", g[1], g[2], "Cuthred", resident(game, 2))
+    if k == 1 and cf ~= "thrown" then person(game, "cuthred_gate", g[1], g[2], "Cuthred", "cuthred")
     else person(game, "guard", g[1], g[2], "a guard", resident(game, 10 + k)) end
   end
   game:msg("No banner over the gate. Half the roofs are gone. From the north wall, horns.")
@@ -1421,7 +1421,7 @@ LEG.prologue_blizzard = {
             f.carried = true
             local fr = find(game, "freawyn")
             if fr then game.world:remove(fr) end
-            game:msg("You get her onto your back. She weighs nothing, and then everything.")
+            game:msg("You lift her into your arms. She weighs nothing, and then everything.")
           end },
           { label = "Get her up, and keep her walking", act = function()
             f.carried = false
@@ -1439,7 +1439,7 @@ LEG.prologue_blizzard = {
   end,
 }
 
--- Into a screen: the map, Freawyn beside you if she's with you (and not on your back), the walking count.
+-- Into a screen: the map, Freawyn beside you if she's with you (and not in your arms), the walking count.
 enterMap = function(game, id)
   local pro = game.pro
   local def = require("maps." .. id)
@@ -1514,8 +1514,14 @@ function Prologue.on_key(game, key)
   return false
 end
 function Prologue.hudHidden(game) return opening(game) ~= nil end
--- No art yet for the captain slumped at the table: the placeholder until he stands.
-function Prologue.pose(game, a) return (a.is_player and opening(game)) and "placeholder" or nil end
+-- Dressed for a scene: slumped over the inn's table until the first step stands him up (data/tiles.lua
+-- captain_slumped), and carrying Freawyn through the blizzard (captain_carry).
+function Prologue.figure(game, a)
+  if not a.is_player then return nil end
+  if opening(game) then return "captain_slumped" end
+  local pro = game.pro
+  return (pro and pro.leg == "prologue_blizzard" and pro.f.carried) and "captain_carry" or nil
+end
 -- Black, the line in the dark, the inn fading in; then, if he sits too long, a quiet word at the foot.
 function Prologue.curtain(game)
   local o = opening(game)
