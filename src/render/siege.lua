@@ -121,8 +121,8 @@ function Render:kitSlotXY(b, wi, s, field)
     return 560 + (fs - s) * 112, GROUND_Y
   end
   local n = b.walls[wi].size
-  local step = n > 1 and math.min(160, 320 / (n - 1)) or 0
-  return 414 - (s - 1) * step, WALL_Y
+  local step = n > 1 and math.min(122, 366 / (n - 1)) or 0
+  return 431 - (s - 1) * step, WALL_Y
 end
 
 -- Every unit shown at wall wi, with where it should stand. Returns the list, and the count of bands beyond.
@@ -149,10 +149,10 @@ function Render:kitPlaces(b, wi)
       if st == "wall" then list[#list + 1] = { u = e, x = 492 + nT * 34, y = WALL_Y - nT * 6 }; nT = nT + 1
       elseif st == "foot" then
         local k = e.ladderAt or (nF + 1) -- by its ladder: ladder 1 nearest the wall, as the places on the walk
-        list[#list + 1] = { u = e, x = 590 + (k - 1) * 112, y = GROUND_Y, foot = k }; nF = math.max(nF, k)
+        list[#list + 1] = { u = e, x = 598 + (k - 1) * 121, y = GROUND_Y, foot = k }; nF = math.max(nF, k)
       else
-        local x = math.max(gx, 590 + nF * 112 + 20) + nG * 124
-        if x <= 990 then list[#list + 1] = { u = e, x = x, y = GROUND_Y }
+        local x = math.max(gx, 598 + nF * 121) + nG * 121
+        if x <= 990 then list[#list + 1] = { u = e, x = x, y = GROUND_Y, reserve = nG == 0 }
         else more = more + 1 end
         nG = nG + 1
       end
@@ -439,31 +439,26 @@ function Render:kitHead(b, ui, duel)
   HD.text(label, 343, 26, "bold", 23, duel and C.green or C.cream)
   if after < hp then
     local x = 343 + HD.width("bold", 23, label) + 12
-    HD.text(("−%d"):format(hp - after), x, 26, "bold", 23, "ff7772")
-    if after <= 0 then HD.tag("Breach", x + HD.width("bold", 23, ("−%d"):format(hp - after)) + 12, 31, "ff5d55") end
+    local word = ("−%d %s"):format(hp - after, after <= 0 and "breach" or "forecast")
+    HD.text(word, x + 8, 26, "sans", 23, "ff9982")
   end
   local pw = max > 10 and math.max(6, math.floor((196 - (max - 1) * 3) / max)) or 16
   fpips(343, 61, hp, after, max, pw, 11, max > 10 and 3 or 4, duel)
   -- The keep, then the walls as a track (the keep's end on the left); the one shown is lit; a green mark under
   -- each place the host stands, with its bands.
-  local n, nw, gap, kw = #b.walls, 45, 18, 70
+  local n, nw, gap, kw = #b.walls, 45, 18, 98
   local total = kw + gap + n * nw + (n - 1) * gap
   local x0 = 916 - total / 2
   HD.rect(x0, 48, total, 2, "836442")
   local count = {}
   for _, e in ipairs(b.enemies) do if e.health > 0 then count[e.wall] = (count[e.wall] or 0) + 1 end end
-  local function host(cx, k)
-    if not k then return end
-    HD.diamond(cx - 10, 85, 5, C.green)
-    HD.text(tostring(k), cx - 1, 76, "bold", 16, C.green)
-  end
+  local function host() end
   local pip = b.G.board_keep_pip
   local keepNow = math.floor((self.keepShown or b.keep.health) / pip + 0.5)
   local keepMax = math.floor(b.keep.max / pip + 0.5)
   local keepAfter = fc and math.floor(fc.keep / pip + 0.5) or keepNow
   HD.rect(x0, 26, kw, 46, "272638"); HD.frame(x0, 26, kw, 46, keepAfter < keepNow and "ff7772" or "806c59", 1)
-  glyph("keep", x0 + 16, 50, 9, C.mute)
-  HD.text(tostring(keepNow), x0 + 30, 36, "bold", 21, keepNow < keepMax and "ff9990" or C.cream)
+  HD.text("Keep " .. keepNow, x0 + kw / 2, 37, "bold", 20, keepNow < keepMax and "ff9990" or "d1c9db", "center")
   if keepAfter < keepNow then HD.text(("−%d"):format(keepNow - keepAfter), x0 + kw / 2, 76, "bold", 15, "ff7772", "center") end
   host(x0 + kw / 2 + 14, count[n + 1])
   self.kitTrack = {}
@@ -491,7 +486,7 @@ function Render:kitHead(b, ui, duel)
   local p = pulse(9)
   for i = 1, orders do
     local doomed = i <= live and i > live - spend
-    HD.diamond(1487 + (i - 1) * 25, 61, 9, doomed and "fff1d6" or C.gold, i <= live, doomed and (0.25 + 0.75 * p) or 1)
+    HD.diamond(1493 + (i - 1) * 31, 58, 11, doomed and "fff1d6" or C.gold, i <= live, doomed and (0.25 + 0.75 * p) or 1)
   end
 end
 
@@ -526,6 +521,33 @@ function Render:kitLadder(k)
   quad(0, 0, 8, h, shade("795033")); quad(w - 8, 0, 8, h, shade("795033"))
 end
 
+-- A small boxed label (the First Wall kit: bold 15 px, letter-spaced, on #110f20 with a bronze rim), centred
+-- at cx, its top at y. Returns its width.
+local function tagBox(cx, y, text, colour, rim, alpha, minw, diamond)
+  alpha = alpha or 1
+  local tw = HD.width("bold", 15, text, 1) + (diamond and 20 or 0)
+  local w = math.max(minw or 96, tw + 16)
+  HD.rect(cx - w / 2, y, w, 28, "110f20", 0.93 * alpha)
+  HD.frame(cx - w / 2, y, w, 28, rim or "997149", 1, alpha)
+  local tx = cx - tw / 2
+  if diamond then HD.diamond(tx + 5, y + 14, 5, colour or C.gold, true, alpha); tx = tx + 20 end
+  HD.text(text, tx, y + 6, "bold", 15, colour or C.gold, nil, 1, alpha)
+  return w
+end
+
+-- A company's place, in the kit's short form: BOW, L1..L3, KG (the killing ground), BACK.
+function Render:kitCode(b, u, wi, slot, field)
+  if field then return "KG" end
+  if slot <= b:ladderCount(wi) then return "L" .. slot end
+  if u and R.rangedWeapon(b, u) then return "BOW" end
+  return "BACK"
+end
+
+-- The blow a unit strikes this round, from the forecast (the round's, not an order's own), or nil.
+local function blowOf(fc, u)
+  for _, a in ipairs(fc and fc.acts[u] or {}) do if not a.now then return a end end
+end
+
 function Render:kitScene(b, ui)
   local bg = HD.image("art/siege/Siege.png")
   love.graphics.setColor(1, 1, 1, 1)
@@ -536,26 +558,20 @@ function Render:kitScene(b, ui)
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local bt = self.beat
   local busy = self:boardBusy()
-  local fc = self.kitFcNow
+  local fc = not busy and self.kitFcNow or nil
   local pick = self.kitHoverPick
   local dt = love.timer.getDelta()
   self.kitPos = self.kitPos or {}
   local mover = not busy and self:kitMover(ui) or nil
   local canPlace = b.phase == "deploy" or b.phase == "orders"
   local w = b.walls[wi]
-  local ladders = b:ladderCount(wi)
-  -- The places on the wall (and the killing ground): a hit box each; an empty place is a diamond; with a company
-  -- held, the places it can go now blink, and nothing else is marked. A ladder's place carries its number.
+  local report = bt and bt.type == "cut" and bt.cut
+  -- The places: a hit box each; an empty one a diamond; with a company held, the places it can take blink.
   local function place(s, field)
     local x, y = self:kitSlotXY(b, wi, s, field)
     local h = field and w.field or w
     local here = h.slots[s]
-    self:kitHit(x - (field and 56 or 70), y - 120, field and 112 or 140, 150, { kind = "slot", wall = wi, slot = s, field = field })
-    if not field and s <= ladders then
-      HD.rect(x - 17, y + 30, 34, 26, "100d1c", 0.85); HD.frame(x - 17, y + 30, 34, 26, "4a3d5c", 1, 0.85)
-      glyph("ladder", x - 7, y + 43, 8, "c8bfd0", 0.9)
-      HD.text(tostring(s), x + 4, y + 32, "bold", 17, "c8bfd0", nil, nil, 0.9)
-    end
+    self:kitHit(x - (field and 56 or 61), y - 130, field and 112 or 122, 160, { kind = "slot", wall = wi, slot = s, field = field })
     if not canPlace or busy then return end
     local cursor = ui.bs == s and (ui.bf or false) == field and ui.bw == wi
     if mover then
@@ -569,6 +585,7 @@ function Render:kitScene(b, ui)
     elseif not here then
       if cursor then HD.diamond(x, y - 14, 13, C.gold, true, 0.25 + 0.2 * pulse(4)) end
       HD.diamond(x, y - 14, 9, C.gold, false, cursor and 1 or 0.55)
+      tagBox(x, y - 128, self:kitCode(b, nil, wi, s, field), cursor and C.gold or "8f8296", cursor and C.gold or "5a4a5e", 0.9, 60)
     end
   end
   for s = 1, w.size do place(s, false) end
@@ -576,18 +593,31 @@ function Render:kitScene(b, ui)
   table.sort(list, function(p, q) return p.y < q.y end)
   local at = {}
   -- A move held over a place it may take: the company (and the one it swaps with) shown where they would stand.
-  local ghost, legal = {}, false
+  local ghost = {}
   if mover then
     local _, mw, ms, mf = self:kitMoveTarget(b, ui)
-    legal = mw and b:canMove(mover, mw, ms, mf) or false
-    if legal and mw == wi then
+    if mw and b:canMove(mover, mw, ms, mf) and mw == wi then
       local gx, gy = self:kitSlotXY(b, wi, ms, mf)
-      ghost[mover] = { x = gx, y = gy }
+      ghost[mover] = { x = gx, y = gy, slot = ms, field = mf }
       local other = b:unitAt(mw, ms, mf)
       if other and mover.wall == wi then
         local ox, oy = self:kitSlotXY(b, wi, mover.slot, mover.field)
-        ghost[other] = { x = ox, y = oy }
+        ghost[other] = { x = ox, y = oy, slot = mover.slot, field = mover.field or false }
       end
+    end
+  end
+  -- A company's label over its head: its place and its blow this round (BREAKS in red when the round breaks it).
+  local function allyLabel(u, x, y, slot, field, alpha)
+    local code = self:kitCode(b, u, wi, slot, field)
+    local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
+    local after = (fc and fc.hp[u]) or have
+    local a = fc and blowOf(fc, u)
+    local text = code .. (a and ("   " .. math.floor(a.amount + 0.5)) or "")
+    if fc and (fc.blocked[u] or 0) > 0 then text = text .. "   BLOCKS" end
+    if fc and after <= 0 and have > 0 then
+      tagBox(x, y - 128, code .. "   BREAKS", "ff6f66", "ff5d55", alpha * (0.55 + 0.45 * pulse()), 96, u == sel)
+    else
+      tagBox(x, y - 128, text, C.gold, u == sel and C.gold or "997149", alpha, 96, u == sel)
     end
   end
   for _, p in ipairs(list) do
@@ -603,102 +633,106 @@ function Render:kitScene(b, ui)
     local alpha = self.boardFade[u] and self.boardFade[u] / 24 or (shown > 0 and 1 or 0)
     if alpha > 0 then
       local x, y = pos.x + lx, pos.y
-      local lifted = u == mover and not ui.drag
       if ghost[u] then alpha = alpha * 0.25 elseif u == mover then alpha = alpha * 0.55 end
       at[u] = ghost[u] or { x = x, y = y }
       if u == sel and not busy then -- the one picked: a gold ring at its feet
         HD.col(C.sel, 0.9); love.graphics.setLineWidth(3)
         love.graphics.ellipse("line", x, y - 2, 44, 11); love.graphics.setLineWidth(1)
       end
-      self:kitFigure(u, x, y - (lifted and 14 or 0), 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
-      if u.side ~= "ally" then self:kitHit(x - 50, y - 100, 100, 130, { kind = "band", unit = u }) end
-      -- the pips under it, on a dark plate; a gold rim on the one acting, a red one on the one struck
+      self:kitFigure(u, x, y - ((u == mover and not ui.drag and not ghost[u]) and 14 or 0), 3,
+        { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
       local have = math.max(0, math.ceil(shown / b:pipSize(u) - 1e-9))
-      local after = (fc and not busy and fc.hp[u]) or have
+      local after = (fc and fc.hp[u]) or have
       local max = b:maxPips(u)
       local per = math.min(max, 10)
       local rows = math.ceil(max / per)
-      local pw = per * 12 - 3
-      local bx, by = x - pw / 2 - 6, y + 2
-      HD.rect(bx, by, pw + 12, rows * 11 + 9, "100d1c", alpha)
-      if bt and bt.actor == u then HD.frame(bx, by, pw + 12, rows * 11 + 9, C.sel, 2, alpha)
-      elseif bt and bt.target == u then HD.frame(bx, by, pw + 12, rows * 11 + 9, "ff7772", 2, alpha) end
-      for r = 0, rows - 1 do
-        local n = math.min(per, max - r * per)
-        fpips(bx + 6, by + 5 + r * 11, math.max(0, math.min(n, have - r * per)), math.max(0, math.min(n, after - r * per)),
-          n, 9, 8, 3, u.side ~= "ally", alpha)
-      end
-      if u.wounded and u.side == "ally" then HD.text("Wounded", x, by + rows * 11 + 12, "bold", 15, "ff9990", "center", 1, alpha) end
-      if p.foot and self:stageOf(u) == "foot" then
-        local ty = by + rows * 11 + 12
-        HD.rect(x - 17, ty, 34, 24, "100d1c", 0.85 * alpha); HD.frame(x - 17, ty, 34, 24, "4a3d5c", 1, 0.85 * alpha)
-        glyph("ladder", x - 7, ty + 12, 7, "c8bfd0", 0.9 * alpha)
-        HD.text(tostring(p.foot), x + 4, ty + 2, "bold", 16, "c8bfd0", nil, nil, 0.9 * alpha)
-      end
-      -- Over its head: what it will do this round, and whether it breaks.
-      if fc and not busy and have > 0 and not ghost[u] then
-        local items = self:kitChipItems(b, u, fc)
-        local top = y - 104
-        if after <= 0 then
-          if u.side == "ally" then
-            local p = pulse()
-            local tw = HD.width("bold", 17, "BREAKS", 2) + 22
-            HD.rect(x - tw / 2, top - 64, tw, 28, "3a0d14", 0.92)
-            HD.frame(x - tw / 2, top - 64, tw, 28, "ff5d55", 2, 0.4 + 0.6 * p)
-            HD.tag("Breaks", x, top - 59, "ff5d55", "center")
-          else items[#items + 1] = { glyph = "cross", colour = C.gold } end
+      local pw = per * 8 - 1
+      local acting = bt and bt.actor == u
+      local struck = bt and bt.target == u
+      local rim = acting and C.sel or (struck and "ff7772" or "997149")
+      if u.side == "ally" then
+        -- its label over its head, and its pips under its feet
+        if not ghost[u] then allyLabel(u, x, y, u.slot, u.field or false, alpha) end
+        local bw = math.max(96, pw + 14)
+        local by = y + 6
+        HD.rect(x - bw / 2, by, bw, rows * 9 + 12, "110f20", 0.93 * alpha)
+        HD.frame(x - bw / 2, by, bw, rows * 9 + 12, rim, (acting or struck) and 2 or 1, alpha)
+        for r = 0, rows - 1 do
+          local n = math.min(per, max - r * per)
+          fpips(x - pw / 2, by + 5 + r * 9, math.max(0, math.min(n, have - r * per)), math.max(0, math.min(n, after - r * per)), n, 7, 7, 1, false, alpha)
         end
-        chip(x, top, items, alpha)
-      end
-      if u.side == "ally" and b.phase == "orders" and u.moved and not busy then
-        HD.text("Moved", x, by + rows * 11 + (u.wounded and 30 or 12), "bold", 15, C.mute, "center", 1, alpha)
+        local ny = by + rows * 9 + 16
+        if u.wounded then HD.text("Wounded", x, ny, "bold", 15, "ff9990", "center", 1, alpha); ny = ny + 18 end
+        if b.phase == "orders" and u.moved and not busy then HD.text("Moved", x, ny, "bold", 15, C.mute, "center", 1, alpha) end
+      else
+        self:kitHit(x - 50, y - 100, 100, 140, { kind = "band", unit = u })
+        -- its label under its feet: where it stands (a ladder, the wall, the first in reserve) and its pips
+        local st = self:stageOf(u)
+        local code = (st == "foot" and ("L" .. (u.ladderAt or 1))) or (st == "wall" and "WALL") or (p.reserve and "RESERVE") or nil
+        local up = fc and fc.foothold[u]
+        local bw = math.max(96, pw + 14)
+        local bh = rows * 9 + 12 + (code and 20 or 0)
+        local by = y + 1
+        HD.rect(x - bw / 2, by, bw, bh, "110f20", 0.93 * alpha)
+        HD.frame(x - bw / 2, by, bw, bh, up and "ff5d55" or rim, (acting or struck or up) and 2 or 1, alpha)
+        local py = by + 5
+        if code then
+          HD.text(code .. (up and "  ·  UP" or ""), x, by + 3, "bold", 15, up and "ff6f66" or C.green, "center", 1, alpha)
+          py = py + 20
+        end
+        for r = 0, rows - 1 do
+          local n = math.min(per, max - r * per)
+          fpips(x - pw / 2, py + r * 9, math.max(0, math.min(n, have - r * per)), math.max(0, math.min(n, after - r * per)), n, 7, 7, 1, true, alpha)
+        end
       end
     end
   end
   if more > 0 then
-    HD.rect(1040, GROUND_Y - 60, 64, 36, "100d1c", 0.9); HD.frame(1040, GROUND_Y - 60, 64, 36, "4a3d5c", 1)
-    HD.text("+" .. more, 1072, GROUND_Y - 54, "bold", 20, C.green, "center")
+    HD.rect(1038, GROUND_Y - 61, 52, 40, "110f20", 0.93); HD.frame(1038, GROUND_Y - 61, 52, 40, "997149", 1)
+    HD.text("+" .. more, 1064, GROUND_Y - 53, "sans", 21, C.cream, "center")
   end
-  -- Lines from the units in question to what they strike: the band or company pointed at, or the one picked.
-  if fc and not busy then
-    local focus = (pick and pick.kind == "band" and pick.unit) or (pick and pick.kind == "slot" and b:unitAt(pick.wall, pick.slot, pick.field))
-      or (pick and pick.kind == "card" and pick.unit) or sel
-    if focus and at[focus] then
-      local moreAt = more > 0 and { x = 1072, y = GROUND_Y + 50 } or nil -- bands beyond the scene: from their "+N"
-      local function line(from, to, amount, colour)
-        local a = at[from] or (from.side ~= "ally" and from.wall == wi and moreAt) or nil
-        local tx, ty
-        if to == "wall" then tx, ty = 486, WALL_Y + 70
-        elseif to ~= "keep" and at[to] then tx, ty = at[to].x, at[to].y - 60 end
-        if not (a and tx) then return end
-        local sx, sy = a.x, a.y - 110
-        local mx, my = (sx + tx) / 2, math.min(sy, ty) - 40
-        local pts = {}
-        for i = 0, 16 do
-          local t = i / 16
-          pts[#pts + 1] = (1 - t) ^ 2 * sx + 2 * (1 - t) * t * mx + t * t * tx
-          pts[#pts + 1] = (1 - t) ^ 2 * sy + 2 * (1 - t) * t * my + t * t * ty
-        end
-        HD.col("0c0a19", 0.6); love.graphics.setLineWidth(5); love.graphics.line(pts)
-        HD.col(colour, 0.95); love.graphics.setLineWidth(2.5); love.graphics.line(pts)
-        love.graphics.setLineWidth(1)
-        love.graphics.circle("fill", tx, ty, 5)
+  -- One callout for the blow that matters: the band pointed at, else the one striking the company picked, else
+  -- the hardest blow coming at this wall. "LADDER 2   Spearmen → Osric   2 pips".
+  if fc and not mover then
+    local focus = pick and pick.kind == "band" and pick.unit
+    local best, bestA
+    local function consider(e)
+      local a = blowOf(fc, e)
+      if a and (not bestA or a.amount > bestA.amount) then best, bestA = e, a end
+    end
+    if focus then best, bestA = focus, blowOf(fc, focus)
+    else
+      for _, e in ipairs(b:enemiesAt(wi)) do
+        local a = blowOf(fc, e)
+        if a and sel and a.to == sel then consider(e) end
       end
-      for u, acts in pairs(fc.acts) do
-        for _, a in ipairs(acts) do
-          if not a.now and (u == focus or a.to == focus) then
-            line(u, a.to, a.amount, u.side == "ally" and C.gold or "ff6f66")
-            break
-          end
-        end
+      if not best then for _, e in ipairs(b:enemiesAt(wi)) do consider(e) end end
+    end
+    if best then
+      local st = best.stage
+      local where = (st == "foot" and ("LADDER " .. (best.ladderAt or 1))) or (st == "wall" and "ON THE WALL") or "IN THE COLUMN"
+      local who = cap((b:bandPlural(best):gsub("^clan ", "")))
+      local parts = { { text = where, face = "sans", size = 21, colour = C.green } }
+      if bestA then
+        local tgt = (bestA.to == "wall" and "the wall") or (bestA.to == "keep" and "the keep") or short(bestA.to)
+        local n = math.floor(bestA.amount + 0.5)
+        parts[#parts + 1] = { text = who .. " → " .. tgt, face = "sans", size = 21, colour = C.cream, gap = 26 }
+        parts[#parts + 1] = { text = n == 1 and "1 pip" or (n .. " pips"), face = "bold", size = 21, colour = "ff9982", gap = 26 }
+      elseif fc.foothold[best] then
+        parts[#parts + 1] = { text = who .. " climb onto the wall", face = "sans", size = 21, colour = "ff9982", gap = 26 }
+      elseif best.intent and best.intent.climb and best.ladder then
+        parts[#parts + 1] = { text = ("%s climb in %d"):format(who, best.ladder), face = "sans", size = 21, colour = C.cream, gap = 26 }
+      else
+        parts[#parts + 1] = { text = who .. " wait", face = "sans", size = 21, colour = C.mute, gap = 26 }
       end
+      notice(800, SCENE_Y + 388, parts)
     end
   end
   -- The company held: its ghost where it would go (and the one it swaps with), and the keys.
   if mover then
     for u, g in pairs(ghost) do
       self:kitFigure(u, g.x, g.y, 3, { alpha = 0.85 })
-      if fc then chip(g.x, g.y - 104, self:kitChipItems(b, u, fc), 1) end
+      allyLabel(u, g.x, g.y, g.slot, g.field, 1)
     end
     if not ghost[mover] then
       local _, mw, ms, mf = self:kitMoveTarget(b, ui)
@@ -717,7 +751,9 @@ function Render:kitScene(b, ui)
     end
   end
   -- Across the top: what is happening.
-  if bt and bt.caption then
+  if report then
+    self:kitInset(b, bt)
+  elseif bt and bt.caption then
     local text = plain(bt.caption)
     local main, n, rest = text:match("^(.-):%s*(%d+) pips?(.*)$")
     local parts
@@ -729,7 +765,7 @@ function Render:kitScene(b, ui)
       parts = { { text = text, face = "serif", size = 24, colour = C.cream } }
     end
     if HD.width("serif", 24, text) > 980 then for _, p in ipairs(parts) do p.size = 19 end end
-    notice(560, 126, parts)
+    notice(560, 118, parts)
   elseif b.phase == "orders" then
     local counts, order, bands = {}, {}, 0
     for _, e in ipairs(b.enemies) do
@@ -741,22 +777,20 @@ function Render:kitScene(b, ui)
       end
     end
     if bands > 0 then
-      local parts = { { text = ("%d band%s"):format(bands, bands == 1 and "" or "s"):upper(), face = "bold", size = 17, colour = C.gold, track = 2 } }
+      local parts = { { text = ("%d band%s"):format(bands, bands == 1 and "" or "s"):upper(), face = "sans", size = 21, colour = C.green } }
       for i, nm in ipairs(order) do
-        if i > 1 then parts[#parts + 1] = { text = "·", face = "sans", size = 23, colour = C.cream, gap = 26 } end
-        parts[#parts + 1] = { text = ("%d %s"):format(counts[nm], b.plural(nm, counts[nm])), face = "sans", size = 23,
-                              colour = C.cream, gap = i == 1 and 52 or 26 }
+        parts[#parts + 1] = { text = "·", face = "sans", size = 21, colour = C.cream, gap = 26 }
+        parts[#parts + 1] = { text = ("%d %s"):format(counts[nm], b.plural(nm, counts[nm])), face = "sans", size = 21,
+                              colour = C.cream, gap = 26 }
       end
-      notice(560, 126, parts)
+      notice(560, 118, parts)
     end
   elseif b.phase == "won" or b.phase == "lost" then
     local won = b.phase == "won"
     local text = b.tabletop and (won and "The beans are off the board. Hunlaf's walls hold." or "The beans are over the last wall.")
       or (won and "The last wave breaks. The keep stands." or "The fortress falls.")
-    notice(560, 126, { { text = text,
-                         face = "serif", size = 26, colour = C.gold } })
+    notice(560, 118, { { text = text, face = "serif", size = 26, colour = C.gold } })
   end
-  if bt and bt.type == "cut" and bt.cut then self:kitInset(b, bt) end
   -- A refused order, or "Esc again", for a moment.
   local t = self.kitToastMsg
   if t then
@@ -769,52 +803,138 @@ function Render:kitScene(b, ui)
   end
 end
 
--- Hand to hand: the inset across the foot of the scene, the company's men from the left and the band from the
--- right, a figure for each pip; they charge, they meet, and a man falls for each pip the blow took.
+---------------------------------------------------------------------------
+-- The report (the First Wall kit's second screen): a blow hand to hand fills the scene. The duel ground, the
+-- company's men from the left and the band from the right, a figure for each pip, at 5x; a headline for what
+-- happened and a line for how much; a tag over each side with its pips; Blocked or the pips taken between.
+---------------------------------------------------------------------------
+local function pipsWord(n) return n == 1 and "1 pip" or (n .. " pips") end
+
+-- The words of a hand-to-hand beat, worked out once when it starts (the picture's pips are the ones before).
+function Render:kitReport(b, bt)
+  if bt.rep then return bt.rep end
+  local c, m = bt.cut, bt.melee
+  local ally, band = c.ally, c.band
+  local amount, blocked, broken = 0, false, false
+  for _, e in ipairs(bt.events) do
+    if e.kind == "strike" then amount = math.floor(e.amount + 0.5) end
+    if e.kind == "block" and e.unit == ally then blocked = true end
+    if e.kind == "broken" and e.unit == ally then broken = true end
+  end
+  local allyBefore = math.max(0, math.ceil(self:shown(ally) / b:pipSize(ally) - 1e-9))
+  local bandBefore = math.max(0, math.ceil(self:shown(band) / b:pipSize(band) - 1e-9))
+  local n = m.pips or 0
+  local r = { ally = ally, band = band, amount = amount, blocked = blocked, n = n, allyHit = m.to == ally }
+  local men0 = math.max(1, math.ceil(self:shown(band) / band.def.health - 1e-9))
+  r.bandLabel = ("%d %s"):format(men0, b.plural(band.def.name, men0)) -- as the band stood before the blow
+  local st = band.stage
+  r.where = (band.ladderAt and st ~= "wall" and ("Ladder " .. band.ladderAt)) or (st == "wall" and "On the wall") or "The killing ground"
+  local kind = cap(ally.def.name)
+  local them = cap(b.plural(band.def.name, 2)) -- the band as a kind: "Clan axemen"
+  local men = ally.recruit.solitary and ally.name or ("%s's %s"):format(short(ally), ally.def.name)
+  if r.allyHit then
+    local after = math.max(0, allyBefore - n)
+    r.allyAfter, r.bandAfter = after, bandBefore
+    if blocked and n == 0 then
+      r.head, r.sub = ("%s's shields hold"):format(short(ally)), ("%s strike for %s. The shields absorb it."):format(them, pipsWord(amount))
+      r.panel = kind .. " intact"
+    elseif broken or after <= 0 then
+      r.head, r.sub = ("%s's company breaks"):format(short(ally)), ("%s strike for %s."):format(them, pipsWord(n))
+      r.panel = "Company broken"
+    else
+      r.head, r.sub = ("%s strike %s"):format(them, short(ally)), ("%s lost. %d of %d left."):format(cap(pipsWord(n)), after, b:maxPips(ally))
+      r.panel = n == 0 and (kind .. " intact") or ("%s: %d of %d pips"):format(kind, after, b:maxPips(ally))
+    end
+    r.text = (n == 0 and ("All %d %s pips remain."):format(after, ally.def.name) or ("%s lost; %d remain."):format(cap(pipsWord(n)), after))
+  else
+    local after = math.max(0, bandBefore - n)
+    r.allyAfter, r.bandAfter = allyBefore, after
+    if after <= 0 then
+      r.head, r.sub = ("The %s fall"):format(b.plural(band.def.name, 2)), ("%s strike for %s."):format(cap(men), pipsWord(n))
+      r.panel = them .. " destroyed"
+      r.text = ("The band on %s is gone."):format(r.where:lower())
+    else
+      r.head, r.sub = ("%s strike"):format(cap(men)), ("%s lose %s. %s left."):format(them, pipsWord(n), cap(pipsWord(after)))
+      r.panel = ("%s: %s left"):format(them, pipsWord(after))
+      local left = math.max(1, math.ceil(after * b:pipSize(band) / band.def.health - 1e-9))
+      r.text = ("%d %s still %s."):format(left, b.plural(band.def.name, left),
+        st == "wall" and (left == 1 and "holds the wall" or "hold the wall") or "on the ladder")
+    end
+  end
+  local top, foot, ground = b:column(band.wall or 1)
+  r.behind = math.max(0, #top + #foot + #ground - 1)
+  bt.rep = r
+  return r
+end
+
 function Render:kitInset(b, bt)
   local c, m = bt.cut, bt.melee
-  local X, Y, W, H = 28, SCENE_Y + 348, 1064, 630 - 348 - 23
-  local slide = c.carryOn and 1 or math.min(1, bt.age / 8)
-  Y = Y + (1 - slide) * 30
-  HD.rect(X - 8, Y - 8, W + 16, H + 16, "120f1a", 0.88)
-  HD.grad(X - 8, Y - 50, W + 16, 42, "100e1c", "100e1c", false, 0, 0.6)
-  local duel = HD.image("art/siege/Duel.png")
-  HD.cover(duel, X, Y, W, H, 0.5, 0.78)
+  local r = self:kitReport(b, bt)
+  local X, Y, W, H = 0, SCENE_Y, 1120, 630
   local t = math.min(1, bt.age / math.max(1, bt.land))
   local ease = 1 - (1 - t) * (1 - t)
   local clashed = bt.age >= bt.land
   local ally, band = c.ally, c.band
+  local fadeIn = c.carryOn and 1 or math.min(1, bt.age / 6)
   HD.clip(X, Y, W, H, function()
+    HD.cover(HD.image("art/siege/Duel.png"), X, Y, W, H, 0.5, 0, fadeIn)
+    HD.grad(X, Y, W, H * 0.44, "100c1b", "100c1b", false, 0.85 * fadeIn, 0)
     local function side(n, u, isAlly, down, fall)
       local attacking = (m.from == ally) == isAlly
-      local off = (attacking and not c.carryOn) and (1 - ease) * (isAlly and -160 or 160) or 0
-      for i = n, 1, -1 do
+      local off = (attacking and not c.carryOn) and (1 - ease) * (isAlly and -200 or 200) or 0
+      local lost = down + (clashed and fall or 0)
+      for j = 0, n - 1 do
+        local row, col = math.floor(j / 4), j % 4
         local fx, fy
-        if isAlly then fx, fy = X + 37 + (n - i) * 49, Y + 172 + ((n - i) % 2) * 28
-        else fx, fy = X + 596 + (i - 1) * 62, Y + 194 - ((i - 1) % 2) * 14 end
-        if i <= down or (clashed and i <= down + fall) then
-          self:kitFigure(u, fx, fy + 6, 3, { rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.6 })
+        if isAlly then fx, fy = 69 + col * 105 + row * 48 + 80, Y + 346 + row * 55 + 160
+        else fx, fy = 682 + col * 105 - row * 30 + 80, Y + 393 - (j % 2) * 46 + row * 50 + 160 end
+        local fallen = j >= n - lost -- the front ones fall
+        if fallen then
+          self:kitFigure(u, fx, fy - 20, 5, { rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.55, alpha = fadeIn })
         else
-          local strike = clashed and attacking and bt.age < bt.dur and (i % 2 == math.floor(bt.age / 8) % 2)
-          self:kitFigure(u, fx + off, fy, 3, { strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6 })
+          local strike = clashed and attacking and bt.age < bt.dur and (j % 2 == math.floor(bt.age / 8) % 2)
+          self:kitFigure(u, fx + off, fy, 5, { strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6, alpha = fadeIn })
         end
       end
     end
     side(c.nB, band, false, c.downB, c.fallB)
     side(c.nA, ally, true, c.downA, c.fallA)
   end)
-  HD.rect(X, Y, W, 46, "120e20", 0.93)
-  local left = ally.recruit.solitary and ally.name or ("%s's %s"):format(short(ally), ally.def.name)
-  HD.text(left, X + 20, Y + 10, "serif", 22, C.cream)
-  HD.text(b:bandName(band), X + W - 20, Y + 10, "serif", 22, C.green, "right")
-  HD.frame(X, Y, W, H, "d0a767", 2)
+  -- the words: where, what happened, how much
+  local tw = HD.width("bold", 17, r.where:upper(), 2)
+  HD.tag(r.where, 560, Y + 43, C.gold, "center")
+  HD.diamond(560 - tw / 2 - 24, Y + 54, 4, C.gold); HD.diamond(560 + tw / 2 + 24, Y + 54, 4, C.gold)
+  HD.text(r.head, 562, Y + 70, "serif", 46, "0c0a19", "center")
+  HD.text(r.head, 560, Y + 68, "serif", 46, "fff0da", "center")
+  HD.text(r.sub, 560, Y + 135, "sans", 21, "fff0da", "center")
+  -- the two sides, and between them what the blow did
+  local aPips = clashed and r.allyAfter or (r.allyHit and r.allyAfter + r.n or r.allyAfter)
+  local bPips = clashed and r.bandAfter or (r.allyHit and r.bandAfter or r.bandAfter + r.n)
+  local function sideTag(x, label, pips, max, host)
+    local lw = HD.width("sans", 21, label)
+    local pw = HD.pipsWidth(math.min(max, 12), 15, 3)
+    local w = lw + pw + 50
+    HD.rect(x, Y + 264, w, 42, "110f20", 0.93); HD.frame(x, Y + 264, w, 42, "997149", 1)
+    HD.text(label, x + 16, Y + 273, "sans", 21, host and C.green or C.cream)
+    HD.pips(x + 32 + lw, Y + 280, math.min(pips, 12), math.min(max, 12), 15, 10, 3, host)
+  end
+  local men = ally.recruit.solitary and ally.name or ("%s's %s"):format(short(ally), ally.def.name)
+  sideTag(145, men, aPips, b:maxPips(ally), false)
+  sideTag(701, r.bandLabel, bPips, b:maxPips(band), true)
+  if clashed then
+    local mid = (r.blocked and r.n == 0) and "Blocked" or ("−" .. r.n)
+    local mw = HD.width("serif", 30, mid) + 34
+    HD.rect(618 - mw / 2, Y + 355, mw, 58, "110f20", 0.93); HD.frame(618 - mw / 2, Y + 355, mw, 58, "997149", 1)
+    HD.text(mid, 618, Y + 363, "serif", 30, (r.blocked and r.n == 0) and C.gold or (r.allyHit and "ff9982" or C.green), "center")
+  end
 end
 
 ---------------------------------------------------------------------------
--- The roster
+-- The roster (the First Wall kit): a card per company, its face on the left, its place in small capitals over
+-- its name, its pips under; the one picked in deep red with a gold rim.
 ---------------------------------------------------------------------------
 function Render:kitRoster(b, ui)
-  HD.rect(0, 730, 1120, 2, "946c41")
+  HD.rect(0, 730, 1120, 2, "786045")
   local sel = b:unitAt(ui.bw, ui.bs, ui.bf)
   local order = {}
   for _, u in ipairs(self:rosterOrder(b)) do if not u.secondOf then order[#order + 1] = u end end
@@ -823,31 +943,47 @@ function Render:kitRoster(b, ui)
     for _, u in ipairs(order) do if u.health > 0 and (u.wall == front or u == sel) then here[#here + 1] = u end end
     if #here > 0 then order = here end
   end
+  -- a hand-to-hand report lights the company in it
+  local bt = self.beat
+  local inReport = bt and bt.type == "cut" and bt.cut and bt.cut.ally
   local n = math.max(1, #order)
-  local cw = (1120 - 42 - 12 * (n - 1)) / n
+  local cw = (1120 - 40 - 12 * (n - 1)) / n
+  local mover = self:kitMover(ui)
+  local fc = not self:boardBusy() and self.kitFcNow
   for i, u in ipairs(order) do
-    local x, y, h = 21 + (i - 1) * (cw + 12), 753, 126
-    local mover = self:kitMover(ui)
-    local picked = (mover and mover == u) or (not mover and sel == u)
+    local x, y, h = 20 + (i - 1) * (cw + 12), 752, 126
+    local picked = (inReport and inReport == u) or (not inReport and ((mover and mover == u) or (not mover and sel == u)))
     local alive = u.health > 0
     local a = alive and 1 or 0.4
-    if picked then selPlate(x, y, cw, h) else HD.rect(x, y, cw, h, "231f31", a); HD.frame(x, y, cw, h, "514658", 1, a) end
+    if picked then
+      HD.grad(x, y, cw, h, "77283a", "31202b", true)
+      HD.frame(x + 2, y + 2, cw - 4, h - 4, "251923", 4)
+      HD.frame(x, y, cw, h, C.gold, 2)
+    else HD.rect(x, y, cw, h, "221e30", a); HD.frame(x, y, cw, h, "4c4051", 1, a) end
     local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
     local max = b:maxPips(u)
-    local fc = not self:boardBusy() and self.kitFcNow
     local after = (fc and fc.hp[u]) or have
     if fc and alive and after <= 0 then HD.frame(x - 2, y - 2, cw + 4, h + 4, "ff5d55", 2, 0.4 + 0.6 * pulse()) end
-    if cw >= 210 then
-      self:kitPortrait(u, x + 14, y + 21, 80, 84, a)
-      HD.text(short(u), x + 105, y + 33, "serif", 26, C.gold, nil, nil, a)
-      local per = math.min(max, math.max(4, math.floor((cw - 120) / 12)))
+    local wide = cw >= 200
+    local img = self:kitFigureImage(u)
+    local fz = wide and 3 or 2
+    love.graphics.setColor(1, 1, 1, a)
+    if img then love.graphics.draw(img, x + 1 + (wide and 0 or (cw - 64) / 2), y + (wide and 15 or 4), 0, fz, fz)
+    else self:kitFigure(u, x + 49, y + 111, fz, { alpha = a }) end
+    local role = u.wall and (u.wall == (ui.bw or u.wall) and select(1, self:kitRole(b, u, u.wall, u.slot, u.field or false)):gsub("^Vanguard · ", "")
+      or ("Wall %d"):format(u.wall)) or ""
+    if R.rangedWeapon(b, u) and not u.field and u.wall and u.slot > b:ladderCount(u.wall) then role = "Archers" end
+    if wide then
+      local tx = x + 99
+      HD.text(role:upper(), tx, y + 34, "bold", 12, C.gold, nil, 1.4, a)
+      HD.text(short(u), tx, y + 50, "serif", 23, "ffeece", nil, nil, a)
+      local per = math.min(max, math.max(5, math.floor((cw - 110) / 13)))
       for r = 0, math.ceil(max / per) - 1 do
         local k = math.min(per, max - r * per)
-        fpips(x + 105, y + 82 + r * 14, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 9, 11, 3, false, a)
+        fpips(tx, y + 86 + r * 12, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 10, 8, 3, false, a)
       end
     else
-      self:kitPortrait(u, x + (cw - 60) / 2, y + 8, 60, 62, a)
-      HD.text(short(u), x + cw / 2, y + 74, "serif", 20, C.gold, "center", nil, a)
+      HD.text(short(u), x + cw / 2, y + 74, "serif", 19, "ffeece", "center", nil, a)
       local per = math.min(max, math.max(3, math.floor((cw - 16) / 9)))
       local pw = HD.pipsWidth(per, 6, 3)
       for r = 0, math.min(1, math.ceil(max / per) - 1) do
@@ -861,26 +997,119 @@ function Render:kitRoster(b, ui)
 end
 
 ---------------------------------------------------------------------------
--- The side panel
+-- The side panel (the First Wall kit): the captain's painted portrait over the siege, the phase and round, the
+-- name and pips; under it the place, a plain sentence for the round, the orders as cards; the main button.
+-- While a blow hand to hand plays: the company in it, what it lost or dealt, and the damage as rows.
 ---------------------------------------------------------------------------
 local PHASE_TAG = { deploy = "Deployment", orders = "Command phase", event = "Between waves", won = "Victory",
                     lost = "Defeat", challenge = "A challenge", duel = "Single combat" }
+local HERO = { aldo = "Garmund", tam = "Osric" } -- painted portraits (art/siege/heroes), by recruit
+local EDGE_SAY = { ladders = "on ladders", bowmen = "against bowmen", hounds = "against hounds",
+                   crossing = "against the crossing", open = "in the open", wall = "against walls" }
+
+function Render:kitHero(b, u, X, Y, tag)
+  local W, H = 480, 364
+  HD.clip(X, Y, W, H, function()
+    HD.cover(HD.image("art/siege/Siege.png"), X, Y, W, H, 0.5, 0.5)
+    HD.grad(X, Y, W * 0.55, H, "191522", "351624", true, 1, 0.67)
+    HD.grad(X + W * 0.55, Y, W * 0.45, H, "351624", "150f1c", true, 0.67, 0.27)
+    if u then
+      local path = HERO[u.rid] and ("art/siege/heroes/" .. HERO[u.rid] .. ".png")
+      local img = path and HD.image(path, true)
+      love.graphics.setColor(1, 1, 1, u.health > 0 and 1 or 0.45)
+      if img then
+        local s = 342 / img:getWidth()
+        love.graphics.draw(img, X + W + 49 - 342, Y + H - img:getHeight() * s, 0, s, s)
+      else
+        local fig = self:kitFigureImage(u)
+        if fig then love.graphics.draw(fig, X + W - 300, Y + H - 9 * 32 + 10, 0, 9, 9) end
+      end
+    end
+    HD.grad(X, Y + H * 0.68, W, H * 0.32, "100d1b", "100d1b", false, 0, 0.97)
+    HD.grad(X, Y, W * 0.56, H, "171322", "171322", true, 1, 0)
+  end)
+  HD.rect(X, Y + H - 1, W, 1, "786045")
+  HD.tag(tag, X + 26, Y + 20)
+  if u then
+    HD.tag(u.recruit.title or u.def.name, X + 26, Y + 214)
+    HD.text(short(u), X + 28, Y + 238, "serif", 45, "0c0a19")
+    HD.text(short(u), X + 26, Y + 236, "serif", 45, "fff1d5")
+    local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
+    local fc = not self:boardBusy() and self.kitFcNow
+    local after = (fc and fc.hp[u]) or have
+    local max = b:maxPips(u)
+    local per = math.min(max, 12)
+    for r = 0, math.ceil(max / per) - 1 do
+      local k = math.min(per, max - r * per)
+      fpips(X + 26, Y + 302 + r * 14, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 15, 10, 3)
+    end
+  end
+end
 
 function Render:kitPanel(b, ui)
   local X, Y, W = 1120, 100, 480
-  HD.grad(X, Y, W, 800 * 0.9, "282237", "151422")
-  HD.rect(X, Y + 720, W, 80, "151422")
-  HD.rect(X, Y, 2, 800, "977249")
-  local px, pw = X + 32, W - 62
+  HD.grad(X, Y, W, 800, "251c2c", "100f1d")
+  HD.rect(X, Y, 2, 800, "786045")
+  local px, pw = X + 26, W - 52
   local busy = self:boardBusy()
-  local y = Y + 30
-  HD.tag(busy and "Combat report" or (PHASE_TAG[b.phase] or ""), px, y)
-  if b.phase == "orders" and not busy then HD.tag(("Round %d"):format(math.max(1, b.round - (self.waveRound or 1) + 1)), px + pw, y, C.mute, "right") end
-  y = y + 36
-  local bottom = 740 -- the main button's top, less a gap
   local hot = self.kitHover
   local function hover(x, yy, w, h) return hot and hot[1] >= x and hot[1] <= x + w and hot[2] >= yy and hot[2] <= yy + h end
+  local bt = self.beat
+  local busy0 = self:boardBusy()
+  -- while a round plays, the board has already moved on to the next: name the one being shown
+  local shownRound = b.round - (self.waveRound or 1) + 1 - (busy0 and 1 or 0)
+  local roundTag = (b.phase == "orders" or busy0) and ("   ·   Round %d"):format(math.max(1, shownRound)) or ""
+  local bottom = 740 -- the main button's top, less a gap
+  local rep = busy and bt and bt.type == "cut" and bt.cut and self:kitReport(b, bt)
+  local function button()
+    local label = busy and "Next" or (b.phase == "deploy" and (b.wave == 0 and "Begin wave" or "Next wave"))
+      or (b.phase == "orders" and "Fight") or ((b.phase == "won" or b.phase == "lost") and (b.inRun and "Continue" or "Again")) or nil
+    if label then
+      local bx, by, bw, bh = px, 772, pw, 72
+      local action = (b.phase == "won" or b.phase == "lost") and not busy and "end" or "go"
+      if b.phase == "orders" and not busy and b.points <= 0 then HD.frame(bx - 4, by - 4, bw + 8, bh + 8, C.sel, 2, 0.3 + 0.7 * pulse(5)) end
+      goldButton(bx, by, bw, bh, label, (action == "end" and not b.inRun) and "R" or "Space", hover(bx, by, bw, bh))
+      self:kitHit(bx, by, bw, bh, { kind = "button", action = action })
+    end
+    local hint = busy and "Space   Faster        Enter   Skip round"
+      or (b.tabletop and "Esc   Leave the game") or (b.inRun and "Tab   Next company        Esc   Leave" or "Tab   Next company        R   Restart        Esc   Title")
+    HD.text(hint, X + W / 2, 862, "sans", 16, "c7bcd2", "center")
+    if busy then self:kitHit(px, 856, pw, 30, { kind = "button", action = "skip" }) end
+  end
+  -- A blow hand to hand, playing: the report.
+  if rep then
+    self:kitHero(b, rep.ally, X, Y, "Combat report" .. roundTag)
+    local y = Y + 364 + 24
+    HD.tag(rep.where .. (rep.behind > 0 and ("   ·   %d band%s behind"):format(rep.behind, rep.behind == 1 and "" or "s") or ""), px, y)
+    y = y + 28
+    HD.text(rep.panel, px, y, "serif", 30, C.gold)
+    y = y + 46
+    local text = rep.text
+    if rep.allyHit and rep.band.health > 0 then
+      local nb = b:size(rep.band)
+      text = text .. (" %s%s %s still %s."):format(cap(b:bandName(rep.band)), b:armoured(rep.band) and ", armoured," or "",
+        nb == 1 and "is" or "are", rep.band.stage == "wall" and "on the wall" or "on the ladder")
+    end
+    y = y + HD.para(text, px, y, pw, "sans", 21, "e3dce5", 1.45) + 18
+    local rows = rep.allyHit and { { "Incoming blow", pipsWord(rep.amount), C.cream } } or { { "Blow", pipsWord(rep.n), C.cream } }
+    if rep.allyHit and rep.blocked then rows[#rows + 1] = { "Absorbed by shields", pipsWord(rep.amount - rep.n), C.green } end
+    if rep.allyHit and rep.n > 0 then rows[#rows + 1] = { "Lost", pipsWord(rep.n), "ff9982" } end
+    if not rep.allyHit then rows[#rows + 1] = { "Band left", pipsWord(rep.bandAfter), C.green } end
+    local h = 46 + #rows * 30 + 10
+    HD.grad(px, y, pw, h, "3e2b32", "211d2e", true); HD.frame(px, y, pw, h, "a58157", 1)
+    HD.tag(rep.allyHit and "Damage taken" or "Damage dealt", px + 17, y + 15)
+    for i, r in ipairs(rows) do
+      HD.text(r[1], px + 17, y + 14 + i * 30, "sans", 20, C.cream)
+      HD.text(r[2], px + pw - 17, y + 14 + i * 30, "sans", 20, r[3], "right")
+    end
+    button()
+    return
+  end
+  -- Between waves: the war event and its choices.
   if b.phase == "event" and b.event and not busy then
+    local y = Y + 30
+    HD.tag(PHASE_TAG.event, px, y)
+    y = y + 36
     HD.text(b.event.title, px, y, "serif", 32, C.gold)
     y = y + 54
     y = y + HD.para(plain(b.event.text), px, y, pw, "sans", 22, C.body) + 18
@@ -899,33 +1128,13 @@ function Render:kitPanel(b, ui)
   local wi = U.clamp(ui.bw or 1, 1, #b.walls)
   local wall = b.walls[wi]
   local fc = not busy and self.kitFcNow or nil
-  local have, after = 0, 0
-  if u then
-    self:kitPortrait(u, px, y, 96, 96, u.health > 0 and 1 or 0.4)
-    HD.text(short(u), px + 116, y + 4, "serif", 40, C.gold)
-    HD.text(cap(u.recruit.title or u.def.name), px + 116, y + 62, "sans", 22, C.body)
-    y = y + 112
-    have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
-    after = (fc and fc.hp[u]) or have
-    local max = b:maxPips(u)
-    local per = math.min(max, 20)
-    for r = 0, math.ceil(max / per) - 1 do
-      local k = math.min(per, max - r * per)
-      fpips(px, y + r * 16, math.max(0, math.min(k, have - r * per)), math.max(0, math.min(k, after - r * per)), k, 16, 11, 4)
-    end
-    y = y + math.ceil(max / per) * 16 + 12
-    if u.second then
-      HD.text("Second: " .. u.second.name, px, y - 4, "sans", 18, C.mute)
-      y = y + 22
-    end
-  else
+  self:kitHero(b, u, X, Y, (busy and "Combat report" or (PHASE_TAG[b.phase] or "")) .. roundTag)
+  if not u then
     local title = ui.bf and "The killing ground" or (ui.bs <= b:ladderCount(wi) and ("Ladder %d"):format(ui.bs) or "An empty place")
-    HD.text(title, px, y, "serif", 34, C.gold)
-    y = y + 56
+    HD.text(title, px, Y + 236, "serif", 45, "fff1d5")
   end
-  HD.rect(px, y, pw, 1, C.rule)
-  y = y + 18
-  -- Its place, its traits, and (in a wave) what it does this round and what it takes.
+  local y = Y + 364 + 24
+  -- Its place and traits in small capitals, then the round in a plain sentence.
   if wall then
     local role, line, warn = self:kitRole(b, u, wi, ui.bs, ui.bf or false)
     if mover then
@@ -945,70 +1154,59 @@ function Render:kitPanel(b, ui)
     end
     local traits = { role }
     if u and b:armoured(u) then traits[#traits + 1] = "Armoured" end
-    if u then local et = self:kitEdge(b, u); if et then traits[#traits + 1] = et end end
     if u and u.wounded then traits[#traits + 1] = "Wounded" end
-    if u then y = y + HD.para(table.concat(traits, "  ·  "):upper(), px, y, pw, "bold", 15, C.gold, 1.5) + 8 end
+    if u then y = y + HD.para(table.concat(traits, "   ·   "):upper(), px, y, pw, "bold", 15, C.gold, 1.5) + 6 end
     if not u then
       if not ui.bf and ui.bs <= b:ladderCount(wi) then line, warn = "Empty: the band on this ladder will climb.", true
       else line, warn = "Empty.", false end
     end
-    if u and fc then
-      -- Out: the blow it strikes, or why it waits.
-      local out
-      for _, a in ipairs(fc.acts[u] or {}) do if not a.now then out = a; break end end
-      if out then
-        glyph(out.ranged and "bow" or "sword", px + 11, y + 13, 10, C.gold)
-        local tgt = type(out.to) == "table" and b:bandName(out.to) or tostring(out.to)
-        HD.text(tgt, px + 32, y, "sans", 22, C.body)
-        HD.text(("−%d"):format(out.amount), px + pw, y, "bold", 22, C.gold, "right")
-        y = y + 32
-      elseif fc.idle[u] and fc.idle[u].what ~= "push" then
-        glyph("idle", px + 11, y + 13, 10, "8a8296")
-        local why = plain(fc.idle[u].text or ""):gsub("^.-:%s*", ""):gsub("%.$", "")
-        HD.text(cap(why), px + 32, y, "sans", 22, C.mute)
-        y = y + 32
-      end
-      -- In: what the round takes from it.
-      if after <= 0 and have > 0 then
-        glyph("cross", px + 11, y + 13, 9, "ff5d55")
-        HD.text(u.recruit.solitary and "Falls" or "Breaks", px + 32, y, "bold", 22, "ff5d55")
-        HD.text(("−%d"):format(have), px + pw, y, "bold", 22, "ff5d55", "right")
-        y = y + 32
-      elseif after < have then
-        glyph("sword", px + 11, y + 13, 9, "ff9990")
-        HD.text("Takes", px + 32, y, "sans", 22, C.body)
-        HD.text(("−%d"):format(have - after), px + pw, y, "bold", 22, "ff7772", "right")
-        y = y + 32
-      elseif after > have then
-        HD.text("Gains", px + 32, y, "sans", 22, C.body)
-        HD.text(("+%d"):format(after - have), px + pw, y, "bold", 22, C.gold, "right")
-        y = y + 32
-      end
-      if warn then y = y + HD.para(line, px, y, pw, "sans", 20, "ffb3a8") + 6 end
-      y = y + 10
-    else
-      y = y + HD.para(line, px, y, pw, "sans", 21, warn and "ffb3a8" or C.mute) + 16
+    local words = {}
+    if u then
+      local e = u.def.board and u.def.board.edge
+      local all = u.side == "ally" and ((u.gear and u.gear.weapon) or (u.drill or 0) >= b.G.board_drill_edge)
+      if all then words[#words + 1] = ("%s has the edge against every foe."):format(short(u))
+      elseif e and EDGE_SAY[e] then words[#words + 1] = ("%s has the edge %s."):format(short(u), EDGE_SAY[e]) end
     end
+    if u and fc then
+      local have = math.max(0, math.ceil(self:shown(u) / b:pipSize(u) - 1e-9))
+      local after = fc.hp[u] or have
+      local a = blowOf(fc, u)
+      if a then
+        local tgt = type(a.to) == "table" and b:bandName(a.to) or tostring(a.to)
+        words[#words + 1] = ("Strikes %s for %s."):format(tgt, pipsWord(math.floor(a.amount + 0.5)))
+      elseif fc.idle[u] and fc.idle[u].what ~= "push" then
+        words[#words + 1] = cap((plain(fc.idle[u].text or ""):gsub("^.-:%s*", ""):gsub("([^%.])$", "%1.")))
+      end
+      if after <= 0 and have > 0 then words[#words + 1] = "Breaks this round."
+      elseif after < have then words[#words + 1] = ("Takes %s."):format(pipsWord(have - after))
+      elseif after > have then words[#words + 1] = ("Gains %s."):format(pipsWord(after - have))
+      elseif (fc.blocked[u] or 0) > 0 then words[#words + 1] = "Shields take the blow."
+      else words[#words + 1] = "Unhurt this round." end
+    end
+    if warn or not fc or #words == 0 then words[#words + 1] = line end
+    local text = table.concat(words, " ")
+    local breaks = u and fc and (fc.hp[u] or 1) <= 0 and self:shown(u) > 0
+    y = y + HD.para(text, px, y, pw, "sans", 21, breaks and "ff9982" or (warn and "ffb3a8" or "e3dce5"), 1.45) + 16
   end
   -- Order cards: what it costs, its key, and why not when it cannot be given now.
   local function order(title, text, cost, key, action, why)
-    local th = HD.paraHeight(text, pw - 30, "sans", 20)
-    local h = 26 + 32 + th
+    local th = HD.paraHeight(text, pw - 34, "sans", 20, 1.35)
+    local h = 26 + 36 + th
     if y + h > bottom - 8 then return end
     local spent = why ~= nil
     local a = spent and 0.45 or 1
     local live = action and not spent
-    card(px, y, pw, h, live and hover(px, y, pw, h), a)
-    HD.text(title, px + 15, y + 10, "serif", 26, C.gold, nil, nil, a)
+    HD.grad(px, y, pw, h, "3e2b32", "211d2e", true, a, a)
+    HD.frame(px, y, pw, h, live and hover(px, y, pw, h) and C.sel or "a58157", live and hover(px, y, pw, h) and 2 or 1, a)
+    HD.text(title, px + 17, y + 11, "serif", 28, C.gold, nil, nil, a)
     local chip = why or (cost == 0 and "Free") or (cost == 1 and "1 order" or ("%d orders"):format(cost))
     local kx = px + pw - 15
-    if key and not spent then kx = kx - HD.kbd(key, kx, y + 11, C.cream, "right") - 14 end
-    HD.tag(chip, kx, y + 19, spent and "ffb3a8" or C.gold, "right", 15)
-    HD.para(text, px + 15, y + 50, pw - 30, "sans", 20, C.body, nil, nil, a)
+    if key and not spent then kx = kx - HD.kbd(key, kx, y + 13, C.cream, "right") - 14 end
+    HD.tag(chip, kx, y + 21, spent and "ffb3a8" or C.gold, "right", 15)
+    HD.para(text, px + 17, y + 54, pw - 34, "sans", 20, C.cream, 1.35, nil, a)
     if live then self:kitHit(px, y, pw, h, { kind = "button", action = action }) end
     y = y + h + 12
   end
-  -- Why an order cannot be given now: spent, short of orders, or (from the forecast) nothing to do.
   local function whyNot(action, cost, used)
     if used then return "Used" end
     if b.points < cost then return ("Need %d"):format(cost) end
@@ -1047,44 +1245,7 @@ function Render:kitPanel(b, ui)
     order("Mend the wall", ("+%d to the wall."):format(b.G.board_repair), b.G.board_repair_cost, "M", "repair",
       (b.repaired and b.repaired[wi]) and "Used" or whyNot("repair", b.G.board_repair_cost, false))
   end
-  -- The band pointed at, or the head of the column at this wall.
-  local top, foot, ground = {}, {}, {}
-  if wall then top, foot, ground = b:column(wi) end
-  local e = (busy and self.beat and ((self.beat.target and self.beat.target.side ~= "ally" and self.beat.target)
-    or (self.beat.actor and self.beat.actor.side ~= "ally" and self.beat.actor))) or top[1] or foot[1] or ground[1]
-  if hot and self.kitHoverPick and self.kitHoverPick.kind == "band" then e = self.kitHoverPick.unit end
-  if e and e.health > 0 and (b.phase == "orders" or b.phase == "deploy") then
-    local st = self:stageOf(e)
-    local where = (st == "wall" and "On the wall") or (st == "foot" and ("Ladder %d"):format(e.ladderAt or 1)) or "In the column"
-    local behind = #top + #foot + #ground - 1
-    local what = b:bandName(e) .. (b:armoured(e) and "  ·  Armoured" or "") .. (e.champion and ("  ·  " .. e.champion) or "")
-    local intent = self:intentWords(b, e) or (st == "ground" and "Comes on up the pass.") or ""
-    intent = intent ~= "" and cap(intent):gsub("([^%.])$", "%1.") or ""
-    local h = 26 + 28 + HD.paraHeight(what, pw - 30, "sans", 21) + (intent ~= "" and HD.paraHeight(intent, pw - 30, "sans", 21) + 4 or 0)
-    if y + h <= bottom - 8 then
-      card(px, y, pw, h, false)
-      HD.tag(where .. (behind > 0 and ("  ·  %d behind"):format(behind) or ""), px + 15, y + 15, C.green, nil, 15)
-      local yy = y + 42
-      yy = yy + HD.para(what, px + 15, yy, pw - 30, "sans", 21, C.body)
-      if intent ~= "" then HD.para(intent, px + 15, yy + 4, pw - 30, "sans", 21, "ffb3a8") end
-      y = y + h + 12
-    end
-  end
-  -- The main button, and the keys under it.
-  local label = busy and "Next" or (b.phase == "deploy" and (b.wave == 0 and "Begin wave" or "Next wave"))
-    or (b.phase == "orders" and "Fight") or ((b.phase == "won" or b.phase == "lost") and (b.inRun and "Continue" or "Again")) or nil
-  if label then
-    local bx, by, bw, bh = px, 757, pw + 2, 76
-    local action = (b.phase == "won" or b.phase == "lost") and not busy and "end" or "go"
-    local ready = b.phase == "orders" and not busy and b.points <= 0
-    if ready then HD.frame(bx - 4, by - 4, bw + 8, bh + 8, C.sel, 2, 0.3 + 0.7 * pulse(5)) end
-    goldButton(bx, by, bw, bh, label, (action == "end" and not b.inRun) and "R" or "Space", hover(bx, by, bw, bh))
-    self:kitHit(bx, by, bw, bh, { kind = "button", action = action })
-  end
-  local hint = busy and "Space  faster      Enter  skip the round"
-    or (b.tabletop and "Esc   Leave the game") or (b.inRun and "Tab  next company      Esc  leave" or "Tab  next company      R  restart      Esc  title")
-  HD.text(hint, px + pw / 2, 848, "sans", 18, C.mute, "center")
-  if busy then self:kitHit(px, 840, pw, 30, { kind = "button", action = "skip" }) end
+  button()
 end
 
 ---------------------------------------------------------------------------
