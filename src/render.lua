@@ -956,10 +956,10 @@ function Render:heroTile(t, a)
   else col = (t.size or 8) >= 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
   if t.layout == "crowd" then
     -- Erik's crowd (data/crowd.lua): rows walk front, right, back, left (drawn, not mirrored), then run the same;
-    -- four frames a row, contact, passing, contact, passing. They stand in the fourth (feet together); a lunge is
-    -- the run's first frame; a hit shows them standing (the flash says it).
+    -- four frames a row, contact, passing, contact, passing; row 8 standing, a frame a facing (tools/importcrowd.py).
+    -- A lunge is the run's first frame; a hit shows them standing (the flash says it).
     if flip then row, flip = 3, false elseif row == 1 then row = 2 elseif row == 2 then row = 1 end
-    if col == 0 or col == 6 then col = 3
+    if col == 0 or col == 6 then row, col = 8, row
     elseif col == 5 then row, col = row + 4, 0
     else col = col - 1 end
   elseif t.layout == "roster" then

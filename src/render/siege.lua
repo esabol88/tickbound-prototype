@@ -94,9 +94,11 @@ function Render:kitFigureImage(u, strike, crowdId)
   end
   local img = crowdId and HD.image("art/crowd/" .. crowdId .. ".png")
   if not img then return nil end
-  -- facing the enemy: ours look right (the walk's row 1), the host left (row 3); a blow is the run's first frame
-  local row = (u.side == "ally" and 1 or 3) + (strike and 4 or 0)
-  local col = strike and 0 or 3
+  -- facing the enemy: ours look right, the host left; standing (row 8: right is column 1, left 3), or for a blow
+  -- the run's first frame (rows 5 and 7)
+  local face = u.side == "ally" and 1 or 3
+  local row, col = 8, face
+  if strike then row, col = face + 4, 0 end
   return img, self:kitQuad("c" .. crowdId .. row .. col, col, row, img)
 end
 local function drawFig(img, quad, ...)

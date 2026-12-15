@@ -1,6 +1,6 @@
 -- Erik's crowd (tools/importcrowd.py writes this file from SCYLD-Crowd.zip): 32 people who walk and run.
--- Each art/crowd/<id>.png: rows walk front, right, back, left, then run the same; 4 frames (layout
--- "crowd", src/render.lua heroTile). group: Villagers, Keep (our soldiers) or Host (the clans).
+-- Each art/crowd/<id>.png: rows walk front, right, back, left, then run the same, 4 frames; then a row
+-- standing, one a facing (layout "crowd", src/render.lua heroTile). group: Villagers, Keep or Host.
 return {
   { id = "Boy-Patches", group = "Villagers", sprite = "art/crowd/Boy-Patches.png", child = true,
     note = "small skinny boy messy brown hair patched tan tunic rope belt short brown boots" },
