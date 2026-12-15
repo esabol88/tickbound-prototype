@@ -352,6 +352,41 @@ end
 -- The prologue's people, cut from Erik's captain-format sheets (SCYLD-Prologue-Redrawn.zip, tools/cutpeople32.py):
 -- art/people32/<file>.png in the roster's layout. They replace the dealt roster figures; the portraits stay as
 -- they are (TL.rosterNamed, TL.speakerFigure). Keyed by the tile the game asks for.
+-- Erik's crowd (data/crowd.lua, tools/importcrowd.py): people who walk and run, layout "crowd" (src/render.lua
+-- heroTile). TL.people.crowd_<id>; TL.crowd[group] lists the keys: Villagers, Keep (our soldiers), Host (the
+-- clans); TL.crowd.adults and .children split the villagers.
+TL.crowd = { Villagers = {}, Keep = {}, Host = {}, children = {}, adults = {} }
+TL.crowdById = {}
+for _, e in ipairs(require("data.crowd")) do
+  local key = "crowd_" .. e.id
+  sheets[key] = e.sprite
+  local t = { key, 0, 0, hero = true, size = 32, layout = "crowd" }
+  TL.people[key] = { key, 0, 0, hero = true, size = 32, layout = "crowd", hd32 = t }
+  TL.crowdById[e.id] = e
+  local g = TL.crowd[e.group]
+  if g then g[#g + 1] = key end
+  if e.group == "Villagers" then
+    local list = e.child and TL.crowd.children or TL.crowd.adults
+    list[#list + 1] = key
+  end
+end
+
+-- Who lives in the fortress (modes/fortress.lua placeResidents): the keep's soldiers and the valley's folk,
+-- taken in turn so no two of a kind stand together, the children among the folk.
+TL.fortressFolk = {}
+do
+  local at = { Keep = 1, adults = 1, children = 1 }
+  local pattern = { "Keep", "adults", "Keep", "adults", "children" }
+  local total = #TL.crowd.Keep + #TL.crowd.adults + #TL.crowd.children
+  local p = 0
+  while #TL.fortressFolk < total do
+    p = p % #pattern + 1
+    local kind = pattern[p]
+    local key = TL.crowd[kind][at[kind]]
+    if key then TL.fortressFolk[#TL.fortressFolk + 1] = key; at[kind] = at[kind] + 1 end
+  end
+end
+
 -- The captain carrying Freawyn through the blizzard, in the hero's own layout (modes/prologue.lua Prologue.figure).
 TL.people.captain_carry = { "hero_carry32", 0, 0, hero = true, size = 32,
   hd32 = { "hero_carry32", 0, 0, hero = true, size = 32 } }

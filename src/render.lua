@@ -954,7 +954,15 @@ function Render:heroTile(t, a)
     col = walk0 + math.floor(self.game.frame / 5) % 4
     if a.move_fraction < 1 then a.walkPose = self.game.frame + 6 end -- carry the stride across steps
   else col = (t.size or 8) >= 16 and 0 or math.floor((self.game.frame + a.uid * 7) / 30) % 2 end
-  if t.layout == "roster" then
+  if t.layout == "crowd" then
+    -- Erik's crowd (data/crowd.lua): rows walk front, right, back, left (drawn, not mirrored), then run the same;
+    -- four frames a row, contact, passing, contact, passing. They stand in the fourth (feet together); a lunge is
+    -- the run's first frame; a hit shows them standing (the flash says it).
+    if flip then row, flip = 3, false elseif row == 1 then row = 2 elseif row == 2 then row = 1 end
+    if col == 0 or col == 6 then col = 3
+    elseif col == 5 then row, col = row + 4, 0
+    else col = col - 1 end
+  elseif t.layout == "roster" then
     -- Erik's roster sheets (data/roster.lua): a row per facing, front, right, back (left is the right row
     -- mirrored: flip stays); columns idle, stride A, stride B, crouch. A walk steps A, idle, B, idle; side on,
     -- A, B, A, B (the side steps lean, and an upright frame between them read as a skip), or with a jog strip

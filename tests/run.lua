@@ -2172,6 +2172,29 @@ test("the prologue's people wear their cut figures (art/people32), each on disk"
   end
 end)
 
+test("the crowd: 32 people on disk, sorted into folk, the keep and the host; the fortress's folk each once", function()
+  local TL, crowd = D.tiles, require("data.crowd")
+  eq(#crowd, 32)
+  for _, e in ipairs(crowd) do
+    truthy(love.filesystem.getInfo(e.sprite), e.sprite)
+    local t = TL.people["crowd_" .. e.id]
+    truthy(t and t.hd32 and t.hd32.layout == "crowd", e.id .. " is a figure")
+  end
+  eq(#TL.crowd.Villagers, 12); eq(#TL.crowd.Keep, 10); eq(#TL.crowd.Host, 10); eq(#TL.crowd.children, 4)
+  local seen = {}
+  for _, key in ipairs(TL.fortressFolk) do truthy(not seen[key], key .. " once"); seen[key] = true end
+  eq(#TL.fortressFolk, 22, "the keep's soldiers and the valley's folk, not the host")
+end)
+
+test("the inn's nameless wear the crowd", function()
+  local Game = require("src.game")
+  local g = Game.new({ data = D, mode = "prologue", seed = 41 })
+  for _, id in ipairs({ "carter", "traveller", "drover", "opponent" }) do
+    local a = npc(g, id)
+    truthy(a and a.def.tile:match("^crowd_"), id .. " from the crowd")
+  end
+end)
+
 test("carrying Freawyn through the blizzard, the captain wears the two of them, and only then", function()
   local P = require("modes.prologue")
   truthy(love.filesystem.getInfo("art/hero/captain_carry32.png"), "the carry sheet on disk")

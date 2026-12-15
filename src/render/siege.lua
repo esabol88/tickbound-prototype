@@ -15,12 +15,38 @@ local Render = K.Render
 local U, R = K.U, K.R
 local C = HD.C
 
--- The kit's figures (art/siege/cast, 32 px): by recruit, by the host's kind, by champion.
+-- The kit's figures (art/siege/cast, 32 px): by recruit (when they have no prologue figure), by champion.
 local CAST = { tam = "Osric", mirel = "Freawyn-bow", aldo = "Garmund", hesk = "Ealhstan" }
 local CAST_STRIKE = { mirel = "Freawyn-lunge" }
-local HOST = { host_spearman = "Clan-spearman", host_axeman = "Clan-axeman" }
 local CHAMPION = { ["Hama Sixfingers"] = { idle = "Hama-guard", strike = "Hama-charge" } }
 local function castImage(name) return name and HD.image("art/siege/cast/" .. name .. ".png") or nil end
+
+-- The men in the ranks, from Erik's crowd (data/crowd.lua, art/crowd), by the kind of unit (2026-12-15): the keep's
+-- blue for our companies (the militia and the burned villagers are folk), the clans' red and furs for the host.
+-- Each company and band draws its own men from its pool, so no two bands of a kind look the same.
+local CROWD_POOL = {
+  infantry_company = { "Spear-Watch", "Shield-Sentry", "Spear-Veteran", "Shield-Guard" },
+  archer_company = { "Bow-Scout", "Bow-Warden" },
+  militia_company = { "Man-Porter", "Man-Crofter", "Spear-Watch", "Man-Beggar" },
+  guard_company = { "Sword-Recruit", "Shield-Guard", "Sword-Captain", "Shield-Sentry" },
+  axe_company = { "Axe-Forester", "Axe-Sergeant" },
+  hunter_company = { "Bow-Warden", "Bow-Scout" },
+  burned_company = { "Man-Beggar", "Woman-Weaver", "Man-Porter", "Woman-Forager" },
+  host_spearman = { "Clan-Spear-Rider", "Clan-Shield-Wolf", "Clan-Spear-Elder", "Clan-Shield-Bear" },
+  host_axeman = { "Clan-Sword-Guard", "Clan-Shield-Bear", "Clan-Sword-Chief", "Clan-Shield-Wolf" },
+  host_bowman = { "Clan-Bow-Stalker", "Clan-Sling-Runner", "Clan-Bow-Raider", "Clan-Sling-Veteran" },
+}
+-- The jth man of u (0 is the first): a crowd id, the same every frame for that unit.
+function Render:kitCrowdId(u, j)
+  local pool = CROWD_POOL[u.kind]
+  if not pool or u.champion then return nil end
+  self.kitSeeds = self.kitSeeds or setmetatable({}, { __mode = "k" })
+  if not self.kitSeeds[u] then
+    self.kitSeedNext = (self.kitSeedNext or 0) + 1
+    self.kitSeeds[u] = self.kitSeedNext
+  end
+  return pool[(self.kitSeeds[u] + j - 1) % #pool + 1]
+end
 
 function Render:kitReady() return HD.image("art/siege/Siege.png") ~= nil end
 
@@ -32,25 +58,62 @@ local function plain(t) return (tostring(t or ""):gsub("{%w+}", "")) end
 ---------------------------------------------------------------------------
 -- Figures
 ---------------------------------------------------------------------------
--- The picture for a unit: a kit figure, or nil (then the 16 px sheets stand in).
-function Render:kitFigureImage(u, strike)
-  if u.side == "ally" then return castImage(strike and CAST_STRIKE[u.rid] or CAST[u.rid]) end
-  if u.champion and CHAMPION[u.champion] then return castImage(CHAMPION[u.champion][strike and "strike" or "idle"]) end
-  if u.champion then return nil end
-  return castImage(HOST[u.kind])
+-- The picture for a unit, and the frame in it (a quad, or nil for a picture that is one figure):
+--   our captains in the figures they wear in the prologue (data/tiles.lua TL.drawn32, art/people32: side on,
+--     standing, or the first stride for a blow), so the war board and the walk are one look (2026-12-15);
+--   a champion in the kit's own figure (art/siege/cast);
+--   anyone else, and a crowd id when given, as a man from Erik's crowd (kitCrowdId): the host's bands and the
+--     companies with no figure of their own. Nil when there is none (then the 16 px sheets stand in).
+function Render:kitQuad(key, col, row, img)
+  self.kitQuads = self.kitQuads or {}
+  local q = self.kitQuads[key]
+  if not q then
+    q = love.graphics.newQuad(col * 32, row * 32, 32, 32, img:getDimensions())
+    self.kitQuads[key] = q
+  end
+  return q
+end
+function Render:kitFigureImage(u, strike, crowdId)
+  if not crowdId then
+    if u.side == "ally" then
+      local TL = require("data.tiles")
+      local file = TL.drawn32 and TL.drawn32[u.rid]
+      local img = file and HD.image("art/people32/" .. file .. ".png")
+      if img then
+        local col = strike and 1 or 0
+        return img, self:kitQuad("p32" .. file .. col, col, 1, img)
+      end
+      local cast = castImage(strike and CAST_STRIKE[u.rid] or CAST[u.rid])
+      if cast then return cast end
+    end
+    if u.champion then
+      if CHAMPION[u.champion] then return castImage(CHAMPION[u.champion][strike and "strike" or "idle"]) end
+      return nil
+    end
+    crowdId = self:kitCrowdId(u, 0)
+  end
+  local img = crowdId and HD.image("art/crowd/" .. crowdId .. ".png")
+  if not img then return nil end
+  -- facing the enemy: ours look right (the walk's row 1), the host left (row 3); a blow is the run's first frame
+  local row = (u.side == "ally" and 1 or 3) + (strike and 4 or 0)
+  local col = strike and 0 or 3
+  return img, self:kitQuad("c" .. crowdId .. row .. col, col, row, img)
+end
+local function drawFig(img, quad, ...)
+  if quad then love.graphics.draw(img, quad, ...) else love.graphics.draw(img, ...) end
 end
 
 -- One figure with its feet at (x, y), z kit pixels to an art pixel (3 on the wall, 7 in a duel).
--- o: strike, hit (a flash), alpha, rot (fallen), dim, champion (draw u as its champion).
+-- o: strike, hit (a flash), alpha, rot (fallen), dim, crowd (draw this crowd id, one of u's men).
 function Render:kitFigure(u, x, y, z, o)
   o = o or {}
   local a = o.alpha or 1
-  local img = self:kitFigureImage(u, o.strike)
+  local img, quad = self:kitFigureImage(u, o.strike, o.crowd)
   local function draw(r, g, b2, al, dx, dy)
     love.graphics.setColor(r, g, b2, al)
     if img then
-      if o.rot then love.graphics.draw(img, x + dx, y + dy, o.rot, z, z, 16, 32)
-      else love.graphics.draw(img, math.floor(x - 16 * z + dx), math.floor(y - 32 * z + dy), 0, z, z) end
+      if o.rot then drawFig(img, quad, x + dx, y + dy, o.rot, z, z, 16, 32)
+      else drawFig(img, quad, math.floor(x - 16 * z + dx), math.floor(y - 32 * z + dy), 0, z, z) end
       return
     end
     -- the 16 px stand-ins, at twice the scale
@@ -90,11 +153,11 @@ function Render:kitPortrait(u, x, y, w, h, alpha)
     love.graphics.ellipse("fill", x + w / 2, y + h / 2, w * i / 10, h * i / 10)
   end
   HD.clip(x, y, w, h, function()
-    local img = self:kitFigureImage(u)
+    local img, quad = self:kitFigureImage(u)
     love.graphics.setColor(1, 1, 1, alpha)
     if img then
       local z = w * 1.4 / 32
-      love.graphics.draw(img, x + (w - 32 * z) / 2, y, 0, z, z)
+      drawFig(img, quad, x + (w - 32 * z) / 2, y, 0, z, z)
     else
       local sheet = self:figureSheet(u)
       if sheet then
@@ -639,8 +702,16 @@ function Render:kitScene(b, ui)
         HD.col(C.sel, 0.9); love.graphics.setLineWidth(3)
         love.graphics.ellipse("line", x, y - 2, 44, 11); love.graphics.setLineWidth(1)
       end
-      self:kitFigure(u, x, y - ((u == mover and not ui.drag and not ghost[u]) and 14 or 0), 3,
-        { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
+      local lift = (u == mover and not ui.drag and not ghost[u]) and 14 or 0
+      -- Two of its men behind it, a step back and to either side, a little in shadow (CROWD_POOL).
+      if not u.champion and self:kitCrowdId(u, 1) then
+        local back = u.side == "ally" and -1 or 1
+        for j, d in ipairs({ { -34, -10 }, { 32, -7 } }) do
+          self:kitFigure(u, x + d[1] + back * 8, y + d[2] - lift, 3, { crowd = self:kitCrowdId(u, j), dim = 0.78,
+            strike = lunge ~= nil and j == 1, hit = self.boardFlash[u] ~= nil, alpha = alpha })
+        end
+      end
+      self:kitFigure(u, x, y - lift, 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
       local have = math.max(0, math.ceil(shown / b:pipSize(u) - 1e-9))
       local after = (fc and fc.hp[u]) or have
       local max = b:maxPips(u)
@@ -889,11 +960,13 @@ function Render:kitInset(b, bt)
         if isAlly then fx, fy = 69 + col * 105 + row * 48 + 80, Y + 346 + row * 55 + 160
         else fx, fy = 682 + col * 105 - row * 30 + 80, Y + 393 - (j % 2) * 46 + row * 50 + 160 end
         local fallen = j >= n - lost -- the front ones fall
+        -- each man his own figure (CROWD_POOL); our captain leads his company as himself
+        local man = (isAlly and j == 0) and nil or self:kitCrowdId(u, j)
         if fallen then
-          self:kitFigure(u, fx, fy - 20, 5, { rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.55, alpha = fadeIn })
+          self:kitFigure(u, fx, fy - 20, 5, { crowd = man, rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.55, alpha = fadeIn })
         else
           local strike = clashed and attacking and bt.age < bt.dur and (j % 2 == math.floor(bt.age / 8) % 2)
-          self:kitFigure(u, fx + off, fy, 5, { strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6, alpha = fadeIn })
+          self:kitFigure(u, fx + off, fy, 5, { crowd = man, strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6, alpha = fadeIn })
         end
       end
     end
@@ -965,10 +1038,10 @@ function Render:kitRoster(b, ui)
     local after = (fc and fc.hp[u]) or have
     if fc and alive and after <= 0 then HD.frame(x - 2, y - 2, cw + 4, h + 4, "ff5d55", 2, 0.4 + 0.6 * pulse()) end
     local wide = cw >= 200
-    local img = self:kitFigureImage(u)
+    local img, quad = self:kitFigureImage(u)
     local fz = wide and 3 or 2
     love.graphics.setColor(1, 1, 1, a)
-    if img then love.graphics.draw(img, x + 1 + (wide and 0 or (cw - 64) / 2), y + (wide and 15 or 4), 0, fz, fz)
+    if img then drawFig(img, quad, x + 1 + (wide and 0 or (cw - 64) / 2), y + (wide and 15 or 4), 0, fz, fz)
     else self:kitFigure(u, x + 49, y + 111, fz, { alpha = a }) end
     local role = u.wall and (u.wall == (ui.bw or u.wall) and select(1, self:kitRole(b, u, u.wall, u.slot, u.field or false)):gsub("^Vanguard · ", "")
       or ("Wall %d"):format(u.wall)) or ""
@@ -1021,8 +1094,8 @@ function Render:kitHero(b, u, X, Y, tag)
         local s = 342 / img:getWidth()
         love.graphics.draw(img, X + W + 49 - 342, Y + H - img:getHeight() * s, 0, s, s)
       else
-        local fig = self:kitFigureImage(u)
-        if fig then love.graphics.draw(fig, X + W - 300, Y + H - 9 * 32 + 10, 0, 9, 9) end
+        local fig, quad = self:kitFigureImage(u)
+        if fig then drawFig(fig, quad, X + W - 300, Y + H - 9 * 32 + 10, 0, 9, 9) end
       end
     end
     HD.grad(X, Y + H * 0.68, W, H * 0.32, "100d1b", "100d1b", false, 0, 0.97)

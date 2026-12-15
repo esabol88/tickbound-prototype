@@ -81,6 +81,24 @@ local function resident(game, k)
   return list[(k - 1) % #list + 1]
 end
 
+-- The nameless, cast from Erik's crowd (data/crowd.lua) by role (2026-12-15): the inn's men in work clothes and a
+-- traveller's good coat, Garmund's sellswords and the gate's guards in the keep's blue, a mother and her boy on
+-- the road, the host's outriders in the clans' red. A role whose figure is missing falls back to the roster.
+local CAST = {
+  carter = "Man-Porter", traveller = "Man-Alderman", drover = "Man-Crofter", opponent = "Man-Beggar",
+  sellsword = { "Spear-Watch", "Shield-Sentry", "Axe-Forester", "Bow-Warden", "Sword-Captain" },
+  guard = { "Spear-Veteran", "Shield-Guard", "Axe-Sergeant" },
+  mother = "Woman-Weaver", boy = "Boy-Patches",
+  outrider = { host_spearman = { "Clan-Spear-Rider", "Clan-Spear-Elder" }, host_bowman = { "Clan-Bow-Raider" } },
+}
+local function cast(game, role, k, fallback)
+  local id = CAST[role]
+  if type(id) == "table" then id = id[(k - 1) % #id + 1] end
+  local key = id and "crowd_" .. id
+  if key and game.D.tiles.people[key] then return key end
+  return resident(game, fallback or 1)
+end
+
 ---------------------------------------------------------------------------
 -- Chapters
 ---------------------------------------------------------------------------
@@ -151,11 +169,11 @@ setup[1] = function(game, def)
   local pro, p = game.pro, game.player
   person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", "eadwig")
   person(game, "drunk", s.drunk[1], s.drunk[2], "Cuthred", "cuthred")
-  person(game, "carter", s.carter[1], s.carter[2], "a carter", resident(game, 4))
-  person(game, "traveller", s.traveller[1], s.traveller[2], "a traveller", resident(game, 3))
-  person(game, "drover", s.drover[1], s.drover[2], "a drover", resident(game, 5))
+  person(game, "carter", s.carter[1], s.carter[2], "a carter", cast(game, "carter", 1, 4))
+  person(game, "traveller", s.traveller[1], s.traveller[2], "a traveller", cast(game, "traveller", 1, 3))
+  person(game, "drover", s.drover[1], s.drover[2], "a drover", cast(game, "drover", 1, 5))
   person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", "hunlaf")
-  person(game, "opponent", s.opponent[1], s.opponent[2], "a carter at the game", resident(game, 7))
+  person(game, "opponent", s.opponent[1], s.opponent[2], "a carter at the game", cast(game, "opponent", 1, 7))
   p.health = math.floor(R.maxHealth(game, p) * 0.6) -- the blood on the floor is his
   p.gold = 9
   p.facing = 2
@@ -523,9 +541,17 @@ setup[2] = function(game, def)
   local s = def.spots
   local r = person(game, "freawyn_down", s.rider[1], s.rider[2], "Freawyn", "mirel", "bowman", "moss")
   r.awareness = "alert"
+  local seen = {}
   for _, o in ipairs(def.outriders) do
     local a = game:spawn(o[1], o[2], o[3], { awake = true })
     a.outrider = true
+    -- In the clans' red (CAST.outrider): each its own figure.
+    local ids = CAST.outrider[o[1]]
+    if ids then
+      seen[o[1]] = (seen[o[1]] or 0) + 1
+      local key = "crowd_" .. ids[(seen[o[1]] - 1) % #ids + 1]
+      if game.D.tiles.people[key] then a.def = U.copy(a.def); a.def.tile = key end
+    end
   end
   objective(game, "Follow the road south.")
 end
@@ -811,7 +837,7 @@ setup[4] = function(game, def)
   local s = def.spots
   local g = game:spawn("pro_duelist", s.garmund[1], s.garmund[2])
   g.npc = "garmund"
-  for k, m in ipairs(s.men) do person(game, "sellsword", m[1], m[2], "a sellsword", resident(game, 4 + k)) end
+  for k, m in ipairs(s.men) do person(game, "sellsword", m[1], m[2], "a sellsword", cast(game, "sellsword", k, 4 + k)) end
   game:msg("{c1}Freawyn{white}: \"The fortress has twelve men. You'll need more than twelve.\"")
   objective(game, "Find who leads the sellswords.")
 end
@@ -1005,7 +1031,7 @@ setup[5] = function(game, def)
   local cf = game.pro.f.cuthred
   for k, g in ipairs(s.guards) do
     if k == 1 and cf ~= "thrown" then person(game, "cuthred_gate", g[1], g[2], "Cuthred", "cuthred")
-    else person(game, "guard", g[1], g[2], "a guard", resident(game, 10 + k)) end
+    else person(game, "guard", g[1], g[2], "a guard", cast(game, "guard", k, 10 + k)) end
   end
   game:msg("No banner over the gate. Half the roofs are gone. From the north wall, horns.")
   objective(game, "Find who holds the gate.")
@@ -1223,8 +1249,8 @@ LEG.prologue_woods = {
 LEG.prologue_crossroads = {
   setup = function(game, def)
     local s = def.spots
-    person(game, "mother", s.mother[1], s.mother[2], "a woman with a handcart", resident(game, 21))
-    person(game, "boy", s.boy[1], s.boy[2], "a boy", resident(game, 22))
+    person(game, "mother", s.mother[1], s.mother[2], "a woman with a handcart", cast(game, "mother", 1, 21))
+    person(game, "boy", s.boy[1], s.boy[2], "a boy", cast(game, "boy", 1, 22))
     game:msg("The trail comes out on the old road. A signpost, and a tree that isn't a tree.")
   end,
   talk = {

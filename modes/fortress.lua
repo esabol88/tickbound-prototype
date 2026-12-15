@@ -252,15 +252,17 @@ function Fortress.refresh(game)
   world:refresh(game.player)
 end
 
--- Residents: Erik's 32 px roster figures (data/tiles.lua TL.residents), so the fortress looks lived in. They have
--- no story and do nothing yet. A few live in the keep and around the square from the start; each restored
+-- Residents: the keep's soldiers and the valley's folk from Erik's crowd (data/tiles.lua TL.fortressFolk; the
+-- roster's older figures if there is no crowd), so the fortress looks lived in. They have no story and do nothing
+-- yet; past the end of the list the figures come round again. A few live in the keep and around the square from the start; each restored
 -- building brings two more. They stand only in open floor (every neighbour free), so they never block a door,
 -- a corridor, furniture or anyone else.
 local RESIDENT_GROUND = { floor = true, cobbles = true, road = true, gravel = true, grass = true, weeds = true }
 function Fortress.placeResidents(game, place)
   local run, world = game.run, game.world
   local TL = game.D.tiles
-  if not (TL.residents and #TL.residents > 0) then return end
+  local folk = (TL.fortressFolk and #TL.fortressFolk > 0) and TL.fortressFolk or TL.residents
+  if not (folk and #folk > 0) then return end
   local def = world.def
   local dressed = {} -- tiles with set dressing (a rug runner is the way through a hall; no one stands on bones)
   for _, d in ipairs(def.decor or {}) do dressed[d[2] .. "," .. d[3]] = true end
@@ -297,11 +299,11 @@ function Fortress.placeResidents(game, place)
     table.sort(spots, function(p, q) return p[3] < q[3] end) -- a fixed scatter, not a row
     local placed = 0
     for _, p in ipairs(spots) do
-      if placed >= ar[5] or n >= #TL.residents then break end
+      if placed >= ar[5] then break end
       if open(p[1], p[2]) then
         n = n + 1
         placed = placed + 1
-        local a = place("hero", p[1], p[2], "soldier", "sea", "a resident", TL.residents[n])
+        local a = place("hero", p[1], p[2], "soldier", "sea", "a resident", folk[(n - 1) % #folk + 1])
         a.resident = n
         a.facing = 3 -- facing down, toward the player's usual view
       end
