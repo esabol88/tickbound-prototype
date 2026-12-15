@@ -2393,9 +2393,13 @@ function Render:portraitPath(name, rid)
       if not found and n and love.filesystem.getInfo(dir .. n .. ".png") then found = dir .. n .. ".png" end
     end
   end
+  local TL = require("data.tiles")
   if not found and rid then
-    local TL = require("data.tiles")
     local e = TL.rosterNamed and TL.rosterById and TL.rosterById[TL.rosterNamed[rid] or ""]
+    found = e and e.portrait
+  end
+  if not found and name and TL.speakerFigure and TL.rosterById then -- a speaker who is not a recruit
+    local e = TL.rosterById[TL.speakerFigure[name] or ""]
     found = e and e.portrait
   end
   self.portraitPaths[key] = found or false

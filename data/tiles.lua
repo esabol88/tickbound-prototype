@@ -331,6 +331,13 @@ do
   -- shoots. The figure she was dealt goes back to the residents.
   taken[TL.rosterNamed.mirel or ""] = nil
   TL.rosterNamed.mirel, taken["32"] = "32", true
+  -- Old Ealhstan (hesk) is chosen too: figure 62 (Elder Sablefur), a white-maned old warrior (Erik, 2026-12-15).
+  taken[TL.rosterNamed.hesk or ""] = nil
+  TL.rosterNamed.hesk, taken["62"] = "62", true
+  -- The prologue's speakers who are not recruits wear a chosen figure and its portrait (Erik, 2026-12-15):
+  -- Eadwig the innkeeper is 55 (Tomas Taproom), Old Hunlaf is 19 (Old Rusk). Keyed by the name they speak under.
+  TL.speakerFigure = { ["Eadwig"] = "55", ["Old Hunlaf"] = "19" }
+  for _, num in pairs(TL.speakerFigure) do taken[num] = true end
   for id, num in pairs(TL.rosterNamed) do
     if TL.people[id] then TL.people[id].hd32 = TL.people["resident" .. num].hd32 end
   end

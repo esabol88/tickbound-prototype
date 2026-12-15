@@ -149,12 +149,12 @@ end
 setup[1] = function(game, def)
   local s = def.spots
   local pro, p = game.pro, game.player
-  person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", resident(game, 1))
+  person(game, "innkeeper", s.innkeeper_open[1], s.innkeeper_open[2], "Eadwig", "resident" .. game.D.tiles.speakerFigure["Eadwig"])
   person(game, "drunk", s.drunk[1], s.drunk[2], "Cuthred", resident(game, 2))
   person(game, "carter", s.carter[1], s.carter[2], "a carter", resident(game, 4))
   person(game, "traveller", s.traveller[1], s.traveller[2], "a traveller", resident(game, 3))
   person(game, "drover", s.drover[1], s.drover[2], "a drover", resident(game, 5))
-  person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", resident(game, 6))
+  person(game, "hunlaf", s.hunlaf[1], s.hunlaf[2], "Old Hunlaf", "resident" .. game.D.tiles.speakerFigure["Old Hunlaf"])
   person(game, "opponent", s.opponent[1], s.opponent[2], "a carter at the game", resident(game, 7))
   p.health = math.floor(R.maxHealth(game, p) * 0.6) -- the blood on the floor is his
   p.gold = 9
