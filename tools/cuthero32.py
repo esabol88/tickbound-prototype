@@ -1,6 +1,8 @@
 """Cut Erik's red-caped captain sheet (tools/atlas_src/captain_sheet_src.png) into the game's 32 px hero sheet.
 
-Source: a 4x4 grid on a green screen, upscaled about 8.9x and not on an exact pixel grid.
+Source: Erik's "Red-caped captain movement sprite sheet" (2026-12-15), drawn like the wounded and carrying sheets
+and the prologue's people, so he is built as they are (the first sheet's rounder, bigger-headed captain stood
+apart from them). A 4x4 grid on a green screen, 1254 px.
   row 0 front (idle, step A, step B, crouch), row 1 right side (same), row 2 back (same),
   row 3 cheer, hurt, kneel, knocked down.
 Output: art/hero/captain32.png, the same layout as captain16.png (tools/drawhero16.py) at 32 px:
@@ -41,7 +43,7 @@ def cells(im, mask):
             # Ignore specks (the hurt frame's "!" lines are kept: they are large)
             ys, xs = np.nonzero(m)
             top, bot = ys.min(), ys.max()
-            head = m[top:top + max(1, (bot - top) * 2 // 5)]
+            head = m[top:top + max(1, (bot - top) // 4)]  # the head alone: lower down, a streaming cape pulls the centre back
             hx = np.nonzero(head.any(0))[0]
             out[(r, c)] = dict(x0=x0, y0=y0, x1=x1, y1=y1, top=y0 + top, bot=y0 + bot,
                                cx=x0 + (hx.min() + hx.max()) / 2)
@@ -212,37 +214,126 @@ def plain_cape(frame):
     return frame
 
 
+STRIDE_SQUEEZE = 0.3  # how far the side strides' feet are drawn in, at the soles (Erik, 2026-12-15)
+
+
+def narrow_stride(frame, squeeze=STRIDE_SQUEEZE):
+    """The sheets' side steps are running strides, the feet nearly the tile's width apart; walking, his legs came
+    out too far (Erik, 2026-12-15). Below the hips each row is drawn in toward the middle of the hips, not at all
+    at the hips and by `squeeze` at the soles, so the stride closes like a narrower angle of the legs."""
+    a = np.array(frame)
+    solid = a[:, :, 3] > 0
+    ys = np.nonzero(solid.any(1))[0]
+    if len(ys) == 0:
+        return frame
+    top, bot = ys.min(), ys.max()
+    hip = int(top + 0.62 * (bot - top))
+    xs = np.nonzero(solid[hip])[0]
+    if len(xs) == 0:
+        return frame
+    cx = (xs.min() + xs.max()) / 2
+    out = a.copy()
+    for y in range(hip, bot + 1):
+        k = 1 - squeeze * (y - hip) / max(1, bot - hip)
+        row = np.zeros_like(a[y])
+        for x in range(SIZE):
+            sx = int(round(cx + (x - cx) / k))
+            if 0 <= sx < SIZE:
+                row[x] = a[y, sx]
+        out[y] = row
+    return Image.fromarray(out, "RGBA")
+
+
+JOG_SRC = os.path.join(HERE, "atlas_src", "captain_jog_src.png")
+
+
+def jog_frames(scale, side_idle_h, path=JOG_SRC):
+    """The side walk: a jog strip, one row of four on green: right foot forward, passing, left foot forward,
+    passing. The hero's is tools/atlas_src/captain_jog_src.png ("Four pixel captains, one reversed stride",
+    2026-12-15); the prologue's people's are in tools/atlas_src/people/jog (SCYLD-Jog.zip). A strip is drawn at
+    its own size, so it is cut at the figure's scale times the ratio of the two standing heights: everyone jogs
+    at the height they stand. The movement sheets' own side steps were a sprint, and trimmed they flapped (Erik)."""
+    im = np.array(Image.open(path).convert("RGB"))
+    g, r, b = im[:, :, 1].astype(int), im[:, :, 0].astype(int), im[:, :, 2].astype(int)
+    mask = ~((g > 150) & (g > r + 50) & (g > b + 50))
+    H, W = mask.shape
+    cells, heights = [], []
+    for k in range(4):
+        x0, x1 = k * W // 4, (k + 1) * W // 4
+        m = mask[:, x0:x1]
+        ys = np.nonzero(m.any(1))[0]
+        top, bot = ys.min(), ys.max()
+        hx = np.nonzero(m[top:top + max(1, (bot - top) // 4)].any(0))[0]
+        cells.append(dict(x0=x0, y0=0, x1=x1, y1=H, top=top, bot=bot, cx=x0 + (hx.min() + hx.max()) / 2))
+        heights.append(bot - top + 1)
+    jscale = scale * max(heights) / side_idle_h
+    return [keep_largest(cut(im, mask, c, jscale)) for c in cells]
+
+
+def plain_cape_src(im, mask, cell):
+    """plain_cape, done on the large source before the cut, for sheets whose tower is too big to paint out at
+    32 px (the movement sheet of 2026-12-15). The tower is the gold with cape red on both sides of it (the gold
+    wrist bands have his sleeve on one side); its box, a few pixels larger, is refilled row by row, blended from the
+    cape just left of it to the cape just right of it. Changes im in place."""
+    y0, y1, x0, x1 = cell["y0"], cell["y1"], cell["x0"], cell["x1"]
+    sub = im[y0:y1, x0:x1].astype(int)
+    m = mask[y0:y1, x0:x1]
+    r, g, b = sub[:, :, 0], sub[:, :, 1], sub[:, :, 2]
+    gold = m & (r > 170) & (g > 110) & (b < 100) & (g > 0.5 * r)
+    # The tower has cape on both sides of it; a wrist band has his sleeve on one side.
+    red = m & (r > 110) & (g < 80) & (b < 75)
+    near = np.zeros_like(red)
+    for d in range(18, 40, 3):
+        near |= np.roll(red, d, axis=1) & np.roll(red, -d, axis=1)
+    gold &= near
+    ys, gx = np.nonzero(gold)
+    if len(ys) < 30:
+        return
+    # The tower is one block: keep the gold near its middle (a stray gold pixel must not stretch the box).
+    my, mx = np.median(ys), np.median(gx)
+    keep = (abs(ys - my) < 32) & (abs(gx - mx) < 32)
+    ys, gx = ys[keep], gx[keep]
+    pad = 5
+    by0, by1 = max(0, ys.min() - pad), min(sub.shape[0] - 1, ys.max() + pad)
+    bx0, bx1 = max(1, gx.min() - pad), min(sub.shape[1] - 2, gx.max() + pad)
+    for y in range(by0, by1 + 1):
+        # The nearest cape red outside the box on each side (else the other side's).
+        lx = next((x for x in range(bx0 - 1, -1, -1) if red[y, x]), None)
+        rx = next((x for x in range(bx1 + 1, sub.shape[1]) if red[y, x]), None)
+        if lx is None and rx is None:
+            continue
+        lx = lx if lx is not None else rx
+        rx = rx if rx is not None else lx
+        a, c = sub[y, lx], sub[y, rx]
+        for x in range(bx0, bx1 + 1):
+            if m[y, x]:
+                t = 0 if rx == lx else (x - lx) / (rx - lx)
+                im[y0 + y, x0 + x] = (a + (c - a) * t).astype(im.dtype)
+
 def main():
     im, mask = load()
     cs = cells(im, mask)
     standing = [cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)]
     scale = max(standing) / FIG_H
     print("scale %.2f source px per art px" % scale)
+    for c in range(4):  # the back: a plain red cape (plain_cape_src)
+        plain_cape_src(im, mask, cs[(2, c)])
     # (game row, source row): down = front, up = back, right = side
     rows = [(0, 0), (1, 2), (2, 1)]
     hurt = cs[(3, 1)]
     sheet = Image.new("RGBA", (SIZE * 7, SIZE * 3), (0, 0, 0, 0))
     for game_row, src_row in rows:
         idle, a, b = cs[(src_row, 0)], cs[(src_row, 1)], cs[(src_row, 2)]
-        # Keep the head in one place across the walk: centre every frame of a row on the idle head.
-        frames = [idle, a, idle, b, idle, a, hurt if game_row != 1 else idle]
-        step_a = None
-        for col, cell in enumerate(frames):
-            f = keep_largest(cut(im, mask, cell, scale))
-            if game_row == 0 and col < 6:  # facing down, not the hurt frame (its eyes are shut)
-                f = even_eyes(f)
-            f = dark_eyes(f)
-            if game_row == 1:  # the back: a plain red cape (plain_cape)
-                f = plain_cape(f)
-            if game_row == 0 and col == 1:
-                step_a = f
-            if game_row == 0 and col == 3:  # the other foot forward (alternate_legs)
-                f = alternate_legs(step_a, f)
+        # Every frame is centred on its own head, so the head holds still across the walk. Facing down or up, the
+        # steps alternate with the idle frame between them; side on, the jog strip.
+        row = [keep_largest(cut(im, mask, cell, scale)) for cell in [idle, a, idle, b, idle, a, hurt if game_row != 1 else idle]]
+        if game_row == 2:  # side on, the jog strip: right foot, passing, left foot, passing (jog_frames)
+            row[1:5] = jog_frames(scale, cs[(1, 0)]["bot"] - cs[(1, 0)]["top"] + 1)
+        for col, f in enumerate(row):
             sheet.paste(f, (col * SIZE, game_row * SIZE))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     sheet.save(OUT)
     print("wrote", os.path.normpath(OUT), sheet.size)
-
 
 if __name__ == "__main__":
     main()

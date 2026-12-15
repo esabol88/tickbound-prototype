@@ -2163,6 +2163,8 @@ test("the prologue's people wear their cut figures (art/people32), each on disk"
   for id, file in pairs(TL.drawn32) do
     local t = TL.people[id] and TL.people[id].hd32
     truthy(t and t[1] == "p32_" .. file and t.layout == "roster", id .. " wears " .. file)
+    truthy(t.jog, id .. " jogs side on (columns 1, 2, 4, 5)")
+    truthy(love.filesystem.getInfo("tools/atlas_src/people/jog/" .. file .. "_jog_src.png"), file .. "'s jog strip")
     truthy(love.filesystem.getInfo("art/people32/" .. file .. ".png"), file .. ".png on disk")
   end
   for _, id in ipairs({ "mirel", "aldo", "tam", "hesk", "cuthred", "eadwig", "hunlaf", "hildeburh" }) do

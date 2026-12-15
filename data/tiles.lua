@@ -355,17 +355,19 @@ end
 -- The captain carrying Freawyn through the blizzard, in the hero's own layout (modes/prologue.lua Prologue.figure).
 TL.people.captain_carry = { "hero_carry32", 0, 0, hero = true, size = 32,
   hd32 = { "hero_carry32", 0, 0, hero = true, size = 32 } }
--- The captain slumped over the inn's table at the start (art/hero/captain_wounded32.png, row 0 column 3, facing
--- the table to his right): one still frame (still: src/render.lua heroTile).
-TL.people.captain_slumped = { "hero_wounded32", 3, 0, hero = true, still = true, size = 32,
-  hd32 = { "hero_wounded32", 3, 0, hero = true, still = true, size = 32 } }
+-- The captain hurt and hunched by the inn's table at the start (art/hero/captain_wounded32.png, row 2 column 1:
+-- kneeling, facing out, his arms round his middle; Erik, 2026-12-15, not the frame slumped onto a table that
+-- isn't under him): one still frame (still: src/render.lua heroTile).
+TL.people.captain_slumped = { "hero_wounded32", 1, 2, hero = true, still = true, size = 32,
+  hd32 = { "hero_wounded32", 1, 2, hero = true, still = true, size = 32 } }
 TL.drawn32 = { mirel = "freawyn", aldo = "garmund", tam = "osric", hesk = "old_ealhstan", cuthred = "cuthred",
                eadwig = "eadwig", hunlaf = "old_hunlaf", hildeburh = "hildeburh" }
 for id, file in pairs(TL.drawn32) do
   local key = "p32_" .. file
   sheets[key] = "art/people32/" .. file .. ".png"
-  local t = { key, 0, 0, hero = true, size = 32, layout = "roster" }
+  -- jog: side on, the person's jog strip in columns 1, 2, 4, 5 (tools/cutpeople32.py; src/render.lua heroTile).
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true }
   if TL.people[id] then TL.people[id].hd32 = t
-  else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t } end
+  else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true, hd32 = t } end
 end
 return TL
