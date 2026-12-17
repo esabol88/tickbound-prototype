@@ -123,8 +123,8 @@ function W.move(s,u,w,l)
 end
 function W.resolve(input)
  local s=copy(input);local frames={};local spent={}
- local function snap(kind,info)
-  frames[#frames+1]={state=copy(s),kind=kind,info=info}
+ local function snap(kind,info,hits)
+  frames[#frames+1]={state=copy(s),kind=kind,info=info,hits=hits}
  end
  local function advance()
   while s.front<=6 and not nearest(s,s.front,3) do
@@ -137,18 +137,20 @@ function W.resolve(input)
  end
  local function strike(kind,hits)
   if #hits==0 then return end
-  local dead,delta={},{} 
+  local dead,delta,who={},{},{}
   for _,h in ipairs(hits) do
    local b=h[1];local before=b.h
    b.h=math.min(book[b.t][4],math.max(0,b.h-h[2]))
    local key=b.w.."/"..b.l.."/"..b.t
    delta[key]=(delta[key] or 0)+b.h-before
+   -- (display only: who struck whom, for the board's targeting arrows; changes nothing above)
+   local a=h[3];who[#who+1]={from=a and a.w.."/"..a.l.."/"..a.t,to=key,n=b.h-before,lethal=b.h==0 and before>0,kind=kind}
    if b.h==0 and before>0 then
     if s.foes[b.l]==b then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
     else table.insert(s.dead,b.t);table.insert(dead,b.t) end
    end
   end
-  snap(kind,delta)
+  snap(kind,delta,who)
   for _,t in ipairs(dead) do snap("death",t) end
   if not nearest(s,s.front,3) or not s.outcome then advance() end
  end
@@ -161,11 +163,11 @@ function W.resolve(input)
   local h={}
   for _,u in ipairs(s.heroes) do
    if u.h>0 and u.t=="f" and u.w<=s.front+1 then
-    local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v)}) end
+    local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v),u}) end
    end
   end
   for l=1,6 do local v=s.foes[l];local u=at(s,s.front,l)
-   if v and v.h>0 and v.t=="b" and u then table.insert(h,{u,damage(s,v,u)}) end
+   if v and v.h>0 and v.t=="b" and u then table.insert(h,{u,damage(s,v,u),v}) end
   end
   strike("Volley",h)
  end
@@ -175,18 +177,18 @@ function W.resolve(input)
    if u and u.t~="f" and not spent[u] then
     local target=enemy(s,l)
     if target then
-     table.insert(h,{target,damage(s,u,target)});spent[u]=true
-     if u.t=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2}) end end end
+     table.insert(h,{target,damage(s,u,target),u});spent[u]=true
+     if u.t=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2,u}) end end end
     end
    end
-   if v and v.h>0 and v.t~="b" and u and not spent[v] then table.insert(h,{u,damage(s,v,u)});spent[v]=true end
+   if v and v.h>0 and v.t~="b" and u and not spent[v] then table.insert(h,{u,damage(s,v,u),v});spent[v]=true end
   end
   strike("Clash",h)
   if s.outcome then break end
   if w==s.front then
    local flanks={}
    for l=1,6 do local v=s.foes[l];local u=nearest(s,w,l)
-    if u and v and v.h>0 and v.t~="b" and not spent[v] then table.insert(flanks,{u,damage(s,v,u)});spent[v]=true end
+    if u and v and v.h>0 and v.t~="b" and not spent[v] then table.insert(flanks,{u,damage(s,v,u),v});spent[v]=true end
    end
    strike("Flank",flanks)
   end
@@ -195,7 +197,7 @@ function W.resolve(input)
  if not s.outcome then
   local h={}
   for _,u in ipairs(s.heroes) do if u.h>0 then
-   if u.t=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3}) end end
+   if u.t=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3,u}) end end
    if s.fire and u.w>s.front and u.h<book[u.t][4] then table.insert(h,{u,-2}) end
   end end
   strike("Recovery",h)

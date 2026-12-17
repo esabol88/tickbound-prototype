@@ -1,0 +1,1597 @@
+{
+  "size": [
+    1536,
+    1024
+  ],
+  "origin": "top left, x right, y down, pixels. Asset paths relative to art/siege2/. Pivots in unscaled cell pixels.",
+  "frames": {
+    "flood_surge": {
+      "size": [
+        1536,
+        240
+      ],
+      "count": 10,
+      "fps": 8.333333333333334,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once"
+    },
+    "flood_churn": {
+      "size": [
+        1536,
+        240
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop"
+    },
+    "flood_drain": {
+      "size": [
+        1536,
+        240
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once"
+    },
+    "splash_1": {
+      "size": [
+        160,
+        144
+      ],
+      "count": 8,
+      "fps": 16,
+      "pivot": [
+        80,
+        121
+      ],
+      "mode": "once"
+    },
+    "splash_2": {
+      "size": [
+        160,
+        144
+      ],
+      "count": 8,
+      "fps": 16,
+      "pivot": [
+        80,
+        121
+      ],
+      "mode": "once"
+    },
+    "splash_3": {
+      "size": [
+        160,
+        144
+      ],
+      "count": 8,
+      "fps": 16,
+      "pivot": [
+        80,
+        121
+      ],
+      "mode": "once"
+    },
+    "slash_1": {
+      "size": [
+        160,
+        160
+      ],
+      "count": 8,
+      "fps": 22,
+      "pivot": [
+        80,
+        80
+      ],
+      "mode": "once"
+    },
+    "slash_2": {
+      "size": [
+        160,
+        160
+      ],
+      "count": 8,
+      "fps": 22,
+      "pivot": [
+        80,
+        80
+      ],
+      "mode": "once"
+    },
+    "slash_3": {
+      "size": [
+        160,
+        160
+      ],
+      "count": 8,
+      "fps": 22,
+      "pivot": [
+        80,
+        80
+      ],
+      "mode": "once"
+    },
+    "impact_1": {
+      "size": [
+        144,
+        144
+      ],
+      "count": 8,
+      "fps": 21,
+      "pivot": [
+        72,
+        72
+      ],
+      "mode": "once"
+    },
+    "impact_2": {
+      "size": [
+        144,
+        144
+      ],
+      "count": 7,
+      "fps": 21,
+      "pivot": [
+        72,
+        72
+      ],
+      "mode": "once"
+    },
+    "heavy_hit": {
+      "size": [
+        184,
+        184
+      ],
+      "count": 8,
+      "fps": 21,
+      "pivot": [
+        92,
+        92
+      ],
+      "mode": "once"
+    },
+    "champion_clash": {
+      "size": [
+        300,
+        300
+      ],
+      "count": 8,
+      "fps": 20,
+      "pivot": [
+        150,
+        150
+      ],
+      "mode": "once"
+    },
+    "blood_1": {
+      "size": [
+        100,
+        80
+      ],
+      "count": 7,
+      "fps": 21,
+      "pivot": [
+        50,
+        40
+      ],
+      "mode": "once"
+    },
+    "blood_2": {
+      "size": [
+        100,
+        80
+      ],
+      "count": 7,
+      "fps": 21,
+      "pivot": [
+        50,
+        40
+      ],
+      "mode": "once"
+    },
+    "clash_ring": {
+      "size": [
+        300,
+        300
+      ],
+      "count": 6,
+      "fps": 18,
+      "pivot": [
+        150,
+        150
+      ],
+      "mode": "once"
+    },
+    "clash_speed": {
+      "size": [
+        768,
+        320
+      ],
+      "count": 6,
+      "fps": 18,
+      "pivot": [
+        384,
+        160
+      ],
+      "mode": "once"
+    },
+    "volley_arrow": {
+      "size": [
+        48,
+        12
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        47,
+        6
+      ],
+      "mode": "once"
+    },
+    "fire_arrow": {
+      "size": [
+        64,
+        32
+      ],
+      "count": 8,
+      "fps": 16,
+      "pivot": [
+        63,
+        16
+      ],
+      "mode": "loop"
+    },
+    "volley_trail": {
+      "size": [
+        88,
+        20
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        88,
+        10
+      ],
+      "mode": "loop"
+    },
+    "volley_thunk": {
+      "size": [
+        92,
+        88
+      ],
+      "count": 6,
+      "fps": 23,
+      "pivot": [
+        53,
+        44
+      ],
+      "mode": "once"
+    },
+    "target_attack_body": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_attack_ranged": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_attack_head": {
+      "size": [
+        40,
+        40
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        38,
+        20
+      ],
+      "mode": "loop"
+    },
+    "target_attack_tail": {
+      "size": [
+        24,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        12,
+        12
+      ],
+      "mode": "loop"
+    },
+    "target_threat_body": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_threat_ranged": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_threat_head": {
+      "size": [
+        40,
+        40
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        38,
+        20
+      ],
+      "mode": "loop"
+    },
+    "target_threat_tail": {
+      "size": [
+        24,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        12,
+        12
+      ],
+      "mode": "loop"
+    },
+    "target_lethal_body": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_lethal_ranged": {
+      "size": [
+        32,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        12
+      ],
+      "mode": "loop",
+      "tileX": true
+    },
+    "target_lethal_head": {
+      "size": [
+        40,
+        40
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        38,
+        20
+      ],
+      "mode": "loop"
+    },
+    "target_lethal_tail": {
+      "size": [
+        24,
+        24
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        12,
+        12
+      ],
+      "mode": "loop"
+    },
+    "militia_spear_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_spear_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_spear_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_spear_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "militia_sword_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_sword_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_sword_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_sword_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "militia_shield_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_shield_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_shield_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_shield_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "militia_bow_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_bow_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_bow_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_bow_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "militia_axe_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_axe_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_axe_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "militia_axe_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "clan_spear_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_spear_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_spear_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_spear_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "clan_sword_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_sword_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_sword_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_sword_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "clan_shield_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_shield_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_shield_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_shield_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "clan_bow_attack": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 20,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_bow_hit": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 3,
+      "fps": 15,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_bow_death": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 6,
+      "fps": 12,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "once",
+      "facing": "right"
+    },
+    "clan_bow_run": {
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "fps": 14,
+      "pivot": [
+        16,
+        32
+      ],
+      "mode": "loop",
+      "facing": "right"
+    },
+    "charge_kick": {
+      "size": [
+        64,
+        32
+      ],
+      "count": 6,
+      "fps": 16,
+      "pivot": [
+        52,
+        28
+      ],
+      "mode": "once"
+    },
+    "gate_breach": {
+      "size": [
+        340,
+        256
+      ],
+      "count": 16,
+      "fps": 12,
+      "pivot": [
+        170,
+        256
+      ],
+      "mode": "once",
+      "boardRect": [
+        598,
+        -70,
+        340,
+        256
+      ],
+      "gateRect": [
+        188,
+        552,
+        340,
+        256
+      ]
+    },
+    "victory_sky": {
+      "size": [
+        1536,
+        512
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "sun": [
+        769,
+        395
+      ]
+    },
+    "victory_rays": {
+      "size": [
+        1536,
+        512
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        769,
+        395
+      ],
+      "mode": "once",
+      "holdLast": true
+    },
+    "portrait_ash": {
+      "size": [
+        108,
+        108
+      ],
+      "count": 12,
+      "fps": 12,
+      "pivot": [
+        54,
+        54
+      ],
+      "mode": "once",
+      "mask": "portrait_matte",
+      "holdLast": true
+    },
+    "portrait_matte": {
+      "size": [
+        108,
+        108
+      ],
+      "count": 12,
+      "fps": 12,
+      "pivot": [
+        54,
+        54
+      ],
+      "mode": "once",
+      "role": "optional portrait alpha multiplier, 1 keeps the portrait, 0 erases it"
+    },
+    "heal_glow": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 10,
+      "fps": 15,
+      "pivot": [
+        64,
+        80
+      ],
+      "mode": "once"
+    },
+    "pipes_echo": {
+      "size": [
+        1536,
+        176
+      ],
+      "count": 10,
+      "fps": 15,
+      "pivot": [
+        768,
+        88
+      ],
+      "mode": "once"
+    },
+    "outcome_panel": {
+      "size": [
+        960,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "nineSlice": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "contentInset": [
+        30,
+        26,
+        30,
+        26
+      ]
+    },
+    "hover_panel": {
+      "size": [
+        340,
+        200
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "nineSlice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "contentInset": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "hover_host": {
+      "size": [
+        340,
+        200
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "nineSlice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "contentInset": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "story_band": {
+      "size": [
+        920,
+        48
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "nineSlice": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "contentInset": [
+        20,
+        9,
+        20,
+        9
+      ]
+    },
+    "post_marker": {
+      "size": [
+        112,
+        140
+      ],
+      "count": 8,
+      "fps": 10,
+      "pivot": [
+        56,
+        70
+      ],
+      "mode": "loop"
+    }
+  },
+  "files": {
+    "fx/flood_surge": {
+      "path": "fx/flood_surge.png",
+      "width": 15360,
+      "height": 240
+    },
+    "fx/flood_churn": {
+      "path": "fx/flood_churn.png",
+      "width": 15360,
+      "height": 240
+    },
+    "fx/flood_drain": {
+      "path": "fx/flood_drain.png",
+      "width": 15360,
+      "height": 240
+    },
+    "fx/splash_1": {
+      "path": "fx/splash_1.png",
+      "width": 1280,
+      "height": 144
+    },
+    "fx/splash_2": {
+      "path": "fx/splash_2.png",
+      "width": 1280,
+      "height": 144
+    },
+    "fx/splash_3": {
+      "path": "fx/splash_3.png",
+      "width": 1280,
+      "height": 144
+    },
+    "fx/slash_1": {
+      "path": "fx/slash_1.png",
+      "width": 1280,
+      "height": 160
+    },
+    "fx/slash_2": {
+      "path": "fx/slash_2.png",
+      "width": 1280,
+      "height": 160
+    },
+    "fx/slash_3": {
+      "path": "fx/slash_3.png",
+      "width": 1280,
+      "height": 160
+    },
+    "fx/impact_1": {
+      "path": "fx/impact_1.png",
+      "width": 1152,
+      "height": 144
+    },
+    "fx/impact_2": {
+      "path": "fx/impact_2.png",
+      "width": 1008,
+      "height": 144
+    },
+    "fx/heavy_hit": {
+      "path": "fx/heavy_hit.png",
+      "width": 1472,
+      "height": 184
+    },
+    "fx/champion_clash": {
+      "path": "fx/champion_clash.png",
+      "width": 2400,
+      "height": 300
+    },
+    "fx/blood_1": {
+      "path": "fx/blood_1.png",
+      "width": 700,
+      "height": 80
+    },
+    "fx/blood_2": {
+      "path": "fx/blood_2.png",
+      "width": 700,
+      "height": 80
+    },
+    "fx/clash_ring": {
+      "path": "fx/clash_ring.png",
+      "width": 1800,
+      "height": 300
+    },
+    "fx/clash_speed": {
+      "path": "fx/clash_speed.png",
+      "width": 4608,
+      "height": 320
+    },
+    "icons/volley_arrow": {
+      "path": "icons/volley_arrow.png",
+      "width": 48,
+      "height": 12
+    },
+    "fx/fire_arrow": {
+      "path": "fx/fire_arrow.png",
+      "width": 512,
+      "height": 32
+    },
+    "fx/volley_trail": {
+      "path": "fx/volley_trail.png",
+      "width": 528,
+      "height": 20
+    },
+    "fx/volley_thunk": {
+      "path": "fx/volley_thunk.png",
+      "width": 552,
+      "height": 88
+    },
+    "icons/target_attack_body": {
+      "path": "icons/target_attack_body.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_attack_ranged": {
+      "path": "icons/target_attack_ranged.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_attack_head": {
+      "path": "icons/target_attack_head.png",
+      "width": 320,
+      "height": 40
+    },
+    "icons/target_attack_tail": {
+      "path": "icons/target_attack_tail.png",
+      "width": 192,
+      "height": 24
+    },
+    "icons/target_threat_body": {
+      "path": "icons/target_threat_body.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_threat_ranged": {
+      "path": "icons/target_threat_ranged.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_threat_head": {
+      "path": "icons/target_threat_head.png",
+      "width": 320,
+      "height": 40
+    },
+    "icons/target_threat_tail": {
+      "path": "icons/target_threat_tail.png",
+      "width": 192,
+      "height": 24
+    },
+    "icons/target_lethal_body": {
+      "path": "icons/target_lethal_body.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_lethal_ranged": {
+      "path": "icons/target_lethal_ranged.png",
+      "width": 256,
+      "height": 24
+    },
+    "icons/target_lethal_head": {
+      "path": "icons/target_lethal_head.png",
+      "width": 320,
+      "height": 40
+    },
+    "icons/target_lethal_tail": {
+      "path": "icons/target_lethal_tail.png",
+      "width": 192,
+      "height": 24
+    },
+    "company/militia_spear_attack": {
+      "path": "company/militia_spear_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_spear_hit": {
+      "path": "company/militia_spear_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/militia_spear_death": {
+      "path": "company/militia_spear_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_spear_run": {
+      "path": "company/militia_spear_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/militia_sword_attack": {
+      "path": "company/militia_sword_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_sword_hit": {
+      "path": "company/militia_sword_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/militia_sword_death": {
+      "path": "company/militia_sword_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_sword_run": {
+      "path": "company/militia_sword_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/militia_shield_attack": {
+      "path": "company/militia_shield_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_shield_hit": {
+      "path": "company/militia_shield_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/militia_shield_death": {
+      "path": "company/militia_shield_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_shield_run": {
+      "path": "company/militia_shield_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/militia_bow_attack": {
+      "path": "company/militia_bow_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_bow_hit": {
+      "path": "company/militia_bow_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/militia_bow_death": {
+      "path": "company/militia_bow_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_bow_run": {
+      "path": "company/militia_bow_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/militia_axe_attack": {
+      "path": "company/militia_axe_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_axe_hit": {
+      "path": "company/militia_axe_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/militia_axe_death": {
+      "path": "company/militia_axe_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/militia_axe_run": {
+      "path": "company/militia_axe_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/clan_spear_attack": {
+      "path": "company/clan_spear_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_spear_hit": {
+      "path": "company/clan_spear_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/clan_spear_death": {
+      "path": "company/clan_spear_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_spear_run": {
+      "path": "company/clan_spear_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/clan_sword_attack": {
+      "path": "company/clan_sword_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_sword_hit": {
+      "path": "company/clan_sword_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/clan_sword_death": {
+      "path": "company/clan_sword_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_sword_run": {
+      "path": "company/clan_sword_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/clan_shield_attack": {
+      "path": "company/clan_shield_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_shield_hit": {
+      "path": "company/clan_shield_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/clan_shield_death": {
+      "path": "company/clan_shield_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_shield_run": {
+      "path": "company/clan_shield_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "company/clan_bow_attack": {
+      "path": "company/clan_bow_attack.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_bow_hit": {
+      "path": "company/clan_bow_hit.png",
+      "width": 96,
+      "height": 32
+    },
+    "company/clan_bow_death": {
+      "path": "company/clan_bow_death.png",
+      "width": 192,
+      "height": 32
+    },
+    "company/clan_bow_run": {
+      "path": "company/clan_bow_run.png",
+      "width": 128,
+      "height": 32
+    },
+    "fx/charge_kick": {
+      "path": "fx/charge_kick.png",
+      "width": 384,
+      "height": 32
+    },
+    "collapse/gate_breach": {
+      "path": "collapse/gate_breach.png",
+      "width": 5440,
+      "height": 256
+    },
+    "environment/victory_sky": {
+      "path": "environment/victory_sky.png",
+      "width": 1536,
+      "height": 512
+    },
+    "fx/victory_rays": {
+      "path": "fx/victory_rays.png",
+      "width": 15360,
+      "height": 512
+    },
+    "fx/portrait_ash": {
+      "path": "fx/portrait_ash.png",
+      "width": 1296,
+      "height": 108
+    },
+    "fx/portrait_matte": {
+      "path": "fx/portrait_matte.png",
+      "width": 1296,
+      "height": 108
+    },
+    "fx/heal_glow": {
+      "path": "fx/heal_glow.png",
+      "width": 1280,
+      "height": 160
+    },
+    "fx/pipes_echo": {
+      "path": "fx/pipes_echo.png",
+      "width": 15360,
+      "height": 176
+    },
+    "ui/outcome_panel": {
+      "path": "ui/outcome_panel.png",
+      "width": 960,
+      "height": 320
+    },
+    "ui/hover_panel": {
+      "path": "ui/hover_panel.png",
+      "width": 340,
+      "height": 200
+    },
+    "ui/hover_host": {
+      "path": "ui/hover_host.png",
+      "width": 340,
+      "height": 200
+    },
+    "ui/story_band": {
+      "path": "ui/story_band.png",
+      "width": 920,
+      "height": 48
+    },
+    "ui/post_marker": {
+      "path": "ui/post_marker.png",
+      "width": 896,
+      "height": 140
+    }
+  }
+}

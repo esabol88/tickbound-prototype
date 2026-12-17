@@ -13,6 +13,7 @@ local B=require("src.bells.host")
 local S=require("src.bells.scenes")
 local SB=require("src.bells.scenebook")
 local Sc=require("src.bells.scenery") -- the battlefield and its weather (Erik's Outworks pack)
+local A=require("src.bells.siege_art") -- the second art pack (art/siege2: its INTEGRATION.md)
 local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
@@ -115,8 +116,15 @@ local function enter(z,survivors)
  end
  if k>0 then B.sfx("tramp");z.rally=now+.2 end
 end
+local WARM={"slash_1","slash_2","slash_3","impact_1","impact_2","heavy_hit","blood_1","blood_2","volley_arrow","volley_trail",
+ "volley_thunk","heal_glow","post_marker","portrait_ash","portrait_matte","target_attack_body","target_attack_head","target_attack_tail",
+ "target_attack_ranged","target_threat_body","target_threat_head","target_threat_tail","target_threat_ranged","target_lethal_body",
+ "target_lethal_head","target_lethal_tail","target_lethal_ranged","splash_1","splash_2","splash_3"}
 function B.launch(s)
  B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
+ for _,n in ipairs(WARM) do pcall(A.cell,n,0) end
+ if s.flood or s.release then for _,n in ipairs({"flood_surge","flood_churn","flood_drain"}) do pcall(A.cell,n,0) end end
+ if s.bell then pcall(A.cell,"pipes_echo",0) end
  refresh(B.war)
  if not s.outcome then
   B.sfx("horn_start") -- (the horn as the round's host comes up)
@@ -129,6 +137,7 @@ local function change(z)
 end
 local function undo(z)
  if #z.undo>0 then z.s=table.remove(z.undo) end
+ z.pipesAt=nil
  z.sel=nil;z.peek=nil;z.notice=nil;refresh(z)
 end
 local function choose(z,w,l)
@@ -144,7 +153,8 @@ end
 local function advance(z)
  z.index=z.index+1;local f=z.frames[z.index]
  if f then
-  z.frame=f;z.time=f.kind=="death" and 99 or f.kind=="fall" and B.FALL or .75
+  z.frame=f;z.time=f.kind=="death" and 99 or f.kind=="fall" and B.FALL or f.kind=="Flood" and B.FLOOD or .75
+  z.frameAt=love.timer.getTime() -- (the death waits for input: its ash runs on this clock, not the frozen countdown)
   z.stop=(f.kind=="Clash" or f.kind=="Flank" or f.kind=="Volley") and .085 or nil -- a beat's hit stop as the blows land
   if f.kind=="fall" then z.shake=.9 end
   local cut=S.pick(z.cine,f,z.s.turn) -- a set piece before this frame, if it is a moment that matters
@@ -153,17 +163,19 @@ local function advance(z)
  else
   z.frame=nil;z.index=nil;z.s=z.pred;B.r.battle=z.s;B.saved();z.view=z.s.front;z.undo={}
   local last=z.frames[#z.frames]
-  buttons={};if not z.s.outcome then refresh(z);B.sfx("horn_start");enter(z,last and last.state.foes) else B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
+  buttons={};if not z.s.outcome then refresh(z);B.sfx("horn_start");enter(z,last and last.state.foes) else z.outcomeAt=love.timer.getTime();B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
  end
 end
 local function play(z)
  if z.frame then return advance(z) end
- if z.s.outcome then buttons={};return B.after(z.s) end
+ if z.s.outcome then buttons={};A.clear();return B.after(z.s) end
  z.sel=nil;z.peek=nil;z.notice=nil;z.note=nil;z.index=0;advance(z)
 end
 -- The fall of a wall, in seconds: the pack's 20 frames at 10 a second, the view easing back a wall as it settles,
 -- then the word of it.
 B.FALL=3.2
+-- The flood, in seconds: the surge (1.2), the churn (1.0), the drain (1.0) (art/siege2 INTEGRATION.md 1).
+B.FLOOD=3.2
 function B.warUpdate(dt)
  local z=B.war
  -- the host's rally: a beat of the drum and a wave of raised weapons, every so often while orders are given
@@ -201,11 +213,16 @@ function B.warClick(x,y,b)
 end
 -- A unit on the board: its portrait in the pack's frame, the sword and heart below it. A selected hero bobs; one
 -- who has fallen goes grey and sheds ash.
+-- The flood's crest reaches a lane this long after the surge begins (left to right).
+local function crest(x) return .12*math.floor((x/Sc.K+90)/200) end
 local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local f=z.frame
+ -- the frame's clock for this card: .75 down to 0 as for any blow; in a flood, from the crest reaching its lane
+ local tt=z.time
+ if f and f.kind=="Flood" then tt=.75-math.max(0,math.min(.75,(B.FLOOD-z.time)-crest(x)-.25)) end
  if f and type(f.info)=="table" then
   diff=f.info[u.w.."/"..u.l.."/"..u.t]
-  local phase=math.min(1,(.75-z.time)*2.9)
+  local phase=math.min(1,(.75-tt)*2.9)
   if f.kind=="Clash" and u.w==s.front then y=y+(isEnemy and -1 or 1)*math.sin(phase*math.pi)*39 end
   if diff and diff~=0 then x=x+math.sin(phase*math.pi*4)*(1-phase)*9 end
  end
@@ -242,6 +259,20 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local dead=u.h==0
  box(fx+4,fy+4,88,86,isEnemy and "531f26" or "153f46")
  greyscale(dead);face(u.t,fx+5,fy+4,86);greyscale(false)
+ -- the blow's art between the portrait and its frame (INTEGRATION.md 2, 7, 9)
+ if f and diff and diff~=0 then
+  local age=.75-tt;local cx,cy=x,y-11
+  local n=(u.l+(s.turn or 1))%3+1
+  L.setColor(1,1,1,1)
+  if diff>0 then A.draw("heal_glow",age,x,y+2,.75)
+  elseif f.kind=="Clash" or f.kind=="Flank" then
+   A.draw("slash_"..n,age,cx,cy,.75)
+   if dead then A.draw("heavy_hit",age-.09,cx,cy,.75) else A.draw("impact_"..(n%2+1),age-.09,cx,cy,.75) end
+   if diff<=-5 and n==1 then A.draw("blood_"..((u.l%2)+1),age-.1,cx,cy+6,.75) end
+  elseif dead and f.kind~="Flood" then A.draw("heavy_hit",age,cx,cy,.75) end
+  if dead then A.draw("portrait_ash",age-.1,fx+48,fy+47,86/108,86/108,0,true) end
+ end
+ if f and f.kind=="Flood" and diff and diff<0 then L.setColor(1,1,1,1);A.draw("splash_"..(u.l%3+1),(B.FLOOD-z.time)-crest(x),x,EY+16,.83) end
  local fr=Sc.image(isEnemy and "ui/frame_enemy.png" or "ui/frame_ally.png")
  if fr then L.setColor(1,1,1,1);L.draw(fr,fx,fy,0,.75,.75) else box(fx,fy,96,120,isEnemy and red or mint,1,true) end
  if a then L.setLineWidth(3);box(fx+1,fy+1,94,88,gold,1,true);L.setLineWidth(1) end
@@ -251,8 +282,8 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if diff and diff~=0 then
   local c=diff<0 and red or mint
   if f then -- the blow: a flash on the portrait, the number popping and floating up
-   box(fx+4,fy+4,88,86,diff<0 and "e45137" or mint,math.max(0,z.time-.36))
-   local p=math.min(1,(.75-z.time)/.6);local k=1+.5*math.max(0,1-p*4)
+   box(fx+4,fy+4,88,86,diff<0 and "e45137" or mint,math.max(0,tt-.36)*.6)
+   local p=math.min(1,(.75-tt)/.6);local k=1+.5*math.max(0,1-p*4)
    L.push();L.translate(x+40,y-40-p*26);L.scale(k,k)
    box(-23,-14,46,27,"111420",1-p*.6);text((diff>0 and "+" or "")..diff,-23,-13,19,c,46,"center")
    L.pop()
@@ -273,16 +304,12 @@ B.layout={CW=CW,CH=CH,EY=EY,xt=xt,rowY=rowY,tile=function(i)return 24+(i-1)*114,
 -- Arrows in a volley: the host's bows at the hero opposite; Hrefna's down her lane from wherever she stands. Two
 -- arrows a shooter, a beat apart, each on a bowed path, turned along its flight, with a short streak behind it and
 -- a puff where it lands on the edge of the target's portrait.
+-- One arrow in flight: the pack's arrow turned along its path (its pivot at the tip), the trail behind the shaft.
 local function arrow(x,y,dx,dy)
- local nx,ny=-dy,dx
- local tx,ty=x-dx*30,y-dy*30 -- the tail
- col("120914",.65);L.setLineWidth(5);L.line(tx,ty,x+dx*6,y+dy*6)
- col("b58a55");L.setLineWidth(2.5);L.line(tx,ty,x+dx*4,y+dy*4)
- col("120914",.7);L.polygon("fill",x+dx*16,y+dy*16,x+dx*2+nx*6,y+dy*2+ny*6,x+dx*2-nx*6,y+dy*2-ny*6)
- col("e9edf2");L.polygon("fill",x+dx*13,y+dy*13,x+dx*3+nx*4,y+dy*3+ny*4,x+dx*3-nx*4,y+dy*3-ny*4)
- col("f3efe4");L.setLineWidth(2)
- L.line(tx+dx*9,ty+dy*9,tx-dx*1+nx*5,ty-dy*1+ny*5);L.line(tx+dx*9,ty+dy*9,tx-dx*1-nx*5,ty-dy*1-ny*5)
- L.setLineWidth(1)
+ local r=math.atan2(dy,dx)
+ L.setColor(1,1,1,1)
+ A.draw("volley_trail",love.timer.getTime(),x-dx*34,y-dy*34,.8,.8,r)
+ A.draw("volley_arrow",0,x,y,.8,.8,r)
 end
 local function arrows(z,s,view)
  local f=z.frame
@@ -315,10 +342,9 @@ local function arrows(z,s,view)
    local x2,y2=at(math.min(1,q+.01))
    local dx,dy=x2-x,y2-y;local n=math.sqrt(dx*dx+dy*dy);if n>0 then dx,dy=dx/n,dy/n else dx,dy=ex/len,ey/len end
    arrow(x,y,dx,dy)
-  elseif q>=1 and q<1.3 then -- the hit
-   local r=(q-1)/.3
-   col("f6e7c8",.7*(1-r));L.circle("line",bx,by,6+r*16)
-   col("e45137",.5*(1-r));L.circle("fill",bx,by,4*(1-r)+2)
+  elseif q>=1 then -- the thunk where it lands, along the last of its path (it runs out its 0.26 s)
+   local x0,y0=at(.98);local x1,y1=at(1)
+   L.setColor(1,1,1,1);A.draw("volley_thunk",(q-1)*.72*.55,x1,y1,.8,.8,math.atan2(y1-y0,x1-x0))
   end
  end end
 end
@@ -344,13 +370,23 @@ local function board(z,s)
  if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
  Sc.ground(CW,CH)
- if view>=5 then Sc.keep(Sc.wallTop(rowY(6-view)+slide)) end -- the keep behind the innermost wall, when it is near
+ if view>=5 then -- the keep behind the innermost wall, when it is near; on a loss, its gate giving way
+  local topVI=Sc.wallTop(rowY(6-view)+slide);Sc.keep(topVI)
+  if not f and s.outcome=="Lost" then z.outcomeAt=z.outcomeAt or t;L.setColor(1,1,1,1);A.draw("gate_breach",t-z.outcomeAt,768*Sc.K,topVI+122*Sc.K,Sc.K,Sc.K,0,true) end
+ end
+ local won=not f and (s.outcome=="Dawn" or s.outcome=="The captain fell")
  for d=1,0,-1 do local w=view+d
+  if d==0 and won then -- the sun breaking over the walls (INTEGRATION.md 7)
+   z.outcomeAt=z.outcomeAt or t
+   local age=t-z.outcomeAt;local k=math.min(1,age/1.2);local top=65+(49-44*(1-(1-k)^2))*Sc.K
+   L.setColor(1,1,1,k);A.draw("victory_sky",0,0,top,Sc.K)
+   L.setColor(1,1,1,1);A.draw("victory_rays",age,769*Sc.K,top+395*Sc.K,Sc.K,Sc.K,0,true)
+  end
   if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn) end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
  end
  if fall then Sc.wall(Sc.wallTop(rowY(-1)+slide),"front",t,f.info,dawn,fall<2 and {collapse=fall/2} or "ruin") end
- if view==s.front then
+ if view==math.min(6,s.front) then -- (on a loss, the host stays at the last wall as the gate goes)
   local lift=0
   if z.enter and next(z.enter) then lift=6 end
   if fall then lift=lift+14*math.sin(math.min(1,fall/2.6)*math.pi) end
@@ -360,7 +396,15 @@ local function board(z,s)
  Sc.fog(Sc.wallTop(rowY(0)+slide),t,2,CW);Sc.fog(Sc.wallTop(rowY(0)+slide),t,3,CW)
  Sc.snow(t,0,65,CW,CH-65)
  Sc.dawn(dawn,0,65,CW,CH-65)
+ if f and f.kind=="Flood" then -- the surge, the churn, the drain, behind the host's cards
+  local age=B.FLOOD-z.time;L.setColor(1,1,1,1)
+  if age<1.2 then A.draw("flood_surge",age,0,512,Sc.K)
+  elseif age<2.2 then A.draw("flood_churn",age-1.2,0,512,Sc.K)
+  else L.setColor(1,1,1,math.min(1,(B.FLOOD-age)/.3+.0));A.draw("flood_drain",age-2.2,0,512,Sc.K,Sc.K,0,true) end
+ end
+ if z.pipesAt then L.setColor(1,1,1,1);if not A.draw("pipes_echo",love.timer.getTime()-z.pipesAt,592,rowY(0),Sc.K) then z.pipesAt=nil end end
  local orders=not f and not s.outcome
+ z.pos={}
  local hp,doom={},{}
  if orders then hp,doom=forecast(z,s) end
  local inspected
@@ -371,17 +415,17 @@ local function board(z,s)
     local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
     -- a post shows only while a hero is being placed, and only where they can go (Erik: let the art breathe)
     local ready=z.sel and W.legal(s,z.sel,w,l)
-    if ready then
+    if ready and u then -- (a swap: the old treatment)
      box(x-56,y-56,112,140,"20695f",.6)
      box(x-56,y-56,112,140,mint,over and 1 or .6,true)
-    end
+    elseif ready then L.setColor(1,1,1,over and 1 or .85);A.draw("post_marker",t,x,y+14,1) end
     if orders then buttons[#buttons+1]={x-65,y-72,130,144,function()choose(z,w,l)end} end
     if u then
      if over then inspected=u end
      local diff
      if z.peek and not f then for _,a in ipairs(z.pred.heroes) do if a.t==u.t then diff=a.h-u.h end end end
      token(z,s,u,x,y,false,diff,doom[u])
-    elseif ready then text("+",x-30,y-18,28,mint,60,"center") end
+    end
    end end
   end
  end
@@ -431,6 +475,82 @@ local function board(z,s)
  text("7 rounds, or kill Black Swerting",CW-380,34,15,grey,360,"right")
  return inspected or z.sel
 end
+-- Targeting (INTEGRATION.md 4): for the unit selected or under the pointer, an arrow to each unit it will strike this
+-- round (gold) and from each that will strike it (red); bright with a skull where the blow kills; dashed for bows.
+-- From the resolver's own record of who struck whom (rules.lua strike: frame.hits), up to the first wall to fall.
+local subq={}
+local function strip(name,f,c)
+ local key=name..f..":"..c
+ if not subq[key] then
+  local im,q=A.cell(name,f);local qx,qy=q:getViewport()
+  subq[key]={im,L.newQuad(qx+c,qy,2,24,im:getDimensions())}
+ end
+ return subq[key][1],subq[key][2]
+end
+local function bezier(p,t)
+ local u=1-t
+ return u*u*p[1]+2*u*t*p[3]+t*t*p[5],u*u*p[2]+2*u*t*p[4]+t*t*p[6]
+end
+local function inside(x,y,r) return x>r[1] and x<r[1]+r[3] and y>r[2] and y<r[2]+r[4] end
+local function pointer(set,ranged,ax,ay,bx,by,bow)
+ -- a quadratic curve, trimmed to the outside of both cards (their lower 28 px, the stats, kept clear)
+ local dx,dy=bx-ax,by-ay;local len=math.sqrt(dx*dx+dy*dy);if len<1 then return end
+ local nx,ny=-dy/len,dx/len
+ local p={ax,ay,(ax+bx)/2+nx*len*.18*bow,(ay+by)/2+ny*len*.18*bow,bx,by}
+ local ra,rb={ax-74,ay-54,148,130},{bx-74,by-54,148,130} -- (the whole card, its stats included, and a margin)
+ local t0,t1=0,1
+ for i=0,80 do local x,y=bezier(p,i/80);if not inside(x,y,ra) then t0=i/80;break end end
+ for i=80,0,-1 do local x,y=bezier(p,i/80);if not inside(x,y,rb) then t1=i/80;break end end
+ if t1<=t0 then return end
+ local pts,acc={},0
+ local px,py=bezier(p,t0)
+ for i=0,48 do local x,y=bezier(p,t0+(t1-t0)*i/48);acc=acc+math.sqrt((x-px)^2+(y-py)^2);pts[#pts+1]={x,y,acc};px,py=x,y end
+ local total=acc;local k=.72;local fr=math.floor(love.timer.getTime()*12)%8
+ local body="target_"..set..(ranged and "_ranged" or "_body")
+ local function at(d)
+  for i=2,#pts do if pts[i][3]>=d then local a,b=pts[i-1],pts[i];local q=(d-a[3])/math.max(.001,b[3]-a[3])
+   return a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q,math.atan2(b[2]-a[2],b[1]-a[1]) end end
+  local a,b=pts[#pts-1],pts[#pts];return b[1],b[2],math.atan2(b[2]-a[2],b[1]-a[1])
+ end
+ L.setColor(1,1,1,1)
+ local stop=total-26*k
+ local d=6*k
+ while d<stop do
+  local x,y,r=at(d);local c=math.floor(((d/k)%32)/2)*2
+  local im,q=strip(body,fr,31-c<0 and 0 or c)
+  L.draw(im,q,x,y,r,k*1.05,k,0,12)
+  d=d+2*k
+ end
+ local x,y,r=at(0);A.draw("target_"..set.."_tail",love.timer.getTime(),x,y,k,k,r)
+ x,y,r=at(total);A.draw("target_"..set.."_head",love.timer.getTime(),x,y,k,k,r)
+end
+local function targets(z,s,u)
+ if not (z.frames and z.pos and z.pos[u]) then return end
+ local key=u.w.."/"..u.l.."/"..u.t
+ local units={};for _,h in ipairs(s.heroes) do units[h.w.."/"..h.l.."/"..h.t]=h end
+ for l=1,6 do local v=s.foes[l];if v then units[v.w.."/"..l.."/"..v.t]=v end end
+ local list,seen={},{}
+ for _,fr in ipairs(z.frames) do
+  if fr.kind=="fall" then break end
+  for _,h in ipairs(fr.hits or {}) do
+   if h.n<0 and h.from and (h.from==key or h.to==key) and h.from~=h.to then
+    local id=h.from..">"..h.to..">"..(fr.kind=="Volley" and "r" or "m")
+    local e=seen[id]
+    if not e then e={from=h.from,to=h.to,ranged=fr.kind=="Volley",out=h.from==key};seen[id]=e;list[#list+1]=e end
+    e.lethal=e.lethal or h.lethal
+   end
+  end
+ end
+ for _,e in ipairs(list) do
+  local a,b=units[e.from],units[e.to]
+  local pa,pb=a and z.pos[a],b and z.pos[b]
+  if pa and pb then
+   local ax,ay,bx,by=pa[1],pa[2]-10,pb[1],pb[2]-10
+   if math.abs(ax-bx)<4 then local o=e.out and -22 or 22;ax,bx=ax+o,bx+o end -- (same lane: out on the left, in on the right)
+   pointer(e.lethal and "lethal" or e.out and "attack" or "threat",e.ranged,ax,ay,bx,by,e.out and 1 or -1)
+  end
+ end
+end
 -- The card for a unit selected or under the pointer: who, what they do, where they stand, what this round holds.
 local function card(z,s,u)
  local p=z.pos and z.pos[u];if not p then return end
@@ -458,7 +578,7 @@ local function card(z,s,u)
  local w,h=340,128+#lines*22
  local x=p[1]+70;if x+w>CW-8 then x=p[1]-70-w end
  local y=math.max(72,math.min(742-h-8,p[2]-h/2))
- box(x,y,w,h,"0c1020",.97);box(x,y,w,h,enemy and red or mint,1,true)
+ L.setColor(1,1,1,1);A.panel(enemy and "hover_host" or "hover_panel",x,y,w,h)
  face(u.t,x+12,y+12,70);box(x+12,y+12,70,70,enemy and red or mint,1,true)
  text(b[1],x+96,y+12,25,gold,w-104)
  text(W.power(s,u).." ATK      "..u.h.." / "..b[4].." HP",x+96,y+52,17,white,w-104)
@@ -480,7 +600,7 @@ local function corner(z,s,f)
   right("Undo",84,function()undo(z)end)
   if s.flood or s.bell then
    x=CW-14
-   if s.bell then right("Pipes",96,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z)end,nil,y-50) end
+   if s.bell then right("Pipes",96,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z);z.pipesAt=love.timer.getTime() end,nil,y-50) end
    if s.flood then right(s.release and "Flood primed" or "Flood   −5",140,function()change(z);W.toggleFlood(s);refresh(z)end,s.release,y-50) end
    y=y-50
   end
@@ -490,6 +610,20 @@ local function corner(z,s,f)
   box(CW-14-tw-24,y-40,tw+24,30,"0b0d18",.85);text(word,CW-14-tw-12,y-35,17,f and gold or white,tw+4,"left")
  end
 end
+-- A fallen hero's portrait burning away (INTEGRATION.md 7): the portrait masked by the matte's alpha, then the
+-- ash over it, held on its last cell.
+local MATTE,canvas
+local function ashen(t,x,y,d,age)
+ canvas=canvas or L.newCanvas(232,232)
+ MATTE=MATTE or L.newShader("vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc){ return vec4(1.0,1.0,1.0,Texel(t,uv).a); }")
+ L.push("all");L.setCanvas(canvas);L.origin();L.clear(0,0,0,0);L.setScissor()
+ face(t,0,0,232)
+ L.setBlendMode("multiply","premultiplied");L.setShader(MATTE);L.setColor(1,1,1,1)
+ A.draw("portrait_matte",age,116,116,232/108,232/108,0,true)
+ L.pop()
+ L.setColor(1,1,1,1);L.draw(canvas,x,y)
+ A.draw("portrait_ash",age,x+116,y+116,232/108,232/108,0,true)
+end
 function B.warDraw()
  local z=B.war;local f=z.frame;local s=f and f.state or z.s
  local w,h=L.getDimensions();sc=math.min(w/CW,h/CH);ox=(w-CW*sc)/2;oy=(h-CH*sc)/2
@@ -497,11 +631,10 @@ function B.warDraw()
  L.setScissor(ox,oy,CW*sc,CH*sc)
  if z.shake then local a=7*z.shake;local t=love.timer.getTime();L.translate(math.sin(t*61)*a,math.cos(t*47)*a*.6) end
  local u=board(z,s)
- if f and f.kind=="Flood" then box(0,512,CW,184,"328fc8",.32) end
  corner(z,s,f)
  if not f and not s.outcome then
   if z.note then SB.note(z.note,D) end
-  if u then card(z,s,u) end
+  if u then targets(z,s,u);card(z,s,u) end
  elseif f and f.kind~="death" and f.kind~="fall" then
   -- (the round plays: the bar says what)
  elseif f and f.kind=="fall" then
@@ -515,14 +648,22 @@ function B.warDraw()
  else
   buttons={}
   local X=CW/2-474
-  box(0,0,CW,CH,"030711",.67);box(X,249,948,308,dark);box(X,249,948,308,gold,1,true)
+  local now=love.timer.getTime()
+  z.outcomeAt=z.outcomeAt or now
+  -- a loss: the gate gives way (in the board, behind) before the word of it covers it
+  -- (a win: the sun comes up over the walls first, and the board stays lit under the word of it)
+  local wait=(not f and s.outcome) and (s.outcome=="Lost" and 1.4 or 1.8)-(now-z.outcomeAt) or 0
+  if wait<=0 then
+  local won=not f and s.outcome~="Lost"
+  box(0,0,CW,CH,"030711",won and .35 or .67);L.setColor(1,1,1,1);A.panel("outcome_panel",X,249,948,308)
   if f and f.kind=="death" then
-   local b=W.book[f.info];face(f.info,X+33,285,232);text(b[1],X+303,291,30,gold,600)
+   local b=W.book[f.info];ashen(f.info,X+33,285,232,now-(z.frameAt or now));text(b[1],X+303,291,30,gold,600)
    text(b[6],X+303,360,24,white,580)
   else
    text(s.outcome=="The captain fell" and "Black Swerting falls" or s.outcome,X+26,298,31,gold,900,"center")
    text(s.kills.." companies broken      /      "..#s.dead.." fallen      /      "..(7-s.front).." walls standing",X+26,373,20,white,900,"center")
    button("Walk the keep at dawn",CW/2-193,448,386,59,function()play(z)end,true)
+  end
   end
  end
  if z.scene then SB.draw(z.scene,D) end

@@ -147,6 +147,27 @@ eight portraits (the board shows our roster), the split horde rows for the weapo
 and the separate gear, the static concept plate, the preview and the video. The demo's walls picture
 (art/bells/walls.png) is no longer drawn. A new test switch, --bells-fall <folder>, photographs a wall coming down.
 
+## Art round 2 (2026-12-17)
+
+From Erik's SCYLD-Siege-Art-Round-2.zip, by its INTEGRATION.md: the pack in art/siege2, its loader as
+src/bells/siege_art.lua (as supplied).
+- Flood: the surge, the churn and the drain (3.2 s, its own clock; a click still skips it), a splash on each band of
+  the host as the crest reaches its lane, the damage popping from that moment.
+- Blows on the board: a slash, then an impact (a heavy hit on a kill, blood now and then), between the portrait and
+  its frame. Healing: a glow. A kill on the board: the portrait burns to ash.
+- Volleys: the pack's arrows and trails along the same paths, a thunk where they land.
+- Targeting: for the unit selected or under the pointer, gold arrows to whoever it strikes this round, red from
+  whoever strikes it, a bright skull arrow where the blow kills, dashed for bows. The resolver now notes who
+  struck whom (frame.hits, display only: outcomes are unchanged; the demo check and the tests still pass).
+- Close-ups: the rank and file use the company sheets (run, strike, hit, death; the dead fall prone), dust kicked up
+  in the charge, the pack's impacts where the lines meet; the named heroes keep their own figures, with a slash.
+- Champions: speed lines behind the portraits, a ring and the clash over the painting's point of contact.
+- Outcomes: the death card's portrait burns away to ash; a win brings the sun up over the walls (the word of it
+  waits 1.8 s, over a lighter veil); a loss shows the keep's gate giving way, the host at the wall, before the word
+  of it (1.4 s). All three use the pack's panel.
+- Posts: a lit standard where the selected hero can go. Hover cards, the story line: the pack's panels. Pipes: an
+  echo running through the wall when they are knocked (cleared on undo).
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

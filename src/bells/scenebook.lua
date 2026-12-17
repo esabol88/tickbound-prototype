@@ -4,6 +4,7 @@
 -- (art/people32) or from Erik's crowd (art/crowd), the host from the crowd's clansmen. The champions' clash uses
 -- the board's painted portraits, turned to face each other, with the old duel's pictures (art/siege/duels).
 local W = require("src.bells.rules")
+local A = require("src.bells.siege_art") -- the second art pack (art/siege2: INTEGRATION.md 5 and 6)
 local book = W.book
 local L = love.graphics
 
@@ -67,7 +68,24 @@ local function figure(who, x, y, z, right, pose, i, rot, dim, alpha, tilt)
   L.draw(im, quad(path, col, row, im), x, y - (rot and 6 * z or 0), rot or tilt or 0, flip and -z or z, z, 16, rot and 16 or 32)
 end
 
-local function heroFigure(t) return PEOPLE[t] and { people = PEOPLE[t] } or { crowd = HERO_CROWD[t] or "Spear-Watch" } end
+-- The rank and file as the pack's company sheets (art/siege2/company: {side}_{weapon}_{action}, facing right, feet at
+-- the bottom centre): the weapon read from the crowd figure that stood for them. The named heroes keep their own.
+local WEAPONS = { Spear = "spear", Sword = "sword", Shield = "shield", Bow = "bow", Axe = "axe", Sling = "bow" }
+local function company(crowd)
+  local clan, weapon = crowd:match("^(Clan)%-(%a+)")
+  if clan then return "clan_" .. (WEAPONS[weapon] or "spear"):gsub("axe", "sword") end
+  return "militia_" .. (WEAPONS[crowd:match("^(%a+)")] or "spear")
+end
+local function troop(name, action, age, x, y, z, right, alpha, hold)
+  L.setColor(0.04, 0.03, 0.1, 0.5 * (alpha or 1))
+  L.ellipse("fill", x, y, 11 * z, 2.5 * z)
+  L.setColor(1, 1, 1, alpha or 1)
+  if not A.draw(name .. "_" .. action, age, x, y, right and z or -z, z, 0, hold) then
+    A.draw(name .. "_attack", 0, x, y, right and z or -z, z) -- (between actions: attack cell 0, the ready stance)
+  end
+end
+
+local function heroFigure(t) return PEOPLE[t] and { people = PEOPLE[t], named = true } or { crowd = HERO_CROWD[t] or "Spear-Watch", named = true } end
 
 -- The picture filling (x, y, w, h) and cropped to it (no spill past the board onto the panel).
 local function cover(im, x, y, w, h, a)
@@ -157,12 +175,25 @@ local function closeUp(sc, D)
           if k > 0 and k < 1 then
             local swing = math.sin(k * math.pi)
             x, tilt = x + dir * swing * 28, dir * swing * 0.22
-            if k > 0.2 and k < 0.8 then slashes[#slashes + 1] = { x = x + dir * 8 * Z, y = y - 18 * Z, dir = dir, k = (k - 0.2) / 0.6 } end
+            if who.named then slashes[#slashes + 1] = { x = x + dir * 10 * Z, y = y - 16 * Z, dir = dir, age = t - start - i * 0.04 } end
           end
           if hurt and t >= HIT then x = x - dir * ease((t - HIT) / 0.25) * 16 end
         end
-        figure(who, x, y, Z, right, pose, frame, down and dir * -math.pi / 2 or nil, down and 0.5 or nil, a, tilt)
-        if hurt and t >= 0.82 and t < 0.95 and not down then
+        if who.crowd and not who.named then -- run, strike, take a blow, fall: the company's own frames
+          local name = company(who.crowd)
+          if t < RUN then
+            troop(name, "run", t + i * 0.07, x, y, Z, right, a)
+            L.setColor(1, 1, 1, 0.8 * a); A.draw("charge_kick", t - i * 0.11, x - dir * 4 * Z, y, right and Z * 0.6 or -Z * 0.6, Z * 0.6)
+          elseif down then troop(name, "death", t - 0.95 - i * 0.03, x, y, Z, right, a, true)
+          elseif hurt and t >= HIT and t < HIT + 0.2 then troop(name, "hit", t - HIT, x, y, Z, right, a)
+          else
+            local k = t - start - i * 0.04
+            troop(name, "attack", (k >= 0 and k < 0.3) and k or -1, x, y, Z, right, a)
+          end
+        else
+          figure(who, x, y, Z, right, pose, frame, down and dir * -math.pi / 2 or nil, down and 0.5 or nil, a, tilt)
+        end
+        if hurt and t >= 0.82 and t < 0.95 and not down and (who.named or not who.crowd) then
           L.setBlendMode("add"); figure(who, x, y, Z, right, "stand", nil, nil, nil, 0.5 * a, tilt); L.setBlendMode("alpha")
         end
       end }
@@ -177,24 +208,14 @@ local function closeUp(sc, D)
   table.sort(draws, function(p, q) return p.y < q.y end)
   for _, d in ipairs(draws) do d.f() end
   -- the blows: a slash sweeping in front of each striker, and sparks where the two lines meet
-  for _, sl in ipairs(slashes) do
-    local a0 = sl.dir > 0 and -1.4 or math.pi + 1.4
-    local a1 = a0 + sl.dir * 2.4 * sl.k
-    L.setLineWidth(6); L.setColor(1, 0.97, 0.88, 0.75 * (1 - sl.k) * a)
-    L.arc("line", "open", sl.x, sl.y, 16 * Z, math.min(a0, a1), math.max(a0, a1))
-    L.setLineWidth(1)
+  for _, sl in ipairs(slashes) do -- the heroes' blows (their walking figures have no strike of their own)
+    L.setColor(1, 1, 1, a); A.draw("slash_2", sl.age, sl.x, sl.y, sl.dir * 0.9, 0.9)
   end
-  if t >= 0.7 and t < 0.95 then
-    local k = (t - 0.7) / 0.25
-    local cx, cy = (LEFT[1][1] + RIGHT[1][1]) / 2, 520
-    for j = 1, 14 do
-      local ang = j * 2.4 + t * 3
-      local r0, r1 = 20 + k * 70, 34 + k * 110
-      L.setColor(1, 0.8 - (j % 3) * 0.15, 0.35, (1 - k) * a)
-      L.setLineWidth(3); L.line(cx + math.cos(ang) * r0, cy + math.sin(ang) * r0, cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)
-    end
-    L.setLineWidth(1)
-  end
+  -- where the two lines meet: the blow's impact, then the other side's a beat later
+  local cx, cy = (LEFT[1][1] + RIGHT[1][1]) / 2, 520
+  L.setColor(1, 1, 1, a)
+  A.draw("impact_1", t - 0.76, cx, cy, 1.1)
+  A.draw("impact_2", t - 0.9, cx + 18, cy - 24, 0.9)
   header(D, sc.head, a)
   -- the two sides' names, and what the blow cost each
   local hn, vn = book[h.t][1], book[v.t][1]
@@ -228,6 +249,7 @@ local function champion(sc, D)
     D.text(book[t2][1], x, py + d + 16, 26, colour, d, "center")
     if t >= 0.8 and u.after < u.before then D.text("−" .. (u.before - u.after), x, py + d + 58, 24, "ff9683", d, "center") end
   end
+  L.setColor(1, 1, 1, a); A.draw("clash_speed", t - 0.7, BW / 2, py + d / 2, 1.3)
   card(h.t, lx, SB.flip(h.t, true), h, "82e4c5")
   card(v.t, rx, SB.flip(v.t, false), v, "ff9683")
   -- the blow: the old duel's picture, opening as they meet, a flash, closing before the line
@@ -240,8 +262,12 @@ local function champion(sc, D)
     D.box(cx - w / 2 - 6, cy - hh / 2 - 6, w + 12, hh + 12, "170f1d", a)
     if im then cover(im, cx - w / 2, cy - hh / 2, w, hh, a) end
     D.box(cx - w / 2, cy - hh / 2, w, hh, "f0c479", a, true)
-    if t < 0.82 then L.setBlendMode("add"); D.box(cx - w / 2, cy - hh / 2, w, hh, "ffe6b3", 0.5); L.setBlendMode("alpha") end
     L.pop()
+    -- the blades meeting: a ring and the clash over the painting's point of contact
+    local my = sc.picture == "01-strike-strike" and py + d / 2 - 52 or py + d / 2
+    L.setColor(1, 1, 1, a)
+    A.draw("clash_ring", t - 0.7, cx, my, 1)
+    A.draw("champion_clash", t - 0.72, cx, my, 1)
   end
   header(D, sc.title, a)
 end
@@ -256,8 +282,7 @@ function SB.note(n, D)
   local a = math.min(1, n.t / 0.4, (n.dur - n.t) / 0.7)
   if a <= 0 then return end
   local y = 266
-  D.box(X0 + 132, y, BW - 264, 48, "0b0d18", 0.9 * a)
-  D.box(X0 + 132, y, BW - 264, 48, "ffcf83", 0.8 * a, true)
+  L.setColor(1, 1, 1, a); require("src.bells.siege_art").panel("story_band", X0 + 132, y, BW - 264, 48)
   D.text(n.text, X0 + 152, y + 13, 18, "f7ead4", BW - 304, "center")
 end
 
