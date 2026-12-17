@@ -213,6 +213,28 @@ function B.warClick(x,y,b)
 end
 -- A unit on the board: its portrait in the pack's frame, the sword and heart below it. A selected hero bobs; one
 -- who has fallen goes grey and sheds ash.
+-- The enemy captain's frame: gilded, with a warm glow breathing behind it and a crown over it, so he reads at a
+-- glance as the one to kill (Erik, 2026-12-17).
+local function captain(fx,fy)
+ local t=love.timer.getTime();local k=.5+.5*math.sin(t*2.4)
+ local glow=Sc.image("fx/glow.png")
+ if glow then L.setBlendMode("add");L.setColor(1,.7,.3,.22+.14*k);L.draw(glow,fx+48,fy+50,0,1.25,1.4,96,96);L.setBlendMode("alpha") end
+ L.setLineWidth(4);col("3a2408");L.rectangle("line",fx-2,fy-2,100,124,5,5)
+ L.setLineWidth(2);col("f3c766");L.rectangle("line",fx-2,fy-2,100,124,5,5)
+ col("fff0b8",.55+.45*k);L.setLineWidth(1);L.rectangle("line",fx+1,fy+1,94,118,4,4)
+ for _,c in ipairs({{fx-2,fy-2},{fx+98,fy-2},{fx-2,fy+122},{fx+98,fy+122}}) do -- studs at the corners
+  col("3a2408");L.polygon("fill",c[1],c[2]-6,c[1]+6,c[2],c[1],c[2]+6,c[1]-6,c[2])
+  col("f3c766");L.polygon("fill",c[1],c[2]-4,c[1]+4,c[2],c[1],c[2]+4,c[1]-4,c[2])
+ end
+ -- the crown, over the top edge
+ local cx,cy=fx+48,fy-4
+ local pts={cx-17,cy+2,cx-17,cy-11,cx-9,cy-4,cx,cy-15,cx+9,cy-4,cx+17,cy-11,cx+17,cy+2}
+ col("3a2408");L.setLineWidth(5);L.line(pts);L.polygon("fill",cx-19,cy+4,cx+19,cy+4,cx+19,cy-2,cx-19,cy-2)
+ col("f3c766");for _,tri in ipairs(love.math.triangulate(pts)) do L.polygon("fill",tri) end
+ col("fff0b8");L.rectangle("fill",cx-17,cy-1,34,3)
+ col("e45137");L.circle("fill",cx,cy-5,2.4);col("82e4c5");L.circle("fill",cx-10,cy-2,1.6);L.circle("fill",cx+10,cy-2,1.6)
+ L.setLineWidth(1)
+end
 -- The flood's crest reaches a lane this long after the surge begins (left to right).
 local function crest(x) return .12*math.floor((x/Sc.K+90)/200) end
 local function token(z,s,u,x,y,isEnemy,diff,doomed)
@@ -275,6 +297,7 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if f and f.kind=="Flood" and diff and diff<0 then L.setColor(1,1,1,1);A.draw("splash_"..(u.l%3+1),(B.FLOOD-z.time)-crest(x),x,EY+16,.83) end
  local fr=Sc.image(isEnemy and "ui/frame_enemy.png" or "ui/frame_ally.png")
  if fr then L.setColor(1,1,1,1);L.draw(fr,fx,fy,0,.75,.75) else box(fx,fy,96,120,isEnemy and red or mint,1,true) end
+ if u.t=="B" then captain(fx,fy) end
  if a then L.setLineWidth(3);box(fx+1,fy+1,94,88,gold,1,true);L.setLineWidth(1) end
  -- attack and health as the pack's sword and heart (no name plate: the card names them)
  icon("blade",fx+3,fy+92,24);text(tostring(W.power(s,u)),fx+24,fy+93,17,white,24,"center")
@@ -472,7 +495,7 @@ local function board(z,s)
  text(W.walls[math.min(6,view)],CW/2-210,14,26,white,420,"center")
  -- the goal, in the header's right corner (Erik: good context, out of the way)
  text("Hold until dawn",CW-380,9,18,gold,360,"right")
- text("7 rounds, or kill Black Swerting",CW-380,34,15,grey,360,"right")
+ text("7 rounds, or kill the enemy captain",CW-380,34,15,grey,360,"right")
  return inspected or z.sel
 end
 -- Targeting (INTEGRATION.md 4): for the unit selected or under the pointer, an arrow to each unit it will strike this
@@ -497,7 +520,7 @@ local function pointer(set,ranged,ax,ay,bx,by,bow)
  local dx,dy=bx-ax,by-ay;local len=math.sqrt(dx*dx+dy*dy);if len<1 then return end
  local nx,ny=-dy/len,dx/len
  local p={ax,ay,(ax+bx)/2+nx*len*.18*bow,(ay+by)/2+ny*len*.18*bow,bx,by}
- local ra,rb={ax-74,ay-54,148,130},{bx-74,by-54,148,130} -- (the whole card, its stats included, and a margin)
+ local ra,rb={ax-74,ay-68,148,144},{bx-74,by-68,148,144} -- (the whole card, its stats included, and a margin)
  local t0,t1=0,1
  for i=0,80 do local x,y=bezier(p,i/80);if not inside(x,y,ra) then t0=i/80;break end end
  for i=80,0,-1 do local x,y=bezier(p,i/80);if not inside(x,y,rb) then t1=i/80;break end end
@@ -553,37 +576,25 @@ local function targets(z,s,u)
 end
 -- The card for a unit selected or under the pointer: who, what they do, where they stand, what this round holds.
 local function card(z,s,u)
+ -- only what the board can't show (Erik, 2026-12-17, minimize2.png): the name and what they do; a line more only
+ -- when a rule binds this one unusually (the arrows show the round's blows, the card its numbers and its wall)
  local p=z.pos and z.pos[u];if not p then return end
- local hp=select(1,forecast(z,s))
  local b=W.book[u.t];local enemy=s.foes[u.l]==u
- local lines={}
- local function add(t,c)lines[#lines+1]={t,c or grey} end
+ local extra
  if not enemy then
-  add("On "..W.walls[u.w])
-  if u.moved then add("Has moved this round.")
-  elseif s.stair then add("West stair: may move to any wall.")
-  else
-   add("May move one wall at a time.")
-   if (u.limit or 1)>s.front then add("Cannot return before "..W.walls[u.limit]..".") end
-  end
-  if s.fire and u.w>s.front then add("In reserve: +2 HP a round (hot walls).",mint) end
+  if not s.stair and not u.moved and (u.limit or 1)>s.front then extra="Cannot return before "..W.walls[u.limit].."."
+  elseif s.fire and u.w>s.front then extra="In reserve: +2 HP a round (hot walls)." end
  end
- local after=hp[u]
- if after then
-  if after<=0 then add(enemy and "Broken this round." or "Falls this round.",enemy and mint or red)
-  elseif after<u.h then add(("Takes %d this round."):format(u.h-after),enemy and mint or red)
-  elseif after>u.h then add(("Recovers %d this round."):format(after-u.h),mint)
-  else add("Untouched this round.") end
- end
- local w,h=340,128+#lines*22
- local x=p[1]+70;if x+w>CW-8 then x=p[1]-70-w end
- local y=math.max(72,math.min(742-h-8,p[2]-h/2))
+ local w=300
+ text("",0,0,16);text("",0,0,15)
+ local _,ab=fonts[16]:getWrap(b[5],w-28);local _,ex=fonts[15]:getWrap(extra or "",w-28)
+ local h=50+#ab*20+(extra and 8+#ex*19 or 0)+12
+ local x=p[1]+62;if x+w>CW-8 then x=p[1]-62-w end
+ local y=math.max(72,math.min(742-h-8,p[2]-58))
  L.setColor(1,1,1,1);A.panel(enemy and "hover_host" or "hover_panel",x,y,w,h)
- face(u.t,x+12,y+12,70);box(x+12,y+12,70,70,enemy and red or mint,1,true)
- text(b[1],x+96,y+12,25,gold,w-104)
- text(W.power(s,u).." ATK      "..u.h.." / "..b[4].." HP",x+96,y+52,17,white,w-104)
- text(b[5],x+12,y+92,16,white,w-24)
- for i,ln in ipairs(lines) do text(ln[1],x+12,y+104+i*22,15,ln[2],w-24) end
+ text(b[1],x+14,y+10,25,gold,w-28)
+ text(b[5],x+14,y+46,16,white,w-28)
+ if extra then text(extra,x+14,y+54+#ab*20,15,mint,w-28) end
 end
 -- The orders' buttons, a small cluster in the bottom-right corner over the art (no bar: Erik, 2026-12-17). Above
 -- them, the flood and the pipes when there are any; above those, a word: what the round is doing, or why an order
