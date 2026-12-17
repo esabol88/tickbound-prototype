@@ -940,7 +940,7 @@ function Render:heroTile(t, a)
   if (t.size or 8) >= 16 then walk0, lunge, hurt = 1, 5, 6 end -- the 16 and 32 px sheets: one idle frame
   if (a.hurtUntil or 0) > self.game.frame then col = hurt
   elseif math.abs(a.ox) + math.abs(a.oy) > 0.1 then col = lunge
-  elseif (t.size or 8) >= 32 and (a.move_fraction < 1 or (a.walkPose or 0) > self.game.frame) then
+  elseif (t.size or 8) >= 32 and not t.classic and (a.move_fraction < 1 or (a.walkPose or 0) > self.game.frame) then
     -- The 32 px figures walk in time with their steps (Erik, 2026-12-15: on its own clock the stride drifted
     -- against the step and he seemed to skip). Each step is half a cycle: a stride for its first half, the
     -- frame after it for the second; the next step takes the other stride. Between held steps he keeps the
@@ -966,12 +966,12 @@ function Render:heroTile(t, a)
     -- Erik's roster sheets (data/roster.lua): a row per facing, front, right, back (left is the right row
     -- mirrored: flip stays); columns idle, stride A, stride B, crouch. A walk steps A, idle, B, idle; side on,
     -- A, B, A, B (the side steps lean, and an upright frame between them read as a skip), or with a jog strip
-    -- (t.jog, data/tiles.lua) right foot, passing, left foot, passing in columns 1, 2, 4, 5. A lunge is column 1;
-    -- a hit is the crouch.
+    -- (t.jog, data/tiles.lua) right foot, passing, left foot, passing in columns 1, 2, 4, 5; a classic figure (the
+    -- prologue's eight, like the captain) A, idle, B, idle every way. A lunge is column 1; a hit is the crouch.
     row = (row == 1 and 2) or (row == 2 and 1) or 0
     if col == 6 then col = 3
     elseif col == 5 then col = 1
-    elseif col >= 1 then col = (row == 1 and (t.jog and { 1, 2, 4, 5 } or { 1, 2, 1, 2 }) or { 1, 0, 2, 0 })[col] end
+    elseif col >= 1 then col = ((row == 1 and not t.classic) and (t.jog and { 1, 2, 4, 5 } or { 1, 2, 1, 2 }) or { 1, 0, 2, 0 })[col] end
   end
   self.heroTiles = self.heroTiles or {}
   local key = t[1] .. row .. ":" .. col
@@ -1062,7 +1062,7 @@ function Render:draw(ui)
     -- whether the ground is 16 or 32 px art. Else the 16 px figure.
     if tile and HD and tile.hd32 and tile.hd32.hero then tile = tile.hd32
     elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end
-    if tile and tile.size == 32 and a.awareness ~= "asleep" then hop = 0 end -- the 32 px figures' walk is drawn: a hop on it reads as a skip (Erik, 2026-12-15)
+    if tile and tile.size == 32 and not tile.classic and a.awareness ~= "asleep" then hop = 0 end -- the 32 px figures' walk is drawn: a hop on it reads as a skip (Erik, 2026-12-15)
     if a.awareness == "asleep" then hop = 1
     elseif a.move_fraction >= 1 and not (tile and tile.size == 32) and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
     -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).

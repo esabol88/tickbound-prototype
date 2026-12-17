@@ -180,7 +180,8 @@ local TL = {
   sprites = {
     -- Four-way figures (hero = true): src/render.lua heroTile picks the frame by facing and pose.
     player = { "hero", 0, 0, hero = true, hd = { "hero16", 0, 0, hero = true, size = 16 },
-      hd32 = { "hero32", 0, 0, hero = true, size = 32 } },
+      -- classic: the first captain walks as he always did, on the walk's own clock with the hop (src/render.lua)
+      hd32 = { "hero32", 0, 0, hero = true, size = 32, classic = true } },
     soldier = unit(33),
     axeman = unit(52),
     bowman = unit(18),
@@ -349,7 +350,7 @@ do
     if not taken[t[1]:sub(7)] then TL.residents[#TL.residents + 1] = "resident" .. t[1]:sub(7) end
   end
 end
--- The prologue's people, cut from Erik's captain-format sheets (SCYLD-Prologue-Redrawn.zip, tools/cutpeople32.py):
+-- The prologue's people in the first captain's style (SCYLD-Eight.zip, tools/importeight.py):
 -- art/people32/<file>.png in the roster's layout. They replace the dealt roster figures; the portraits stay as
 -- they are (TL.rosterNamed, TL.speakerFigure). Keyed by the tile the game asks for.
 -- Erik's crowd (data/crowd.lua, tools/importcrowd.py): people who walk and run, layout "crowd" (src/render.lua
@@ -400,9 +401,10 @@ TL.drawn32 = { mirel = "freawyn", aldo = "garmund", tam = "osric", hesk = "old_e
 for id, file in pairs(TL.drawn32) do
   local key = "p32_" .. file
   sheets[key] = "art/people32/" .. file .. ".png"
-  -- jog: side on, the person's jog strip in columns 1, 2, 4, 5 (tools/cutpeople32.py; src/render.lua heroTile).
-  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true }
+  -- classic: they walk as the first captain does, step A, idle, step B, idle on the walk's own clock, with the hop
+  -- (src/render.lua heroTile). Their sheets are Erik's, in his style (tools/importeight.py, SCYLD-Eight.zip).
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", classic = true }
   if TL.people[id] then TL.people[id].hd32 = t
-  else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true, hd32 = t } end
+  else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", classic = true, hd32 = t } end
 end
 return TL

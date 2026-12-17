@@ -1,8 +1,9 @@
 """Cut Erik's red-caped captain sheet (tools/atlas_src/captain_sheet_src.png) into the game's 32 px hero sheet.
 
-Source: Erik's "Red-caped captain movement sprite sheet" (2026-12-15), drawn like the wounded and carrying sheets
-and the prologue's people, so he is built as they are (the first sheet's rounder, bigger-headed captain stood
-apart from them). A 4x4 grid on a green screen, 1254 px.
+Source: Erik's first red-caped captain sheet, the rounder, bigger-headed captain: Erik went back to him from the
+movement sheet of 2026-12-15 (kept as tools/atlas_src/captain_v2_sheet_src.png, with its jog strip) on
+2026-12-17, and the rest of the cast is to follow in his style. A 4x4 grid on a green screen, upscaled about
+8.9x and not on an exact pixel grid.
   row 0 front (idle, step A, step B, crouch), row 1 right side (same), row 2 back (same),
   row 3 cheer, hurt, kneel, knocked down.
 Output: art/hero/captain32.png, the same layout as captain16.png (tools/drawhero16.py) at 32 px:
@@ -24,6 +25,9 @@ SRC = os.path.join(HERE, "atlas_src", "captain_sheet_src.png")
 OUT = os.path.join(HERE, "..", "art", "hero", "captain32.png")
 SIZE = 32
 FIG_H = 31  # art pixels from the top of the hair to the soles in the standing frames (one row of headroom)
+# The captain, a row shorter: cut at 31 he stood a pixel taller and his head a pixel or two wider than the
+# prologue's eight (SCYLD-Eight.zip, 29 px); Erik saw it (2026-12-17). His carry and wounded sheets follow.
+HERO_FIG_H = 30
 
 
 def load():
@@ -33,7 +37,7 @@ def load():
     return im, mask
 
 
-def cells(im, mask):
+def cells(im, mask, head_frac=0.25):
     H, W, _ = im.shape
     out = {}
     for r in range(4):
@@ -43,7 +47,9 @@ def cells(im, mask):
             # Ignore specks (the hurt frame's "!" lines are kept: they are large)
             ys, xs = np.nonzero(m)
             top, bot = ys.min(), ys.max()
-            head = m[top:top + max(1, (bot - top) // 4)]  # the head alone: lower down, a streaming cape pulls the centre back
+            # the head alone (a quarter of the figure: lower down, a streaming cape pulls the centre back); the
+            # first captain's walk was cut with two fifths, and keeps it (main)
+            head = m[top:top + max(1, int((bot - top) * head_frac))]
             hx = np.nonzero(head.any(0))[0]
             out[(r, c)] = dict(x0=x0, y0=y0, x1=x1, y1=y1, top=y0 + top, bot=y0 + bot,
                                cx=x0 + (hx.min() + hx.max()) / 2)
@@ -121,6 +127,32 @@ def even_eyes(frame):
             if 0 <= fx < SIZE and dark(px[nx, y]) and skinlike(px[fx, y]):
                 px[nx, y] = skin
     return frame
+
+
+def _skin(p):
+    return p[3] and p[0] > 150 and p[1] > 90 and p[0] > p[2] + 40
+
+
+def mirror_face(frame, y0=11, y1=15):
+    """Facing out: the eyes made a pair. Cut a row shorter (HERO_FIG_H), one eye kept its highlight as a grey-pink
+    pixel beside the pupil and the other did not, so he looked cross-eyed (Erik's cockeye.png, 2026-12-17). His
+    face is symmetrical from the front and his right eye (on the viewer's left) comes out clean, so in the rows of
+    the brows and eyes, inside the face's skin, the left half is mirrored onto the right. The fringe above (rows
+    before y0) keeps its sweep. The centre is the middle of the skin at the cheeks (row y1)."""
+    a = np.array(frame)
+    W = a.shape[1]
+    xs = [x for x in range(W) if _skin(a[y1, x])]
+    if not xs:
+        return frame
+    lo, hi = min(xs), max(xs)
+    c2 = lo + hi
+    out = a.copy()
+    for y in range(y0, y1 + 1):
+        for x in range(W):
+            m = c2 - x
+            if 2 * x > c2 and lo <= m and x <= hi:
+                out[y, x] = a[y, m]
+    return Image.fromarray(out, "RGBA")
 
 
 def keep_largest(frame):
@@ -244,13 +276,13 @@ def narrow_stride(frame, squeeze=STRIDE_SQUEEZE):
     return Image.fromarray(out, "RGBA")
 
 
-JOG_SRC = os.path.join(HERE, "atlas_src", "captain_jog_src.png")
+JOG_SRC = os.path.join(HERE, "atlas_src", "captain_v2_jog_src.png")  # (the v2 captain's; this one has no jog)
 
 
 def jog_frames(scale, side_idle_h, path=JOG_SRC):
     """The side walk: a jog strip, one row of four on green: right foot forward, passing, left foot forward,
-    passing. The hero's is tools/atlas_src/captain_jog_src.png ("Four pixel captains, one reversed stride",
-    2026-12-15); the prologue's people's are in tools/atlas_src/people/jog (SCYLD-Jog.zip). A strip is drawn at
+    passing. The v2 captain's is tools/atlas_src/captain_v2_jog_src.png ("Four pixel captains, one reversed
+    stride", 2026-12-15, not used while the first captain is the hero); the prologue's people's are in tools/atlas_src/people/jog (SCYLD-Jog.zip). A strip is drawn at
     its own size, so it is cut at the figure's scale times the ratio of the two standing heights: everyone jogs
     at the height they stand. The movement sheets' own side steps were a sprint, and trimmed they flapped (Erik)."""
     im = np.array(Image.open(path).convert("RGB"))
@@ -312,11 +344,11 @@ def plain_cape_src(im, mask, cell):
 
 def main():
     im, mask = load()
-    cs = cells(im, mask)
+    cs = cells(im, mask, 0.4)
     standing = [cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)]
-    scale = max(standing) / FIG_H
+    scale = max(standing) / HERO_FIG_H
     print("scale %.2f source px per art px" % scale)
-    for c in range(4):  # the back: a plain red cape (plain_cape_src)
+    for c in range(4):  # the back: the tower taken off in the source first (a row shorter, its gold base got through)
         plain_cape_src(im, mask, cs[(2, c)])
     # (game row, source row): down = front, up = back, right = side
     rows = [(0, 0), (1, 2), (2, 1)]
@@ -324,12 +356,21 @@ def main():
     sheet = Image.new("RGBA", (SIZE * 7, SIZE * 3), (0, 0, 0, 0))
     for game_row, src_row in rows:
         idle, a, b = cs[(src_row, 0)], cs[(src_row, 1)], cs[(src_row, 2)]
-        # Every frame is centred on its own head, so the head holds still across the walk. Facing down or up, the
-        # steps alternate with the idle frame between them; side on, the jog strip.
-        row = [keep_largest(cut(im, mask, cell, scale)) for cell in [idle, a, idle, b, idle, a, hurt if game_row != 1 else idle]]
-        if game_row == 2:  # side on, the jog strip: right foot, passing, left foot, passing (jog_frames)
-            row[1:5] = jog_frames(scale, cs[(1, 0)]["bot"] - cs[(1, 0)]["top"] + 1)
-        for col, f in enumerate(row):
+        # His walk as it always was (Erik, 2026-12-17: "not what it used to be"): step A, idle, step B, idle in
+        # every direction, played on the walk's own clock with the hop (data/tiles.lua classic).
+        frames = [idle, a, idle, b, idle, a, hurt if game_row != 1 else idle]
+        step_a = None
+        for col, cell in enumerate(frames):
+            f = keep_largest(cut(im, mask, cell, scale))
+            f = dark_eyes(f)
+            if game_row == 0 and col < 6:  # facing down, not the hurt frame (its eyes are shut): a pair of eyes
+                f = mirror_face(f)
+            if game_row == 1:  # the back: a plain red cape (plain_cape)
+                f = plain_cape(f)
+            if game_row == 0 and col == 1:
+                step_a = f
+            if game_row == 0 and col == 3:  # the other foot forward (alternate_legs)
+                f = alternate_legs(step_a, f)
             sheet.paste(f, (col * SIZE, game_row * SIZE))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     sheet.save(OUT)
