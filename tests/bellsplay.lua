@@ -109,7 +109,7 @@ function M.fall(GET, launch, dir)
   -- wall VI; then the host's rally and a hero gliding to a new post (the orders after the first fall)
   local deep = W.copy(s); deep.front = 6
   for _, h in ipairs(deep.heroes) do h.w = 6 end
-  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1, 1.8, 3.1, "rally", "glide", "flood", "pipes", "dawn-1", "dawn-3", "lost-1", "lost-2", "captain", "moved" }, 0, 1
+  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1, 1.8, 3.1, "rally", "glide", "flood", "pipes", "dawn-1", "dawn-3", "lost-1", "lost-2", "captain", "moved", "death-0.5", "death-2.5" }, 0, 1
   love.update = function() end
   love.draw = function()
     n = n + 1
@@ -127,6 +127,10 @@ function M.fall(GET, launch, dir)
         z.frame = { kind = "Flood", info = info, state = after }; z.time = Board.FLOOD - 1.6
       end
       if tm == "pipes" then z.pipesAt = now - 0.3 end
+      if tm:match("^death") then
+        z.frame = { kind = "death", info = after.heroes[2].t, state = after }; z.index = 1; z.frames = { z.frame }
+        z.time = 99; z.frameAt = now - tonumber(tm:match("[%d%.]+$"))
+      end
       if tm == "moved" then
         local o = W.copy(after); o.heroes[1].moved = true; o.heroes[3].moved = true
         z.s = o; z.frames = select(2, W.resolve(o)); z.pred = W.resolve(o); z.sel = o.heroes[2]

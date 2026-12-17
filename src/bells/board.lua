@@ -38,8 +38,8 @@ end
 -- A portrait, d across at (x, y). lookRight: true or false turns it to look that way (the painted portraits look
 -- one way or the other: src/bells/scenebook.lua LOOKS_RIGHT); nil draws it as painted, as the board does. Only the
 -- champions' clash turns them to face each other (Erik, 2026-12-17: it matters only hero against champion).
-local function face(t,x,y,d,lookRight)
- local n=W.book[t][2];col("ffffff")
+local function face(t,x,y,d,lookRight,alpha)
+ local n=W.book[t][2];col("ffffff",alpha)
  local flip=lookRight~=nil and ((SB.LOOKS_RIGHT[t] or false)~=lookRight)
  if n<=5 then
   local im=pic("faces");local q=L.newQuad(n%3*512+3,math.floor(n/3)*512+3,506,506,im:getDimensions())
@@ -633,6 +633,10 @@ local function ashen(t,x,y,d,age)
  A.draw("portrait_matte",age,116,116,232/108,232/108,0,true)
  L.pop()
  L.setColor(1,1,1,1);L.draw(canvas,x,y)
+ -- the char fades once the burn is done (no square left behind), and a grey ghost of them comes back, faintly
+ local ghost=math.max(0,math.min(1,(age-1.25)/.8))
+ if ghost>0 then greyscale(true);face(t,x,y,232,nil,.32*ghost);greyscale(false) end
+ L.setColor(1,1,1,math.max(0,1-math.max(0,age-1.0)/.6))
  A.draw("portrait_ash",age,x+116,y+116,232/108,232/108,0,true)
 end
 function B.warDraw()
