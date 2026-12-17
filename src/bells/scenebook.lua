@@ -109,7 +109,7 @@ function SB.flip(t, onLeft)
   return right
 end
 
-local X0, Y0, BW, BH = 0, 65, 1184, 677 -- the field, full width (src/bells/board.lua CW)
+local X0, Y0, BW, BH = 0, 65, 1184, 741 -- the field, full width and to the foot (src/bells/board.lua CW, CH)
 local OX = (BW - 1024) / 2 -- the close-up was laid out for 1024: centred
 
 -- The headline over a set piece: one line on a dark band (no wall name, no tags: Erik, 2026-12-17).
