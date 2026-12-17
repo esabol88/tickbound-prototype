@@ -1,0 +1,106 @@
+# The Three Bells siege in the campaign (branch `siege-three-bells`)
+
+The campaign's sieges now play on the Three Bells board ("Hold until dawn", SCYLD-Siege-Handoff.zip), in place of
+the war board. The supplied resolver and board are ported as they were; everything else is adaptation to the
+real game. Nothing on this branch is merged, pushed or published.
+
+## What changed
+
+| File | Change |
+|---|---|
+| `data/bells.lua` | The demo's `data/bellwar.lua`, unchanged: walls, spans, archetypes, traits, last words, formation, seven waves. |
+| `src/bells/rules.lua` | The demo's `src/bellwar.lua`. Unchanged but for: `W.new` also takes `front` (first standing wall) and `form` (the heroes present, with recruit ids); `W.align`/`W.reinforce` exported for loading a save; the flood toggle and the pipes moved here from the board as `W.toggleFlood`/`W.knock` (same code). |
+| `src/bells/board.lua` | The demo's `src/field.lua`. Unchanged but for its requires, a `B.saved()` call after the orders change and after a round, and the two buttons calling the moved actions. |
+| `src/bells/host.lua` | Replaces the demo's `src/three.lua` stub: `B.r` is the run, `B.sfx` the game's sound, `B.after` the campaign's outcome hook. |
+| `src/bells/campaign.lua` | New. Roster mapping, unlocks, the starting wall and formation (`Run:bellsState`), the result applied to the run (`Run:afterBells`), and a saved siege's migration (`Run.migrateBattle`). |
+| `src/run.lua` | The end of a siege factored out of `afterSiege` into `Run:closeSiege(reached, fell)`, shared by both boards (old board unchanged: the campaign bot plays it as before). A saved siege is migrated on load. |
+| `main.lua` | "Man the walls" opens the new board; while it is up it has update, draw, mouse and keys to itself; the run saves with the orders in hand (and on quit); Continue puts you back on the walls; `--old-board`, `--bells-fixture`, `--profile`, `--bells-verify`, `--bellsplay`; a Tests menu entry ("Three Bells siege", key 7). Also fixes a bug that was already there (see below). |
+| `modes/fortress.lua` | One line: the bed's popup exported for the playthrough test. |
+| `art/bells/` | The demo's art (portraits, walls). The fonts it uses were already in `art/fonts` (same files, licences included). |
+| `tests/run.lua` | 14 new tests (below). |
+| `tests/bellsplay.lua` | New: a campaign siege played through the real trigger; and the demo's `--verify` through the Tests-menu board. |
+
+## How it maps onto the campaign
+
+- **Heroes are the recruits who are actually here.** Garmund = `aldo`, Osric = `tam`, Ealhstan = `hesk`,
+  Hrefna = `sella`, Cuthred = `cuthred`, Beorn = `bram`. Hrefna and Beorn come with recruiting them (the
+  prototype's `sella`/`bram` unlocks). The dead and the absent are never seated. The prototype's surgeon and
+  Halvar are no one in this game, so they appear only with `--bells-fixture reference`.
+- **Recruits with no hero on this board sit the siege out**: Freawyn, Brand, Eormen, Eadburh. (Proposal 1.)
+- **Unlocks the fortress has no counterpart for yet are off**: west stair, flood chain, warm walls, pipes.
+  (Proposal 2.) `--bells-fixture stair,flood,firelit,knocked` turns them on for testing.
+- **A later siege starts at the first wall still standing.** The prototype's formation is moved up by the walls
+  already lost; a post off a narrower wall's span gives way to the nearest free post. The host's lanes line up
+  with that wall, and the round's wave is spawned.
+- **The result is applied once.** Heroes who fell die with their recruits and are cut into the stone. Walls lost
+  are `front - 1` in all, and only newly lost walls (with the rooms behind them) change the run. "Lost" (front 7)
+  loses the campaign. "Dawn" and "The captain fell" (Black Swerting killed: the defenders win) end the siege
+  held, and the campaign goes on to the next siege or is won. The siege leaves the save in the same step.
+- **Saving.** The orders in hand are written with the run after every order and every round, and on quit.
+  `run.battleVersion = 1`; a save without it, or with damaged fields, is mended with safe defaults (or dropped,
+  if nothing is left to keep). Quit during a round's playback: Continue gives back the orders from before the
+  round, and Space plays the same round again. Quit with the result on screen: it is applied when you click
+  "Walk the keep at dawn", once. Existing campaign saves (`SAVE_VERSION 1`) load as before.
+- **Kept as it was**: the fortress, exploration, recruiting, stories, the prologue, campaign timing, upkeep and
+  the three sieges. Not imported: the three-day limit, the compact hall, any duel system.
+
+## Evidence
+
+- **Parity with the supplied resolver**: the demo's `src/bellwar.lua` and ours, run side by side on random legal
+  orders (6 unlock sets x 40 seeds): 240 sieges, 1,656 rounds, identical states and frames every round.
+- **The demo's own check** (`lovec . --bells-verify`, through the Tests menu's board): "Baseline PASS",
+  "All unlocks PASS Dawn", as `lovec demo --verify` prints.
+- **Tests** (`lovec . --test`): 123 pass. New: the demo check; moves and swaps; the retreat lock and the stair;
+  an empty wall cascading; arrows (bows and Hrefna); flank attacks with Cuthred's guard; healing (surgeon, warm
+  walls); the enemy leader's death; simultaneous deaths with both last words; every unlock (Hrefna, Beorn, flood
+  once, pipes); the roster mapping; a later siege from a lost wall; the result (fallen, newly lost walls, Lost,
+  Dawn, captain fell); save and reload, and broken or newer saves.
+- **Played through a real campaign siege** (`lovec . --profile bells --bellsplay <folder>`): a new campaign, the
+  bed slept in until "The host is at the walls", "Man the walls", then the siege with the board's own clicks and
+  keys: a move and Z undo; Tab; wall navigation by keys, wall numbers and "Back to the fighting"; a smaller
+  window (clicks still land); save and Continue with orders in hand; quit mid-playback and Continue; every frame
+  kind seen (Volley, Clash, Flank, Recovery, Flood, death, fall); the result; reload with the result pending
+  (applied once, on the button); reload after it (nothing twice); then the next siege. Run with our real roster
+  (lost: Garmund, Osric and Ealhstan fall, five walls lost, campaign lost), and with `--bells-fixture
+  reference,stair,flood,firelit,knocked` (both sieges held by killing Black Swerting; the pipes and flood buttons
+  clicked). Screenshots are in the evidence folder next to the build.
+- **The old board** still works: `--old-board` makes "Man the walls" open it (played through the same trigger),
+  the Tests menu still has it, and the campaign bot played nine campaigns on it without an error.
+- **Smoke test** (`--smoke`): 28 screens draw without an error.
+
+## A bug that was already there
+
+`main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:
+"Man the walls" in a campaign could not start a siege. Fixed with a forward declaration, which both boards use.
+
+## Known limitations
+
+- **Balance.** With the starting garrison only Garmund, Osric and Ealhstan stand on this board, against waves
+  tuned for six heroes. The prototype's baseline loses even with six; ours loses siege 1 every time unless
+  Hrefna and Beorn are recruited and there are unlocks. Every siege of the campaign uses the same seven waves.
+  The brief leaves later-siege balance to you.
+- **Campaign systems the new siege does not read**: the keep's health, fittings, gear, drill, wounds, bonds,
+  captain duels, the burned order, the leader's extra orders, and the story effects that thin the host or add
+  lines to the board. They still work in camp; they simply have no effect on the Three Bells board.
+- **Hero health does not carry between sieges.** Survivors keep their company's strength, and the next siege
+  starts every hero at full health. Policy is yours to set (the brief says so).
+- **No way to leave mid-siege** except closing the game, which saves. The prototype had none either.
+- **Wall names** on the board are the prototype's (The Outworks, The Gatehouse, ...); the fortress's messages
+  still say "the first wall", and so on.
+- **The prologue's boards** (the outer wall, the ford flashback, Hunlaf's tabletop game) still use the old war
+  board. They are part of the prologue's story, and the brief keeps the prologue.
+- **Fonts and art**: Atkinson Hyperlegible and Cinzel are under the SIL OFL (licence files in `art/fonts`).
+  Review the rights to the portraits and backgrounds before any public build.
+
+## Proposals for your approval (not built)
+
+1. **Seat the recruits who have no hero here**: Freawyn (an archer, close to Hrefna), Brand, Eormen, Eadburh.
+   Each needs stats, a trait and last words.
+2. **Earn the unlocks in the fortress**, e.g. restoring a room or finishing a story opens the west stair,
+   rigs the flood chain, lights the furnace or primes the pipes.
+3. **Balance for this campaign**: waves by siege (1 of 3, 2, 3), and a garrison sized to our starting roster.
+4. **Carry hero wounds between sieges**, perhaps healed by the infirmary, as the old board's wounds were.
+5. **Use the fortress's own wall names** on the board (or rename the fortress's walls to the prototype's).
+6. **Bring back what the old board read from the campaign** where it matters (keep, fittings, story effects).
+7. **Beorn's own portrait** (the one from the roster zip) in place of the prototype's stand-in.
+8. **A pause or "leave to the title" key** on the board, saving as it goes.
