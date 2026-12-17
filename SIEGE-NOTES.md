@@ -102,6 +102,18 @@ The supplied board had no cinematics; the old war board's are back on top of it,
 - Arrows fly in a volley: the host's bows at the hero opposite, Hrefna's down her lane from the wall behind.
 - Portraits on the board are drawn as painted; only the champions' clash turns them to face each other.
 
+## Letting the art breathe (2026-12-17)
+
+- No bottom bar and no standing hint: Undo, Preview and End turn sit in the bottom-right corner over the art
+  (Flood and Pipes above them when you have them), with a word above when a round plays or an order is refused.
+- The goal ("Hold until dawn", and how) is in the header's right corner; the forecast line is gone (skulls show
+  who falls; a wall the forecast loses has a thin red outline on its tile).
+- Posts show only while a hero is being placed, and only where they can go. No name plates (the card names
+  everyone); attack and health as a sword and a heart.
+- The host behind its front rank: rows of swaying silhouettes with spear points and a few banners.
+- The company close-up runs in, strikes (a lunge and lean, a slash arc, sparks where the lines meet; the host a
+  beat later), and the aftermath: the hit side knocked back a step and flashing, the dead toppling.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

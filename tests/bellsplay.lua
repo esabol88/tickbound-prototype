@@ -57,6 +57,38 @@ function M.arrows(GET, launch, dir)
   end
 end
 
+-- The board's orders, then a company close-up held at three moments: running in, the blows, the aftermath.
+-- lovec . --profile bells --bells-closeup <folder>
+function M.closeup(GET, launch, dir)
+  local W = require("src.bells.rules")
+  local drw, upd = love.draw, love.update
+  local s = W.new({})
+  local function foe(t, l) return { t = t, w = 1, l = l, h = W.book[t][4], limit = 1 } end
+  s.foes = { [2] = foe("s", 2), [3] = foe("a", 3), [5] = foe("t", 5), [6] = foe("b", 6) }
+  launch(s)
+  local n, shots, at = 0, { 0.35, 0.8, 1.6 }, 1
+  local function shot(name, after)
+    love.graphics.captureScreenshot(function(img)
+      local f = io.open(dir .. "/" .. name .. ".png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+      if after then after() end
+    end)
+  end
+  love.update = function() upd(1 / 60) end
+  love.draw = function()
+    n = n + 1
+    local z = GET("host").war
+    if z and z.scene and at <= #shots then z.scene.t = shots[at] end
+    drw()
+    if n == 30 then shot("board") end
+    if n == 40 then love.keypressed("space", "space", false) end
+    if z and z.scene and at <= #shots and n > 41 then
+      local k = at; at = at + 1
+      shot(("closeup-%d"):format(k), k == #shots and function() print("closeup: 3 shots"); love.event.quit(0) end or nil)
+    end
+    if n > 900 then print("CLOSEUP FAILED: no scene"); love.event.quit(1) end
+  end
+end
+
 M.play = function(GET, dir, FN)
   local W = require("src.bells.rules")
   local upd, drw = love.update, love.draw
@@ -217,7 +249,7 @@ M.play = function(GET, dir, FN)
       end
     end
     check(z().banner ~= nil, "the first round's line"); WAIT(30); SHOT("s1-banner"); log("round line: " .. z().banner.text)
-    PRESS("Preview   Tab"); WAIT(2); check(z().peek, "Preview shows the hits"); SHOT("s1-preview"); KEY("tab")
+    PRESS("Preview"); WAIT(2); check(z().peek, "Preview shows the hits"); SHOT("s1-preview"); KEY("tab")
     -- the card: select a hero, it tells what this round holds for them
     do
       local g = z().s.heroes[1]

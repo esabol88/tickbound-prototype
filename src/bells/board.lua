@@ -59,6 +59,15 @@ local function button(s,x,y,w,h,f,on)
  text(s,x,y+(h-22)/2,18,on and gold or white,w,"center")
  buttons[#buttons+1]={x,y,w,h,f,label=s}
 end
+-- A sword and a heart, centred at (x, y): the attack and health on a portrait's chip.
+local function sword(x,y)
+ col("dfe3ea");L.setLineWidth(2.5);L.line(x-5,y+6,x+6,y-7);L.setLineWidth(1)
+ col("ffcf83");L.setLineWidth(2.5);L.line(x-6,y-1,x,y+5);L.line(x-7,y+7,x-4,y+4);L.setLineWidth(1)
+end
+local function heart(x,y)
+ col("e8575a");L.circle("fill",x-3,y-2,3.6);L.circle("fill",x+3,y-2,3.6)
+ L.polygon("fill",x-6.6,y-1,x+6.6,y-1,x,y+7)
+end
 -- A skull, centred at (x, y), s across: beside a portrait the forecast says will fall this round.
 local function skull(x,y,s)
  col("120914",.9);L.circle("fill",x,y,s*.66)
@@ -89,7 +98,7 @@ local function choose(z,w,l)
   local a=z.sel;change(z);W.move(s,a,w,l);refresh(z);B.sfx("ui_place")
  elseif z.sel==u then z.sel=nil;z.notice=nil
  elseif u then z.sel=u;z.notice=nil;B.sfx("ui_pick")
- else z.notice="That post is out of reach." end
+ elseif z.sel then z.notice="That post is out of reach." end
 end
 local function advance(z)
  z.index=z.index+1;local f=z.frames[z.index]
@@ -147,8 +156,11 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local c=a and gold or isEnemy and red or mint
  box(x-47,y-49,94,94,isEnemy and "531f26" or "153f46")
  face(u.t,x-45,y-47,90);L.setLineWidth(a and 4 or 2);box(x-46,y-48,92,92,c,1,true);L.setLineWidth(1)
- box(x-68,y-73,136,25,dark,.97);text(W.book[u.t][1],x-68,y-72,17,c,136,"center")
- box(x-47,y+43,94,29,"10131d");text(W.power(s,u).." ATK",x-47,y+48,15,gold,47,"center");text(u.h.." HP",x,y+48,15,mint,47,"center")
+ -- attack and health as a sword and a heart (no name plate: the card names them)
+ box(x-47,y+43,94,29,"10131d",.92)
+ sword(x-35,y+57);text(tostring(W.power(s,u)),x-27,y+47,17,white,24,"center")
+ col("3a3f50");L.rectangle("fill",x-1,y+49,2,17)
+ heart(x+12,y+57);text(tostring(u.h),x+20,y+47,17,white,26,"center")
  if diff and diff~=0 then
   if f then box(x-46,y-48,92,92,diff<0 and "e45137" or mint,math.max(0,z.time-.36)) end
   box(x+22,y-37,46,27,"111420");text((diff>0 and "+" or "")..diff,x+22,y-36,19,diff<0 and red or mint,46,"center")
@@ -158,8 +170,47 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if doomed then skull(x-62,y+8,26) end -- (beside the portrait, clear of the moved marker at its corner)
 end
 local function xt(i)return 222+(i-1)*148 end
+-- The host behind its front rank: rows of silhouettes along the foot of the field, swaying, spear points and a
+-- few banners above them, darker and larger toward the viewer. Only for show: there are always more of them.
+local HORDE
+local function horde(slide)
+ if not HORDE then
+  HORDE={};local seed=7
+  local function rnd() seed=(seed*1103515245+12345)%2147483648;return seed/2147483648 end
+  for row=1,4 do
+   local k=.55+row*.18
+   for x=-10,CW+10,17*k do
+    HORDE[#HORDE+1]={x=x+rnd()*10*k,y=650+row*30+rnd()*6,k=k,row=row,ph=rnd()*6.28,spear=rnd()<.75,flag=rnd()<.05,lean=(rnd()-.5)*.25}
+   end
+  end
+ end
+ local t=love.timer.getTime()
+ for _,m in ipairs(HORDE) do
+  local k,y=m.k,m.y+slide+math.sin(t*1.7+m.ph)*1.6*m.k
+  local x=m.x+math.sin(t*.6+m.ph)*1.5
+  local shade=.03+.02*(4-m.row)
+  L.setColor(shade,shade*1.1,shade*1.8,.62+.09*m.row)
+  if m.spear then
+   local a=m.lean+math.sin(t*1.1+m.ph)*.05
+   local tx,ty=x+5*k+math.sin(a)*46*k,y-14*k-math.cos(a)*46*k
+   L.setLineWidth(1.6*k);L.line(x+5*k,y-6*k,tx,ty);L.setLineWidth(1)
+   L.polygon("fill",tx,ty-6*k,tx-2.2*k,ty+1*k,tx+2.2*k,ty+1*k)
+  end
+  if m.flag then
+   local px,py=x-4*k,y-62*k
+   L.setLineWidth(2*k);L.line(px,y-6*k,px,py);L.setLineWidth(1)
+   local wv=math.sin(t*3+m.ph)*3*k
+   L.setColor(.25,.05,.06,.75);L.polygon("fill",px,py,px+18*k,py+4*k+wv,px,py+12*k)
+   L.setColor(shade,shade*1.1,shade*1.8,.62+.09*m.row)
+  end
+  L.circle("fill",x,y-14*k,5.2*k)
+  L.polygon("fill",x-9*k,y-6*k,x+9*k,y-6*k,x+12*k,y+40*k,x-12*k,y+40*k)
+ end
+ -- the near edge fades to night
+ for i=0,5 do L.setColor(.02,.025,.05,.12+.08*i);L.rectangle("fill",0,CH-40+i*8,CW,8) end
+end
 local function rowY(d)return 409-d*244 end
-B.layout={CW=CW,CH=CH,EY=EY,xt=xt,rowY=rowY,tile=function(i)return 167+(i-1)*144,686,130,50 end}
+B.layout={CW=CW,CH=CH,EY=EY,xt=xt,rowY=rowY,tile=function(i)return 24+(i-1)*114,748,104,48 end}
 -- Arrows in a volley: the host's bows at the hero opposite; Hrefna's down her lane from wherever she stands.
 local function arrows(z,s,view)
  local f=z.frame
@@ -209,6 +260,7 @@ local function board(z,s)
  local slide=f and f.kind=="fall" and 235*math.min(1,z.time/1.3) or 0
  local bg=pic("walls");col("ffffff");L.draw(bg,0,66+slide,0,CW/bg:getWidth(),740/bg:getHeight())
  box(0,65,CW,741,"040a19",.22)
+ if view==s.front then horde(slide) end
  local orders=not f and not s.outcome
  local hp,doom={},{}
  if orders then hp,doom=forecast(z,s) end
@@ -220,16 +272,19 @@ local function board(z,s)
    text(ROMAN[w],12,y-22,30,w==s.front and gold or grey,64,"center")
    for l=1,6 do if W.valid(w,l) then
     local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
+    -- a post shows only while a hero is being placed, and only where they can go (Erik: let the art breathe)
     local ready=z.sel and W.legal(s,z.sel,w,l)
-    box(x-60,y-73,120,146,ready and "20695f" or "101a2a",ready and .75 or .4)
-    box(x-60,y-73,120,146,ready and mint or "8896ac",over and 1 or .54,true)
+    if ready then
+     box(x-56,y-56,112,140,"20695f",.6)
+     box(x-56,y-56,112,140,mint,over and 1 or .6,true)
+    end
     if orders then buttons[#buttons+1]={x-65,y-72,130,144,function()choose(z,w,l)end} end
     if u then
      if over then inspected=u end
      local diff
      if z.peek and not f then for _,a in ipairs(z.pred.heroes) do if a.t==u.t then diff=a.h-u.h end end end
      token(z,s,u,x,y,false,diff,doom[u])
-    else text(ready and "+" or "·",x-30,y-18,28,ready and mint or grey,60,"center") end
+    elseif ready then text("+",x-30,y-18,28,mint,60,"center") end
    end end
   end
  end
@@ -258,11 +313,11 @@ local function board(z,s)
   box(x,y,w,h,lost and "3a3f50" or front and gold or here and mint or "586277",1,true);L.setLineWidth(1)
   if falling then L.setLineWidth(2);box(x-4,y-4,w+8,h+8,red,.9,true);L.setLineWidth(1) end
   if front then col(gold);L.polygon("fill",x+w/2,y-8,x+w/2+6,y-2,x+w/2,y+4,x+w/2-6,y-2) end
-  text(ROMAN[i],x,y+4,25,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
-  if lost then text("×",x+w-28,y+6,24,"6a3038",24,"center")
+  text(ROMAN[i],x,y+1,25,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
+  if lost then text("×",x+w-24,y+3,24,"6a3038",24,"center")
   else
    local n=0;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==i then n=n+1 end end
-   for k=1,n do local dx=x+w/2+(k-(n+1)/2)*12;col(front and gold or mint);L.polygon("fill",dx,y+36,dx+4,y+40,dx,y+44,dx-4,y+40) end
+   for k=1,n do local dx=x+w/2+(k-(n+1)/2)*11;col(front and gold or mint);L.polygon("fill",dx,y+34,dx+4,y+38,dx,y+42,dx-4,y+38) end
    if orders and i>=s.front then buttons[#buttons+1]={x,y,w,h,function()z.view=i end,label="wall "..i} end
   end
  end
@@ -309,23 +364,31 @@ local function card(z,s,u)
  text(b[5],x+12,y+92,16,white,w-24)
  for i,ln in ipairs(lines) do text(ln[1],x+12,y+104+i*22,15,ln[2],w-24) end
 end
--- The bar along the foot: the hint on the left, the orders' buttons on the right.
-local function bar(z,s,f)
- box(0,742,CW,64,dark,.97)
- -- no standing hint (Erik, 2026-12-17: let the art breathe): only what the round is doing, or a refused order
- local hint
- if f then hint=(f.kind=="death" or f.kind=="fall") and "" or f.kind
- elseif s.outcome then hint=""
- else hint=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") or "" end
- if f or s.outcome then text(hint,18,764,18,white,CW-36,"left");return end
- local x=CW-12
- local function right(label,w,fn,on) x=x-w;button(label,x,749,w,50,fn,on);x=x-10 end
- right("End turn   Space",190,function()play(z)end,true)
- right("Preview   Tab",150,function()z.peek=not z.peek end,z.peek)
- right("Undo   Z",110,function()undo(z)end)
- if s.bell then right("Pipes",100,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z)end) end
- if s.flood then right(s.release and "Flood primed" or "Flood   −5",150,function()change(z);W.toggleFlood(s);refresh(z)end,s.release) end
- text(hint,18,764,17,white,x-28,"left")
+-- The orders' buttons, a small cluster in the bottom-right corner over the art (no bar: Erik, 2026-12-17). Above
+-- them, the flood and the pipes when there are any; above those, a word: what the round is doing, or why an order
+-- was refused.
+local function corner(z,s,f)
+ local word
+ if f then word=(f.kind~="death" and f.kind~="fall") and f.kind or nil
+ elseif not s.outcome then word=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") end
+ local y=CH-56
+ if not f and not s.outcome then
+  local x=CW-14
+  local function right(label,w,fn,on,yy) x=x-w;button(label,x,yy or y,w,42,fn,on);x=x-8 end
+  right("End turn",128,function()play(z)end,true)
+  right("Preview",104,function()z.peek=not z.peek end,z.peek)
+  right("Undo",84,function()undo(z)end)
+  if s.flood or s.bell then
+   x=CW-14
+   if s.bell then right("Pipes",96,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z)end,nil,y-50) end
+   if s.flood then right(s.release and "Flood primed" or "Flood   −5",140,function()change(z);W.toggleFlood(s);refresh(z)end,s.release,y-50) end
+   y=y-50
+  end
+ end
+ if word then
+  local tw=fonts[17] and fonts[17]:getWidth(word) or #word*8
+  box(CW-14-tw-24,y-40,tw+24,30,"0b0d18",.85);text(word,CW-14-tw-12,y-35,17,f and gold or white,tw+4,"left")
+ end
 end
 function B.warDraw()
  local z=B.war;local f=z.frame;local s=f and f.state or z.s
@@ -333,7 +396,7 @@ function B.warDraw()
  L.push("all");L.origin();L.clear(.035,.045,.066);L.translate(ox,oy);L.scale(sc);buttons={}
  local u=board(z,s)
  if f and f.kind=="Flood" then box(0,512,CW,184,"328fc8",.32) end
- bar(z,s,f)
+ corner(z,s,f)
  if not f and not s.outcome then
   if z.banner then SB.banner(z.banner,D) end
   if u then card(z,s,u) end

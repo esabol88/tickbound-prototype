@@ -131,7 +131,7 @@ function S.pick(mem, f, round)
   elseif foeDied then head = ("%s's %s break the %s"):format(hn, men, vn)
   elseif (v.before - v.after) / v.max >= (h.before - h.after) / h.max then head = ("%s's %s drive into the %s"):format(hn, men, vn)
   else head = ("The %s press %s's %s"):format(vn, hn, men) end
-  return { kind = "close", hero = h, foe = v, wall = wall, head = head, dur = 2.6,
+  return { kind = "close", hero = h, foe = v, wall = wall, head = head, dur = 3.0,
            sub = ("−%d to the %s   ·   −%d to %s"):format(v.before - v.after, vn, h.before - h.after, hn) }
 end
 

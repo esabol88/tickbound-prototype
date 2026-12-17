@@ -46,14 +46,16 @@ local FOES = {
 }
 
 -- One figure, feet at (x, y), z screen pixels to an art pixel. right: facing right (ours) or left (the host).
-local function figure(who, x, y, z, right, strike, rot, dim, alpha)
+-- pose: "stand", or "run" with frame i; tilt: a lean about the feet (radians); rot: lying fallen.
+local function figure(who, x, y, z, right, pose, i, rot, dim, alpha, tilt)
   local path, col, row
+  local run = pose == "run"
   if who.people then
     path = "art/people32/" .. who.people .. ".png"
-    col, row = strike and 1 or 0, 1 -- the roster layout: row 1 faces right
+    col, row = run and ((i or 0) % 2 == 0 and 1 or 2) or 0, 1 -- the roster layout: row 1 faces right; strides 1, 2
   else
     path = "art/crowd/" .. who.crowd .. ".png"
-    if strike then col, row = 0, right and 5 or 7 else col, row = right and 1 or 3, 8 end -- run, or standing
+    if run then col, row = (i or 0) % 4, right and 5 or 7 else col, row = right and 1 or 3, 8 end -- run, or standing
   end
   local im = image(path)
   if not im then return end
@@ -62,7 +64,7 @@ local function figure(who, x, y, z, right, strike, rot, dim, alpha)
   L.setColor(0.04, 0.03, 0.1, 0.5 * (alpha or 1))
   L.ellipse("fill", x, y, 11 * z, 2.5 * z)
   L.setColor(v, v, v, alpha or 1)
-  L.draw(im, quad(path, col, row, im), x, y - (rot and 6 * z or 0), rot or 0, flip and -z or z, z, 16, rot and 16 or 32)
+  L.draw(im, quad(path, col, row, im), x, y - (rot and 6 * z or 0), rot or tilt or 0, flip and -z or z, z, 16, rot and 16 or 32)
 end
 
 local function heroFigure(t) return PEOPLE[t] and { people = PEOPLE[t] } or { crowd = HERO_CROWD[t] or "Spear-Watch" } end
@@ -125,10 +127,12 @@ local function closeUp(sc, D)
   if bg then cover(bg, X0, Y0, BW, BH, a) end
   D.box(X0, Y0, BW, BH, "040a19", 0.25)
   local h, v = sc.hero, sc.foe
-  local come = ease(t / 0.45)
-  local clashed = t >= 0.5
-  local hit = t >= 0.5 and t < 0.66
-  local fallen = t >= 0.75
+  -- Run in (0-0.6), strike (ours at 0.6, theirs a beat later), then the aftermath: they settle, the side that
+  -- was hit is knocked back a step and flashes, the dead topple.
+  local RUN, HIT = 0.6, 1.0
+  local come = ease(t / RUN)
+  local clashed = t >= 0.9
+  local fallen = t >= 0.95
   -- how many fall on each side: all if broken, else as much as the blow took
   local function falls(u, n)
     if u.after <= 0 then return n end
@@ -138,42 +142,71 @@ local function closeUp(sc, D)
   local Z = 5
   local LEFT = { { 400 + OX, 620 }, { 300 + OX, 585 }, { 225 + OX, 640 }, { 150 + OX, 575 } }
   local RIGHT = { { 624 + OX, 620 }, { 724 + OX, 585 }, { 800 + OX, 640 }, { 874 + OX, 575 } }
-  local draws = {}
+  local draws, slashes = {}, {}
+  -- one side's men: run, strike, settle
+  local function side(list, whoOf, right, start, hurt, downOf)
+    local dir = right and 1 or -1
+    for i, p in ipairs(list) do
+      local who = whoOf(i)
+      local down = fallen and downOf(i)
+      draws[#draws + 1] = { y = p[2], f = function()
+        local x, y = p[1] - dir * (1 - come) * 300, p[2]
+        local pose, frame, tilt = "stand", nil, nil
+        if t < RUN then pose, frame = "run", math.floor(t * 14) + i
+        elseif not down then
+          local k = (t - start - i * 0.04) / 0.3
+          if k > 0 and k < 1 then
+            local swing = math.sin(k * math.pi)
+            x, tilt = x + dir * swing * 28, dir * swing * 0.22
+            if k > 0.2 and k < 0.8 then slashes[#slashes + 1] = { x = x + dir * 8 * Z, y = y - 18 * Z, dir = dir, k = (k - 0.2) / 0.6 } end
+          end
+          if hurt and t >= HIT then x = x - dir * ease((t - HIT) / 0.25) * 16 end
+        end
+        figure(who, x, y, Z, right, pose, frame, down and dir * -math.pi / 2 or nil, down and 0.5 or nil, a, tilt)
+        if hurt and t >= 0.82 and t < 0.95 and not down then
+          L.setBlendMode("add"); figure(who, x, y, Z, right, "stand", nil, nil, nil, 0.5 * a, tilt); L.setBlendMode("alpha")
+        end
+      end }
+    end
+  end
   local men = MEN[h.t] or MEN.g
-  for i, p in ipairs(LEFT) do
-    local who = i == 1 and heroFigure(h.t) or { crowd = men[(i - 2) % #men + 1] }
-    local down = fallen and (h.after <= 0 or (i > 1 and i - 1 <= hf)) -- the hero dead: all of them; else as the blow took
-    draws[#draws + 1] = { y = p[2], f = function()
-      local dx = -(1 - come) * 260
-      figure(who, p[1] + dx, p[2], Z, true, clashed and not down and t < 1.6 and (i % 2 == math.floor(t * 8) % 2),
-        down and -math.pi / 2 or nil, down and 0.5 or nil, a)
-      if hit and h.after < h.before then L.setBlendMode("add"); figure(who, p[1] + dx, p[2], Z, true, false, nil, nil, 0.5 * a); L.setBlendMode("alpha") end
-    end }
-  end
   local foes = FOES[v.t] or FOES.s
-  for i, p in ipairs(RIGHT) do
-    local who = { crowd = foes[(i - 1) % #foes + 1] }
-    local down = fallen and i <= vf
-    draws[#draws + 1] = { y = p[2], f = function()
-      local dx = (1 - come) * 260
-      figure(who, p[1] + dx, p[2], Z, false, clashed and not down and t < 1.6 and (i % 2 ~= math.floor(t * 8) % 2),
-        down and math.pi / 2 or nil, down and 0.5 or nil, a)
-      if hit and v.after < v.before then L.setBlendMode("add"); figure(who, p[1] + dx, p[2], Z, false, false, nil, nil, 0.5 * a); L.setBlendMode("alpha") end
-    end }
-  end
+  side(LEFT, function(i) return i == 1 and heroFigure(h.t) or { crowd = men[(i - 2) % #men + 1] } end, true, RUN,
+    h.after < h.before, function(i) return h.after <= 0 or (i > 1 and i - 1 <= hf) end)
+  side(RIGHT, function(i) return { crowd = foes[(i - 1) % #foes + 1] } end, false, RUN + 0.12,
+    v.after < v.before, function(i) return i <= vf end)
   table.sort(draws, function(p, q) return p.y < q.y end)
   for _, d in ipairs(draws) do d.f() end
+  -- the blows: a slash sweeping in front of each striker, and sparks where the two lines meet
+  for _, sl in ipairs(slashes) do
+    local a0 = sl.dir > 0 and -1.4 or math.pi + 1.4
+    local a1 = a0 + sl.dir * 2.4 * sl.k
+    L.setLineWidth(6); L.setColor(1, 0.97, 0.88, 0.75 * (1 - sl.k) * a)
+    L.arc("line", "open", sl.x, sl.y, 16 * Z, math.min(a0, a1), math.max(a0, a1))
+    L.setLineWidth(1)
+  end
+  if t >= 0.7 and t < 0.95 then
+    local k = (t - 0.7) / 0.25
+    local cx, cy = (LEFT[1][1] + RIGHT[1][1]) / 2, 520
+    for j = 1, 14 do
+      local ang = j * 2.4 + t * 3
+      local r0, r1 = 20 + k * 70, 34 + k * 110
+      L.setColor(1, 0.8 - (j % 3) * 0.15, 0.35, (1 - k) * a)
+      L.setLineWidth(3); L.line(cx + math.cos(ang) * r0, cy + math.sin(ang) * r0, cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)
+    end
+    L.setLineWidth(1)
+  end
   header(D, sc.wall or "", sc.head, nil, a)
   -- the two sides' names, and what the blow cost each
   local hn, vn = book[h.t][1], book[v.t][1]
   D.box(60 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(hn .. "'s " .. (require("src.bells.scenes").MEN[h.t] or "company"), 60 + OX, Y0 + 179, 19, "82e4c5", 330, "center")
   D.box(634 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(vn, 634 + OX, Y0 + 179, 19, "ff9683", 330, "center")
   if clashed then
-    local k = math.min(1, (t - 0.5) / 0.2)
+    local k = math.min(1, (t - 0.9) / 0.2)
     if h.after < h.before then D.box(185 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (h.before - h.after), 185 + OX, Y0 + 228, 26, "ff9683", 80, "center") end
     if v.after < v.before then D.box(759 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (v.before - v.after), 759 + OX, Y0 + 228, 26, "82e4c5", 80, "center") end
-    if h.after <= 0 and t > 0.9 then D.text(hn .. " falls", 60 + OX, Y0 + 278, 22, "ff9683", 330, "center") end
-    if v.after <= 0 and t > 0.9 then D.text("The " .. vn .. " are broken", 634 + OX, Y0 + 278, 22, "82e4c5", 330, "center") end
+    if h.after <= 0 and t > 1.1 then D.text(hn .. " falls", 60 + OX, Y0 + 278, 22, "ff9683", 330, "center") end
+    if v.after <= 0 and t > 1.1 then D.text("The " .. vn .. " are broken", 634 + OX, Y0 + 278, 22, "82e4c5", 330, "center") end
   end
 end
 
