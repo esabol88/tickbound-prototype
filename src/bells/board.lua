@@ -117,7 +117,7 @@ local function enter(z,survivors)
  if k>0 then B.sfx("tramp");z.rally=now+.2 end
 end
 local WARM={"slash_1","slash_2","slash_3","impact_1","impact_2","heavy_hit","blood_1","blood_2","volley_arrow","volley_trail",
- "volley_thunk","heal_glow","post_marker","portrait_ash","portrait_matte","target_attack_body","target_attack_head","target_attack_tail",
+ "volley_thunk","heal_glow","portrait_ash","portrait_matte","target_attack_body","target_attack_head","target_attack_tail",
  "target_attack_ranged","target_threat_body","target_threat_head","target_threat_tail","target_threat_ranged","target_lethal_body",
  "target_lethal_head","target_lethal_tail","target_lethal_ranged","splash_1","splash_2","splash_3"}
 function B.launch(s)
@@ -317,7 +317,7 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
   if ash then for i=1,7 do local p=(t*.45+i*.143)%1;L.setColor(.75,.72,.7,math.sin(p*math.pi)*.8)
    L.draw(ash,fx+10+((i*37)%76)+math.sin(t*1.3+i)*5,fy+86-p*80,0,1,1) end end
  end
- if u.moved then box(fx+2,fy+2,12,12,gold) end
+ if u.moved and not z.frame and not s.outcome then box(fx,fy,96,120,"070a14",.42) end -- (moved this round: done until the next)
  if doomed then skull(x-64,y-10,28) end -- (beside the portrait, clear of the moved marker at its corner)
  if rise and z.enter[u] then L.pop() end
 end
@@ -438,10 +438,10 @@ local function board(z,s)
     local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
     -- a post shows only while a hero is being placed, and only where they can go (Erik: let the art breathe)
     local ready=z.sel and W.legal(s,z.sel,w,l)
-    if ready and u then -- (a swap: the old treatment)
-     box(x-56,y-56,112,140,"20695f",.6)
-     box(x-56,y-56,112,140,mint,over and 1 or .6,true)
-    elseif ready then L.setColor(1,1,1,over and 1 or .85);A.draw("post_marker",t,x,y+14,1) end
+    if ready then -- a faint blue open square (Erik preferred it to the pack's standards, banners.png)
+     box(x-51,y-61,102,126,"20695f",over and .5 or .3)
+     L.setLineWidth(2);box(x-51,y-61,102,126,mint,over and 1 or .55,true);L.setLineWidth(1)
+    end
     if orders then buttons[#buttons+1]={x-65,y-72,130,144,function()choose(z,w,l)end} end
     if u then
      if over then inspected=u end
