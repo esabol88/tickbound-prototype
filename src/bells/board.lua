@@ -1,8 +1,8 @@
 -- The siege board (SCYLD-Siege-Handoff.zip demo/src/field.lua, the behaviour of record): the portrait board, two
 -- walls in view, orders with prediction and undo, the round played back frame by frame, walls falling and the
 -- portrait-left death lines. Laid out since 2026-12-17 after Erik's example UI: full width with no side panel, the
--- walls as a row of tiles along the foot, a bar with the orders' buttons (Undo, Preview, End turn), the goal and
--- forecast between the walls, a skull by anyone the forecast says will fall, a card for the unit selected or
+-- walls as a row of tiles along the foot (one the forecast loses outlined in red), a bar with the orders' buttons
+-- (Undo, Preview, End turn), the goal in the header, a skull by anyone the forecast says will fall, a card for the unit selected or
 -- under the pointer, and arrows in flight in a volley. Kept as supplied but for its requires; one call, B.saved(), after the
 -- orders change and after a round, so the host can save the siege (src/bells/host.lua); the flood toggle and
 -- the pipes, moved as they were into the rules (W.toggleFlood, W.knock) so the tests can reach them; and the set
@@ -246,26 +246,17 @@ local function board(z,s)
   button("Back to the fighting",CW/2-168,560,336,52,function()z.view=s.front end)
  end
  arrows(z,s,view)
- -- the goal and the forecast, between the two walls in view
- if orders and not z.banner then
-  local fell={}
-  for _,h in ipairs(s.heroes) do if doom[h] then fell[#fell+1]=W.book[h.t][1] end end
-  local lost=z.pred.front-s.front
-  text("Hold until dawn",0,246,21,gold,CW,"center")
-  text("Hold for 7 rounds, or kill Black Swerting.",0,274,17,white,CW,"center")
-  local fc=(#fell>0 and (table.concat(fell,", ").." "..(#fell==1 and "falls" or "fall")) or "No one falls")
-   ..(lost>0 and ("   ·   "..lost.." wall"..(lost==1 and "" or "s").." lost") or "")
-  text("Forecast   ·   "..fc,0,300,16,(#fell>0 or lost>0) and red or mint,CW,"center")
- end
  -- the walls, along the foot of the field: lost, the front, the one in view; a diamond for each hero on it
  for i=1,6 do
   local x,y,w,h=B.layout.tile(i)
   local lost=i<s.front
   local front=i==math.min(6,s.front)
   local here=i==view
+  local falling=orders and not lost and i<z.pred.front -- the forecast loses this wall this round
   box(x,y,w,h,lost and "0a0c14" or front and "3a2a14" or "141a28",.94)
   L.setLineWidth(front and 3 or 2)
   box(x,y,w,h,lost and "3a3f50" or front and gold or here and mint or "586277",1,true);L.setLineWidth(1)
+  if falling then L.setLineWidth(2);box(x-4,y-4,w+8,h+8,red,.9,true);L.setLineWidth(1) end
   if front then col(gold);L.polygon("fill",x+w/2,y-8,x+w/2+6,y-2,x+w/2,y+4,x+w/2-6,y-2) end
   text(ROMAN[i],x,y+4,25,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
   if lost then text("×",x+w-28,y+6,24,"6a3038",24,"center")
@@ -279,7 +270,9 @@ local function board(z,s)
  text("SCYLD",20,13,28,gold)
  text("Round "..s.turn.." / 7",166,19,21,white)
  text(W.walls[math.min(6,view)],CW/2-210,14,26,white,420,"center")
- if orders and s.fire then text("Hot walls   +2 HP in reserve",CW-330,22,16,mint,310,"right") end
+ -- the goal, in the header's right corner (Erik: good context, out of the way)
+ text("Hold until dawn",CW-380,9,18,gold,360,"right")
+ text("Hold for 7 rounds, or kill Black Swerting.",CW-380,34,15,grey,360,"right")
  return inspected or z.sel
 end
 -- The card for a unit selected or under the pointer: who, what they do, where they stand, what this round holds.
@@ -319,10 +312,11 @@ end
 -- The bar along the foot: the hint on the left, the orders' buttons on the right.
 local function bar(z,s,f)
  box(0,742,CW,64,dark,.97)
+ -- no standing hint (Erik, 2026-12-17: let the art breathe): only what the round is doing, or a refused order
  local hint
- if f then hint=(f.kind=="death" or f.kind=="fall") and "Click to continue" or (f.kind.."   ·   Space or click to advance")
+ if f then hint=(f.kind=="death" or f.kind=="fall") and "" or f.kind
  elseif s.outcome then hint=""
- else hint=z.notice or (z.sel and (z.sel.moved and "Already moved. Undo to change orders." or "Choose a lit post. Click the portrait again to cancel.") or "Select a portrait, then a post. Each hero moves once.") end
+ else hint=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") or "" end
  if f or s.outcome then text(hint,18,764,18,white,CW-36,"left");return end
  local x=CW-12
  local function right(label,w,fn,on) x=x-w;button(label,x,749,w,50,fn,on);x=x-10 end
