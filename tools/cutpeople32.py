@@ -80,7 +80,7 @@ def cut_carry(path):
     its idle frame's whole width, and every frame of the row keeps the idle frame's offset from the head."""
     im, mask = load(path)
     cs = C.cells(im, mask)
-    scale = max(cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)) / FIG_H
+    scale = max(cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)) / C.HERO_FIG_H
     sheet = Image.new("RGBA", (SIZE * 7, SIZE * 3), (0, 0, 0, 0))
     for game_row, src_row in ((0, 0), (1, 2), (2, 1)):
         idle = cs[(src_row, 0)]
@@ -98,7 +98,7 @@ def captain_scale():
     """The hero's own scale (tools/cuthero32.py main), for sheets of him with no standing frame to measure."""
     im, mask = C.load()
     cs = C.cells(im, mask)
-    return max(cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)) / FIG_H
+    return max(cs[(r, 0)]["bot"] - cs[(r, 0)]["top"] + 1 for r in range(3)) / C.HERO_FIG_H
 
 
 def cut_wounded(path):
