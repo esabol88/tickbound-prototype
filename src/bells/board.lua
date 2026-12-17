@@ -399,12 +399,6 @@ local function board(z,s)
  end
  local won=not f and (s.outcome=="Dawn" or s.outcome=="The captain fell")
  for d=1,0,-1 do local w=view+d
-  if d==0 and won then -- the sun breaking over the walls (INTEGRATION.md 7)
-   z.outcomeAt=z.outcomeAt or t
-   local age=t-z.outcomeAt;local k=math.min(1,age/1.2);local top=65+(49-44*(1-(1-k)^2))*Sc.K
-   L.setColor(1,1,1,k);A.draw("victory_sky",0,0,top,Sc.K)
-   L.setColor(1,1,1,1);A.draw("victory_rays",age,769*Sc.K,top+395*Sc.K,Sc.K,Sc.K,0,true)
-  end
   if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn) end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
  end
@@ -424,6 +418,13 @@ local function board(z,s)
   if age<1.2 then A.draw("flood_surge",age,0,512,Sc.K)
   elseif age<2.2 then A.draw("flood_churn",age-1.2,0,512,Sc.K)
   else L.setColor(1,1,1,math.min(1,(B.FLOOD-age)/.3+.0));A.draw("flood_drain",age-2.2,0,512,Sc.K,Sc.K,0,true) end
+ end
+ if won then -- dawn on the field itself: no sky in a view looking down; the light comes in low across the walls
+  z.outcomeAt=z.outcomeAt or t
+  local k=math.min(1,(t-z.outcomeAt)/1.0)
+  L.setBlendMode("add");L.setColor(1,.66,.32,.2*k);L.rectangle("fill",0,65,CW,CH-65)
+  L.setColor(1,.85,.6,.8*k);A.draw("victory_rays",t-z.outcomeAt,40,230,Sc.K*1.6,Sc.K*1.6,-.3,true)
+  L.setBlendMode("alpha")
  end
  if z.pipesAt then L.setColor(1,1,1,1);if not A.draw("pipes_echo",love.timer.getTime()-z.pipesAt,592,rowY(0),Sc.K) then z.pipesAt=nil end end
  local orders=not f and not s.outcome
@@ -667,10 +668,14 @@ function B.warDraw()
   z.outcomeAt=z.outcomeAt or now
   -- a loss: the gate gives way (in the board, behind) before the word of it covers it
   -- (a win: the sun comes up over the walls first, and the board stays lit under the word of it)
-  local wait=(not f and s.outcome) and (s.outcome=="Lost" and 1.4 or 1.8)-(now-z.outcomeAt) or 0
+  local wait=(not f and s.outcome) and (s.outcome=="Lost" and 1.4 or 2.6)-(now-z.outcomeAt) or 0
+  if not f and s.outcome and s.outcome~="Lost" then -- then the one view with a horizon: the sun over the pass
+   local age=now-z.outcomeAt-1.0
+   if age>0 then SB.dawn(D,age,s,math.min(1,age/.8)) end
+  end
   if wait<=0 then
   local won=not f and s.outcome~="Lost"
-  box(0,0,CW,CH,"030711",won and .35 or .67);L.setColor(1,1,1,1);A.panel("outcome_panel",X,249,948,308)
+  box(0,0,CW,CH,"030711",won and .25 or .67);L.setColor(1,1,1,1);A.panel("outcome_panel",X,249,948,308)
   if f and f.kind=="death" then
    local b=W.book[f.info];ashen(f.info,X+33,285,232,now-(z.frameAt or now));text(b[1],X+303,291,30,gold,600)
    text(b[6],X+303,360,24,white,580)

@@ -272,6 +272,37 @@ local function champion(sc, D)
   header(D, sc.title, a)
 end
 
+-- Dawn, after a siege is won: the one view with a horizon. The sun comes up over the pass (art/siege2 victory_sky
+-- and victory_rays), the walkway in the foreground (the close-up's own), and the heroes still standing on it.
+function SB.dawn(D, age, s, alpha)
+  L.setColor(0.02, 0.02, 0.05, alpha); L.rectangle("fill", X0, Y0, BW, BH)
+  local im, q = A.cell("victory_sky", 0)
+  local k = (BH * 0.78) / 512
+  local ox = X0 + (BW - 1536 * k) / 2
+  local rise = 1 - ease(age / 1.6)
+  local top = Y0 + rise * 46 * k
+  L.setColor(1, 1, 1, alpha); L.draw(im, q, ox, top, 0, k, k)
+  L.setColor(1, 1, 1, alpha); A.draw("victory_rays", age - 0.3, ox + 769 * k, top + 395 * k, k, k, 0, true)
+  -- the walkway: the bottom of the close-up's backdrop, warmed
+  local bg = image("art/siege/Duel.png", true)
+  if bg then
+    local iw, ih = bg:getDimensions()
+    local sy = 150
+    local sc = BW / iw
+    local h = (ih - sy) * sc
+    L.setColor(1, 0.92, 0.82, alpha)
+    L.draw(bg, L.newQuad(0, sy, iw, ih - sy, iw, ih), X0, Y0 + BH - h, 0, sc, sc)
+  end
+  -- the heroes still standing, along the parapet, looking out at it
+  local alive = {}
+  for _, u in ipairs(s.heroes) do if u.h > 0 then alive[#alive + 1] = u end end
+  local n = #alive
+  for i, u in ipairs(alive) do
+    local x = X0 + BW / 2 + (i - (n + 1) / 2) * 120
+    figure(heroFigure(u.t), x, Y0 + BH - 92 + (i % 2) * 14, 5, i <= n / 2, "stand", nil, nil, 0.9, alpha)
+  end
+end
+
 function SB.draw(sc, D)
   if sc.kind == "close" then closeUp(sc, D) else champion(sc, D) end
 end
