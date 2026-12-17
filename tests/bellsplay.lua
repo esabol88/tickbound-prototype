@@ -105,17 +105,30 @@ function M.fall(GET, launch, dir)
   local after = W.copy(s); after.front = 2
   for _, h in ipairs(after.heroes) do if h.w < 2 then h.w = 2 end end
   local z = GET("host").war
-  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1 }, 0, 1
+  -- the fall of the Outworks through its six moments; then the fall of wall V, the keep coming into view behind
+  -- wall VI; then the host's rally and a hero gliding to a new post (the orders after the first fall)
+  local deep = W.copy(s); deep.front = 6
+  for _, h in ipairs(deep.heroes) do h.w = 6 end
+  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1, 1.8, 3.1, "rally", "glide" }, 0, 1
   love.update = function() end
   love.draw = function()
     n = n + 1
-    if n > 20 then
-      z.frame = { kind = "fall", info = 1, state = after }; z.index = 1; z.frames = { z.frame }
-      z.time = Board.FALL - times[k]; z.shake = times[k] < 0.9 and 0.9 - times[k] or nil
+    local tm = times[k]
+    if n > 20 and type(tm) == "number" then
+      local five = k >= 7
+      z.frame = { kind = "fall", info = five and 5 or 1, state = five and deep or after }; z.index = 1; z.frames = { z.frame }
+      z.time = Board.FALL - tm; z.shake = tm < 0.9 and 0.9 - tm or nil
+    elseif n > 20 then
+      z.frame, z.index, z.shake = nil, nil, nil; z.s = after; z.view = 2
+      if tm == "rally" then z.rally = love.timer.getTime() - 0.75 end
+      if tm == "glide" then
+        local h = after.heroes[1]; local p = z.pos and z.pos[h]
+        if p then z.glide = { [h] = { p[1] + 300, p[2] - 228, love.timer.getTime() - 0.17 } } end
+      end
     end
     drw()
     if n > 20 and n % 4 == 0 then
-      local name = ("fall-%.1f"):format(times[k]); k = k + 1
+      local name = type(tm) == "number" and ((k >= 7 and "fall5-%.1f" or "fall-%.1f"):format(tm)) or tm; k = k + 1
       local last = k > #times
       love.graphics.captureScreenshot(function(img)
         local f = io.open(dir .. "/" .. name .. ".png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end

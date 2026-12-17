@@ -113,7 +113,7 @@ local function enter(z,survivors)
    if (pool[key] or 0)>0 then pool[key]=pool[key]-1 else z.enter[v]=now+.25+k*.09;k=k+1 end
   end
  end
- if k>0 then B.sfx("tramp") end
+ if k>0 then B.sfx("tramp");z.rally=now+.2 end
 end
 function B.launch(s)
  B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
@@ -134,7 +134,9 @@ end
 local function choose(z,w,l)
  local s=z.s;local u=W.at(s,w,l)
  if z.sel and W.legal(s,z.sel,w,l) then
-  local a=z.sel;change(z);W.move(s,a,w,l);refresh(z);B.sfx("ui_place")
+  local a=z.sel;local from=z.pos and z.pos[a]
+  change(z);W.move(s,a,w,l);refresh(z);B.sfx("ui_place")
+  if from then z.glide=z.glide or {};z.glide[a]={from[1],from[2],love.timer.getTime()} end
  elseif z.sel==u then z.sel=nil;z.notice=nil
  elseif u then z.sel=u;z.notice=nil;B.sfx("ui_pick")
  elseif z.sel then z.notice="That post is out of reach." end
@@ -164,6 +166,12 @@ end
 B.FALL=3.2
 function B.warUpdate(dt)
  local z=B.war
+ -- the host's rally: a beat of the drum and a wave of raised weapons, every so often while orders are given
+ local now=love.timer.getTime()
+ if not z.frame and not z.s.outcome and not z.scene then
+  z.nextRally=z.nextRally or now+7
+  if now>=z.nextRally then z.rally=now;z.nextRally=now+11+math.random()*5;B.sfx("drum") end
+ end
  local goal=Sc.DAWN[math.max(1,math.min(7,(z.frame and z.frame.state or z.s).turn or 1))]
  z.dawn=z.dawn or goal;z.dawn=z.dawn+(goal-z.dawn)*math.min(1,dt/1.65*3)
  if z.shake then z.shake=z.shake-dt;if z.shake<=0 then z.shake=nil end end
@@ -202,6 +210,18 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
   if diff and diff~=0 then x=x+math.sin(phase*math.pi*4)*(1-phase)*9 end
  end
  z.pos=z.pos or {};z.pos[u]={x,y}
+ -- a hero just ordered to a new post glides there, a little arc, and lands in a puff of dust
+ local g=z.glide and z.glide[u]
+ if g then
+  local p=(love.timer.getTime()-g[3])/.34
+  if p>=1.6 then z.glide[u]=nil
+  else
+   if p>.85 then local r=math.min(1,(p-.85)/.75);local dust=Sc.image("fx/dust.png")
+    if dust then L.setColor(1,1,1,.8*(1-r));L.draw(dust,Sc.dustCell(math.min(7,math.floor(r*8))),x,y+70,0,.9,.7,64,89) end
+   end
+   if p<1 then local e=1-(1-p)^3;x=g[1]+(x-g[1])*e;y=g[2]+(y-g[2])*e-math.sin(p*math.pi)*22 end
+  end
+ end
  -- rising out of the horde (enter): from below, a little past the post, then settling; a puff where it lands
  local rise=z.enter and z.enter[u]
  if rise then
@@ -324,6 +344,7 @@ local function board(z,s)
  if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
  Sc.ground(CW,CH)
+ if view>=5 then Sc.keep(Sc.wallTop(rowY(6-view)+slide)) end -- the keep behind the innermost wall, when it is near
  for d=1,0,-1 do local w=view+d
   if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn) end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
@@ -333,7 +354,8 @@ local function board(z,s)
   local lift=0
   if z.enter and next(z.enter) then lift=6 end
   if fall then lift=lift+14*math.sin(math.min(1,fall/2.6)*math.pi) end
-  Sc.horde(Sc.wallTop(rowY(0)),t,lift,CW)
+  local age=z.rally and t-z.rally
+  Sc.horde(Sc.wallTop(rowY(0)),t,lift,CW,age and age>=0 and age<2.6 and age or nil)
  end
  Sc.fog(Sc.wallTop(rowY(0)+slide),t,2,CW);Sc.fog(Sc.wallTop(rowY(0)+slide),t,3,CW)
  Sc.snow(t,0,65,CW,CH-65)
@@ -376,6 +398,7 @@ local function board(z,s)
   button("Back to the fighting",CW/2-168,560,336,52,function()z.view=s.front end)
  end
  arrows(z,s,view)
+ if fall then Sc.breachDust(Sc.wallTop(rowY(-1)+slide),fall,CW) end
  -- the walls, along the foot of the field, while orders are given: lost, the front, the one in view; a diamond
  -- for each hero on it
  for i=1,orders and 6 or 0 do

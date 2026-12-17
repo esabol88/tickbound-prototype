@@ -107,40 +107,123 @@ function Sc.wall(top, which, t, id, dawn, state)
   fire(top, t, id, dawn)
 end
 
--- The host's three ranks below the front wall (manifest.horde), wrapped across the width, each swaying slowly on
--- its own; small flames on the torches the strips carry. lift: the ranks surge up when a wave comes on.
-local HORDE = { { "far", 695, 0.0 }, { "middle", 770, 0.37 }, { "near", 845, 0.71 } }
-local TORCHES -- from the manifest: per strip, torch points (local)
+-- The host: the pack's three formations (far, middle, near) of three ranks each below the front wall, from the split
+-- rows (manifest.horde; preview/effects.js rank and army): each rank's weapons, then its bodies, then flames on its
+-- torches. Every rank breathes on its own (a slow drift and a ripple through the points); on the rally beat a wave
+-- of raised weapons runs through them left to right and the ranks lift. lift: extra rise in board pixels (a wave
+-- coming on, a wall falling); rallyAge: seconds since the rally began, or nil.
+local AT = { far = 695, middle = 770, near = 845 }
+local ORDER = { "far", "middle", "near" }
+local TORCHES -- per formation, per rank: torch points (local to the strip)
 local function torches()
   if TORCHES then return TORCHES end
-  TORCHES = { far = {}, middle = {}, near = {} }
+  TORCHES = {}
   local ok, text = pcall(love.filesystem.read, ROOT .. "manifest.json")
-  if ok and text then
-    for name in pairs(TORCHES) do
-      local block = text:match('"' .. name .. '"%s*:%s*{%s*"at".-"rows"%s*:%s*(%b[])')
-      if block then for x, y in block:gmatch("%[%s*(%d+)%s*,%s*(%d+)%s*%]") do TORCHES[name][#TORCHES[name] + 1] = { tonumber(x), tonumber(y) } end end
+  for _, name in ipairs(ORDER) do
+    TORCHES[name] = {}
+    local block = ok and text and text:match('"' .. name .. '"%s*:%s*{%s*"at".-"rows"%s*:%s*(%b[])')
+    if block then
+      for list in block:gmatch('"torches"%s*:%s*(%b[])') do
+        local row = {}
+        for x, y in list:gmatch("%[%s*(%d+)%s*,%s*(%d+)%s*%]") do row[#row + 1] = { tonumber(x), tonumber(y) } end
+        TORCHES[name][#TORCHES[name] + 1] = row
+      end
     end
   end
   return TORCHES
 end
-function Sc.horde(frontTop, t, lift, CW)
+local SLICES = {}
+local function slice(x)
+  if not SLICES[x] then SLICES[x] = L.newQuad(x, 0, 16, 192, 2048, 192) end
+  return SLICES[x]
+end
+local function clamp(v) return v < 0 and 0 or v > 1 and 1 or v end
+local function rank(name, index, y, t, rallyAge, W)
   local flame = image("fx/flame.png")
-  local tw = 2048 * K
-  for i, h in ipairs(HORDE) do
-    local im = image("horde/" .. h[1] .. ".png")
-    if im then
-      local y = frontTop + (h[2] - 360) * K - (lift or 0) * (1 - 0.25 * (i - 1)) + math.sin(t * 0.9 + i) * 0.8
-      local x0 = -((h[3] * tw + t * (1.5 + i * 0.6) + math.sin(t * 0.35 + i * 1.3) * 4) % tw)
-      L.setColor(1, 1, 1, 1)
-      for x = x0, CW, tw do
-        L.draw(im, x, y, 0, K, K)
+  for j = 0, 2 do
+    local arms, bodies = image(("horde/rows/%s_%d_arms.png"):format(name, j)), image(("horde/rows/%s_%d_bodies.png"):format(name, j))
+    if not (arms and bodies) then return false end
+    local n = index * 3 + j
+    local phase = 0.83 * t + 0.67 * n
+    local drift = math.floor(math.sin(phase) * 2 + math.cos(0.39 * t + n) * 1.8 + 0.5)
+    local leader = rallyAge and (rallyAge * 1370 - 165 - 28 * n) or -1e9
+    local function up(x)
+      local a = math.cos(2 * math.pi * x / 2048 * 4 - phase) * 1.6
+      local d = 1 - math.abs(x - leader) / 258
+      return math.floor(a + (d > 0 and 13 * d ^ 1.45 or 0) + 0.5)
+    end
+    local origin = drift % 2048 - 2048
+    L.setColor(1, 1, 1, 1)
+    while origin < W do
+      if origin + 2048 > 0 then
+        for x = 0, 2047, 16 do
+          if x + origin >= -16 and x + origin <= W then L.draw(arms, slice(x), origin + x, y - up(x + 8)) end
+        end
+        L.draw(bodies, origin, y)
         if flame then
-          for j, p in ipairs(torches()[h[1]]) do
-            local f = math.floor(t * 14 + j * 5 + i * 3) % 12
-            L.draw(flame, cell("fx/flame.png", f, 48, 64, flame), x + p[1] * K, y + p[2] * K, 0, 0.34 * K, 0.34 * K, 24, 60)
+          for k, p in ipairs(torches()[name][j + 1] or {}) do
+            if origin + p[1] >= -42 and origin + p[1] <= W + 42 then
+              local f = math.floor(t * 14 + p[1] + n * 3) % 12
+              L.draw(flame, cell("fx/flame.png", f, 48, 64, flame), origin + p[1], y + p[2] - up(p[1]), 0, 0.34, 0.34, 24, 60)
+            end
           end
         end
       end
+      origin = origin + 2048
+    end
+  end
+  return true
+end
+function Sc.horde(frontTop, t, lift, CW, rallyAge)
+  local W = CW / K
+  local wave = rallyAge and math.sin(math.pi * clamp(rallyAge / 2.5)) ^ 2 or 0
+  L.push(); L.translate(0, frontTop); L.scale(K) -- the pack's own coordinates, the front wall's top at 360
+  for i, name in ipairs(ORDER) do
+    local y = AT[name] - 360 - (lift or 0) / K * (1 - 0.25 * (i - 1)) - wave * (22 - 3 * (i - 1))
+    if not rank(name, i - 1, math.floor(y + 0.5), t, rallyAge, W) then
+      local im = image("horde/" .. name .. ".png") -- (the whole strips, if the split rows are missing)
+      if im then for x = 0, W, 2048 do L.draw(im, x, y) end end
+    end
+  end
+  L.pop()
+end
+
+-- The mountains and the keep's gate behind the innermost wall (VI), anchored to that wall's top: they come into
+-- view as the fight is pushed back to it (manifest.scene: mountains at (0,-820), the gate at (410,-622) 716 x 808,
+-- wall VI at 64).
+function Sc.keep(topVI)
+  local m, g = image("environment/mountains.png"), image("environment/mountain_gate.png")
+  L.setColor(1, 1, 1, 1)
+  if m then L.draw(m, 0, topVI + (-820 - 64) * K, 0, K, K) end
+  if g then L.draw(g, 410 * K, topVI + (-622 - 64) * K, 0, 716 * K / g:getWidth(), 808 * K / g:getHeight()) end
+end
+
+function Sc.dustCell(i) local im = image("fx/dust.png"); return im and cell("fx/dust.png", i, 128, 96, im) end
+
+-- Dust off a breach (fx/dust.png, eight 128 x 96 cells at 10 a second, once), staggered along the broken wall,
+-- then a haze of it hanging over the field and thinning: age, seconds since the wall began to fall.
+function Sc.breachDust(top, age, CW)
+  local dust, fog = image("fx/dust.png"), image("fx/fog.png")
+  local base = top + 210 * K
+  if dust then
+    for k = 0, 9 do
+      local t0 = 0.35 + (k % 5) * 0.11 + math.floor(k / 5) * 0.5
+      local f = math.floor((age - t0) * 10)
+      if f >= 0 and f < 8 then
+        local x = (230 + ((k * 397) % 1080)) * K
+        L.setColor(1, 1, 1, 0.9)
+        L.draw(dust, cell("fx/dust.png", f, 128, 96, dust), x, base - (age - t0) * 12, 0, 1.5 * K, 1.5 * K, 64, 89)
+      end
+    end
+  end
+  if fog and age > 0.5 then
+    local a = math.sin(math.pi * clamp((age - 0.5) / 2.9)) * 0.55
+    L.setColor(0.78, 0.74, 0.7, a)
+    local w = 1024 * K
+    for band = 0, 1 do
+      local y = base - 120 * K - (age - 0.5) * 22 - band * 60
+      local x0 = ((age * (band == 0 and 14 or -10)) % w) - w
+      for x = x0, CW, w do L.draw(fog, x, y, 0, K, K * 1.4) end
     end
   end
 end
