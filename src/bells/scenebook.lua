@@ -95,8 +95,11 @@ local function portrait(t, x, y, d, flip, alpha)
     if flip then L.draw(im, x + d, y, 0, -sx, sy) else L.draw(im, x, y, 0, sx, sy) end
   end
 end
--- Which way each portrait looks as painted (to its right, the viewer's right): turned so the two face each other.
-SB.LOOKS_RIGHT = { f = true, e = true, g = true, o = true, c = true, k = true, s = true, a = true, t = true }
+-- Which way each portrait looks as painted (to the viewer's right): turned so the two face each other. Checked one by
+-- one at size (2026-12-17; Sixfingers, Beorn, the surgeon and the bows were first read wrong): only Black Swerting
+-- and the berserkers look left.
+SB.LOOKS_RIGHT = { f = true, e = true, g = true, o = true, c = true, k = true, s = true, a = true, t = true,
+                   H = true, m = true, d = true, b = true }
 -- Mirror the portrait? The left one must look right (toward the other), the right one left.
 function SB.flip(t, onLeft)
   local right = SB.LOOKS_RIGHT[t] or false
