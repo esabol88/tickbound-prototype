@@ -103,6 +103,16 @@ M.play = function(GET, dir, FN)
     for _ = 1, 400 do
       local zz = z()
       if not zz or not zz.frame then break end
+      if zz.scene then -- a set piece: a picture partway through, then Space skips it
+        local kind = zz.scene.kind
+        if not seen["scene-" .. kind] then
+          seen["scene-" .. kind] = true
+          WAIT(math.floor(zz.scene.dur * 0.55 * 60)); SHOT(tag .. "-scene-" .. kind)
+          log(("%s scene: %s"):format(kind, zz.scene.head or zz.scene.line or ""))
+        end
+        KEY("space"); WAIT(1)
+        check(not z().scene, "Space skips the set piece")
+      end
       local k = zz.frame.kind
       if not seen[k] then seen[k] = true; WAIT(8); SHOT(tag .. "-" .. k) end
       if k == "death" then WAIT(4); KEY("space") else WAIT(3) end
@@ -172,6 +182,7 @@ M.play = function(GET, dir, FN)
         end
       end
     end
+    check(z().banner ~= nil, "the first round's line"); WAIT(30); SHOT("s1-banner"); log("round line: " .. z().banner.text)
     KEY("tab"); WAIT(2); SHOT("s1-hits"); KEY("tab")
     -- looking along the walls: up a wall, a wall's number, back to the fighting
     do

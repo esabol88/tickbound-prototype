@@ -1,10 +1,14 @@
 -- The siege board (SCYLD-Siege-Handoff.zip demo/src/field.lua, the behaviour and look of record): the portrait
 -- board, two walls in view, orders with prediction and undo, the round played back frame by frame, walls falling
 -- and the portrait-left death lines. Kept as supplied but for its requires; one call, B.saved(), after the
--- orders change and after a round, so the host can save the siege (src/bells/host.lua); and the flood toggle and
--- the pipes, moved as they were into the rules (W.toggleFlood, W.knock) so the tests can reach them.
+-- orders change and after a round, so the host can save the siege (src/bells/host.lua); the flood toggle and
+-- the pipes, moved as they were into the rules (W.toggleFlood, W.knock) so the tests can reach them; and the set
+-- pieces (src/bells/scenes.lua, scenebook.lua): a close-up or a champions' clash before a frame that matters, the
+-- round's line under the header. They only show what the frame holds, and Space or a click skips them.
 local W=require("src.bells.rules")
 local B=require("src.bells.host")
+local S=require("src.bells.scenes")
+local SB=require("src.bells.scenebook")
 local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
@@ -29,6 +33,7 @@ local function face(t,x,y,d)
   L.draw(im,x,y,0,d/im:getWidth(),d/im:getHeight())
  end
 end
+local D={box=box,text=text,col=col} -- for the set pieces (src/bells/scenebook.lua)
 local function coords(x,y)return (x-ox)/sc,(y-oy)/sc end
 local function hot(x,y,w,h)local u,v=coords(love.mouse.getPosition());return u>=x and u<x+w and v>=y and v<y+h end
 local function button(s,x,y,w,h,f,on)
@@ -43,8 +48,9 @@ local function refresh(z)
  B.r.battle=z.s;B.saved()
 end
 function B.launch(s)
- B.text=nil;B.war={s=s,view=s.front,undo={}}
+ B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
  refresh(B.war)
+ if not s.outcome then B.war.banner=S.banner(s,s.turn==1 and B.notes);if B.war.banner then B.sfx("horn_start") end end
 end
 local function change(z)
  table.insert(z.undo,W.copy(z.s));z.sel=nil;z.peek=nil;z.notice=nil
@@ -65,10 +71,13 @@ local function advance(z)
  z.index=z.index+1;local f=z.frames[z.index]
  if f then
   z.frame=f;z.time=f.kind=="death" and 99 or f.kind=="fall" and 1.3 or .75
+  z.banner=nil
+  local cut=S.pick(z.cine,f,z.s.turn) -- a set piece before this frame, if it is a moment that matters
+  if cut then cut.t=0;z.scene=cut;B.sfx(cut.kind=="champion" and "edge" or "tramp") end
   B.sfx(({Clash="clash",Flank="hit",Volley="bow",Recovery="heal",Flood="slosh",death="death",fall="broken"})[f.kind] or "step")
  else
   z.frame=nil;z.index=nil;z.s=z.pred;B.r.battle=z.s;B.saved();z.view=z.s.front;z.undo={}
-  buttons={};if not z.s.outcome then refresh(z) else B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
+  buttons={};if not z.s.outcome then refresh(z);z.banner=S.banner(z.s);if z.banner then B.sfx("horn_start") end else B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
  end
 end
 local function play(z)
@@ -78,10 +87,13 @@ local function play(z)
 end
 function B.warUpdate(dt)
  local z=B.war
+ if z.banner then z.banner.t=z.banner.t+dt;if z.banner.t>=z.banner.dur then z.banner=nil end end
+ if z.scene then z.scene.t=z.scene.t+dt;if z.scene.t>=z.scene.dur then z.scene=nil end;return end
  if z.frame and z.frame.kind~="death" then z.time=z.time-dt;if z.time<=0 then advance(z) end end
 end
 function B.warKey(k)
  local z=B.war
+ if z.scene and (k=="space" or k=="return" or k=="escape") then z.scene=nil;return end -- skip the set piece
  if k=="space" or k=="return" then return play(z) end
  if z.frame or z.s.outcome then return end
  if k=="escape" then z.sel=nil;z.notice=nil;z.help=nil
@@ -92,6 +104,7 @@ function B.warKey(k)
 end
 function B.warClick(x,y,b)
  local z=B.war
+ if z.scene then z.scene=nil;return end
  if z.frame then return advance(z) end
  if b==2 then if not z.s.outcome then undo(z) end;return end
  x,y=coords(x,y)
@@ -224,6 +237,8 @@ function B.warDraw()
    end
   end
  end
+ if z.banner and not f and not s.outcome then SB.banner(z.banner,D) end
+ if z.scene then SB.draw(z.scene,D) end
  L.pop()
 end
 return B

@@ -68,6 +68,25 @@ real game. Nothing on this branch is merged, pushed or published.
   the Tests menu still has it, and the campaign bot played nine campaigns on it without an error.
 - **Smoke test** (`--smoke`): 28 screens draw without an error.
 
+## Set pieces (added 2026-12-17, at Erik's request)
+
+The supplied board had no cinematics; the old war board's are back on top of it, display only:
+
+- **Company close-ups** (`src/bells/scenes.lua` picks, `src/bells/scenebook.lua` draws): before a Clash that
+  decides something, the hero's company (their prologue figure, or a keep soldier, with crowd men) charges the
+  host's band (crowd clansmen) on the old duel backdrop; men fall as the blow took them; each side's loss shown.
+  Shown for the siege's first clash, a company broken, a hero killed, or a hero losing 40% at once; at most one
+  set piece a round, and not two close-ups running unless someone died.
+- **Champions clashing**: when a hero meets Sixfingers or Black Swerting, their painted portraits face each other
+  (each turned as needed: the hero on the left looks right, the champion on the right looks left), with the old
+  duel picture for what happened (blade clash, clean hit, counter, killing blow). Automatic, no choices. Shown the
+  first time a hero meets that champion, and whenever either falls.
+- **The round's line and a horn** as each wave comes up ("Round 3 · Axes and Sixfingers come up to The
+  Gatehouse"); in round 1 it also tells the lines the campaign's stories set for this siege.
+- Wall falls and hero deaths keep the board's own screens (the fall, the portrait with last words).
+- Everything is read from the resolver's frames, so it shows what happened and changes nothing (the demo check
+  still passes with every scene skipped). Space, Enter, Esc or a click skips a set piece.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

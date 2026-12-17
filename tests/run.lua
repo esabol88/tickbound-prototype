@@ -2933,5 +2933,58 @@ test("bells: a siege saved part-way comes back as it was; a broken one is droppe
   falsy(Run.migrateBattle(s, { lost = 0, battleVersion = 99 }), "from a newer game")
 end)
 
+
+test("bells scenes: a close-up for the first clash and for moments that matter, one a round, never twice running", function()
+  local S = require("src.bells.scenes")
+  local s = BW.new({})
+  s.foes = { [3] = bellsFoe("s", 3), [5] = bellsFoe("s", 5) }
+  local _, frames = BW.resolve(s)
+  local clash = frameOf(frames, "Clash")
+  local mem = {}
+  local first = S.pick(mem, clash, 1)
+  truthy(first and first.kind == "close", "the siege's first clash")
+  falsy(S.pick(mem, clash, 1), "one a round")
+  falsy(S.pick(mem, clash, 2), "an ordinary clash after a close-up: nothing")
+  -- a hero cut down: always shown
+  local k = BW.new({})
+  BW.at(k, 1, 3).h = 1
+  k.foes = { [3] = bellsFoe("a", 3) }
+  local _, kf = BW.resolve(k)
+  local sc = S.pick({ closeups = 3, round = 4, last = "close" }, frameOf(kf, "Clash"), 5)
+  truthy(sc and sc.kind == "close" and sc.head:find("cut down Garmund", 1, true), sc and sc.head)
+  for _, f in ipairs(frames) do if f.kind ~= "Clash" then falsy(S.pick({}, f, 1), f.kind .. ": no set piece") end end
+end)
+
+test("bells scenes: champions clash when a hero meets Sixfingers or Black Swerting, rarely, facing each other", function()
+  local S = require("src.bells.scenes")
+  local SB = require("src.bells.scenebook")
+  local s = BW.new({})
+  s.foes = { [3] = bellsFoe("H", 3) }
+  local _, frames = BW.resolve(s)
+  local mem = {}
+  local sc = S.pick(mem, frameOf(frames, "Clash"), 1)
+  truthy(sc and sc.kind == "champion", "the first meeting"); eq(sc.foe.t, "H"); eq(sc.hero.t, "g")
+  falsy(S.pick(mem, frameOf(frames, "Clash"), 2), "the same two again, nobody down: not again")
+  local k = BW.new({})
+  k.foes = { [3] = bellsFoe("B", 3, 1) }
+  local _, kf = BW.resolve(k)
+  local ks = S.pick({}, frameOf(kf, "Clash"), 1)
+  eq(ks.picture, "12-killing-blow"); truthy(ks.line:find("cuts down Black Swerting", 1, true))
+  -- every hero on the left looks right, every enemy on the right looks left
+  for t in pairs(S.HEROES) do eq((SB.LOOKS_RIGHT[t] or false) ~= SB.flip(t, true), true, t .. " looks toward the champion") end
+  for t, b in pairs(BW.book) do
+    if not S.HEROES[t] then eq((SB.LOOKS_RIGHT[t] or false) ~= SB.flip(t, false), false, t .. " looks toward the hero") end
+  end
+end)
+
+test("bells scenes: each round's line names who comes up where; the first tells the siege's story lines", function()
+  local S = require("src.bells.scenes")
+  local s = BW.new({})
+  local bn = S.banner(s, { "The host comes hungry, and fewer." })
+  truthy(bn.text:find("Round 1", 1, true) and bn.text:find(BW.walls[1], 1, true), bn.text)
+  eq(bn.sub, "The host comes hungry, and fewer.")
+  s.turn = 2; falsy(S.banner(s, { "x" }).sub, "the story lines once")
+end)
+
 out(("%d passed, %d failed"):format(passed, failed))
 return failed == 0, table.concat(lines, "\n")

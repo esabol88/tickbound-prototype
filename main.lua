@@ -278,6 +278,8 @@ launchBells = function(state, standalone)
   BellsHost = BellsHost or require("src.bells.host")
   BellsHost.r = standalone and {} or run
   BellsHost.test = standalone or nil
+  -- the lines the run's stories set for this siege, told as it opens (src/bells/scenes.lua banner)
+  BellsHost.notes = (not standalone and run.siegeNotes and run.siegeNotes[run.siege]) or nil
   BellsHost.hooks.sfx = function(name) if sound then sound:play(name) end end
   BellsHost.hooks.save = function() if not standalone then saveRun() end end
   BellsHost.hooks.after = function(result) if standalone then BellsHost.standalone = result else endBells(result) end end
