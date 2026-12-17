@@ -45,7 +45,7 @@ function M.arrows(GET, launch, dir)
     local z = GET("host").war
     if n == 3 then love.keypressed("space", "space", false) end
     if z and z.frame and z.frame.kind == "Volley" and not done then
-      if z.time < 0.55 and z.time > 0.45 then
+      if z.time < 0.56 and z.time > 0.50 then
         done = true
         love.graphics.captureScreenshot(function(img)
           local f = io.open(dir .. "/volley.png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end

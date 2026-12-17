@@ -211,34 +211,56 @@ local function horde(slide)
 end
 local function rowY(d)return 409-d*244 end
 B.layout={CW=CW,CH=CH,EY=EY,xt=xt,rowY=rowY,tile=function(i)return 24+(i-1)*114,748,104,48 end}
--- Arrows in a volley: the host's bows at the hero opposite; Hrefna's down her lane from wherever she stands.
+-- Arrows in a volley: the host's bows at the hero opposite; Hrefna's down her lane from wherever she stands. Two
+-- arrows a shooter, a beat apart, each on a bowed path, turned along its flight, with a short streak behind it and
+-- a puff where it lands on the edge of the target's portrait.
+local function arrow(x,y,dx,dy)
+ local nx,ny=-dy,dx
+ local tx,ty=x-dx*30,y-dy*30 -- the tail
+ col("120914",.65);L.setLineWidth(5);L.line(tx,ty,x+dx*6,y+dy*6)
+ col("b58a55");L.setLineWidth(2.5);L.line(tx,ty,x+dx*4,y+dy*4)
+ col("120914",.7);L.polygon("fill",x+dx*16,y+dy*16,x+dx*2+nx*6,y+dy*2+ny*6,x+dx*2-nx*6,y+dy*2-ny*6)
+ col("e9edf2");L.polygon("fill",x+dx*13,y+dy*13,x+dx*3+nx*4,y+dy*3+ny*4,x+dx*3-nx*4,y+dy*3-ny*4)
+ col("f3efe4");L.setLineWidth(2)
+ L.line(tx+dx*9,ty+dy*9,tx-dx*1+nx*5,ty-dy*1+ny*5);L.line(tx+dx*9,ty+dy*9,tx-dx*1-nx*5,ty-dy*1-ny*5)
+ L.setLineWidth(1)
+end
 local function arrows(z,s,view)
  local f=z.frame
  if not (f and f.kind=="Volley" and type(f.info)=="table") then return end
- local p=math.max(0,math.min(1,(.75-z.time)/.42))
+ local p=math.max(0,(.75-z.time)/.55)
+ local shots={}
  for key,d in pairs(f.info) do if d<0 then
   local w,l,t=key:match("^(%d+)/(%d+)/(.+)$");w,l=tonumber(w),tonumber(l)
-  local x0,y0,x1,y1
-  if S.HEROES[t] then x0,y0,x1,y1=xt(l),EY-40,xt(l),rowY(w-view)+30
+  if S.HEROES[t] then shots[#shots+1]={xt(l),EY-52,xt(l),rowY(w-view)+44,l}
   else
-   for _,h in ipairs(s.heroes) do if h.t=="f" and h.l==l and h.h>0 then x0,y0,x1,y1=xt(l),rowY(h.w-view)-20,xt(l),EY-30 end end
+   for _,h in ipairs(s.heroes) do if h.t=="f" and h.l==l and h.h>0 then shots[#shots+1]={xt(l),rowY(h.w-view)+44,xt(l),EY-52,l} end end
   end
-  if x0 then for k=0,2 do
-   local q=(p-k*.12)/.76
-   if q>0 and q<1 then
-    local ax=x0+(x1-x0)*q+(k-1)*14+math.sin(q*math.pi)*(k-1)*22
-    local ay=y0+(y1-y0)*q-math.sin(q*math.pi)*28
-    local dx,dy=(x1-x0)*.02+(k-1)*.3,(y1-y0)*.02;local n=math.sqrt(dx*dx+dy*dy);dx,dy=dx/n,dy/n
-    local len=50
-    col("120914",.75);L.setLineWidth(6);L.line(ax-dx*len,ay-dy*len,ax,ay)
-    col("e8dcc4");L.setLineWidth(3);L.line(ax-dx*len,ay-dy*len,ax,ay)
-    col("120914",.75);L.polygon("fill",ax+dx*15,ay+dy*15,ax-dy*8,ay+dx*8,ax+dy*8,ay-dx*8)
-    col("f2ead8");L.polygon("fill",ax+dx*12,ay+dy*12,ax-dy*6,ay+dx*6,ax+dy*6,ay-dx*6)
-    col("c84b3c");L.setLineWidth(3)
-    L.line(ax-dx*len,ay-dy*len,ax-dx*(len-9)-dy*8,ay-dy*(len-9)+dx*8);L.line(ax-dx*len,ay-dy*len,ax-dx*(len-9)+dy*8,ay-dy*(len-9)-dx*8)
-    L.setLineWidth(1)
+ end end
+ for _,sh in ipairs(shots) do for k=0,1 do
+  local ax,ay=sh[1]+(k==0 and -14 or 12),sh[2]
+  local bx,by=sh[3]+(k==0 and -10 or 14),sh[4]
+  local ex,ey=bx-ax,by-ay;local len=math.sqrt(ex*ex+ey*ey)
+  local px,py=-ey/len,ex/len
+  local bow=(sh[5]%2==0 and 1 or -1)*(k==0 and 46 or 30)
+  local function at(q) local b=bow*math.sin(q*math.pi);return ax+ex*q+px*b,ay+ey*q+py*b end
+  local q=(p-k*.18)/.72
+  if q>0 and q<1 then
+   for j=1,6 do -- the streak
+    local q0,q1=math.max(0,q-j*.035),math.max(0,q-(j-1)*.035)
+    local x0,y0=at(q0);local x1,y1=at(q1)
+    col("f6e7c8",.22*(1-j/7));L.setLineWidth(3);L.line(x0,y0,x1,y1)
    end
-  end end
+   L.setLineWidth(1)
+   local x,y=at(q)
+   local x2,y2=at(math.min(1,q+.01))
+   local dx,dy=x2-x,y2-y;local n=math.sqrt(dx*dx+dy*dy);if n>0 then dx,dy=dx/n,dy/n else dx,dy=ex/len,ey/len end
+   arrow(x,y,dx,dy)
+  elseif q>=1 and q<1.3 then -- the hit
+   local r=(q-1)/.3
+   col("f6e7c8",.7*(1-r));L.circle("line",bx,by,6+r*16)
+   col("e45137",.5*(1-r));L.circle("fill",bx,by,4*(1-r)+2)
+  end
  end end
 end
 -- What the forecast does to each unit this round: heroes by the predicted end of the round, the host's ranks by
