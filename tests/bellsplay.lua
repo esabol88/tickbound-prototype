@@ -28,6 +28,35 @@ function M.verify(GET, start)
   end
 end
 
+-- A volley set up and photographed in flight: the host's bows opposite Garmund and Osric, Hrefna on the wall
+-- behind with shields in her lane. lovec . --profile bells --bells-arrows <folder>
+function M.arrows(GET, launch, dir)
+  local W = require("src.bells.rules")
+  local drw, upd = love.draw, love.update
+  local s = W.new({ sella = true })
+  local function foe(t, l) return { t = t, w = 1, l = l, h = W.book[t][4], limit = 1 } end
+  s.foes = { [3] = foe("b", 3), [5] = foe("b", 5), [4] = foe("t", 4) }
+  launch(s)
+  local n, done = 0, false
+  love.update = function() upd(1 / 60) end
+  love.draw = function()
+    drw()
+    n = n + 1
+    local z = GET("host").war
+    if n == 3 then love.keypressed("space", "space", false) end
+    if z and z.frame and z.frame.kind == "Volley" and not done then
+      if z.time < 0.55 and z.time > 0.45 then
+        done = true
+        love.graphics.captureScreenshot(function(img)
+          local f = io.open(dir .. "/volley.png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+          print("arrows: volley.png"); love.event.quit(0)
+        end)
+      end
+    end
+    if n > 600 then print("ARROWS FAILED: no volley"); love.event.quit(1) end
+  end
+end
+
 M.play = function(GET, dir, FN)
   local W = require("src.bells.rules")
   local upd, drw = love.update, love.draw
@@ -46,13 +75,18 @@ M.play = function(GET, dir, FN)
       local f = io.open(file, "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
     end)
   end
-  -- the board's own coordinates (1344 x 806, src/bells/board.lua), to the window's
+  -- the board's own coordinates (src/bells/board.lua B.layout), to the window's
+  local Board = require("src.bells.board")
   local function CLICK(kx, ky, b)
-    local w, h = love.graphics.getDimensions()
-    local sc = math.min(w / 1344, h / 806)
-    love.mousepressed((w - 1344 * sc) / 2 + sc * kx, (h - 806 * sc) / 2 + sc * ky, b or 1)
+    local x, y = Board.toWindow(kx, ky)
+    love.mousepressed(x, y, b or 1)
   end
-  local function post(z, w, l) return 142 + (l - 1) * 148, 409 - (w - z.view) * 244 end
+  local function post(z, w, l) return Board.layout.xt(l), Board.layout.rowY(w - z.view) end
+  local function PRESS(label) -- a button by its label
+    local x, y = Board.buttonAt(label)
+    if not x then error("FAILED: no button " .. label, 2) end
+    CLICK(x, y)
+  end
   local function check(ok, what) if not ok then error("FAILED: " .. what, 2) end end
   local function prompt() local ui = GET("ui"); return ui.overlay == "prompt" and ui.prompt and ui.prompt.p end
   local function settle() for _ = 1, 80 do if not GET("ui").fade then break end; WAIT(2) end end
@@ -183,15 +217,20 @@ M.play = function(GET, dir, FN)
       end
     end
     check(z().banner ~= nil, "the first round's line"); WAIT(30); SHOT("s1-banner"); log("round line: " .. z().banner.text)
-    KEY("tab"); WAIT(2); SHOT("s1-hits"); KEY("tab")
+    PRESS("Preview   Tab"); WAIT(2); check(z().peek, "Preview shows the hits"); SHOT("s1-preview"); KEY("tab")
+    -- the card: select a hero, it tells what this round holds for them
+    do
+      local g = z().s.heroes[1]
+      CLICK(post(z(), g.w, g.l)); WAIT(3); SHOT("s1-card"); KEY("escape"); WAIT(1)
+    end
     -- looking along the walls: up a wall, a wall's number, back to the fighting
     do
       local front = z().s.front
       KEY("up"); WAIT(2); check(z().view == front + 1, "up looks a wall back")
       KEY("down"); WAIT(2); check(z().view == front, "down comes back")
-      CLICK(852 + (4 - 1) * 28 + 13, 30); WAIT(2); check(z().view == 4, "a wall's number shows it"); SHOT("s1-wall4")
-      CLICK(512, 630); WAIT(2); check(z().view == front, "Back to the fighting")
-      log("wall navigation (keys, numbers, back to the fighting): ok")
+      PRESS("wall 4"); WAIT(2); check(z().view == 4, "a wall's tile shows it"); SHOT("s1-wall4")
+      PRESS("Back to the fighting"); WAIT(2); check(z().view == front, "Back to the fighting")
+      log("wall navigation (keys, wall tiles, back to the fighting): ok")
     end
     -- a smaller window: the board scales, and clicks still land on the posts
     do
@@ -208,11 +247,12 @@ M.play = function(GET, dir, FN)
       zz = z()
       check(zz.s.turn == round, "round " .. round)
       giveOrders(round)
+      WAIT(3); SHOT(("s1-r%d-orders"):format(round)) -- the orders as given: skulls by anyone the forecast loses
       if z().s.bell and round == 2 then -- the pipes, by their button: the host shifts a lane
-        WAIT(2); CLICK(1184, 551); WAIT(2); check(not z().s.bell, "the pipes, once"); log("pipes button: ok"); SHOT("s1-pipes")
+        WAIT(2); PRESS("Pipes"); WAIT(2); check(not z().s.bell, "the pipes, once"); log("pipes button: ok"); SHOT("s1-pipes")
       end
       if z().s.flood and round == 4 then -- the flood chain, by its button
-        WAIT(2); CLICK(1184, 503); WAIT(2); check(z().s.release, "the flood primed"); log("flood button: ok")
+        WAIT(2); PRESS("Flood   −5"); WAIT(2); check(z().s.release, "the flood primed"); log("flood button: ok")
       end
       if round == 2 and not resumed then
         -- quit with orders in hand, continue: the same siege, the same orders

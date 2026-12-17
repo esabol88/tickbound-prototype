@@ -87,6 +87,21 @@ The supplied board had no cinematics; the old war board's are back on top of it,
 - Everything is read from the resolver's frames, so it shows what happened and changes nothing (the demo check
   still passes with every scene skipped). Space, Enter, Esc or a click skips a set piece.
 
+## The board's layout (2026-12-17, after Erik's example UI)
+
+- Full width, no side panel. The walls I to VI are a row of tiles along the foot of the field: lost walls
+  crossed out, the front in gold with a marker, the wall in view in teal, a diamond for each hero standing on it.
+  Click a tile (or Up/Down) to look along the walls.
+- A bar along the bottom: the hint on the left; Flood and Pipes when you have them, Undo, **Preview** (was
+  "Hits"; Tab) and End turn on the right. While a round plays, the bar says what is happening.
+- Between the two walls in view: "Hold until dawn", the goal, and the forecast (who falls, walls lost).
+- A skull beside anyone the forecast says will fall this round, ours or the host's, before you commit.
+- Select a unit, or point at one, and a card opens beside it: portrait, attack and health, trait; for heroes the
+  wall they hold, whether they have moved, where they can't go back to, hot walls; for everyone what the
+  forecast says this round does to them.
+- Arrows fly in a volley: the host's bows at the hero opposite, Hrefna's down her lane from the wall behind.
+- Portraits on the board are drawn as painted; only the champions' clash turns them to face each other.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

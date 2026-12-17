@@ -1,5 +1,5 @@
--- Drawing the siege's set pieces (src/bells/scenes.lua picks them), in the board's own space (1344 x 806; the
--- board itself is the left 1024 x 677 under the header) with the board's fonts and colours (D, from
+-- Drawing the siege's set pieces (src/bells/scenes.lua picks them), in the board's own space (1184 x 806; the
+-- field is 1184 x 677 under the header) with the board's fonts and colours (D, from
 -- src/bells/board.lua). The company close-up uses the 32 px figures: our heroes as they walk the prologue
 -- (art/people32) or from Erik's crowd (art/crowd), the host from the crowd's clansmen. The champions' clash uses
 -- the board's painted portraits, turned to face each other, with the old duel's pictures (art/siege/duels).
@@ -104,7 +104,8 @@ function SB.flip(t, onLeft)
   return right
 end
 
-local X0, Y0, BW, BH = 0, 65, 1024, 677
+local X0, Y0, BW, BH = 0, 65, 1184, 677 -- the field, full width (src/bells/board.lua CW)
+local OX = (BW - 1024) / 2 -- the close-up was laid out for 1024: centred
 
 local function header(D, tag, head, sub, a)
   D.box(X0, Y0, BW, 150, "05040d", 0.72 * a)
@@ -132,8 +133,8 @@ local function closeUp(sc, D)
   end
   local hf, vf = falls(h, 4), falls(v, 4)
   local Z = 5
-  local LEFT = { { 400, 620 }, { 300, 585 }, { 225, 640 }, { 150, 575 } }
-  local RIGHT = { { 624, 620 }, { 724, 585 }, { 800, 640 }, { 874, 575 } }
+  local LEFT = { { 400 + OX, 620 }, { 300 + OX, 585 }, { 225 + OX, 640 }, { 150 + OX, 575 } }
+  local RIGHT = { { 624 + OX, 620 }, { 724 + OX, 585 }, { 800 + OX, 640 }, { 874 + OX, 575 } }
   local draws = {}
   local men = MEN[h.t] or MEN.g
   for i, p in ipairs(LEFT) do
@@ -162,14 +163,14 @@ local function closeUp(sc, D)
   header(D, sc.wall or "", sc.head, nil, a)
   -- the two sides' names, and what the blow cost each
   local hn, vn = book[h.t][1], book[v.t][1]
-  D.box(60, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(hn .. "'s " .. (require("src.bells.scenes").MEN[h.t] or "company"), 60, Y0 + 179, 19, "82e4c5", 330, "center")
-  D.box(634, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(vn, 634, Y0 + 179, 19, "ff9683", 330, "center")
+  D.box(60 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(hn .. "'s " .. (require("src.bells.scenes").MEN[h.t] or "company"), 60 + OX, Y0 + 179, 19, "82e4c5", 330, "center")
+  D.box(634 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(vn, 634 + OX, Y0 + 179, 19, "ff9683", 330, "center")
   if clashed then
     local k = math.min(1, (t - 0.5) / 0.2)
-    if h.after < h.before then D.box(185, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (h.before - h.after), 185, Y0 + 228, 26, "ff9683", 80, "center") end
-    if v.after < v.before then D.box(759, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (v.before - v.after), 759, Y0 + 228, 26, "82e4c5", 80, "center") end
-    if h.after <= 0 and t > 0.9 then D.text(hn .. " falls", 60, Y0 + 278, 22, "ff9683", 330, "center") end
-    if v.after <= 0 and t > 0.9 then D.text("The " .. vn .. " are broken", 634, Y0 + 278, 22, "82e4c5", 330, "center") end
+    if h.after < h.before then D.box(185 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (h.before - h.after), 185 + OX, Y0 + 228, 26, "ff9683", 80, "center") end
+    if v.after < v.before then D.box(759 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (v.before - v.after), 759 + OX, Y0 + 228, 26, "82e4c5", 80, "center") end
+    if h.after <= 0 and t > 0.9 then D.text(hn .. " falls", 60 + OX, Y0 + 278, 22, "ff9683", 330, "center") end
+    if v.after <= 0 and t > 0.9 then D.text("The " .. vn .. " are broken", 634 + OX, Y0 + 278, 22, "82e4c5", 330, "center") end
   end
 end
 

@@ -1,10 +1,13 @@
--- The siege board (SCYLD-Siege-Handoff.zip demo/src/field.lua, the behaviour and look of record): the portrait
--- board, two walls in view, orders with prediction and undo, the round played back frame by frame, walls falling
--- and the portrait-left death lines. Kept as supplied but for its requires; one call, B.saved(), after the
+-- The siege board (SCYLD-Siege-Handoff.zip demo/src/field.lua, the behaviour of record): the portrait board, two
+-- walls in view, orders with prediction and undo, the round played back frame by frame, walls falling and the
+-- portrait-left death lines. Laid out since 2026-12-17 after Erik's example UI: full width with no side panel, the
+-- walls as a row of tiles along the foot, a bar with the orders' buttons (Undo, Preview, End turn), the goal and
+-- forecast between the walls, a skull by anyone the forecast says will fall, a card for the unit selected or
+-- under the pointer, and arrows in flight in a volley. Kept as supplied but for its requires; one call, B.saved(), after the
 -- orders change and after a round, so the host can save the siege (src/bells/host.lua); the flood toggle and
 -- the pipes, moved as they were into the rules (W.toggleFlood, W.knock) so the tests can reach them; and the set
 -- pieces (src/bells/scenes.lua, scenebook.lua): a close-up or a champions' clash before a frame that matters, the
--- round's line under the header. They only show what the frame holds, and Space or a click skips them.
+-- round's line between the walls. They only show what the frame holds, and Space or a click skips them.
 local W=require("src.bells.rules")
 local B=require("src.bells.host")
 local S=require("src.bells.scenes")
@@ -13,6 +16,13 @@ local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
 local sc,ox,oy=1,0,0
+-- The board's own space (Erik, 2026-12-17, after his example UI): the battlefield at full width, 1184 x 806 (the
+-- walls picture's own shape at the board's height), with no side panel. Header 0-65, field 66-742 with the wall
+-- rows along its foot, the bar 742-806: the hint and the orders' buttons. CW, CH and the lane/row helpers are
+-- exported for the tests (B.layout).
+local CW,CH=1184,806
+local EY=600 -- the host's row (feet of its tokens' frames at EY+72)
+local ROMAN={"I","II","III","IV","V","VI"}
 local function col(s,a)L.setColor(tonumber(s:sub(1,2),16)/255,tonumber(s:sub(3,4),16)/255,tonumber(s:sub(5),16)/255,a or 1) end
 local function box(x,y,w,h,c,a,e)col(c,a);L.rectangle(e and "line" or "fill",x,y,w,h,4,4) end
 local function text(t,x,y,n,c,w,a)
@@ -23,14 +33,20 @@ local function pic(name)
  if not img[name] then img[name]=L.newImage("art/bells/"..name..".png");img[name]:setFilter("linear","linear") end
  return img[name]
 end
-local function face(t,x,y,d)
+-- A portrait, d across at (x, y). lookRight: true or false turns it to look that way (the painted portraits look
+-- one way or the other: src/bells/scenebook.lua LOOKS_RIGHT); nil draws it as painted, as the board does. Only the
+-- champions' clash turns them to face each other (Erik, 2026-12-17: it matters only hero against champion).
+local function face(t,x,y,d,lookRight)
  local n=W.book[t][2];col("ffffff")
+ local flip=lookRight~=nil and ((SB.LOOKS_RIGHT[t] or false)~=lookRight)
  if n<=5 then
   local im=pic("faces");local q=L.newQuad(n%3*512+3,math.floor(n/3)*512+3,506,506,im:getDimensions())
-  L.draw(im,q,x,y,0,d/506)
+  local k=d/506
+  if flip then L.draw(im,q,x+d,y,0,-k,k) else L.draw(im,q,x,y,0,k,k) end
  else
   local im=pic(({"06","42","07","35","13","70","39","71","72"})[n-5])
-  L.draw(im,x,y,0,d/im:getWidth(),d/im:getHeight())
+  local kx,ky=d/im:getWidth(),d/im:getHeight()
+  if flip then L.draw(im,x+d,y,0,-kx,ky) else L.draw(im,x,y,0,kx,ky) end
  end
 end
 local D={box=box,text=text,col=col} -- for the set pieces (src/bells/scenebook.lua)
@@ -41,7 +57,15 @@ local function button(s,x,y,w,h,f,on)
  box(x,y,w,h,on and "62401e" or over and "344153" or "1c2535")
  box(x,y,w,h,on and gold or over and mint or "586277",1,true)
  text(s,x,y+(h-22)/2,18,on and gold or white,w,"center")
- buttons[#buttons+1]={x,y,w,h,f}
+ buttons[#buttons+1]={x,y,w,h,f,label=s}
+end
+-- A skull, centred at (x, y), s across: beside a portrait the forecast says will fall this round.
+local function skull(x,y,s)
+ col("120914",.9);L.circle("fill",x,y,s*.66)
+ col("efe6d2");L.circle("fill",x,y-s*.08,s*.46);L.rectangle("fill",x-s*.27,y+s*.12,s*.54,s*.3,2,2)
+ col("120914");L.circle("fill",x-s*.18,y-s*.06,s*.13);L.circle("fill",x+s*.18,y-s*.06,s*.13)
+ L.polygon("fill",x,y+s*.08,x-s*.05,y+s*.18,x+s*.05,y+s*.18)
+ for i=-1,1 do L.rectangle("fill",x+i*s*.12-s*.02,y+s*.28,s*.04,s*.12) end
 end
 local function refresh(z)
  z.pred,z.frames=W.resolve(z.s)
@@ -110,7 +134,7 @@ function B.warClick(x,y,b)
  x,y=coords(x,y)
  for _,v in ipairs(buttons) do if x>=v[1] and x<v[1]+v[3] and y>=v[2] and y<v[2]+v[4] then v[5]();return end end
 end
-local function token(z,s,u,x,y,isEnemy,diff)
+local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local f=z.frame
  if f and type(f.info)=="table" then
   diff=f.info[u.w.."/"..u.l.."/"..u.t]
@@ -118,6 +142,7 @@ local function token(z,s,u,x,y,isEnemy,diff)
   if f.kind=="Clash" and u.w==s.front then y=y+(isEnemy and -1 or 1)*math.sin(phase*math.pi)*39 end
   if diff and diff~=0 then x=x+math.sin(phase*math.pi*4)*(1-phase)*9 end
  end
+ z.pos=z.pos or {};z.pos[u]={x,y}
  local a=z.sel==u
  local c=a and gold or isEnemy and red or mint
  box(x-47,y-49,94,94,isEnemy and "531f26" or "153f46")
@@ -130,31 +155,80 @@ local function token(z,s,u,x,y,isEnemy,diff)
  end
  if u.h==0 then box(x-46,y-48,92,92,"120914",.7);text("×",x-30,y-32,42,red,60,"center") end
  if u.moved then box(x-49,y-49,14,14,gold) end
+ if doomed then skull(x-62,y+8,26) end -- (beside the portrait, clear of the moved marker at its corner)
 end
-local function xt(i)return 142+(i-1)*148 end
+local function xt(i)return 222+(i-1)*148 end
+local function rowY(d)return 409-d*244 end
+B.layout={CW=CW,CH=CH,EY=EY,xt=xt,rowY=rowY,tile=function(i)return 167+(i-1)*144,686,130,50 end}
+-- Arrows in a volley: the host's bows at the hero opposite; Hrefna's down her lane from wherever she stands.
+local function arrows(z,s,view)
+ local f=z.frame
+ if not (f and f.kind=="Volley" and type(f.info)=="table") then return end
+ local p=math.max(0,math.min(1,(.75-z.time)/.42))
+ for key,d in pairs(f.info) do if d<0 then
+  local w,l,t=key:match("^(%d+)/(%d+)/(.+)$");w,l=tonumber(w),tonumber(l)
+  local x0,y0,x1,y1
+  if S.HEROES[t] then x0,y0,x1,y1=xt(l),EY-40,xt(l),rowY(w-view)+30
+  else
+   for _,h in ipairs(s.heroes) do if h.t=="f" and h.l==l and h.h>0 then x0,y0,x1,y1=xt(l),rowY(h.w-view)-20,xt(l),EY-30 end end
+  end
+  if x0 then for k=0,2 do
+   local q=(p-k*.12)/.76
+   if q>0 and q<1 then
+    local ax=x0+(x1-x0)*q+(k-1)*14+math.sin(q*math.pi)*(k-1)*22
+    local ay=y0+(y1-y0)*q-math.sin(q*math.pi)*28
+    local dx,dy=(x1-x0)*.02+(k-1)*.3,(y1-y0)*.02;local n=math.sqrt(dx*dx+dy*dy);dx,dy=dx/n,dy/n
+    local len=50
+    col("120914",.75);L.setLineWidth(6);L.line(ax-dx*len,ay-dy*len,ax,ay)
+    col("e8dcc4");L.setLineWidth(3);L.line(ax-dx*len,ay-dy*len,ax,ay)
+    col("120914",.75);L.polygon("fill",ax+dx*15,ay+dy*15,ax-dy*8,ay+dx*8,ax+dy*8,ay-dx*8)
+    col("f2ead8");L.polygon("fill",ax+dx*12,ay+dy*12,ax-dy*6,ay+dx*6,ax+dy*6,ay-dx*6)
+    col("c84b3c");L.setLineWidth(3)
+    L.line(ax-dx*len,ay-dy*len,ax-dx*(len-9)-dy*8,ay-dy*(len-9)+dx*8);L.line(ax-dx*len,ay-dy*len,ax-dx*(len-9)+dy*8,ay-dy*(len-9)-dx*8)
+    L.setLineWidth(1)
+   end
+  end end
+ end end
+end
+-- What the forecast does to each unit this round: heroes by the predicted end of the round, the host's ranks by
+-- what lands on them before a wall falls (as the Tab preview counts it).
+local function forecast(z,s)
+ local hp,doom={},{}
+ for i,h in ipairs(s.heroes) do local ph=z.pred.heroes[i];if h.h>0 and ph then hp[h]=ph.h;doom[h]=ph.h==0 end end
+ for l=1,6 do local v=s.foes[l]
+  if v and v.h>0 then
+   local diff=0
+   for _,p in ipairs(z.frames) do if p.kind=="fall" then break end;if type(p.info)=="table" then diff=diff+(p.info[v.w.."/"..l.."/"..v.t] or 0) end end
+   hp[v]=math.max(0,v.h+diff);doom[v]=v.h+diff<=0
+  end
+ end
+ return hp,doom
+end
 local function board(z,s)
  local f=z.frame;local view=f and math.min(6,s.front) or math.min(6,z.view)
  local slide=f and f.kind=="fall" and 235*math.min(1,z.time/1.3) or 0
- local bg=pic("walls");col("ffffff");L.draw(bg,0,66+slide,0,1024/bg:getWidth(),740/bg:getHeight())
- box(0,65,1024,741,"040a19",.22)
+ local bg=pic("walls");col("ffffff");L.draw(bg,0,66+slide,0,CW/bg:getWidth(),740/bg:getHeight())
+ box(0,65,CW,741,"040a19",.22)
+ local orders=not f and not s.outcome
+ local hp,doom={},{}
+ if orders then hp,doom=forecast(z,s) end
  local inspected
  for d=0,1 do
-  local w=view+d;local y=409-d*244+slide
+  local w=view+d;local y=rowY(d)+slide
   if w<=6 then
-   box(22,y-90,980,180,"0c1324",.18)
-
-   text(tostring(w),5,y-22,32,gold,64,"center")
+   box(22,y-90,CW-44,180,"0c1324",.18)
+   text(ROMAN[w],12,y-22,30,w==s.front and gold or grey,64,"center")
    for l=1,6 do if W.valid(w,l) then
     local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
     local ready=z.sel and W.legal(s,z.sel,w,l)
     box(x-60,y-73,120,146,ready and "20695f" or "101a2a",ready and .75 or .4)
     box(x-60,y-73,120,146,ready and mint or "8896ac",over and 1 or .54,true)
-    if not f and not s.outcome then buttons[#buttons+1]={x-65,y-72,130,144,function()choose(z,w,l)end} end
+    if orders then buttons[#buttons+1]={x-65,y-72,130,144,function()choose(z,w,l)end} end
     if u then
      if over then inspected=u end
      local diff
      if z.peek and not f then for _,a in ipairs(z.pred.heroes) do if a.t==u.t then diff=a.h-u.h end end end
-     token(z,s,u,x,y,false,diff)
+     token(z,s,u,x,y,false,diff,doom[u])
     else text(ready and "+" or "·",x-30,y-18,28,ready and mint or grey,60,"center") end
    end end
   end
@@ -163,82 +237,136 @@ local function board(z,s)
   for l=1,6 do local v=s.foes[l]
    if v and (v.h>0 or f and type(f.info)=="table" and f.info[v.w.."/"..l.."/"..v.t]) then
     local x=xt(l);local diff
-    if z.peek and not f then
-     diff=0;for _,p in ipairs(z.frames) do if p.kind=="fall" then break end;if type(p.info)=="table" then diff=diff+(p.info[v.w.."/"..l.."/"..v.t] or 0) end end
-    end
-    token(z,s,v,x,641,true,diff)
-    if hot(x-65,559,130,155) then inspected=v end
+    if z.peek and not f then diff=(hp[v] or v.h)-v.h end
+    token(z,s,v,x,EY,true,diff,doom[v])
+    if hot(x-65,EY-82,130,155) then inspected=v end
    end
   end
- else
-  button("Back to the fighting",344,602,336,55,function()z.view=s.front end)
+ elseif orders then
+  button("Back to the fighting",CW/2-168,560,336,52,function()z.view=s.front end)
  end
- box(0,0,1344,65,dark)
+ arrows(z,s,view)
+ -- the goal and the forecast, between the two walls in view
+ if orders and not z.banner then
+  local fell={}
+  for _,h in ipairs(s.heroes) do if doom[h] then fell[#fell+1]=W.book[h.t][1] end end
+  local lost=z.pred.front-s.front
+  text("Hold until dawn",0,246,21,gold,CW,"center")
+  text("Hold for 7 rounds, or kill Black Swerting.",0,274,17,white,CW,"center")
+  local fc=(#fell>0 and (table.concat(fell,", ").." "..(#fell==1 and "falls" or "fall")) or "No one falls")
+   ..(lost>0 and ("   ·   "..lost.." wall"..(lost==1 and "" or "s").." lost") or "")
+  text("Forecast   ·   "..fc,0,300,16,(#fell>0 or lost>0) and red or mint,CW,"center")
+ end
+ -- the walls, along the foot of the field: lost, the front, the one in view; a diamond for each hero on it
+ for i=1,6 do
+  local x,y,w,h=B.layout.tile(i)
+  local lost=i<s.front
+  local front=i==math.min(6,s.front)
+  local here=i==view
+  box(x,y,w,h,lost and "0a0c14" or front and "3a2a14" or "141a28",.94)
+  L.setLineWidth(front and 3 or 2)
+  box(x,y,w,h,lost and "3a3f50" or front and gold or here and mint or "586277",1,true);L.setLineWidth(1)
+  if front then col(gold);L.polygon("fill",x+w/2,y-8,x+w/2+6,y-2,x+w/2,y+4,x+w/2-6,y-2) end
+  text(ROMAN[i],x,y+4,25,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
+  if lost then text("×",x+w-28,y+6,24,"6a3038",24,"center")
+  else
+   local n=0;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==i then n=n+1 end end
+   for k=1,n do local dx=x+w/2+(k-(n+1)/2)*12;col(front and gold or mint);L.polygon("fill",dx,y+36,dx+4,y+40,dx,y+44,dx-4,y+40) end
+   if orders and i>=s.front then buttons[#buttons+1]={x,y,w,h,function()z.view=i end,label="wall "..i} end
+  end
+ end
+ box(0,0,CW,65,dark)
  text("SCYLD",20,13,28,gold)
  text("Round "..s.turn.." / 7",166,19,21,white)
- text(W.walls[math.min(6,view)],349,14,26,white,420,"center")
- text("WALLS",795,22,16,grey)
- for i=1,6 do
-  if i<s.front then text("×",852+(i-1)*28,17,21,red,26,"center")
-  else button(tostring(i),852+(i-1)*28,14,26,36,function()z.view=i end,view==i) end
- end
- box(0,742,1024,64,dark,.94)
- text(f and "Space or click to advance" or z.notice or (z.sel and (z.sel.moved and "Already moved. Undo to change orders." or "Choose a lit post to move or swap. Click the portrait again to cancel.") or "Select a hero, then a post. Each hero moves once. Hover to inspect."),18,760,19,white,984,"center")
+ text(W.walls[math.min(6,view)],CW/2-210,14,26,white,420,"center")
+ if orders and s.fire then text("Hot walls   +2 HP in reserve",CW-330,22,16,mint,310,"right") end
  return inspected or z.sel
 end
-local function panel(z,s,u)
- box(1024,65,320,741,"141a28");text("Hold until dawn",1035,17,21,gold,298,"center")
- text("Hold for 7 rounds or kill Black Swerting.",1048,84,19,white,272)
- if u then
-  text(W.book[u.t][1],1048,158,24,gold,274);text(W.book[u.t][5],1048,196,18,white,268)
- else
-  text("Orders",1048,158,21,gold)
-  text(s.stair and "West stair open. Move between any walls, even after retreating." or "Move one wall at a time. A hero who retreats cannot return to the wall left behind.",1048,195,18,grey,270)
+-- The card for a unit selected or under the pointer: who, what they do, where they stand, what this round holds.
+local function card(z,s,u)
+ local p=z.pos and z.pos[u];if not p then return end
+ local hp=select(1,forecast(z,s))
+ local b=W.book[u.t];local enemy=s.foes[u.l]==u
+ local lines={}
+ local function add(t,c)lines[#lines+1]={t,c or grey} end
+ if not enemy then
+  add("On "..W.walls[u.w])
+  if u.moved then add("Has moved this round.")
+  elseif s.stair then add("West stair: may move to any wall.")
+  else
+   add("May move one wall at a time.")
+   if (u.limit or 1)>s.front then add("Cannot return before "..W.walls[u.limit]..".") end
+  end
+  if s.fire and u.w>s.front then add("In reserve: +2 HP a round (hot walls).",mint) end
  end
- text(s.fire and "Hot walls   +2 HP in reserve" or "Front rank fights nearest foe.",1048,304,17,mint,270)
- box(1048,343,267,1,"495267")
- local doomed={}
- for i,h in ipairs(s.heroes) do if h.h>0 and z.pred.heroes[i].h==0 then table.insert(doomed,W.book[h.t][1]) end end
- text("Forecast",1048,357,20,gold)
- text((#doomed==0 and "No deaths" or "Fall   "..table.concat(doomed,", "))..(z.pred.front>s.front and "\nWalls lost   "..(z.pred.front-s.front) or ""),1048,388,17,#doomed>0 and red or mint,272)
- if s.flood then button(s.release and "Flood primed   /   cancel" or "Flood all enemies   −5 HP",1046,483,276,40,function()change(z);W.toggleFlood(s);refresh(z) end,s.release) end
- if s.bell then button("Pipes   /   shift Horde right",1046,531,276,40,function()
-  change(z);W.knock(s);B.sfx("pipe_reply");refresh(z)
- end) end
- button("Undo   Z",1046,587,134,45,function()undo(z)end)
- button("Hits   Tab",1188,587,134,45,function()z.peek=not z.peek end,z.peek)
- button("Fight     Space",1046,647,276,62,function()play(z)end,true)
- text("Click a wall number to inspect it.\nRight-click to undo.",1047,726,16,grey,273)
+ local after=hp[u]
+ if after then
+  if after<=0 then add(enemy and "Broken this round." or "Falls this round.",enemy and mint or red)
+  elseif after<u.h then add(("Takes %d this round."):format(u.h-after),enemy and mint or red)
+  elseif after>u.h then add(("Recovers %d this round."):format(after-u.h),mint)
+  else add("Untouched this round.") end
+ end
+ local w,h=340,128+#lines*22
+ local x=p[1]+70;if x+w>CW-8 then x=p[1]-70-w end
+ local y=math.max(72,math.min(742-h-8,p[2]-h/2))
+ box(x,y,w,h,"0c1020",.97);box(x,y,w,h,enemy and red or mint,1,true)
+ face(u.t,x+12,y+12,70);box(x+12,y+12,70,70,enemy and red or mint,1,true)
+ text(b[1],x+96,y+12,25,gold,w-104)
+ text(W.power(s,u).." ATK      "..u.h.." / "..b[4].." HP",x+96,y+52,17,white,w-104)
+ text(b[5],x+12,y+92,16,white,w-24)
+ for i,ln in ipairs(lines) do text(ln[1],x+12,y+104+i*22,15,ln[2],w-24) end
+end
+-- The bar along the foot: the hint on the left, the orders' buttons on the right.
+local function bar(z,s,f)
+ box(0,742,CW,64,dark,.97)
+ local hint
+ if f then hint=(f.kind=="death" or f.kind=="fall") and "Click to continue" or (f.kind.."   ·   Space or click to advance")
+ elseif s.outcome then hint=""
+ else hint=z.notice or (z.sel and (z.sel.moved and "Already moved. Undo to change orders." or "Choose a lit post. Click the portrait again to cancel.") or "Select a portrait, then a post. Each hero moves once.") end
+ if f or s.outcome then text(hint,18,764,18,white,CW-36,"left");return end
+ local x=CW-12
+ local function right(label,w,fn,on) x=x-w;button(label,x,749,w,50,fn,on);x=x-10 end
+ right("End turn   Space",190,function()play(z)end,true)
+ right("Preview   Tab",150,function()z.peek=not z.peek end,z.peek)
+ right("Undo   Z",110,function()undo(z)end)
+ if s.bell then right("Pipes",100,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z)end) end
+ if s.flood then right(s.release and "Flood primed" or "Flood   −5",150,function()change(z);W.toggleFlood(s);refresh(z)end,s.release) end
+ text(hint,18,764,17,white,x-28,"left")
 end
 function B.warDraw()
  local z=B.war;local f=z.frame;local s=f and f.state or z.s
- local w,h=L.getDimensions();sc=math.min(w/1344,h/806);ox=(w-1344*sc)/2;oy=(h-806*sc)/2
+ local w,h=L.getDimensions();sc=math.min(w/CW,h/CH);ox=(w-CW*sc)/2;oy=(h-CH*sc)/2
  L.push("all");L.origin();L.clear(.035,.045,.066);L.translate(ox,oy);L.scale(sc);buttons={}
  local u=board(z,s)
- if not f and not s.outcome then panel(z,s,u)
+ if f and f.kind=="Flood" then box(0,512,CW,184,"328fc8",.32) end
+ bar(z,s,f)
+ if not f and not s.outcome then
+  if z.banner then SB.banner(z.banner,D) end
+  if u then card(z,s,u) end
+ elseif f and f.kind~="death" and f.kind~="fall" then
+  -- (the round plays: the bar says what)
  else
   buttons={}
-  if f and f.kind=="Flood" then box(0,548,1024,184,"328fc8",.32) end
-  if f and f.kind~="death" and f.kind~="fall" then
-   text(f.kind,1043,304,27,gold,280,"center")
-   text("Click to advance",1043,360,17,grey,280,"center")
+  local X=CW/2-474
+  box(0,0,CW,CH,"030711",.67);box(X,249,948,308,dark);box(X,249,948,308,gold,1,true)
+  if f and f.kind=="death" then
+   local b=W.book[f.info];face(f.info,X+33,285,232);text(b[1],X+303,291,30,gold,600)
+   text(b[6],X+303,360,24,white,580);text("Click to continue",X+303,487,18,grey)
+  elseif f then
+   text(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",X+25,350,32,red,900,"center")
+   text(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",X+25,425,21,white,900,"center")
   else
-   box(0,0,1344,806,"030711",.67);box(198,249,948,308,dark);box(198,249,948,308,gold,1,true)
-   if f and f.kind=="death" then
-    local b=W.book[f.info];face(f.info,231,285,232);text(b[1],501,291,30,gold,600)
-    text(b[6],501,360,24,white,580);text("Click to continue",501,487,18,grey)
-   elseif f then
-    text(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",223,350,32,red,900,"center")
-    text(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",223,425,21,white,900,"center")
-   else
-    text(s.outcome=="The captain fell" and "Black Swerting falls" or s.outcome,224,298,31,gold,900,"center")
-    text(s.kills.." companies broken      /      "..#s.dead.." fallen      /      "..(7-s.front).." walls standing",224,373,20,white,900,"center")
-    button("Walk the keep at dawn",479,448,386,59,function()play(z)end,true)
-   end
+   text(s.outcome=="The captain fell" and "Black Swerting falls" or s.outcome,X+26,298,31,gold,900,"center")
+   text(s.kills.." companies broken      /      "..#s.dead.." fallen      /      "..(7-s.front).." walls standing",X+26,373,20,white,900,"center")
+   button("Walk the keep at dawn",CW/2-193,448,386,59,function()play(z)end,true)
   end
  end
- if z.banner and not f and not s.outcome then SB.banner(z.banner,D) end
  if z.scene then SB.draw(z.scene,D) end
  L.pop()
 end
+-- (tests) the centre of a button by its label, in the board's space; and the board's space to the window's
+function B.buttonAt(label)
+ for _,v in ipairs(buttons) do if v.label==label then return v[1]+v[3]/2,v[2]+v[4]/2 end end
+end
+function B.toWindow(x,y) return ox+x*sc,oy+y*sc end
 return B

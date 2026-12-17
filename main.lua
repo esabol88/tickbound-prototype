@@ -605,7 +605,7 @@ function love.load(args)
   local quiet = false -- no splash for the test runs, or when a program plays
   local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
-    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" then quiet = true end
+    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" or a == "--bells-arrows" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
@@ -639,6 +639,11 @@ function love.load(args)
     end
   end
   for i, a in ipairs(args or {}) do -- a campaign siege played through on the Three Bells board (tests/bellsplay.lua)
+    if a == "--bells-arrows" and args[i + 1] then -- a volley set up and photographed in flight (tests/bellsplay.lua)
+      local get = { host = function() return BellsHost end }
+      require("tests.bellsplay").arrows(function(name) return get[name] and get[name]() end,
+        function(s) launchBells(s, true) end, args[i + 1])
+    end
     if a == "--bells-verify" then -- the supplied demo's --verify, through the Tests menu's board: Space to the end
       local get = { host = function() return BellsHost end, ui = function() return ui end }
       require("tests.bellsplay").verify(function(name) return get[name] and get[name]() end, standaloneBells)
