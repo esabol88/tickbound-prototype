@@ -2758,5 +2758,180 @@ test("run: Arms sets a company's strength, Field its haul and days, Hands the co
   eq(r:restoreCost("barracks").wood, math.ceil(D.rooms.barracks.cost.wood * D.globals.attr_hands[3] - 1e-9))
 end)
 
+
+---------------------------------------------------------------------------
+-- The Three Bells siege (src/bells; SCYLD-Siege-Handoff.zip START-HERE.md's list)
+---------------------------------------------------------------------------
+local BW = require("src.bells.rules")
+local function bellsFoe(t, l, h) return { t = t, w = 1, l = l, h = h or BW.book[t][4], limit = 1 } end
+local function kinds(frames) local k = {}; for _, f in ipairs(frames) do k[#k + 1] = f.kind end; return table.concat(k, " ") end
+local function frameOf(frames, kind) for _, f in ipairs(frames) do if f.kind == kind then return f end end end
+
+test("bells: the demo's own check: no orders, baseline loses six walls and six heroes; every unlock reaches dawn", function()
+  local function through(s) while not s.outcome do s = BW.resolve(s) end; return s end
+  local b = through(BW.new({}))
+  eq(b.outcome, "Lost"); eq(b.front, 7); eq(#b.dead, 6)
+  eq(through(BW.new({ sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true })).outcome, "Dawn")
+end)
+
+test("bells: moves and swaps, each hero once a round, posts only on the wall's span", function()
+  local s = BW.new({})
+  local g, c, o = BW.at(s, 1, 3), BW.at(s, 1, 4), BW.at(s, 1, 5)
+  truthy(BW.move(s, g, 1, 1)); eq(BW.at(s, 1, 1), g); truthy(g.moved)
+  falsy(BW.legal(s, g, 1, 2), "moved already")
+  truthy(BW.move(s, o, 1, 4), "a swap"); eq(BW.at(s, 1, 4), o); eq(BW.at(s, 1, 5), c); truthy(c.moved)
+  local e = BW.at(s, 2, 2)
+  falsy(BW.legal(s, e, 6, 1), "off the last wall's span"); falsy(BW.legal(s, e, 4, 3), "two walls at once, without the stair")
+end)
+
+test("bells: a hero who retreats cannot go back; the west stair lifts it", function()
+  local s = BW.new({})
+  local g = BW.at(s, 1, 3)
+  truthy(BW.move(s, g, 2, 4)); eq(g.limit, 2)
+  s = BW.resolve(s)
+  local g2; for _, u in ipairs(s.heroes) do if u.t == "g" then g2 = u end end
+  if s.front == 1 then falsy(BW.legal(s, g2, 1, 3), "back to the wall left behind") end
+  local t = BW.new({ stair = true })
+  truthy(BW.move(t, BW.at(t, 1, 3), 6, 3)); t = BW.resolve(t)
+  truthy(BW.move(t, BW.at(t, 6, 3), 1, 3), "with the stair, out to the last wall and back")
+end)
+
+test("bells: an empty wall falls at once and the host comes on to the next", function()
+  local s = BW.new({})
+  for _, u in ipairs(s.heroes) do if u.w == 1 then u.w = 3 end end
+  local ns, frames = BW.resolve(s)
+  eq(frames[1].kind, "fall"); eq(frames[1].info, 1); truthy(ns.front >= 2)
+end)
+
+test("bells: arrows first: the host's bows at the hero opposite, Hrefna down her lane from the wall behind", function()
+  local s = BW.new({ sella = true })
+  s.foes = { [3] = bellsFoe("b", 3), [4] = bellsFoe("t", 4) }
+  local _, frames = BW.resolve(s)
+  eq(frames[1].kind, "Volley")
+  eq(frames[1].info["1/3/g"], -2, "a bow on Garmund: 3, less 1 with Cuthred beside him")
+  eq(frames[1].info["1/4/t"], -2, "Hrefna on shields: half")
+end)
+
+test("bells: a foe with no one opposite strikes the nearest hero from the flank; Cuthred takes 1 off beside him", function()
+  local s = BW.new({})
+  s.foes = { [1] = bellsFoe("s", 1) }
+  local _, frames = BW.resolve(s)
+  local f = frameOf(frames, "Flank")
+  truthy(f, "a flank: " .. kinds(frames))
+  eq(f.info["1/3/g"], -1, "spears on Garmund: half, then 1 less beside Cuthred")
+end)
+
+test("bells: the surgeon heals the hero ahead; warm walls heal the reserves", function()
+  local s = BW.new({})
+  s.foes = {}; BW.at(s, 1, 3).h = 10
+  local _, frames = BW.resolve(s)
+  eq(frameOf(frames, "Recovery").info["1/3/g"], 3)
+  local w = BW.new({ firelit = true })
+  w.foes = {}; BW.at(w, 2, 2).h = 5
+  local _, wf = BW.resolve(w)
+  eq(frameOf(wf, "Recovery").info["2/2/e"], 2)
+end)
+
+test("bells: kill Black Swerting and the defenders win", function()
+  local s = BW.new({})
+  s.foes = { [3] = bellsFoe("B", 3, 1) }
+  local ns = BW.resolve(s)
+  eq(ns.outcome, "The captain fell")
+end)
+
+test("bells: two heroes can fall in the same blow, each with their last words", function()
+  local s = BW.new({})
+  BW.at(s, 1, 3).h, BW.at(s, 1, 5).h = 1, 1
+  s.foes = { [3] = bellsFoe("a", 3), [5] = bellsFoe("a", 5) }
+  local ns, frames = BW.resolve(s)
+  eq(#ns.dead, 2)
+  local deaths = 0; for _, f in ipairs(frames) do if f.kind == "death" then deaths = deaths + 1 end end
+  eq(deaths, 2)
+end)
+
+test("bells: the unlocks: Hrefna and Beorn join, the flood hits every lane once, the pipes shift the host", function()
+  local function has(s, t) for _, u in ipairs(s.heroes) do if u.t == t then return true end end end
+  falsy(has(BW.new({}), "f")); falsy(has(BW.new({}), "m"))
+  truthy(has(BW.new({ sella = true }), "f")); truthy(has(BW.new({ bram = true }), "m"))
+  local s = BW.new({ flood = true })
+  BW.toggleFlood(s); truthy(s.release); BW.toggleFlood(s); falsy(s.release); BW.toggleFlood(s)
+  local ns, frames = BW.resolve(s)
+  eq(frames[1].kind, "Flood"); falsy(ns.flood, "one use")
+  for k, d in pairs(frames[1].info) do eq(d <= 0 and d >= -5, true, k) end
+  local p = BW.new({ knocked = true })
+  local before = {}; for l, v in pairs(p.foes) do before[v] = l end
+  BW.knock(p); falsy(p.bell, "once")
+  for v, l in pairs(before) do eq(v.l, l == 6 and 1 or l + 1) end
+end)
+
+test("bells in the campaign: the heroes are the recruits who are here; the rest sit it out", function()
+  local r = newRun()
+  local s = r:bellsState()
+  local by = {}; for _, u in ipairs(s.heroes) do by[u.t] = u.rid end
+  eq(by.g, "aldo"); eq(by.o, "tam"); eq(by.e, "hesk")
+  falsy(by.f); falsy(by.m); falsy(by.d); falsy(by.k)
+  eq(#s.heroes, 3, "Freawyn has no hero on this board yet")
+  r:addRecruit("sella"); r:addRecruit("bram")
+  local s2 = r:bellsState(); local by2 = {}; for _, u in ipairs(s2.heroes) do by2[u.t] = u.rid end
+  eq(by2.f, "sella"); eq(by2.m, "bram")
+  local ref = r:bellsState({ reference = true })
+  local n = 0; for _, u in ipairs(ref.heroes) do if u.t == "d" or u.t == "k" then n = n + 1; falsy(u.rid) end end
+  eq(n, 2, "the fixture seats the prototype's surgeon and Halvar")
+end)
+
+test("bells in the campaign: a later siege starts at the first wall still standing", function()
+  local r = newRun()
+  r:addRecruit("sella"); r:addRecruit("bram")
+  r.lost = 2
+  local s = r:bellsState()
+  eq(s.front, 3)
+  for _, u in ipairs(s.heroes) do truthy(u.w >= 3 and BW.valid(u.w, u.l), u.t .. " on a standing wall's span") end
+  local seen = {}
+  for _, u in ipairs(s.heroes) do local k = u.w .. "/" .. u.l; falsy(seen[k], "one hero a post"); seen[k] = true end
+  for l, v in pairs(s.foes) do truthy(BW.valid(3, l)); eq(v.w, 3) end
+end)
+
+test("bells in the campaign: the result: the fallen die, only newly lost walls change the run, held or lost", function()
+  local r = newRun()
+  r.lost = 1
+  local s = r:bellsState()
+  for _, u in ipairs(s.heroes) do if u.rid == "aldo" then u.h = 0 end end
+  s.front, s.outcome = 4, "Dawn"
+  r:afterBells(s)
+  falsy(r:recruitById("aldo")); truthy(r:recruitById("tam"))
+  eq(#r.fallen, 1); eq(r.fallen[1].name, "Garmund")
+  eq(r.lost, 3); eq(r.phase, "camp"); eq(r.siege, 2)
+  local r2 = newRun()
+  local s2 = r2:bellsState(); s2.front, s2.outcome = 1, "The captain fell"
+  r2:afterBells(s2); eq(r2.lost, 0); eq(r2.phase, "camp", "the enemy leader dead: the defenders won")
+  local r3 = newRun()
+  local s3 = r3:bellsState(); s3.front, s3.outcome = 7, "Lost"
+  r3:afterBells(s3); eq(r3.phase, "lost"); eq(r3.lost, 5)
+end)
+
+test("bells: a siege saved part-way comes back as it was; a broken one is dropped or mended", function()
+  local r = newRun()
+  r:addRecruit("sella")
+  r.battle = r:bellsState({ flood = true, knocked = true })
+  local s = r.battle
+  BW.move(s, BW.at(s, 1, 3), 2, 4)
+  s = BW.resolve(s); r.battle = s
+  BW.toggleFlood(s); BW.at(s, 1, 5).h = 4
+  local r2 = assert(Run.load(r:save(), D))
+  local t = r2.battle
+  truthy(t, "the siege is in the save"); eq(r2.battleVersion, Run.Bells.VERSION)
+  eq(t.turn, s.turn); eq(t.front, s.front); eq(t.release, true); eq(t.bell, true)
+  for i, u in ipairs(s.heroes) do
+    local v = t.heroes[i]
+    eq(v.t, u.t); eq(v.w, u.w); eq(v.l, u.l); eq(v.h, u.h); eq(v.limit, u.limit); eq(v.rid, u.rid)
+  end
+  for l, v in pairs(s.foes) do eq(t.foes[l].t, v.t); eq(t.foes[l].h, v.h) end
+  eq(BW.resolve(t).front, BW.resolve(s).front, "it plays out the same")
+  falsy(Run.migrateBattle({ heroes = { { t = "zz", w = 1, l = 1 } } }, { lost = 0 }), "nobody this game knows")
+  local m = Run.migrateBattle({ heroes = { { t = "g", w = 1, l = 3 } } }, { lost = 0 })
+  truthy(next(m.foes), "no host saved: this round's wave"); eq(m.heroes[1].h, BW.book.g[4]); eq(m.turn, 1)
+  falsy(Run.migrateBattle(s, { lost = 0, battleVersion = 99 }), "from a newer game")
+end)
+
 out(("%d passed, %d failed"):format(passed, failed))
 return failed == 0, table.concat(lines, "\n")

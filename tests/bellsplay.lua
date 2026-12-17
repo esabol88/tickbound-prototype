@@ -1,0 +1,294 @@
+-- A campaign siege played through on the Three Bells board, the way a player reaches it: a new campaign, the days
+-- slept through in the bed until the host arrives, "Man the walls" on the morning popup, then the siege played
+-- with the board's own mouse and keys. Saves and reloads part-way (orders in hand, and in the middle of a round's
+-- playback), checks the result changes the run exactly once, sleeps on to the second siege, and checks it starts
+-- at the first wall still standing.
+--   lovec . --profile bells --bellsplay <folder>     (pictures and report.txt in <folder>; exit 0 on PASS)
+-- Use a --profile: it starts its own campaign and would replace the player's save otherwise.
+local M = {}
+-- The supplied demo's own check (demo/main.lua --verify), through the Tests menu's board: press Space to the end;
+-- the baseline loses six walls and six heroes, every unlock reaches dawn. lovec . --profile bells --bells-verify
+function M.verify(GET, start)
+  local drw = love.draw
+  local step = "baseline"
+  start(false)
+  love.draw = function()
+    drw()
+    local h = GET("host")
+    if h.war then love.keypressed("space", "space", false); return end
+    local res = h.lastResult
+    if not res then return end
+    h.lastResult = nil
+    if step == "baseline" then
+      assert(res.outcome == "Lost" and res.front == 7 and #res.dead == 6, "baseline: " .. tostring(res.outcome))
+      print("Baseline PASS"); step = "all"; start(true)
+    else
+      print("All unlocks PASS", res.outcome); love.event.quit(0)
+    end
+  end
+end
+
+M.play = function(GET, dir, FN)
+  local W = require("src.bells.rules")
+  local upd, drw = love.update, love.draw
+  local waiting, n = 0, 0
+  local report = {}
+  local function log(s)
+    print("  " .. s); report[#report + 1] = s
+    local f = io.open(dir .. "/report.txt", "w"); if f then f:write(table.concat(report, "\n") .. "\n"); f:close() end
+  end
+  local function WAIT(f) waiting = f or 1; coroutine.yield() end
+  local function KEY(k) love.keypressed(k, k, false) end
+  local function SHOT(name)
+    n = n + 1
+    local file = ("%s/%02d-%s.png"):format(dir, n, name)
+    love.graphics.captureScreenshot(function(img)
+      local f = io.open(file, "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+    end)
+  end
+  -- the board's own coordinates (1344 x 806, src/bells/board.lua), to the window's
+  local function CLICK(kx, ky, b)
+    local w, h = love.graphics.getDimensions()
+    local sc = math.min(w / 1344, h / 806)
+    love.mousepressed((w - 1344 * sc) / 2 + sc * kx, (h - 806 * sc) / 2 + sc * ky, b or 1)
+  end
+  local function post(z, w, l) return 142 + (l - 1) * 148, 409 - (w - z.view) * 244 end
+  local function check(ok, what) if not ok then error("FAILED: " .. what, 2) end end
+  local function prompt() local ui = GET("ui"); return ui.overlay == "prompt" and ui.prompt and ui.prompt.p end
+  local function settle() for _ = 1, 80 do if not GET("ui").fade then break end; WAIT(2) end end
+  local function z() local h = GET("host"); return h and h.war end
+
+  -- The board's forecast as a score (the reference QA's greedy player): walls, lives, the enemy's ranks.
+  local function score(s)
+    local p = W.resolve(s)
+    local v = (p.outcome == "The captain fell" and 200 or 0) - p.front * 18 - #p.dead * 35 + p.kills * 1.8
+    for _, u in ipairs(p.heroes) do v = v + u.h end
+    for _, f in pairs(p.foes) do v = v - f.h * 0.35 end
+    return v
+  end
+  -- One order a player would give, by clicking the hero then the post (only the two walls in view).
+  local function bestMove(zz)
+    local s = zz.s
+    local best, plan = score(s), nil
+    for i, u in ipairs(s.heroes) do
+      if u.h > 0 and u.w <= zz.view + 1 then
+        for w = s.front, math.min(6, s.front + 1) do for l = 1, 6 do
+          if W.legal(s, u, w, l) then
+            local alt = W.copy(s); W.move(alt, alt.heroes[i], w, l)
+            local q = score(alt)
+            if q > best + 0.01 then best, plan = q, { u.w, u.l, w, l } end
+          end
+        end end
+      end
+    end
+    return plan
+  end
+  local function giveOrders(round)
+    for _ = 1, 3 do
+      local zz = z()
+      local plan = bestMove(zz)
+      if not plan then return end
+      local who = W.at(zz.s, plan[1], plan[2])
+      WAIT(2) -- (the board builds its posts as it draws: a click in the frame a round ends finds none)
+      CLICK(post(zz, plan[1], plan[2])); WAIT(1)
+      check(zz.sel == who, "clicking a hero selects them")
+      CLICK(post(zz, plan[3], plan[4])); WAIT(1)
+      check(W.at(z().s, plan[3], plan[4]) == who and who.moved, "clicking a lit post moves them")
+      log(("round %d: %s to wall %d lane %d"):format(round, W.book[who.t][1], plan[3], plan[4]))
+    end
+  end
+  local seen = {}
+  local function playRound(tag)
+    KEY("space")
+    for _ = 1, 400 do
+      local zz = z()
+      if not zz or not zz.frame then break end
+      local k = zz.frame.kind
+      if not seen[k] then seen[k] = true; WAIT(8); SHOT(tag .. "-" .. k) end
+      if k == "death" then WAIT(4); KEY("space") else WAIT(3) end
+      if zz.frame and zz.frame.kind ~= "death" then KEY("space") end
+    end
+  end
+
+  -- Sleep in the bed until the host comes (the fortress's own popups), and man the walls.
+  local function sleepToSiege()
+    for day = 1, 60 do
+      local run = GET("run")
+      if z() then return end
+      local p = prompt()
+      if p then
+        if p.title == "The host is at the walls" then
+          log(("day %d: %s"):format(run.day, p.title)); SHOT("man-the-walls")
+          FN("choose")(1); settle(); WAIT(4)
+          if GET("oldBoard") then -- --old-board: the war board, as before
+            check(GET("board") ~= nil and not z(), "--old-board: Man the walls opens the old war board")
+            SHOT("old-board"); return "old"
+          end
+          check(z() ~= nil, "Man the walls opens the Three Bells board")
+          return
+        end
+        FN("choose")(1); settle(); WAIT(2)
+      else
+        FN("showPrompt")(require("modes.fortress").bedPrompt(GET("game"))); WAIT(2)
+        FN("choose")(1); settle(); WAIT(2)
+      end
+    end
+    error("FAILED: the host never came")
+  end
+
+  local function script()
+    WAIT(5)
+    FN("newRun")("Tester"); WAIT(3)
+    local run = GET("run")
+    run.letter = true
+    while prompt() do FN("choose")(1); settle(); WAIT(2) end
+    local names = {}
+    for _, r in ipairs(run.recruits) do names[#names + 1] = r.rid end
+    log("campaign started: recruits " .. table.concat(names, ", "))
+
+    -- Siege 1 -------------------------------------------------------------------------------------------
+    if sleepToSiege() == "old" then log("--old-board: the campaign's siege is the old war board"); log("PASS"); return end
+    run = GET("run")
+    local zz = z()
+    local heroes = {}
+    for _, u in ipairs(zz.s.heroes) do heroes[#heroes + 1] = ("%s(%s) w%d l%d"):format(W.book[u.t][1], u.rid, u.w, u.l) end
+    log("siege 1 on the board, front " .. zz.s.front .. ": " .. table.concat(heroes, ", "))
+    for _, u in ipairs(zz.s.heroes) do
+      check(u.rid == nil or run:recruitById(u.rid), "every hero is a recruit in the fortress") -- (nil: a --bells-fixture hero)
+    end
+    check(run.battle == zz.s, "the siege is the run's (run.battle)")
+    SHOT("s1-orders")
+    -- move, then undo (Z): the hero goes back
+    do
+      local g = zz.s.heroes[1]
+      local w0, l0 = g.w, g.l
+      for l = 1, 6 do
+        if W.legal(zz.s, g, w0, l) then
+          CLICK(post(zz, w0, l0)); WAIT(1); CLICK(post(zz, w0, l)); WAIT(1)
+          check(g.w == w0 and g.l == l, "a move by mouse"); KEY("z"); WAIT(1)
+          local back = W.at(z().s, w0, l0)
+          check(back and back.t == g.t, "Z undoes it"); log("move and undo by mouse: ok")
+          break
+        end
+      end
+    end
+    KEY("tab"); WAIT(2); SHOT("s1-hits"); KEY("tab")
+    -- looking along the walls: up a wall, a wall's number, back to the fighting
+    do
+      local front = z().s.front
+      KEY("up"); WAIT(2); check(z().view == front + 1, "up looks a wall back")
+      KEY("down"); WAIT(2); check(z().view == front, "down comes back")
+      CLICK(852 + (4 - 1) * 28 + 13, 30); WAIT(2); check(z().view == 4, "a wall's number shows it"); SHOT("s1-wall4")
+      CLICK(512, 630); WAIT(2); check(z().view == front, "Back to the fighting")
+      log("wall navigation (keys, numbers, back to the fighting): ok")
+    end
+    -- a smaller window: the board scales, and clicks still land on the posts
+    do
+      local w0, h0 = love.graphics.getDimensions()
+      love.window.updateMode(960, 600); love.resize(960, 600); WAIT(3); SHOT("s1-small-window")
+      local g = z().s.heroes[1]
+      CLICK(post(z(), g.w, g.l)); WAIT(1); check(z().sel == g, "a click in the smaller window"); KEY("escape")
+      love.window.updateMode(w0, h0); love.resize(w0, h0); WAIT(3)
+      log("resize: the board scales and takes clicks: ok")
+    end
+    local round, resumed, midReload = 0, false, false
+    while not z().s.outcome do
+      round = round + 1
+      zz = z()
+      check(zz.s.turn == round, "round " .. round)
+      giveOrders(round)
+      if z().s.bell and round == 2 then -- the pipes, by their button: the host shifts a lane
+        WAIT(2); CLICK(1184, 551); WAIT(2); check(not z().s.bell, "the pipes, once"); log("pipes button: ok"); SHOT("s1-pipes")
+      end
+      if z().s.flood and round == 4 then -- the flood chain, by its button
+        WAIT(2); CLICK(1184, 503); WAIT(2); check(z().s.release, "the flood primed"); log("flood button: ok")
+      end
+      if round == 2 and not resumed then
+        -- quit with orders in hand, continue: the same siege, the same orders
+        local s0 = W.copy(z().s)
+        FN("saveRun")(); FN("continueRun")(); WAIT(3)
+        local z2 = z()
+        check(z2 and z2.s.turn == s0.turn and z2.s.front == s0.front, "continue: back on the walls, same round")
+        for i, u in ipairs(s0.heroes) do
+          check(z2.s.heroes[i].w == u.w and z2.s.heroes[i].l == u.l and z2.s.heroes[i].h == u.h and z2.s.heroes[i].moved == u.moved,
+            "continue: the orders in hand")
+        end
+        resumed = true; log("save and continue with orders in hand: ok"); SHOT("s1-continued")
+      end
+      if round == 3 and not midReload then
+        -- quit part-way through the round's playback: continue resolves it again from the orders
+        local expected = W.resolve(z().s)
+        KEY("space"); WAIT(2); KEY("space"); WAIT(2)
+        check(z().frame ~= nil, "a round under way")
+        FN("continueRun")(); WAIT(3)
+        check(z().frame == nil and z().s.turn == 3, "continue: the orders from before the round")
+        playRound("s1")
+        local s = z().s
+        check(s.turn == expected.turn and s.front == expected.front and #s.dead == #expected.dead, "the round plays out the same")
+        midReload = true; log("quit during playback, continue, the same round again: ok")
+      else
+        playRound("s1")
+      end
+      zz = z()
+      if zz then log(("after round %d: front %d, dead %d, kills %d"):format(round, zz.s.front, #zz.s.dead, zz.s.kills)) end
+      if round > 9 then error("FAILED: the siege did not end") end
+    end
+    local result = z().s
+    WAIT(10); SHOT("s1-result")
+    log(("siege 1: %s, front %d, %d fallen (%s), %d broken"):format(result.outcome, result.front, #result.dead,
+      table.concat(result.dead, " "), result.kills))
+    -- quit with the result on screen: it is applied once, after continuing
+    local fallenBefore, lostBefore, siegeBefore = #run.fallen, run.lost, run.siege
+    FN("saveRun")(); FN("continueRun")(); WAIT(3)
+    check(z() and z().s.outcome == result.outcome, "continue: the result again, not yet applied")
+    check(#GET("run").fallen == fallenBefore, "not applied before the button")
+    KEY("space"); WAIT(4); settle(); WAIT(4)
+    run = GET("run")
+    check(not z() and run.battle == nil, "the board closes and the siege leaves the save")
+    local deadHeroes = 0
+    for _, u in ipairs(result.heroes) do
+      if u.h <= 0 and u.rid then deadHeroes = deadHeroes + 1; check(not run:recruitById(u.rid), u.rid .. " is dead in the run") end
+    end
+    check(#run.fallen == fallenBefore + deadHeroes, "each fallen hero cut into the stone once")
+    check(run.lost == math.max(lostBefore, math.min(result.front - 1, #run.def.walls - 1)), "lost walls: front - 1")
+    log(("applied: fallen %d -> %d, walls lost %d -> %d, phase %s, siege %d -> %d"):format(fallenBefore, #run.fallen,
+      lostBefore, run.lost, run.phase, siegeBefore, run.siege))
+    SHOT("s1-after")
+    if run.phase ~= "camp" then log("the campaign ended in siege 1 (" .. run.phase .. ")"); log("PASS"); return end
+    -- reload after the result: nothing applied twice
+    while prompt() do FN("choose")(1); settle(); WAIT(2) end
+    FN("saveRun")(); FN("continueRun")(); WAIT(3)
+    run = GET("run")
+    check(#run.fallen == fallenBefore + deadHeroes and run.battle == nil and not z(), "reload after the result: applied once")
+    log("reload after the result: applied once: ok")
+
+    -- Siege 2: the walls lost stay lost ---------------------------------------------------------------
+    while prompt() do FN("choose")(1); settle(); WAIT(2) end
+    sleepToSiege()
+    zz = z(); run = GET("run")
+    check(zz.s.front == run.lost + 1, "siege 2 starts at the first wall still standing")
+    for _, u in ipairs(zz.s.heroes) do check(u.w >= zz.s.front, "heroes stand on standing walls") end
+    log(("siege 2 on the board, front %d (walls lost %d), %d heroes"):format(zz.s.front, run.lost, #zz.s.heroes))
+    SHOT("s2-orders")
+    round = 0
+    while z() and not z().s.outcome do round = round + 1; giveOrders(round); playRound("s2"); if round > 9 then break end end
+    if z() then
+      log(("siege 2: %s, front %d, %d fallen"):format(z().s.outcome, z().s.front, #z().s.dead)); SHOT("s2-result")
+      KEY("space"); WAIT(4); settle(); WAIT(4); SHOT("s2-after")
+      log(("after siege 2: phase %s, walls lost %d, fallen %d"):format(GET("run").phase, GET("run").lost, #GET("run").fallen))
+    end
+    log("PASS")
+  end
+
+  local co = coroutine.create(script)
+  love.update = function() upd(1 / 60) end
+  love.draw = function()
+    drw()
+    if waiting > 0 then waiting = waiting - 1; return end
+    if coroutine.status(co) == "dead" then print(("bellsplay: %d pictures in %s"):format(n, dir)); love.event.quit(0); return end
+    local ok, err = coroutine.resume(co)
+    if not ok then log(tostring(err)); print("BELLSPLAY FAILED"); love.event.quit(1) end
+  end
+end
+
+return setmetatable(M, { __call = function(_, ...) return M.play(...) end })

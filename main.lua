@@ -9,6 +9,17 @@ local buffered = nil -- the last command pressed while the player could not act
 local modeId = "dungeon"
 local Board, board -- the war board (defense mode); nil while a tile game is on screen
 local Run, run     -- a campaign: sieges and the days between them (src/run.lua); nil outside one
+-- The Three Bells siege (src/bells, SCYLD-Siege-Handoff.zip): the campaign's sieges. While BellsHost.war is set the
+-- board has the screen, the mouse and the keys to itself. --old-board puts the old war board (src/board.lua) back
+-- in the campaign; --bells-fixture <list> seats the prototype's roster and turns unlocks on for testing (reference,
+-- sella, bram, stair, flood, firelit, knocked, comma-separated).
+local Bells, BellsHost
+local oldBoard, bellsFixture = false, nil
+local function bellsOn() return BellsHost ~= nil and BellsHost.war ~= nil end
+-- (defined further down; handleResult calls it first. Before 2026-12-17 it was a nil global there, so the
+-- campaign's "Man the walls" could not start a siege.)
+local startSiege
+local launchBells -- (continueRun, above it, puts a saved siege back on the board)
 
 local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu (below)
 -- The start menu: each entry's key, name, one line under it, a longer description, and what it starts. The main
@@ -44,6 +55,9 @@ local TITLE_MENU = {
   { key = "4", name = "War board", page = "tests", icon = "test", sub = "One siege, wall by wall", heading = "The war board",
     text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
     act = "board" },
+  { key = "7", name = "Three Bells siege", page = "tests", icon = "test", sub = "The siege board on its own", heading = "Hold until dawn",
+    text = { "The campaign's siege with the prototype's own roster and no unlocks: seven rounds, six walls. Press 1 on the board for the same again, 2 for every unlock." },
+    act = "bells" },
   { key = "0", name = "Tile 32px", page = "tests", icon = "test", sub = "One room at 32px tile size", heading = "32px tile room",
     text = { "One keep room rendered at 32px tile size (zoom x8). Tiles are twice as large on screen; the view covers fewer of them." },
     act = "room32" },
@@ -142,7 +156,8 @@ end
 -- Saving: each morning in the fortress, and when the game closes there. The save goes when the campaign ends.
 local savedDay
 local function saveRun()
-  if not (run and run.phase == "camp" and not board) then return end
+  -- In camp; or in a campaign siege on the Three Bells board, with the orders in hand (run.battle).
+  if not (run and ((run.phase == "camp" and not board) or (run.phase == "siege" and run.battle and bellsOn()))) then return end
   local ok, text = pcall(run.save, run)
   if ok then love.filesystem.write(SAVE, text); savedDay = run.day end
 end
@@ -165,6 +180,7 @@ local function continueRun()
   savedDay = run.day
   render:setGame(game)
   ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
+  if run.phase == "siege" and run.battle and not oldBoard then launchBells(run.battle) end -- back on the walls
 end
 
 -- Popups from the fortress (game.prompt) and what their choices return.
@@ -254,7 +270,29 @@ local function skipCard(name)
     text = ("You are %s. Eleven years ago you ran from the line at the river ford, and Lord Hrothmund, who could have hanged you, let you go. Now he is dead, the fortress he kept is a ruin with a handful of men in it, and his last order gave it to you. The host is coming back up the pass."):format(name),
     options = { { label = "Day 1" } } })
 end
-local function startSiege() newBoard(run:boardOptions()) end
+local endBells
+-- Put a siege on the Three Bells board: for the campaign, the run's siege (new, or the one saved part-way); with no
+-- run, a test of the board on its own (fixture: the prototype's roster).
+launchBells = function(state, standalone)
+  Bells = Bells or require("src.bells.board")
+  BellsHost = BellsHost or require("src.bells.host")
+  BellsHost.r = standalone and {} or run
+  BellsHost.test = standalone or nil
+  BellsHost.hooks.sfx = function(name) if sound then sound:play(name) end end
+  BellsHost.hooks.save = function() if not standalone then saveRun() end end
+  BellsHost.hooks.after = function(result) if standalone then BellsHost.standalone = result else endBells(result) end end
+  board, ui.overlay, ui.prompt = nil, nil, nil
+  Bells.launch(state)
+end
+startSiege = function()
+  if oldBoard then newBoard(run:boardOptions()); return end
+  if not run.battle then run.battle = run:bellsState(bellsFixture) end
+  launchBells(run.battle)
+end
+local function standaloneBells(all)
+  local W = require("src.bells.rules")
+  launchBells(W.new(all and { sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true } or {}), true)
+end
 
 -- The chronicle: every fortress you held or lost, kept between games in the save folder (chronicle.lua).
 local CHRONICLE = "chronicle.lua"
@@ -272,6 +310,14 @@ saveToChronicle = function(entry)
   love.filesystem.write(CHRONICLE, "return " .. U.serialize(list) .. "\n")
 end
 
+local siegeOver
+-- The Three Bells board's result, applied once: the siege leaves the save (run.battle) in the same step.
+endBells = function(result)
+  run.battle, run.battleVersion = nil, nil
+  run:afterBells(result)
+  board = nil
+  siegeOver()
+end
 local function endSiege()
   if board.prologue then finishPrologue(board.phase == "won"); return end -- the outer wall: on to day 1, won or lost
   if board.ford then -- the flashback: back to the croft's fire, and what happened next
@@ -291,6 +337,10 @@ local function endSiege()
   end
   run:afterSiege(board)
   board = nil
+  siegeOver()
+end
+-- After any campaign siege has changed the run: the chronicle, the save, and the way back to the fortress.
+siegeOver = function()
   if run.chronicle then saveToChronicle(run.chronicle) end
   if run.phase ~= "camp" then dropSave() end
   if run.phase == "lost" then
@@ -397,6 +447,7 @@ local Playtest = require("src.playtest") -- play by text (--playtest; the web pa
 local ACC_MAX = 0.25 -- the most game time one frame may catch up (more under --playtest: agents' browsers run slow)
 
 function love.mousepressed(x, y, button)
+  if bellsOn() then Bells.warClick(x, y, button); return end
   if splash then splash:skip(); return end
   if intro then intro:skip(); return end
   if ui.nameEntry then return end
@@ -462,6 +513,7 @@ function love.mousepressed(x, y, button)
 end
 
 function love.mousemoved(x, y)
+  if bellsOn() then return end -- the board reads the pointer itself
   if ui.overlay == "title" and render then
     local cx, cy = render:toCanvas(x, y)
     for i, r in ipairs(render.titleRects or {}) do
@@ -479,6 +531,7 @@ function love.mousemoved(x, y)
 end
 
 function love.mousereleased(x, y, button)
+  if bellsOn() then return end
   if not (board and ui.drag and render) then return end
   local cx, cy = render:toCanvas(x, y)
   local d = ui.drag
@@ -497,10 +550,22 @@ function love.mousereleased(x, y, button)
 end
 
 function love.wheelmoved(dx, dy)
+  if bellsOn() then return end
   if board and not ui.overlay and render then render:scrollBoard(board, -(dy + dx) * 40) end
 end
 
 function love.load(args)
+  for i, a in ipairs(args or {}) do
+    -- --profile <name>: saves, chronicle and settings in their own folder (scyld-<name>), never the player's.
+    local prof = a:match("^%-%-profile=(.+)$") or (a == "--profile" and args[i + 1])
+    if prof then love.filesystem.setIdentity("scyld-" .. prof) end
+    if a == "--old-board" then oldBoard = true end
+    local fx = a:match("^%-%-bells%-fixture=(.+)$") or (a == "--bells-fixture" and args[i + 1])
+    if fx then
+      bellsFixture = {}
+      for k in fx:gmatch("[%w_]+") do bellsFixture[k] = true end
+    end
+  end
   for _, a in ipairs(args or {}) do
     if a == "--bot" then -- play whole campaigns headlessly (tests/bot.lua): lovec . --bot [runs] [strategy]
       local rest, on = {}, false
@@ -538,7 +603,7 @@ function love.load(args)
   local quiet = false -- no splash for the test runs, or when a program plays
   local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
-    if a == "--smoke" or a == "--boardshots" then quiet = true end
+    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
@@ -569,6 +634,20 @@ function love.load(args)
     if a == "--boardshots" and args[i + 1] then
       _G.render_busy = function() return render and render:boardBusy() end
       require("tests.boardshots")(function(name) if name == "board" then return board end end, args[i + 1])
+    end
+  end
+  for i, a in ipairs(args or {}) do -- a campaign siege played through on the Three Bells board (tests/bellsplay.lua)
+    if a == "--bells-verify" then -- the supplied demo's --verify, through the Tests menu's board: Space to the end
+      local get = { host = function() return BellsHost end, ui = function() return ui end }
+      require("tests.bellsplay").verify(function(name) return get[name] and get[name]() end, standaloneBells)
+    end
+    if a == "--bellsplay" and args[i + 1] then
+      local get = { run = function() return run end, game = function() return game end, ui = function() return ui end,
+        host = function() return BellsHost end, board = function() return board end,
+        oldBoard = function() return oldBoard end, newRun = newRun, standaloneBells = standaloneBells, choose = choose, showPrompt = showPrompt,
+        saveRun = saveRun, continueRun = continueRun, sound = function() return sound end }
+      require("tests.bellsplay")(function(name) return get[name] and get[name]() end, args[i + 1],
+        function(name) return get[name] end)
     end
   end
   for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
@@ -689,6 +768,7 @@ function titleChoose(i, entry)
   elseif e.act == "continue" then continueRun()
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
+  elseif e.act == "bells" then standaloneBells(false)
   elseif e.act == "quit" then love.event.quit()
   elseif e.act == "room32" then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()); newGame("room32")
   else newGame(e.act) end
@@ -765,6 +845,18 @@ end
 
 local CARD_TIME = 6 -- seconds the closing card holds (any key after the first two ends it)
 function love.update(dt)
+  if bellsOn() then -- the siege board has the screen to itself
+    Music.stop(1.0)
+    Bells.warUpdate(dt)
+    if sound then sound:update() end
+    return
+  end
+  if BellsHost and BellsHost.standalone then -- the board's test, over: the result, then the title
+    local res = BellsHost.standalone
+    BellsHost.standalone, BellsHost.lastResult = nil, res
+    showPrompt({ title = res.outcome, text = ("%d companies broken. %d fallen. %d walls standing."):format(res.kills, #res.dead, 7 - res.front),
+      options = { { label = "Back to the title", act = function() return "title" end } } })
+  end
   if ui.card then ui.card.t = ui.card.t + dt; if ui.card.t >= CARD_TIME then ui.card = nil end end
   Music.update(dt)
   if Playtest.on then playtest() end
@@ -873,6 +965,7 @@ function love.update(dt)
 end
 
 function love.draw()
+  if bellsOn() then Bells.warDraw(); return end
   if splash then splash:draw(); return end
   if intro then intro:draw(); return end
   if board and not ui.overlay then
@@ -905,6 +998,7 @@ end
 ---------------------------------------------------------------------------
 -- Naming the captain (the campaign's first screen): letters, a space, a hyphen or an apostrophe; Enter to begin.
 function love.textinput(t)
+  if bellsOn() then return end
   local e = ui.nameEntry
   if not e or love.timer.getTime() - (e.opened or 0) < 0.1 then return end -- not the key that opened it
   if t:match("^[%a %-']$") and #e.text < 18 then e.text = e.text .. t end
@@ -922,6 +1016,12 @@ local function nameKey(key)
   end
 end
 function love.keypressed(key)
+  if bellsOn() then
+    -- the board's own test: 1 for the prototype's roster again, 2 for every unlock (as in the supplied demo)
+    if BellsHost.test and (key == "1" or key == "2") then standaloneBells(key == "2"); return end
+    Bells.warKey(key)
+    return
+  end
   if splash then splash:skip(); return end
   if intro then intro:skip(); return end
   if ui.nameEntry then nameKey(key); return end

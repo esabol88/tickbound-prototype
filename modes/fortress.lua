@@ -407,6 +407,8 @@ local function bedPrompt(game)
   }
 end
 
+Fortress.bedPrompt = bedPrompt -- (the bed's popup: tests/bellsplay.lua sleeps through days with it)
+
 -- Send a recruit away for good, to free a bed: asked twice.
 local function sendAwayPrompt(game, r)
   local run = game.run

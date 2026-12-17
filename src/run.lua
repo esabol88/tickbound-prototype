@@ -137,6 +137,7 @@ function Run.load(text, data)
   r.rng = RNG.new(1)
   r.rng.s, r.rng.calls = t.rngState.s, t.rngState.calls
   r.rngState, r.saveVersion = nil, nil
+  if r.battle then r.battle = Run.migrateBattle(r.battle, r) end -- a siege saved part-way (src/bells/campaign.lua)
   for _, rc in ipairs(r.recruits) do
     if not rc.recruit then return nil, "the save names a recruit this game does not have" end
   end
@@ -744,9 +745,16 @@ function Run:afterSiege(b)
   end
   self.recruits = alive
   self.keep.health = b.keep.health
+  self:closeSiege(b.deepest or 1, b.phase == "lost" or #alive == 0)
+end
+
+-- The end of any siege (the war board's, or the Three Bells board's: src/bells/campaign.lua): the deepest wall the
+-- host reached, and whether the fortress fell. Lost walls stay lost, with the rooms behind them; then the run is
+-- lost, won, or on to the next siege.
+function Run:closeSiege(reached, fell)
   -- Every wall the host took stays taken: the host camps on the ground behind it, and the rooms there are
   -- lost with it (bible: Run structure > Lost walls). The sixth wall is the last; past it is the keep.
-  self.reached = b.deepest or 1
+  self.reached = reached
   local lost = math.min(math.max(self.lost, self.reached - 1), #self.def.walls - 1)
   for k = self.lost + 1, lost do
     local rooms = {}
@@ -762,7 +770,7 @@ function Run:afterSiege(b)
     self.fallen[#self.fallen + 1] = { name = "two children from the valley", title = "", siege = self.siege, day = self.day }
   end
   self.lost = lost
-  if b.phase == "lost" or #alive == 0 then
+  if fell then
     self.phase = "lost"
     self:msg(("{warn}The fortress falls{white} in siege %d, on day %d."):format(self.siege, self.day))
     self.chronicle = self:chronicleEntry()
@@ -827,5 +835,6 @@ function Run:chronicleEntry()
 end
 
 require("src.story")(Run)
+require("src.bells.campaign")(Run) -- the Three Bells siege (src/bells)
 
 return Run
