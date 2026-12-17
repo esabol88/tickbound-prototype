@@ -1,0 +1,958 @@
+{
+  "size": [
+    1536,
+    1024
+  ],
+  "origin": "top left, x right, y down, pixels. Asset paths relative to art/siege/.",
+  "scene": {
+    "ground": [
+      0,
+      0,
+      1536,
+      1024
+    ],
+    "mountains": [
+      0,
+      -820,
+      1536,
+      1024
+    ],
+    "mountain_gate": [
+      410,
+      -622,
+      716,
+      808
+    ],
+    "walls": {
+      "rear": {
+        "at": [
+          0,
+          64
+        ],
+        "bannerOrigins": [
+          [
+            66,
+            109
+          ],
+          [
+            1424,
+            109
+          ]
+        ],
+        "braziers": [
+          [
+            176,
+            86
+          ],
+          [
+            176,
+            159
+          ],
+          [
+            1361,
+            86
+          ],
+          [
+            1361,
+            159
+          ]
+        ]
+      },
+      "front": {
+        "at": [
+          0,
+          360
+        ],
+        "bannerOrigins": [
+          [
+            66,
+            109
+          ],
+          [
+            1424,
+            109
+          ]
+        ],
+        "braziers": [
+          [
+            176,
+            86
+          ],
+          [
+            176,
+            159
+          ],
+          [
+            1361,
+            86
+          ],
+          [
+            1361,
+            159
+          ]
+        ]
+      }
+    },
+    "collapsed": "environment/rampart_collapsed.png",
+    "spacing": 296,
+    "totalWalls": 6,
+    "groundRepeat": "xy"
+  },
+  "horde": {
+    "width": 2048,
+    "height": 192,
+    "repeat": "x",
+    "order": [
+      "far",
+      "middle",
+      "near"
+    ],
+    "layers": {
+      "far": {
+        "at": [
+          0,
+          695
+        ],
+        "rows": [
+          {
+            "feet": 129,
+            "torches": [
+              [
+                131,
+                44
+              ],
+              [
+                818,
+                48
+              ],
+              [
+                1471,
+                49
+              ]
+            ],
+            "count": 71
+          },
+          {
+            "feet": 154,
+            "torches": [
+              [
+                690,
+                69
+              ]
+            ],
+            "count": 71
+          },
+          {
+            "feet": 179,
+            "torches": [
+              [
+                520,
+                97
+              ],
+              [
+                1213,
+                93
+              ],
+              [
+                1878,
+                94
+              ]
+            ],
+            "count": 71
+          }
+        ]
+      },
+      "middle": {
+        "at": [
+          0,
+          770
+        ],
+        "rows": [
+          {
+            "feet": 129,
+            "torches": [
+              [
+                506,
+                60
+              ],
+              [
+                1209,
+                33
+              ],
+              [
+                1964,
+                53
+              ]
+            ],
+            "count": 68
+          },
+          {
+            "feet": 154,
+            "torches": [
+              [
+                310,
+                60
+              ],
+              [
+                1061,
+                69
+              ],
+              [
+                1806,
+                70
+              ]
+            ],
+            "count": 68
+          },
+          {
+            "feet": 179,
+            "torches": [
+              [
+                205,
+                99
+              ],
+              [
+                908,
+                89
+              ],
+              [
+                1649,
+                98
+              ]
+            ],
+            "count": 68
+          }
+        ]
+      },
+      "near": {
+        "at": [
+          0,
+          845
+        ],
+        "rows": [
+          {
+            "feet": 129,
+            "torches": [
+              [
+                143,
+                39
+              ],
+              [
+                886,
+                48
+              ],
+              [
+                1627,
+                47
+              ]
+            ],
+            "count": 66
+          },
+          {
+            "feet": 154,
+            "torches": [
+              [
+                1502,
+                77
+              ]
+            ],
+            "count": 66
+          },
+          {
+            "feet": 179,
+            "torches": [
+              [
+                582,
+                95
+              ],
+              [
+                1324,
+                93
+              ]
+            ],
+            "count": 66
+          }
+        ]
+      }
+    },
+    "rows": "horde/rows/{layer}_{row}_{arms|bodies}.png. Each row is zero-based. Draw arms behind bodies and overlay live torch FX at row-local coordinates. For static strips instead draw horde/{layer}.png once, with all three rows and torchlight precomposited."
+  },
+  "collapseSequence": {
+    "pattern": "collapse/fall_NN.png",
+    "first": 0,
+    "last": 19,
+    "digits": 2,
+    "fps": 10,
+    "size": [
+      1536,
+      320
+    ],
+    "loop": false,
+    "pivot": [
+      0,
+      0
+    ],
+    "hold": "environment/rampart_collapsed.png"
+  },
+  "frames": {
+    "flame": {
+      "size": [
+        48,
+        64
+      ],
+      "count": 12,
+      "fps": 14,
+      "pivot": [
+        24,
+        60
+      ],
+      "mode": "loop"
+    },
+    "banner": {
+      "size": [
+        56,
+        128
+      ],
+      "count": 16,
+      "fps": 5,
+      "pivot": [
+        5,
+        0
+      ],
+      "mode": "loop"
+    },
+    "dust": {
+      "size": [
+        128,
+        96
+      ],
+      "count": 8,
+      "fps": 10,
+      "pivot": [
+        64,
+        89
+      ],
+      "mode": "once"
+    },
+    "masonry": {
+      "size": [
+        24,
+        24
+      ],
+      "count": 8,
+      "pivot": [
+        12,
+        12
+      ],
+      "mode": "random variant"
+    }
+  },
+  "fx": {
+    "dawn": [
+      0,
+      0.035,
+      0.1,
+      0.21,
+      0.4,
+      0.68,
+      1
+    ],
+    "fog": [
+      {
+        "y": 284,
+        "v": 7,
+        "alpha": 0.17
+      },
+      {
+        "y": 579,
+        "v": -11,
+        "alpha": 0.22
+      },
+      {
+        "y": 754,
+        "v": 16,
+        "alpha": 0.1
+      }
+    ],
+    "snow": [
+      {
+        "count": 195,
+        "size": 1.6,
+        "speed": 23,
+        "opacity": 0.57
+      },
+      {
+        "count": 109,
+        "size": 2.5,
+        "speed": 46,
+        "opacity": 0.71
+      },
+      {
+        "count": 42,
+        "size": 3.8,
+        "speed": 84,
+        "opacity": 0.79
+      }
+    ],
+    "gust": {
+      "period": 19,
+      "duration": 3.2
+    },
+    "breach": {
+      "shake": 0.96,
+      "break": 1,
+      "settle": 1.85
+    },
+    "rally": {
+      "lift": 13,
+      "duration": 1.8
+    }
+  },
+  "cards": [
+    {
+      "portrait": "elder",
+      "x": 488,
+      "y": 107,
+      "attack": 5,
+      "hp": 9,
+      "team": "ally"
+    },
+    {
+      "portrait": "scholar",
+      "x": 676,
+      "y": 107,
+      "attack": 1,
+      "hp": 8,
+      "team": "ally"
+    },
+    {
+      "portrait": "captain",
+      "x": 1050,
+      "y": 107,
+      "attack": 4,
+      "hp": 14,
+      "team": "ally"
+    },
+    {
+      "portrait": "guard",
+      "x": 676,
+      "y": 403,
+      "attack": 3,
+      "hp": 18,
+      "team": "ally"
+    },
+    {
+      "portrait": "ranger",
+      "x": 863,
+      "y": 403,
+      "attack": 2,
+      "hp": 14,
+      "team": "ally"
+    },
+    {
+      "portrait": "youth",
+      "x": 1050,
+      "y": 403,
+      "attack": 2,
+      "hp": 10,
+      "team": "ally"
+    },
+    {
+      "portrait": "spearman",
+      "x": 676,
+      "y": 607,
+      "attack": 4,
+      "hp": 8,
+      "team": "enemy"
+    },
+    {
+      "portrait": "commander",
+      "x": 863,
+      "y": 607,
+      "attack": 2,
+      "hp": 10,
+      "team": "enemy"
+    },
+    {
+      "portrait": "spearman",
+      "x": 1050,
+      "y": 607,
+      "attack": 4,
+      "hp": 8,
+      "team": "enemy"
+    }
+  ],
+  "cardAnchor": "top center of 128x160 frame. Portrait destination [6,6,116,113], icons [3,122,32,32] and [62,122,32,32]. Stats are examples only.",
+  "files": {
+    "collapse/fall_00": {
+      "path": "collapse/fall_00.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_01": {
+      "path": "collapse/fall_01.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_02": {
+      "path": "collapse/fall_02.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_03": {
+      "path": "collapse/fall_03.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_04": {
+      "path": "collapse/fall_04.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_05": {
+      "path": "collapse/fall_05.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_06": {
+      "path": "collapse/fall_06.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_07": {
+      "path": "collapse/fall_07.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_08": {
+      "path": "collapse/fall_08.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_09": {
+      "path": "collapse/fall_09.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_10": {
+      "path": "collapse/fall_10.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_11": {
+      "path": "collapse/fall_11.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_12": {
+      "path": "collapse/fall_12.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_13": {
+      "path": "collapse/fall_13.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_14": {
+      "path": "collapse/fall_14.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_15": {
+      "path": "collapse/fall_15.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_16": {
+      "path": "collapse/fall_16.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_17": {
+      "path": "collapse/fall_17.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_18": {
+      "path": "collapse/fall_18.png",
+      "width": 1536,
+      "height": 320
+    },
+    "collapse/fall_19": {
+      "path": "collapse/fall_19.png",
+      "width": 1536,
+      "height": 320
+    },
+    "environment/gate_detail": {
+      "path": "environment/gate_detail.png",
+      "width": 596,
+      "height": 168
+    },
+    "environment/ground": {
+      "path": "environment/ground.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "environment/mountain_gate": {
+      "path": "environment/mountain_gate.png",
+      "width": 1084,
+      "height": 1224
+    },
+    "environment/mountains": {
+      "path": "environment/mountains.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "environment/outworks": {
+      "path": "environment/outworks.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "environment/rampart_collapsed": {
+      "path": "environment/rampart_collapsed.png",
+      "width": 1536,
+      "height": 320
+    },
+    "environment/rampart_front": {
+      "path": "environment/rampart_front.png",
+      "width": 1536,
+      "height": 320
+    },
+    "environment/rampart_rear": {
+      "path": "environment/rampart_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "environment/tree_banner": {
+      "path": "environment/tree_banner.png",
+      "width": 46,
+      "height": 128
+    },
+    "fx/ash": {
+      "path": "fx/ash.png",
+      "width": 5,
+      "height": 5
+    },
+    "fx/banner": {
+      "path": "fx/banner.png",
+      "width": 896,
+      "height": 128
+    },
+    "fx/dawn": {
+      "path": "fx/dawn.png",
+      "width": 16,
+      "height": 1024
+    },
+    "fx/dust": {
+      "path": "fx/dust.png",
+      "width": 1024,
+      "height": 96
+    },
+    "fx/ember": {
+      "path": "fx/ember.png",
+      "width": 5,
+      "height": 5
+    },
+    "fx/flame": {
+      "path": "fx/flame.png",
+      "width": 576,
+      "height": 64
+    },
+    "fx/fog": {
+      "path": "fx/fog.png",
+      "width": 1024,
+      "height": 160
+    },
+    "fx/glow": {
+      "path": "fx/glow.png",
+      "width": 192,
+      "height": 192
+    },
+    "fx/masonry": {
+      "path": "fx/masonry.png",
+      "width": 192,
+      "height": 24
+    },
+    "fx/snow": {
+      "path": "fx/snow.png",
+      "width": 5,
+      "height": 5
+    },
+    "fx/stone": {
+      "path": "fx/stone.png",
+      "width": 12,
+      "height": 12
+    },
+    "horde/far": {
+      "path": "horde/far.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/gear/axe": {
+      "path": "horde/gear/axe.png",
+      "width": 64,
+      "height": 116
+    },
+    "horde/gear/spear": {
+      "path": "horde/gear/spear.png",
+      "width": 64,
+      "height": 116
+    },
+    "horde/gear/standard": {
+      "path": "horde/gear/standard.png",
+      "width": 64,
+      "height": 116
+    },
+    "horde/gear/torch": {
+      "path": "horde/gear/torch.png",
+      "width": 64,
+      "height": 116
+    },
+    "horde/middle": {
+      "path": "horde/middle.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/near": {
+      "path": "horde/near.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_0_arms": {
+      "path": "horde/rows/far_0_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_0_bodies": {
+      "path": "horde/rows/far_0_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_1_arms": {
+      "path": "horde/rows/far_1_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_1_bodies": {
+      "path": "horde/rows/far_1_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_2_arms": {
+      "path": "horde/rows/far_2_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/far_2_bodies": {
+      "path": "horde/rows/far_2_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_0_arms": {
+      "path": "horde/rows/middle_0_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_0_bodies": {
+      "path": "horde/rows/middle_0_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_1_arms": {
+      "path": "horde/rows/middle_1_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_1_bodies": {
+      "path": "horde/rows/middle_1_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_2_arms": {
+      "path": "horde/rows/middle_2_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/middle_2_bodies": {
+      "path": "horde/rows/middle_2_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_0_arms": {
+      "path": "horde/rows/near_0_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_0_bodies": {
+      "path": "horde/rows/near_0_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_1_arms": {
+      "path": "horde/rows/near_1_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_1_bodies": {
+      "path": "horde/rows/near_1_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_2_arms": {
+      "path": "horde/rows/near_2_arms.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/rows/near_2_bodies": {
+      "path": "horde/rows/near_2_bodies.png",
+      "width": 2048,
+      "height": 192
+    },
+    "horde/units/raider_01": {
+      "path": "horde/units/raider_01.png",
+      "width": 240,
+      "height": 431
+    },
+    "horde/units/raider_02": {
+      "path": "horde/units/raider_02.png",
+      "width": 256,
+      "height": 422
+    },
+    "horde/units/raider_03": {
+      "path": "horde/units/raider_03.png",
+      "width": 255,
+      "height": 443
+    },
+    "horde/units/raider_04": {
+      "path": "horde/units/raider_04.png",
+      "width": 250,
+      "height": 430
+    },
+    "horde/units/raider_05": {
+      "path": "horde/units/raider_05.png",
+      "width": 237,
+      "height": 434
+    },
+    "horde/units/raider_06": {
+      "path": "horde/units/raider_06.png",
+      "width": 262,
+      "height": 418
+    },
+    "horde/units/raider_07": {
+      "path": "horde/units/raider_07.png",
+      "width": 250,
+      "height": 430
+    },
+    "horde/units/raider_08": {
+      "path": "horde/units/raider_08.png",
+      "width": 276,
+      "height": 425
+    },
+    "horde/units/raider_09": {
+      "path": "horde/units/raider_09.png",
+      "width": 241,
+      "height": 433
+    },
+    "horde/units/raider_10": {
+      "path": "horde/units/raider_10.png",
+      "width": 270,
+      "height": 436
+    },
+    "icons/blade": {
+      "path": "icons/blade.png",
+      "width": 32,
+      "height": 32
+    },
+    "icons/heart": {
+      "path": "icons/heart.png",
+      "width": 32,
+      "height": 32
+    },
+    "icons/skull": {
+      "path": "icons/skull.png",
+      "width": 32,
+      "height": 32
+    },
+    "portraits/captain": {
+      "path": "portraits/captain.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/commander": {
+      "path": "portraits/commander.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/elder": {
+      "path": "portraits/elder.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/guard": {
+      "path": "portraits/guard.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/ranger": {
+      "path": "portraits/ranger.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/scholar": {
+      "path": "portraits/scholar.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/spearman": {
+      "path": "portraits/spearman.png",
+      "width": 108,
+      "height": 108
+    },
+    "portraits/youth": {
+      "path": "portraits/youth.png",
+      "width": 108,
+      "height": 108
+    },
+    "ui/end_turn": {
+      "path": "ui/end_turn.png",
+      "width": 167,
+      "height": 64
+    },
+    "ui/frame_ally": {
+      "path": "ui/frame_ally.png",
+      "width": 128,
+      "height": 160
+    },
+    "ui/frame_enemy": {
+      "path": "ui/frame_enemy.png",
+      "width": 128,
+      "height": 160
+    },
+    "ui/header": {
+      "path": "ui/header.png",
+      "width": 1536,
+      "height": 64
+    },
+    "ui/preview": {
+      "path": "ui/preview.png",
+      "width": 132,
+      "height": 64
+    },
+    "ui/selected": {
+      "path": "ui/selected.png",
+      "width": 144,
+      "height": 64
+    },
+    "ui/slot": {
+      "path": "ui/slot.png",
+      "width": 144,
+      "height": 64
+    },
+    "ui/undo": {
+      "path": "ui/undo.png",
+      "width": 104,
+      "height": 64
+    }
+  }
+}

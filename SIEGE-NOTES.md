@@ -126,6 +126,27 @@ The supplied board had no cinematics; the old war board's are back on top of it,
 - The host's new ranks rise out of the horde into their posts, lane by lane, with a small overshoot and a puff of
   dust, at the siege's start and whenever a wave joins (ranks still standing stay put).
 
+## The Outworks pack (2026-12-17)
+
+From Erik's Scyld-Outworks.zip; what was used is in art/outworks (with the pack's manifest), drawn by
+src/bells/scenery.lua at one scale (1184/1536):
+- The field: the ground, the two ramparts in view (rear and front drawings), the banners stirring (16 frames), the
+  braziers burning (flame, a pulsing glow that dims toward dawn, embers rising), three fog bands drifting, three
+  depths of snow with a gust every 19 s, and the first grey light coming up round by round (the pack's curve).
+- The host: the pack's three ranks of strips below the front wall, each drifting and swaying on its own, their torches
+  lit; it surges a little as a wave rises into its posts and as a wall falls.
+- A wall falling: the pack's 20-frame collapse where the wall stood, a shake, then the view eases back a wall over
+  the rubble (the host stays put and covers it), then the word of it in a band between the rows. The fall frame
+  takes 3.2 s (it was 1.3) and a click still skips it.
+- Cards: the pack's frames, its 32 px sword, heart and skull (the skull beats slowly). A selected hero bobs; a blow
+  stops play for 85 ms, flashes the portrait and pops its number up; the fallen go grey and shed ash.
+- The header, the buttons and the wall tiles use the pack's plates.
+
+Not used (on purpose, for now): the mountains, keep and gate (the gate would show only behind wall VI), the pack's
+eight portraits (the board shows our roster), the split horde rows for the weapon wave, the single raider cutouts
+and the separate gear, the static concept plate, the preview and the video. The demo's walls picture
+(art/bells/walls.png) is no longer drawn. A new test switch, --bells-fall <folder>, photographs a wall coming down.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

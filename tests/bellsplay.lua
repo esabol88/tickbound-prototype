@@ -94,6 +94,38 @@ function M.closeup(GET, launch, dir)
   end
 end
 
+-- A wall coming down (the Outworks pack's collapse), photographed through the fall: a fall frame set up by hand.
+-- lovec . --profile bells --bells-fall <folder>
+function M.fall(GET, launch, dir)
+  local W = require("src.bells.rules")
+  local Board = require("src.bells.board")
+  local drw = love.draw
+  local s = W.new({})
+  launch(s)
+  local after = W.copy(s); after.front = 2
+  for _, h in ipairs(after.heroes) do if h.w < 2 then h.w = 2 end end
+  local z = GET("host").war
+  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1 }, 0, 1
+  love.update = function() end
+  love.draw = function()
+    n = n + 1
+    if n > 20 then
+      z.frame = { kind = "fall", info = 1, state = after }; z.index = 1; z.frames = { z.frame }
+      z.time = Board.FALL - times[k]; z.shake = times[k] < 0.9 and 0.9 - times[k] or nil
+    end
+    drw()
+    if n > 20 and n % 4 == 0 then
+      local name = ("fall-%.1f"):format(times[k]); k = k + 1
+      local last = k > #times
+      love.graphics.captureScreenshot(function(img)
+        local f = io.open(dir .. "/" .. name .. ".png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+        if last then print("fall: " .. #times .. " shots"); love.event.quit(0) end
+      end)
+      if last then love.draw = drw end
+    end
+  end
+end
+
 M.play = function(GET, dir, FN)
   local W = require("src.bells.rules")
   local upd, drw = love.update, love.draw
