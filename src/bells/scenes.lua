@@ -1,8 +1,8 @@
 -- The siege's set pieces, on top of the Three Bells board (src/bells/board.lua), as the old war board had them
 -- (Erik, 2026-12-17: "a battle you're commanding and a story you're witnessing"): a company close-up when a clash
--- decides something, the champions' portraits clashing when a hero meets Sixfingers or Black Swerting, and a line
--- with a horn as each round's host comes up. Display only: everything is read from the frames the resolver
--- already made (W.resolve), so a scene shows what happened and changes nothing. Rare by design: at most one scene
+-- decides something, the champions' portraits clashing when a hero meets Sixfingers or Black Swerting. Display
+-- only: everything is read from the frames the resolver already made (W.resolve), so a scene shows what happened
+-- and changes nothing. Rare by design: at most one scene
 -- a round, only at moments of consequence (a company broken, a hero killed or badly hurt, a champion engaged), and
 -- never the same kind of moment two rounds running unless someone died. Space or a click skips any of it.
 -- This file picks and describes; src/bells/scenebook.lua draws.
@@ -135,21 +135,13 @@ function S.pick(mem, f, round)
            sub = ("−%d to the %s   ·   −%d to %s"):format(v.before - v.after, vn, h.before - h.after, hn) }
 end
 
--- The line as a round's host comes up: who is at which wall. notes: the run's lines for this siege (round 1 only).
-function S.banner(s, notes)
-  local names, seen = {}, {}
-  for l = 1, 6 do
-    local v = s.foes[l]
-    if v and v.h > 0 then
-      local n = book[v.t][1]
-      if not seen[n] then seen[n] = true; names[#names + 1] = n end
-    end
-  end
-  if #names == 0 then return nil end
-  local list = #names == 1 and names[1] or (table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names])
-  local text = ("Round %d   ·   %s come up to %s"):format(s.turn, list, W.walls[math.min(6, s.front)])
-  local sub = s.turn == 1 and notes and #notes > 0 and table.concat(notes, "  ") or nil
-  return { text = text, sub = sub, t = 0, dur = sub and 6 or 3.5 }
+-- The one line worth putting on the board as a siege opens: what the campaign's stories set for it (run.siegeNotes,
+-- e.g. the foragers' camps burned on the road north). Never what the board already shows (the round, the wall,
+-- who has come up). Round 1 only, and nothing if there are no lines.
+function S.storyNote(s, notes)
+  if s.turn ~= 1 or not notes or #notes == 0 then return nil end
+  local text = table.concat(notes, "  ")
+  return { text = text, t = 0, dur = 3 + #text / 30 }
 end
 
 return S

@@ -2977,13 +2977,13 @@ test("bells scenes: champions clash when a hero meets Sixfingers or Black Swerti
   end
 end)
 
-test("bells scenes: each round's line names who comes up where; the first tells the siege's story lines", function()
+test("bells scenes: the board says only what it cannot show: the campaign's lines for the siege, as it opens", function()
   local S = require("src.bells.scenes")
   local s = BW.new({})
-  local bn = S.banner(s, { "The host comes hungry, and fewer." })
-  truthy(bn.text:find("Round 1", 1, true) and bn.text:find(BW.walls[1], 1, true), bn.text)
-  eq(bn.sub, "The host comes hungry, and fewer.")
-  s.turn = 2; falsy(S.banner(s, { "x" }).sub, "the story lines once")
+  falsy(S.storyNote(s, nil), "no lines: nothing")
+  falsy(S.storyNote(s, {}), "no lines: nothing")
+  eq(S.storyNote(s, { "The host comes hungry, and fewer." }).text, "The host comes hungry, and fewer.")
+  s.turn = 2; falsy(S.storyNote(s, { "x" }), "once, as it opens")
 end)
 
 out(("%d passed, %d failed"):format(passed, failed))

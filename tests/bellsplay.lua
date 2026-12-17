@@ -66,6 +66,8 @@ function M.closeup(GET, launch, dir)
   local function foe(t, l) return { t = t, w = 1, l = l, h = W.book[t][4], limit = 1 } end
   s.foes = { [2] = foe("s", 2), [3] = foe("a", 3), [5] = foe("t", 5), [6] = foe("b", 6) }
   launch(s)
+  -- a story line, as a campaign whose stories set one would show it as the siege opens
+  GET("host").war.note = require("src.bells.scenes").storyNote(s, { "The host comes at walls that are not as it was told. Its first rush goes wrong." })
   local n, shots, at = 0, { 0.35, 0.8, 1.6 }, 1
   local function shot(name, after)
     love.graphics.captureScreenshot(function(img)
@@ -79,9 +81,12 @@ function M.closeup(GET, launch, dir)
     local z = GET("host").war
     if z and z.scene and at <= #shots then z.scene.t = shots[at] end
     drw()
-    if n == 30 then shot("board") end
-    if n == 40 then love.keypressed("space", "space", false) end
-    if z and z.scene and at <= #shots and n > 41 then
+    if n == 14 then shot("enter-1") end -- the host rising out of the horde
+    if n == 22 then shot("enter-2") end
+    if n == 30 then shot("enter-3") end
+    if n == 38 then shot("board") end
+    if n == 48 then love.keypressed("space", "space", false) end
+    if z and z.scene and at <= #shots and n > 49 then
       local k = at; at = at + 1
       shot(("closeup-%d"):format(k), k == #shots and function() print("closeup: 3 shots"); love.event.quit(0) end or nil)
     end
@@ -248,7 +253,6 @@ M.play = function(GET, dir, FN)
         end
       end
     end
-    check(z().banner ~= nil, "the first round's line"); WAIT(30); SHOT("s1-banner"); log("round line: " .. z().banner.text)
     PRESS("Preview"); WAIT(2); check(z().peek, "Preview shows the hits"); SHOT("s1-preview"); KEY("tab")
     -- the card: select a hero, it tells what this round holds for them
     do

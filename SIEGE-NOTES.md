@@ -114,6 +114,18 @@ The supplied board had no cinematics; the old war board's are back on top of it,
 - The company close-up runs in, strikes (a lunge and lean, a slash arc, sparks where the lines meet; the host a
   beat later), and the aftermath: the hit side knocked back a step and flashing, the dead toppling.
 
+## Second clean-up pass (2026-12-17)
+
+- Header: the round, the wall, and "Hold until dawn · 7 rounds, or kill Black Swerting". No wordmark.
+- No wall numerals at the wall edges; the wall tiles show only while orders are given.
+- No round banner. The only line the board puts up is what it can't show: the campaign's story lines for the
+  siege, as it opens (nothing when there are none).
+- Set pieces: one headline each (no wall names, tags, name boxes or closing line). No playback word in the corner
+  and no "Click to continue" on the death screen.
+- Attack and health use the game's own 16 px pixel icons (sword, heart) at 3x.
+- The host's new ranks rise out of the horde into their posts, lane by lane, with a small overshoot and a puff of
+  dust, at the siege's start and whenever a wave joins (ranks still standing stay put).
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

@@ -59,15 +59,18 @@ local function button(s,x,y,w,h,f,on)
  text(s,x,y+(h-22)/2,18,on and gold or white,w,"center")
  buttons[#buttons+1]={x,y,w,h,f,label=s}
 end
--- A sword and a heart, centred at (x, y): the attack and health on a portrait's chip.
-local function sword(x,y)
- col("dfe3ea");L.setLineWidth(2.5);L.line(x-5,y+6,x+6,y-7);L.setLineWidth(1)
- col("ffcf83");L.setLineWidth(2.5);L.line(x-6,y-1,x,y+5);L.line(x-7,y+7,x-4,y+4);L.setLineWidth(1)
+-- A sword and a heart, the attack and health on a portrait's chip: the game's own 16 px interface icons
+-- (art/ui16/icons.png: the sword at 0,1 8x7, the heart at 16,1 7x7), at 3x with nearest-neighbour, top-left at (x, y).
+local ICONS,QSWORD,QHEART
+local function icon(q,x,y)
+ if not ICONS then
+  ICONS=L.newImage("art/ui16/icons.png");ICONS:setFilter("nearest","nearest")
+  QSWORD=L.newQuad(0,1,8,7,ICONS:getDimensions());QHEART=L.newQuad(16,1,7,7,ICONS:getDimensions())
+ end
+ col("ffffff");L.draw(ICONS,q=="sword" and QSWORD or QHEART,math.floor(x),math.floor(y),0,3,3)
 end
-local function heart(x,y)
- col("e8575a");L.circle("fill",x-3,y-2,3.6);L.circle("fill",x+3,y-2,3.6)
- L.polygon("fill",x-6.6,y-1,x+6.6,y-1,x,y+7)
-end
+local function sword(x,y) icon("sword",x,y) end
+local function heart(x,y) icon("heart",x,y) end
 -- A skull, centred at (x, y), s across: beside a portrait the forecast says will fall this round.
 local function skull(x,y,s)
  col("120914",.9);L.circle("fill",x,y,s*.66)
@@ -80,10 +83,28 @@ local function refresh(z)
  z.pred,z.frames=W.resolve(z.s)
  B.r.battle=z.s;B.saved()
 end
+-- The host's new ranks rise out of the horde into their posts, lane by lane, overshooting a little and settling
+-- (Erik, 2026-12-17: kinetic, not over the top). survivors: the ranks still standing from the round before.
+local function enter(z,survivors)
+ local pool={}
+ for _,v in pairs(survivors or {}) do if v.h>0 then local k=v.t..":"..v.h;pool[k]=(pool[k] or 0)+1 end end
+ z.enter={};local k,now=0,love.timer.getTime()
+ for l=1,6 do local v=z.s.foes[l]
+  if v then
+   local key=v.t..":"..v.h
+   if (pool[key] or 0)>0 then pool[key]=pool[key]-1 else z.enter[v]=now+.25+k*.09;k=k+1 end
+  end
+ end
+ if k>0 then B.sfx("tramp") end
+end
 function B.launch(s)
  B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
  refresh(B.war)
- if not s.outcome then B.war.banner=S.banner(s,s.turn==1 and B.notes);if B.war.banner then B.sfx("horn_start") end end
+ if not s.outcome then
+  B.sfx("horn_start") -- (the horn as the round's host comes up)
+  enter(B.war,nil)
+  B.war.note=S.storyNote(s,B.notes) -- only what the board can't show: the campaign's lines for this siege
+ end
 end
 local function change(z)
  table.insert(z.undo,W.copy(z.s));z.sel=nil;z.peek=nil;z.notice=nil
@@ -104,23 +125,23 @@ local function advance(z)
  z.index=z.index+1;local f=z.frames[z.index]
  if f then
   z.frame=f;z.time=f.kind=="death" and 99 or f.kind=="fall" and 1.3 or .75
-  z.banner=nil
   local cut=S.pick(z.cine,f,z.s.turn) -- a set piece before this frame, if it is a moment that matters
   if cut then cut.t=0;z.scene=cut;B.sfx(cut.kind=="champion" and "edge" or "tramp") end
   B.sfx(({Clash="clash",Flank="hit",Volley="bow",Recovery="heal",Flood="slosh",death="death",fall="broken"})[f.kind] or "step")
  else
   z.frame=nil;z.index=nil;z.s=z.pred;B.r.battle=z.s;B.saved();z.view=z.s.front;z.undo={}
-  buttons={};if not z.s.outcome then refresh(z);z.banner=S.banner(z.s);if z.banner then B.sfx("horn_start") end else B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
+  local last=z.frames[#z.frames]
+  buttons={};if not z.s.outcome then refresh(z);B.sfx("horn_start");enter(z,last and last.state.foes) else B.sfx(z.s.outcome=="Lost" and "horn_lost" or "horn_won") end
  end
 end
 local function play(z)
  if z.frame then return advance(z) end
  if z.s.outcome then buttons={};return B.after(z.s) end
- z.sel=nil;z.peek=nil;z.notice=nil;z.index=0;advance(z)
+ z.sel=nil;z.peek=nil;z.notice=nil;z.note=nil;z.index=0;advance(z)
 end
 function B.warUpdate(dt)
  local z=B.war
- if z.banner then z.banner.t=z.banner.t+dt;if z.banner.t>=z.banner.dur then z.banner=nil end end
+ if z.note then z.note.t=z.note.t+dt;if z.note.t>=z.note.dur then z.note=nil end end
  if z.scene then z.scene.t=z.scene.t+dt;if z.scene.t>=z.scene.dur then z.scene=nil end;return end
  if z.frame and z.frame.kind~="death" then z.time=z.time-dt;if z.time<=0 then advance(z) end end
 end
@@ -152,15 +173,28 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
   if diff and diff~=0 then x=x+math.sin(phase*math.pi*4)*(1-phase)*9 end
  end
  z.pos=z.pos or {};z.pos[u]={x,y}
+ -- rising out of the horde (enter): from below, a little past the post, then settling; a puff where it lands
+ local rise=z.enter and z.enter[u]
+ if rise then
+  local p=(love.timer.getTime()-rise)/.5
+  if p>=1 then z.enter[u]=nil
+  else
+   p=math.max(0,p)
+   local q=p-1;local e=1+2.3*q*q*q+1.3*q*q -- ease out, with a small overshoot
+   if p>.55 then local r=(p-.55)/.45;col("cbb89a",.35*(1-r));L.ellipse("fill",x,y+74,30+r*44,6+r*6) end
+   y=y+(1-e)*190
+   L.push();L.translate(x,y);local k=.86+.14*math.min(1,e);L.scale(k,k);L.translate(-x,-y)
+  end
+ end
  local a=z.sel==u
  local c=a and gold or isEnemy and red or mint
  box(x-47,y-49,94,94,isEnemy and "531f26" or "153f46")
  face(u.t,x-45,y-47,90);L.setLineWidth(a and 4 or 2);box(x-46,y-48,92,92,c,1,true);L.setLineWidth(1)
  -- attack and health as a sword and a heart (no name plate: the card names them)
  box(x-47,y+43,94,29,"10131d",.92)
- sword(x-35,y+57);text(tostring(W.power(s,u)),x-27,y+47,17,white,24,"center")
+ sword(x-43,y+47);text(tostring(W.power(s,u)),x-19,y+47,17,white,18,"center")
  col("3a3f50");L.rectangle("fill",x-1,y+49,2,17)
- heart(x+12,y+57);text(tostring(u.h),x+20,y+47,17,white,26,"center")
+ heart(x+5,y+47);text(tostring(u.h),x+26,y+47,17,white,20,"center")
  if diff and diff~=0 then
   if f then box(x-46,y-48,92,92,diff<0 and "e45137" or mint,math.max(0,z.time-.36)) end
   box(x+22,y-37,46,27,"111420");text((diff>0 and "+" or "")..diff,x+22,y-36,19,diff<0 and red or mint,46,"center")
@@ -168,6 +202,7 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if u.h==0 then box(x-46,y-48,92,92,"120914",.7);text("×",x-30,y-32,42,red,60,"center") end
  if u.moved then box(x-49,y-49,14,14,gold) end
  if doomed then skull(x-62,y+8,26) end -- (beside the portrait, clear of the moved marker at its corner)
+ if rise and z.enter[u] then L.pop() end
 end
 local function xt(i)return 222+(i-1)*148 end
 -- The host behind its front rank: rows of silhouettes along the foot of the field, swaying, spear points and a
@@ -291,7 +326,6 @@ local function board(z,s)
   local w=view+d;local y=rowY(d)+slide
   if w<=6 then
    box(22,y-90,CW-44,180,"0c1324",.18)
-   text(ROMAN[w],12,y-22,30,w==s.front and gold or grey,64,"center")
    for l=1,6 do if W.valid(w,l) then
     local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
     -- a post shows only while a hero is being placed, and only where they can go (Erik: let the art breathe)
@@ -323,8 +357,9 @@ local function board(z,s)
   button("Back to the fighting",CW/2-168,560,336,52,function()z.view=s.front end)
  end
  arrows(z,s,view)
- -- the walls, along the foot of the field: lost, the front, the one in view; a diamond for each hero on it
- for i=1,6 do
+ -- the walls, along the foot of the field, while orders are given: lost, the front, the one in view; a diamond
+ -- for each hero on it
+ for i=1,orders and 6 or 0 do
   local x,y,w,h=B.layout.tile(i)
   local lost=i<s.front
   local front=i==math.min(6,s.front)
@@ -344,12 +379,11 @@ local function board(z,s)
   end
  end
  box(0,0,CW,65,dark)
- text("SCYLD",20,13,28,gold)
- text("Round "..s.turn.." / 7",166,19,21,white)
+ text("Round "..s.turn.." / 7",24,19,21,white)
  text(W.walls[math.min(6,view)],CW/2-210,14,26,white,420,"center")
  -- the goal, in the header's right corner (Erik: good context, out of the way)
  text("Hold until dawn",CW-380,9,18,gold,360,"right")
- text("Hold for 7 rounds, or kill Black Swerting.",CW-380,34,15,grey,360,"right")
+ text("7 rounds, or kill Black Swerting",CW-380,34,15,grey,360,"right")
  return inspected or z.sel
 end
 -- The card for a unit selected or under the pointer: who, what they do, where they stand, what this round holds.
@@ -391,8 +425,7 @@ end
 -- was refused.
 local function corner(z,s,f)
  local word
- if f then word=(f.kind~="death" and f.kind~="fall") and f.kind or nil
- elseif not s.outcome then word=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") end
+ if not f and not s.outcome then word=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") end
  local y=CH-56
  if not f and not s.outcome then
   local x=CW-14
@@ -420,7 +453,7 @@ function B.warDraw()
  if f and f.kind=="Flood" then box(0,512,CW,184,"328fc8",.32) end
  corner(z,s,f)
  if not f and not s.outcome then
-  if z.banner then SB.banner(z.banner,D) end
+  if z.note then SB.note(z.note,D) end
   if u then card(z,s,u) end
  elseif f and f.kind~="death" and f.kind~="fall" then
   -- (the round plays: the bar says what)
@@ -430,7 +463,7 @@ function B.warDraw()
   box(0,0,CW,CH,"030711",.67);box(X,249,948,308,dark);box(X,249,948,308,gold,1,true)
   if f and f.kind=="death" then
    local b=W.book[f.info];face(f.info,X+33,285,232);text(b[1],X+303,291,30,gold,600)
-   text(b[6],X+303,360,24,white,580);text("Click to continue",X+303,487,18,grey)
+   text(b[6],X+303,360,24,white,580)
   elseif f then
    text(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",X+25,350,32,red,900,"center")
    text(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",X+25,425,21,white,900,"center")

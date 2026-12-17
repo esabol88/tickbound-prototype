@@ -112,11 +112,10 @@ end
 local X0, Y0, BW, BH = 0, 65, 1184, 677 -- the field, full width (src/bells/board.lua CW)
 local OX = (BW - 1024) / 2 -- the close-up was laid out for 1024: centred
 
-local function header(D, tag, head, sub, a)
-  D.box(X0, Y0, BW, 150, "05040d", 0.72 * a)
-  D.text(tag:upper(), X0, Y0 + 14, 16, "ffcf83", BW, "center")
-  D.text(head, X0, Y0 + 40, 32, "f7ead4", BW, "center")
-  if sub then D.text(sub, X0, Y0 + 100, 19, "bdc7d7", BW, "center") end
+-- The headline over a set piece: one line on a dark band (no wall name, no tags: Erik, 2026-12-17).
+local function header(D, head, a)
+  D.box(X0, Y0, BW, 110, "05040d", 0.72 * a)
+  D.text(head, X0, Y0 + 34, 32, "f7ead4", BW, "center")
 end
 
 local function closeUp(sc, D)
@@ -196,11 +195,9 @@ local function closeUp(sc, D)
     end
     L.setLineWidth(1)
   end
-  header(D, sc.wall or "", sc.head, nil, a)
+  header(D, sc.head, a)
   -- the two sides' names, and what the blow cost each
   local hn, vn = book[h.t][1], book[v.t][1]
-  D.box(60 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(hn .. "'s " .. (require("src.bells.scenes").MEN[h.t] or "company"), 60 + OX, Y0 + 179, 19, "82e4c5", 330, "center")
-  D.box(634 + OX, Y0 + 170, 330, 42, "110f20", 0.9 * a); D.text(vn, 634 + OX, Y0 + 179, 19, "ff9683", 330, "center")
   if clashed then
     local k = math.min(1, (t - 0.9) / 0.2)
     if h.after < h.before then D.box(185 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (h.before - h.after), 185 + OX, Y0 + 228, 26, "ff9683", 80, "center") end
@@ -246,25 +243,22 @@ local function champion(sc, D)
     if t < 0.82 then L.setBlendMode("add"); D.box(cx - w / 2, cy - hh / 2, w, hh, "ffe6b3", 0.5); L.setBlendMode("alpha") end
     L.pop()
   end
-  header(D, (sc.wall or "") .. "   ·   champions", sc.title, nil, a)
-  if t >= 0.85 then D.text(sc.line, X0, Y0 + BH - 70, 24, "ffcf83", BW, "center") end
+  header(D, sc.title, a)
 end
 
 function SB.draw(sc, D)
   if sc.kind == "close" then closeUp(sc, D) else champion(sc, D) end
 end
 
--- The round's line: a strip between the two walls in view, in and out.
-function SB.banner(bn, D)
-  local a = math.min(1, bn.t / 0.35, (bn.dur - bn.t) / 0.6)
+-- The campaign's lines for this siege (src/bells/scenes.lua storyNote): a strip between the two walls in view, in
+-- and out. Nothing else goes here: the board shows the round, the wall and who has come up.
+function SB.note(n, D)
+  local a = math.min(1, n.t / 0.4, (n.dur - n.t) / 0.7)
   if a <= 0 then return end
-  -- in the gap between the two walls in view, so it covers no one's name
-  local h = bn.sub and 76 or 44
-  local y = 290 - h / 2
-  D.box(X0 + 112, y, BW - 224, h, "0b0d18", 0.92 * a)
-  D.box(X0 + 112, y, BW - 224, h, "ffcf83", a, true)
-  D.text(bn.text, X0 + 112, y + 10, 20, "ffcf83", BW - 224, "center")
-  if bn.sub then D.text(bn.sub, X0 + 132, y + 41, 17, "f7ead4", BW - 264, "center") end
+  local y = 266
+  D.box(X0 + 132, y, BW - 264, 48, "0b0d18", 0.9 * a)
+  D.box(X0 + 132, y, BW - 264, 48, "ffcf83", 0.8 * a, true)
+  D.text(n.text, X0 + 152, y + 13, 18, "f7ead4", BW - 304, "center")
 end
 
 return SB

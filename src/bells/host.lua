@@ -4,7 +4,7 @@
 --   B.hooks.sfx  the game's sound (names the game lacks are skipped)
 --   B.hooks.save called whenever the orders change or a round has played, to write the save
 --   B.hooks.after(result) the outcome, applied once to the run (main.lua endBells)
---   B.notes      lines the run's stories set for this siege, told in the first round's banner (or nil)
+--   B.notes      lines the run's stories set for this siege, told as it opens (src/bells/scenes.lua storyNote)
 -- While B.war is set, main.lua sends update, draw, mouse and keyboard to the board and nothing else.
 local B = { r = {}, hooks = {} }
 
