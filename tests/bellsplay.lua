@@ -103,7 +103,7 @@ function M.muster(GET, launch, dir)
   local Board = require("src.bells.board")
   local drw = love.draw
   local shots = { { "open", 0.25 }, { "reveal", 1.3 }, { "full", 2.4 }, { "hover", 2.6 }, { "move", 2.8 }, { "select", 2.9 }, { "wall3", 2.95 }, { "scroll", 3.0 },
-    { "needfront", 3.1 }, { "unpick", 3.2 }, { "wipe", 3.4 }, { "opened", 3.8 } }
+    { "needfront", 3.1 }, { "unpick", 3.2 }, { "sheen", 3.3 }, { "wipe", 3.4 }, { "opened", 3.8 } }
   local real = love.timer.getTime
   local warp = 0
   love.timer.getTime = function() return real() + warp end

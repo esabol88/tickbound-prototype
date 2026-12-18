@@ -89,6 +89,18 @@ local function plate(name,x,y,w,h,a)
  for _,q in ipairs(slices[name]) do L.draw(im,q[1],xs[q[2]],ys[q[3]],0,ws[q[2]]/sw[q[2]],hs[q[3]]/sh[q[3]]) end
  return true
 end
+-- The ash burning through a portrait, smoothly: the pack's 12 frames at 12 a second, each fading into the next, and
+-- fading out as the last frame comes (Erik: it hung on the last frames). a: the opacity, s: the scale, at (x, y).
+local function ash(age,x,y,s,a)
+ if age<0 then return end
+ local p=age*12;local i=math.min(11,math.floor(p));local k=i<11 and p-i or 0
+ local fade=(a or 1)*math.max(0,1-math.max(0,age-.8)/.45)
+ if fade<=0 then return end
+ local r,g,b=L.getColor()
+ local im,q=A.cell("portrait_ash",i)
+ L.setColor(r,g,b,fade*(1-k));L.draw(im,q,x,y,0,s,s,54,54)
+ if k>0 then local im2,q2=A.cell("portrait_ash",i+1);L.setColor(r,g,b,fade*k);L.draw(im2,q2,x,y,0,s,s,54,54) end
+end
 -- The board in grey, for a portrait that has fallen.
 local GREY
 local function greyscale(on)
@@ -107,8 +119,28 @@ local function button(s,x,y,w,h,f,on)
  text(s,x,y+(h-22)/2,18,on and gold or white,w,"center")
  buttons[#buttons+1]={x,y,w,h,f,label=s}
 end
+-- Walls falling one after another (no one holding the next): the resolver gives one fall for the lot; the board plays
+-- each wall's fall in turn, the later ones at twice the pace (Erik: only the last walls were seen to go).
+local function cascade(frames)
+ local out={}
+ for _,f in ipairs(frames) do
+  if f.kind=="fall" and f.state.front>f.info+1 then
+   local last=f.state.front-1
+   for w=f.info,last do
+    local st=f.state
+    if w<last then
+     st=W.copy(f.state);st.front=w+1;st.outcome=nil
+     for _,v in pairs(st.foes) do v.w=st.front end
+    end
+    out[#out+1]={kind="fall",info=w,state=st,hits=f.hits,cascade=w>f.info,chain=true}
+   end
+  else out[#out+1]=f end
+ end
+ return out
+end
 local function refresh(z)
  z.pred,z.frames=W.resolve(z.s)
+ z.frames=cascade(z.frames)
  B.r.battle=z.s;B.saved()
 end
 -- The host's new ranks rise out of the horde into their posts, lane by lane, overshooting a little and settling
@@ -215,7 +247,7 @@ function B.warUpdate(dt)
  if z.stop then z.stop=z.stop-dt;if z.stop>0 then return end;z.stop=nil end
  if z.note then z.note.t=z.note.t+dt;if z.note.t>=z.note.dur then z.note=nil end end
  if z.scene then z.scene.t=z.scene.t+dt;if z.scene.t>=z.scene.dur then z.scene=nil end;return end
- if z.frame and z.frame.kind~="death" then z.time=z.time-dt;if z.time<=0 then advance(z) end end
+ if z.frame and z.frame.kind~="death" then z.time=z.time-dt*(z.frame.cascade and 2 or 1);if z.time<=0 then advance(z) end end
 end
 function B.warKey(k)
  local z=B.war
@@ -314,7 +346,7 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
    if dead then A.draw("heavy_hit",age-.09,cx,cy,.75) else A.draw("impact_"..(n%2+1),age-.09,cx,cy,.75) end
    if diff<=-5 and n==1 then A.draw("blood_"..((u.l%2)+1),age-.1,cx,cy+6,.75) end
   elseif dead and f.kind~="Flood" then A.draw("heavy_hit",age,cx,cy,.75) end
-  if dead then A.draw("portrait_ash",age-.1,fx+48,fy+47,86/108,86/108,0,true) end
+  if dead then L.setColor(1,1,1,1);ash(age-.1,fx+48,fy+47,86/108) end
  end
  if f and f.kind=="Flood" and diff and diff<0 then L.setColor(1,1,1,1);A.draw("splash_"..(u.l%3+1),(B.FLOOD-z.time)-crest(x),x,EY+16,.83) end
  local fr=Sc.image(isEnemy and "ui/frame_enemy.png" or "ui/frame_ally.png")
@@ -670,10 +702,9 @@ local function ashen(t,x,y,d,age)
  L.pop()
  L.setColor(1,1,1,1);L.draw(canvas,x,y)
  -- the char fades once the burn is done (no square left behind), and a grey ghost of them comes back, faintly
- local ghost=math.max(0,math.min(1,(age-1.25)/.8))
+ local ghost=math.max(0,math.min(1,(age-1.0)/.8))
  if ghost>0 then greyscale(true);face(t,x,y,232,nil,.32*ghost);greyscale(false) end
- L.setColor(1,1,1,math.max(0,1-math.max(0,age-1.0)/.6))
- A.draw("portrait_ash",age,x+116,y+116,232/108,232/108,0,true)
+ L.setColor(1,1,1,1);ash(age,x+116,y+116,232/108)
 end
 function B.warDraw()
  local z=B.war;local f=z.frame;local s=f and f.state or z.s
@@ -696,8 +727,10 @@ function B.warDraw()
    L.setColor(1,1,1,1);WA.draw("watch_breach_drop",age,592,298,.90,.90,0,true)
    local a=math.max(0,math.min(1,(age-.22)*7))
    if a>0 then
+    local held=false;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==s.front then held=true end end
     L.setFont(face_of(28));col("fff2d9",a);L.printf(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",0,262,CW,"center")
-    L.setFont(face_of(17));col("ffe5c8",a);L.printf(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",0,301,CW,"center")
+    L.setFont(face_of(17));col("ffe5c8",a)
+    L.printf(s.front>6 and "The gate gives way" or held and "Fall back to "..W.walls[s.front] or "No one holds "..W.walls[s.front],0,301,CW,"center")
    end
   end
  else

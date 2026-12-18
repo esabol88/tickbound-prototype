@@ -191,6 +191,13 @@ M.manifest). The screen is src/bells/muster.lua; a new siege opens on it (main.l
   (the captain's embers, the Muster button's sheen, candles, hearth) now fade frame into frame.
 - The main menu is cut to Continue, Campaign, Siege Mode (the Three Bells siege test) and Quit.
   The other test modes are off the menu but their title keys (1 to 4, 6, 0) still start them, for the smoke test.
+- Erik: the Muster's loops still lagged. The frame rate was a steady 60; the pack's ember aura scatters its sparks
+  afresh in each of its 8 frames, and its button sheen jumps 30 px a frame, so no blending can make them move. Both are
+  drawn in code now (embers rising and swaying on their own clocks; one band of light gliding over the button), the
+  aura's glow kept as one breathing frame. The strips are warmed on entry (the first use of one was a 0.1 s hitch).
+- Walls falling one after another (no one holding the next): the resolver gives one fall for the lot; the board plays
+  each wall's fall in turn, the later ones at twice the pace, with "No one holds <wall>" (board.lua cascade).
+- The death's ash fades frame into frame and out as its last frame comes, so it no longer hangs at the end.
 - Muster needs at least one hero on the front wall (Erik): until then the button is greyed, the header says which
   wall, and pressing Muster shows that wall's posts with its tab flashing.
 - The weapon icons are on the board's cards too (rimmed teal for heroes, red for the host); my drawn bow is retired.

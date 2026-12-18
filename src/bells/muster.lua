@@ -96,7 +96,11 @@ function M.new(s, kit)
       if key then z.place[key] = i; n = n + 1 end
     end
   end
-  MA.cell("muster_wipe", 0) -- (warm the gates: the strip is paged before upload)
+  -- (warm the strips: the first use of one uploads it, a hitch mid-animation; the gates' strip is paged first)
+  for _, id in ipairs({ "muster_wipe", "muster_card_pick", "muster_card_unpick", "muster_card_hover", "muster_slot_drop",
+    "muster_champion_reveal", "muster_report_open", "muster_horn", "muster_hearth", "muster_candle", "muster_candle_glow" }) do
+    MA.cell(id, 0)
+  end
   return z
 end
 
@@ -314,6 +318,47 @@ local function smoothPanel(id, t, x, y, w, h, a)
   white((a or 1) * k); MA.panel(id, x, y, w, h, (i + 1) % f.count)
 end
 
+-- Embers drifting up over the enemy captain, drawn here and not from the pack's strip (its 8 frames scatter the
+-- sparks afresh each frame, so they jump: Erik, "laggy"). Each rises, sways and fades on its own clock.
+local function embers(now, a)
+  add()
+  for i = 1, 34 do
+    local seed = i * 7.31
+    local speed = 22 + (i * 13 % 23)
+    local span = 290
+    local p = ((now * speed + seed * 37) % span)
+    local life = p / span
+    local x = 1012 + (i * 61 % 211) + math.sin(now * (0.9 + i % 5 * 0.17) + seed) * 7
+    local y = 392 - p
+    local fade = math.min(1, life * 5) * (1 - life) ^ 1.4
+    local hot = i % 3 == 0
+    L.setColor(1, hot and 0.78 or 0.42, hot and 0.35 or 0.16, a * fade * (hot and 0.95 or 0.75))
+    local sz = (i % 4 == 0) and 4 or 3
+    L.rectangle("fill", math.floor(x), math.floor(y), sz, sz)
+  end
+  alpha(); white()
+end
+
+-- The sheen across the Muster button: one band of light gliding over it every few seconds, clipped to the button
+-- (drawn here, not from the pack's 6-a-second strip, whose band jumped).
+local function sheen(now, b, a)
+  local period, run = 2.8, 1.3
+  local p = (now % period) / run
+  if p > 1 then return end
+  local x0, y0, w, h = b[1] + 10, b[2] + 8, b[3] - 20, b[4] - 16
+  local sx, sy = L.transformPoint(x0, y0)
+  local ex, ey = L.transformPoint(x0 + w, y0 + h)
+  L.push("all"); L.intersectScissor(sx, sy, ex - sx, ey - sy)
+  add()
+  local cx = x0 - 60 + (w + 120) * (p * p * (3 - 2 * p))
+  local function band(half, al)
+    L.setColor(1, 0.86, 0.55, a * al)
+    L.polygon("fill", cx - half + 22, y0, cx + half + 22, y0, cx + half - 22, y0 + h, cx - half - 22, y0 + h)
+  end
+  band(26, 0.10); band(12, 0.18); band(4, 0.35)
+  L.pop()
+end
+
 local function portrait(z, t, x, y, d, a, grey)
   local sx, sy = L.transformPoint(x, y)
   local ex, ey = L.transformPoint(x + d, y + d)
@@ -410,7 +455,9 @@ local function report(z, now)
   local a = math.min(1, (age - 0.45) / 0.3)
   -- the enemy captain: veiled, then the veil tears
   local rev = age - 1.1
-  add(); white(); smooth("muster_champion_aura", now, 1118, 266, 0.75, 0.75, 0.8 * a); alpha()
+  -- the red glow behind his frame, breathing (one still frame of the pack's aura; the embers are drawn below)
+  add(); L.setColor(1, 1, 1, (0.62 + 0.18 * math.sin(now * 1.7)) * a)
+  cellAt("muster_champion_aura", 0, 1118, 266, 0.75, 0.75); alpha(); white()
   local sx, sy = L.transformPoint(1027, 165)
   local ex, ey = L.transformPoint(1207, 345)
   L.push("all"); L.intersectScissor(sx, sy, ex - sx, ey - sy)
@@ -420,6 +467,7 @@ local function report(z, now)
   else MA.draw("muster_champion_reveal", rev, 1027, 165, 0.75, 0.75, 0, false) end
   L.pop()
   white(a); MA.draw("muster_champion_frame", 0, 1005, 138, 0.75)
+  embers(now, a)
   if rev > 0.6 then
     white(math.min(1, (rev - 0.6) / 0.3)); WA.draw("watch_crown", now, 1118, 158, 1)
     kit.text(W.book.B[1], 1034, 358, 22, "f7ead4", 168, "center")
@@ -566,7 +614,7 @@ function M.draw(z)
   local function state(b) if not ready and b == BTN.muster then return 3 end; if inside(mx, my, b) then return love.mouse.isDown(1) and 2 or 1 end; return 0 end
   local sm, sc = state(BTN.muster), state(BTN.clear)
   white(); MA.panel("muster_button_primary", 1143, 869, 354, 72, sm)
-  if ready then add(); smoothPanel("muster_button_ready", now, 1143, 869, 354, 72, 0.7); alpha() end
+  if ready then sheen(now - z.t0, BTN.muster, 1) end
   kit.text("Muster", 1208, 880 + (sm == 2 and 3 or 0) + 4, 32, ready and "fff2d9" or "8c93a8", 250, "center")
   white(); MA.panel("muster_button_secondary", 1143, 950, 354, 60, sc)
   kit.text("Clear", 1171, 961 + (sc == 2 and 3 or 0), 24, "f7ead4", 298, "center")
