@@ -1,0 +1,1787 @@
+{
+  "size": [1536, 1024],
+  "version": 3,
+  "origin": "Top left, positive right/down, in unscaled cell pixels. Paths relative to art/siege3/. Straight RGBA. Slices are [left,top,right,bottom].",
+  "layout": "Single-row PNGs with no gutters. Indices start at zero. The four ImageFonts have one opaque magenta column around each glyph as required by LÖVE.",
+  "frames": {
+    "watch_twinkle": {
+      "size": [1536, 376],
+      "count": 8,
+      "fps": 5,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "add",
+      "at": [0, 0],
+      "opacity": [0.58, 1, 0.98, 0.85, 0.32, 0, 0]
+    },
+    "watch_cloud_far": {
+      "size": [1024, 160],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "tile",
+      "blend": "alpha",
+      "at": [0, 222],
+      "tileX": true,
+      "speed": -5,
+      "tint": [
+        "bf6498",
+        "3960a0",
+        "1c3255",
+        "33415b",
+        "64798c",
+        "dd93a9",
+        "f68971"
+      ],
+      "opacity": 0.45
+    },
+    "watch_cloud_near": {
+      "size": [1024, 160],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "tile",
+      "blend": "alpha",
+      "at": [0, 137],
+      "tileX": true,
+      "speed": 12,
+      "tint": [
+        "4c3273",
+        "142a56",
+        "0b1431",
+        "192644",
+        "374a64",
+        "6a7397",
+        "98527e"
+      ],
+      "opacity": 0.55
+    },
+    "watch_sky_01": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 1
+    },
+    "watch_sky_02": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 2
+    },
+    "watch_sky_03": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 3
+    },
+    "watch_sky_04": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 4
+    },
+    "watch_sky_05": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 5
+    },
+    "watch_sky_06": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 6
+    },
+    "watch_sky_07": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 7
+    },
+    "watch_sunbeams": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "add",
+      "at": [0, 0],
+      "round": 7,
+      "opacity": 0.58
+    },
+    "watch_campfires": {
+      "size": [1536, 152],
+      "count": 8,
+      "fps": 11,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "add",
+      "at": [0, 468],
+      "opacity": [0.62, 1, 0.92, 0.82, 0.57, 0.37, 0.21]
+    },
+    "watch_far_01": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 1
+    },
+    "watch_mid_01": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 1
+    },
+    "watch_stage_01": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 1
+    },
+    "watch_grade_01": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 1
+    },
+    "watch_brazier_01": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 1
+    },
+    "watch_far_02": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 2
+    },
+    "watch_mid_02": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 2
+    },
+    "watch_stage_02": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 2
+    },
+    "watch_grade_02": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 2
+    },
+    "watch_brazier_02": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 2
+    },
+    "watch_far_03": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 3
+    },
+    "watch_mid_03": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 3
+    },
+    "watch_stage_03": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 3
+    },
+    "watch_grade_03": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 3
+    },
+    "watch_brazier_03": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 3
+    },
+    "watch_far_04": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 4
+    },
+    "watch_mid_04": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 4
+    },
+    "watch_stage_04": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 4
+    },
+    "watch_grade_04": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 4
+    },
+    "watch_brazier_04": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 4
+    },
+    "watch_far_05": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 5
+    },
+    "watch_mid_05": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 5
+    },
+    "watch_stage_05": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 5
+    },
+    "watch_grade_05": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 5
+    },
+    "watch_brazier_05": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 5
+    },
+    "watch_far_06": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 6
+    },
+    "watch_mid_06": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 6
+    },
+    "watch_stage_06": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 6
+    },
+    "watch_grade_06": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 6
+    },
+    "watch_brazier_06": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 6
+    },
+    "watch_far_07": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 7
+    },
+    "watch_mid_07": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 7
+    },
+    "watch_stage_07": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 7
+    },
+    "watch_grade_07": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "round": 7
+    },
+    "watch_brazier_07": {
+      "size": [192, 192],
+      "count": 1,
+      "fps": 0,
+      "pivot": [96, 96],
+      "mode": "static",
+      "blend": "add",
+      "round": 7
+    },
+    "watch_display": {
+      "size": [1593, 26],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "imagefont",
+      "blend": "alpha",
+      "glyphCount": 93
+    },
+    "watch_gold": {
+      "size": [1593, 26],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "imagefont",
+      "blend": "alpha",
+      "glyphCount": 93
+    },
+    "watch_body": {
+      "size": [701, 14],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "imagefont",
+      "blend": "alpha",
+      "glyphCount": 93
+    },
+    "watch_shadow": {
+      "size": [701, 14],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "imagefont",
+      "blend": "alpha",
+      "glyphCount": 93
+    },
+    "watch_wound_small": {
+      "size": [18, 24],
+      "count": 13,
+      "fps": 0,
+      "pivot": [9, 12],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 16
+    },
+    "watch_wound_large": {
+      "size": [38, 48],
+      "count": 13,
+      "fps": 0,
+      "pivot": [19, 24],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 33
+    },
+    "watch_host_small": {
+      "size": [18, 24],
+      "count": 13,
+      "fps": 0,
+      "pivot": [9, 12],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 16
+    },
+    "watch_host_large": {
+      "size": [38, 48],
+      "count": 13,
+      "fps": 0,
+      "pivot": [19, 24],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 33
+    },
+    "watch_heal_small": {
+      "size": [18, 24],
+      "count": 13,
+      "fps": 0,
+      "pivot": [9, 12],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 16
+    },
+    "watch_heal_large": {
+      "size": [38, 48],
+      "count": 13,
+      "fps": 0,
+      "pivot": [19, 24],
+      "mode": "select",
+      "blend": "alpha",
+      "glyphs": "0123456789+−-",
+      "advance": 33
+    },
+    "watch_header": {
+      "size": [1536, 64],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "nameBox": [578, 9, 380, 46],
+      "trackerAt": [38, 12],
+      "goalAt": [1180, 4]
+    },
+    "watch_goal": {
+      "size": [340, 56],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "nineSlice": [26, 9, 26, 9],
+      "textBox": [24, 6, 292, 44]
+    },
+    "watch_pips_spent": {
+      "size": [36, 36],
+      "count": 7,
+      "fps": 0,
+      "pivot": [18, 18],
+      "mode": "select",
+      "blend": "alpha",
+      "index": "round - 1"
+    },
+    "watch_pips_current": {
+      "size": [36, 36],
+      "count": 7,
+      "fps": 0,
+      "pivot": [18, 18],
+      "mode": "select",
+      "blend": "alpha",
+      "index": "round - 1"
+    },
+    "watch_pips_waiting": {
+      "size": [36, 36],
+      "count": 7,
+      "fps": 0,
+      "pivot": [18, 18],
+      "mode": "select",
+      "blend": "alpha",
+      "index": "round - 1"
+    },
+    "watch_track": {
+      "size": [280, 40],
+      "count": 7,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "index": "round - 1",
+      "centres": [20, 60, 100, 140, 180, 220, 260]
+    },
+    "watch_advance": {
+      "size": [64, 64],
+      "count": 8,
+      "fps": 18,
+      "pivot": [32, 32],
+      "mode": "once",
+      "blend": "alpha"
+    },
+    "watch_crown": {
+      "size": [40, 24],
+      "count": 8,
+      "fps": 4,
+      "pivot": [20, 22],
+      "mode": "loop",
+      "blend": "alpha"
+    },
+    "watch_company_lintel": {
+      "size": [1100, 96],
+      "count": 1,
+      "fps": 0,
+      "pivot": [550, 48],
+      "mode": "static",
+      "blend": "alpha",
+      "nineSlice": [193, 20, 193, 20],
+      "textBox": [194, 21, 712, 54]
+    },
+    "watch_company_open": {
+      "size": [1100, 96],
+      "count": 8,
+      "fps": 24,
+      "pivot": [550, 48],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "watch_company_close": {
+      "size": [1100, 96],
+      "count": 8,
+      "fps": 24,
+      "pivot": [550, 48],
+      "mode": "once",
+      "blend": "alpha"
+    },
+    "watch_champion_lintel": {
+      "size": [1100, 96],
+      "count": 1,
+      "fps": 0,
+      "pivot": [550, 48],
+      "mode": "static",
+      "blend": "alpha",
+      "nineSlice": [193, 20, 193, 20],
+      "textBox": [194, 21, 712, 54]
+    },
+    "watch_champion_open": {
+      "size": [1100, 96],
+      "count": 8,
+      "fps": 24,
+      "pivot": [550, 48],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "watch_champion_close": {
+      "size": [1100, 96],
+      "count": 8,
+      "fps": 24,
+      "pivot": [550, 48],
+      "mode": "once",
+      "blend": "alpha"
+    },
+    "watch_breach": {
+      "size": [900, 140],
+      "count": 1,
+      "fps": 0,
+      "pivot": [450, 70],
+      "mode": "static",
+      "blend": "alpha",
+      "nineSlice": [145, 25, 145, 37],
+      "textBox": [149, 27, 602, 72]
+    },
+    "watch_breach_drop": {
+      "size": [900, 140],
+      "count": 10,
+      "fps": 22,
+      "pivot": [450, 70],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "watch_wound_slash": {
+      "size": [164, 82],
+      "count": 1,
+      "fps": 0,
+      "pivot": [82, 41],
+      "mode": "static",
+      "blend": "alpha"
+    },
+    "watch_wound_pop": {
+      "size": [180, 102],
+      "count": 6,
+      "fps": 18,
+      "pivot": [90, 51],
+      "mode": "once",
+      "blend": "alpha",
+      "scaleX": [0.6, 1.28, 1.14, 0.92, 1.03, 1],
+      "scaleY": [0.42, 1.1, 1.2, 1.05, 0.98, 1]
+    },
+    "watch_host_slash": {
+      "size": [164, 82],
+      "count": 1,
+      "fps": 0,
+      "pivot": [82, 41],
+      "mode": "static",
+      "blend": "alpha"
+    },
+    "watch_host_pop": {
+      "size": [180, 102],
+      "count": 6,
+      "fps": 18,
+      "pivot": [90, 51],
+      "mode": "once",
+      "blend": "alpha",
+      "scaleX": [0.6, 1.28, 1.14, 0.92, 1.03, 1],
+      "scaleY": [0.42, 1.1, 1.2, 1.05, 0.98, 1]
+    },
+    "watch_heal_slash": {
+      "size": [164, 82],
+      "count": 1,
+      "fps": 0,
+      "pivot": [82, 41],
+      "mode": "static",
+      "blend": "alpha"
+    },
+    "watch_heal_pop": {
+      "size": [180, 102],
+      "count": 6,
+      "fps": 18,
+      "pivot": [90, 51],
+      "mode": "once",
+      "blend": "alpha",
+      "scaleX": [0.6, 1.28, 1.14, 0.92, 1.03, 1],
+      "scaleY": [0.42, 1.1, 1.2, 1.05, 0.98, 1]
+    },
+    "watch_broken": {
+      "size": [220, 120],
+      "count": 8,
+      "fps": 20,
+      "pivot": [110, 60],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "wordless": true
+    },
+    "watch_fallen": {
+      "size": [220, 120],
+      "count": 8,
+      "fps": 20,
+      "pivot": [110, 60],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "wordless": true
+    },
+    "watch_holds": {
+      "size": [220, 120],
+      "count": 8,
+      "fps": 20,
+      "pivot": [110, 60],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "wordless": true
+    }
+  },
+  "files": {
+    "atmosphere/watch_twinkle": {
+      "path": "atmosphere/watch_twinkle.png",
+      "width": 12288,
+      "height": 376
+    },
+    "atmosphere/watch_cloud_far": {
+      "path": "atmosphere/watch_cloud_far.png",
+      "width": 1024,
+      "height": 160
+    },
+    "atmosphere/watch_cloud_near": {
+      "path": "atmosphere/watch_cloud_near.png",
+      "width": 1024,
+      "height": 160
+    },
+    "sky/watch_sky_01": {
+      "path": "sky/watch_sky_01.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_02": {
+      "path": "sky/watch_sky_02.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_03": {
+      "path": "sky/watch_sky_03.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_04": {
+      "path": "sky/watch_sky_04.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_05": {
+      "path": "sky/watch_sky_05.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_06": {
+      "path": "sky/watch_sky_06.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "sky/watch_sky_07": {
+      "path": "sky/watch_sky_07.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "atmosphere/watch_sunbeams": {
+      "path": "atmosphere/watch_sunbeams.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "atmosphere/watch_campfires": {
+      "path": "atmosphere/watch_campfires.png",
+      "width": 12288,
+      "height": 152
+    },
+    "far/watch_far_01": {
+      "path": "far/watch_far_01.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_01": {
+      "path": "mid/watch_mid_01.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_01": {
+      "path": "stage/watch_stage_01.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_01": {
+      "path": "board/watch_grade_01.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_01": {
+      "path": "board/watch_brazier_01.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_02": {
+      "path": "far/watch_far_02.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_02": {
+      "path": "mid/watch_mid_02.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_02": {
+      "path": "stage/watch_stage_02.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_02": {
+      "path": "board/watch_grade_02.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_02": {
+      "path": "board/watch_brazier_02.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_03": {
+      "path": "far/watch_far_03.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_03": {
+      "path": "mid/watch_mid_03.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_03": {
+      "path": "stage/watch_stage_03.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_03": {
+      "path": "board/watch_grade_03.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_03": {
+      "path": "board/watch_brazier_03.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_04": {
+      "path": "far/watch_far_04.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_04": {
+      "path": "mid/watch_mid_04.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_04": {
+      "path": "stage/watch_stage_04.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_04": {
+      "path": "board/watch_grade_04.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_04": {
+      "path": "board/watch_brazier_04.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_05": {
+      "path": "far/watch_far_05.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_05": {
+      "path": "mid/watch_mid_05.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_05": {
+      "path": "stage/watch_stage_05.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_05": {
+      "path": "board/watch_grade_05.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_05": {
+      "path": "board/watch_brazier_05.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_06": {
+      "path": "far/watch_far_06.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_06": {
+      "path": "mid/watch_mid_06.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_06": {
+      "path": "stage/watch_stage_06.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_06": {
+      "path": "board/watch_grade_06.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_06": {
+      "path": "board/watch_brazier_06.png",
+      "width": 192,
+      "height": 192
+    },
+    "far/watch_far_07": {
+      "path": "far/watch_far_07.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "mid/watch_mid_07": {
+      "path": "mid/watch_mid_07.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "stage/watch_stage_07": {
+      "path": "stage/watch_stage_07.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_grade_07": {
+      "path": "board/watch_grade_07.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "board/watch_brazier_07": {
+      "path": "board/watch_brazier_07.png",
+      "width": 192,
+      "height": 192
+    },
+    "type/watch_display": {
+      "path": "type/watch_display.png",
+      "width": 1593,
+      "height": 26
+    },
+    "type/watch_gold": {
+      "path": "type/watch_gold.png",
+      "width": 1593,
+      "height": 26
+    },
+    "type/watch_body": {
+      "path": "type/watch_body.png",
+      "width": 701,
+      "height": 14
+    },
+    "type/watch_shadow": {
+      "path": "type/watch_shadow.png",
+      "width": 701,
+      "height": 14
+    },
+    "numbers/watch_wound_small": {
+      "path": "numbers/watch_wound_small.png",
+      "width": 234,
+      "height": 24
+    },
+    "numbers/watch_wound_large": {
+      "path": "numbers/watch_wound_large.png",
+      "width": 494,
+      "height": 48
+    },
+    "numbers/watch_host_small": {
+      "path": "numbers/watch_host_small.png",
+      "width": 234,
+      "height": 24
+    },
+    "numbers/watch_host_large": {
+      "path": "numbers/watch_host_large.png",
+      "width": 494,
+      "height": 48
+    },
+    "numbers/watch_heal_small": {
+      "path": "numbers/watch_heal_small.png",
+      "width": 234,
+      "height": 24
+    },
+    "numbers/watch_heal_large": {
+      "path": "numbers/watch_heal_large.png",
+      "width": 494,
+      "height": 48
+    },
+    "ui/watch_header": {
+      "path": "ui/watch_header.png",
+      "width": 1536,
+      "height": 64
+    },
+    "ui/watch_goal": {
+      "path": "ui/watch_goal.png",
+      "width": 340,
+      "height": 56
+    },
+    "tracker/watch_pips_spent": {
+      "path": "tracker/watch_pips_spent.png",
+      "width": 252,
+      "height": 36
+    },
+    "tracker/watch_pips_current": {
+      "path": "tracker/watch_pips_current.png",
+      "width": 252,
+      "height": 36
+    },
+    "tracker/watch_pips_waiting": {
+      "path": "tracker/watch_pips_waiting.png",
+      "width": 252,
+      "height": 36
+    },
+    "tracker/watch_track": {
+      "path": "tracker/watch_track.png",
+      "width": 1960,
+      "height": 40
+    },
+    "tracker/watch_advance": {
+      "path": "tracker/watch_advance.png",
+      "width": 512,
+      "height": 64
+    },
+    "ui/watch_crown": {
+      "path": "ui/watch_crown.png",
+      "width": 320,
+      "height": 24
+    },
+    "ui/watch_company_lintel": {
+      "path": "ui/watch_company_lintel.png",
+      "width": 1100,
+      "height": 96
+    },
+    "ui/watch_company_open": {
+      "path": "ui/watch_company_open.png",
+      "width": 8800,
+      "height": 96
+    },
+    "ui/watch_company_close": {
+      "path": "ui/watch_company_close.png",
+      "width": 8800,
+      "height": 96
+    },
+    "ui/watch_champion_lintel": {
+      "path": "ui/watch_champion_lintel.png",
+      "width": 1100,
+      "height": 96
+    },
+    "ui/watch_champion_open": {
+      "path": "ui/watch_champion_open.png",
+      "width": 8800,
+      "height": 96
+    },
+    "ui/watch_champion_close": {
+      "path": "ui/watch_champion_close.png",
+      "width": 8800,
+      "height": 96
+    },
+    "ui/watch_breach": {
+      "path": "ui/watch_breach.png",
+      "width": 900,
+      "height": 140
+    },
+    "ui/watch_breach_drop": {
+      "path": "ui/watch_breach_drop.png",
+      "width": 9000,
+      "height": 140
+    },
+    "numbers/watch_wound_slash": {
+      "path": "numbers/watch_wound_slash.png",
+      "width": 164,
+      "height": 82
+    },
+    "numbers/watch_wound_pop": {
+      "path": "numbers/watch_wound_pop.png",
+      "width": 1080,
+      "height": 102
+    },
+    "numbers/watch_host_slash": {
+      "path": "numbers/watch_host_slash.png",
+      "width": 164,
+      "height": 82
+    },
+    "numbers/watch_host_pop": {
+      "path": "numbers/watch_host_pop.png",
+      "width": 1080,
+      "height": 102
+    },
+    "numbers/watch_heal_slash": {
+      "path": "numbers/watch_heal_slash.png",
+      "width": 164,
+      "height": 82
+    },
+    "numbers/watch_heal_pop": {
+      "path": "numbers/watch_heal_pop.png",
+      "width": 1080,
+      "height": 102
+    },
+    "stamps/watch_broken": {
+      "path": "stamps/watch_broken.png",
+      "width": 1760,
+      "height": 120
+    },
+    "stamps/watch_fallen": {
+      "path": "stamps/watch_fallen.png",
+      "width": 1760,
+      "height": 120
+    },
+    "stamps/watch_holds": {
+      "path": "stamps/watch_holds.png",
+      "width": 1760,
+      "height": 120
+    }
+  },
+  "scene": {
+    "moments": [
+      "Nightfall",
+      "Night",
+      "Deep night",
+      "Small hours",
+      "False dawn",
+      "Blue hour",
+      "Dawn"
+    ],
+    "order": [
+      "sky",
+      "watch_twinkle",
+      "watch_cloud_far",
+      "watch_cloud_near",
+      "far",
+      "mid",
+      "watch_campfires",
+      "stage",
+      "watch_sunbeams"
+    ],
+    "layers": [
+      "sky",
+      "far",
+      "mid",
+      "stage"
+    ],
+    "walkableY": [748, 861],
+    "braziers": [
+      [77, 676],
+      [1459, 676]
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "moment": "Nightfall",
+        "sky": "watch_sky_01",
+        "far": "watch_far_01",
+        "mid": "watch_mid_01",
+        "stage": "watch_stage_01",
+        "grade": "watch_grade_01",
+        "brazier": "watch_brazier_01"
+      },
+      {
+        "round": 2,
+        "moment": "Night",
+        "sky": "watch_sky_02",
+        "far": "watch_far_02",
+        "mid": "watch_mid_02",
+        "stage": "watch_stage_02",
+        "grade": "watch_grade_02",
+        "brazier": "watch_brazier_02"
+      },
+      {
+        "round": 3,
+        "moment": "Deep night",
+        "sky": "watch_sky_03",
+        "far": "watch_far_03",
+        "mid": "watch_mid_03",
+        "stage": "watch_stage_03",
+        "grade": "watch_grade_03",
+        "brazier": "watch_brazier_03"
+      },
+      {
+        "round": 4,
+        "moment": "Small hours",
+        "sky": "watch_sky_04",
+        "far": "watch_far_04",
+        "mid": "watch_mid_04",
+        "stage": "watch_stage_04",
+        "grade": "watch_grade_04",
+        "brazier": "watch_brazier_04"
+      },
+      {
+        "round": 5,
+        "moment": "False dawn",
+        "sky": "watch_sky_05",
+        "far": "watch_far_05",
+        "mid": "watch_mid_05",
+        "stage": "watch_stage_05",
+        "grade": "watch_grade_05",
+        "brazier": "watch_brazier_05"
+      },
+      {
+        "round": 6,
+        "moment": "Blue hour",
+        "sky": "watch_sky_06",
+        "far": "watch_far_06",
+        "mid": "watch_mid_06",
+        "stage": "watch_stage_06",
+        "grade": "watch_grade_06",
+        "brazier": "watch_brazier_06"
+      },
+      {
+        "round": 7,
+        "moment": "Dawn",
+        "sky": "watch_sky_07",
+        "far": "watch_far_07",
+        "mid": "watch_mid_07",
+        "stage": "watch_stage_07",
+        "grade": "watch_grade_07",
+        "brazier": "watch_brazier_07"
+      }
+    ],
+    "fires": [
+      [200, 550],
+      [212, 552],
+      [231, 535],
+      [242, 538],
+      [265, 573],
+      [275, 579],
+      [289, 576],
+      [309, 535],
+      [325, 536],
+      [330, 521],
+      [342, 535],
+      [358, 562],
+      [365, 589],
+      [370, 563],
+      [384, 589],
+      [434, 530],
+      [435, 542],
+      [446, 545],
+      [484, 586],
+      [494, 592],
+      [497, 560],
+      [508, 563],
+      [510, 589],
+      [551, 568],
+      [596, 583],
+      [607, 587],
+      [622, 582],
+      [627, 615],
+      [638, 618],
+      [646, 608],
+      [654, 617],
+      [714, 569],
+      [727, 567],
+      [756, 565],
+      [767, 583],
+      [779, 582],
+      [848, 606],
+      [859, 601],
+      [869, 608],
+      [888, 537],
+      [902, 537],
+      [929, 544],
+      [974, 599],
+      [982, 608],
+      [991, 600],
+      [1010, 602],
+      [1014, 577],
+      [1021, 533],
+      [1032, 530],
+      [1032, 551],
+      [1048, 551],
+      [1061, 552],
+      [1116, 594],
+      [1128, 593],
+      [1139, 598],
+      [1155, 560],
+      [1163, 534],
+      [1166, 563],
+      [1180, 562],
+      [1183, 549],
+      [1195, 550],
+      [1203, 568],
+      [1253, 569],
+      [1265, 568],
+      [1277, 569],
+      [1349, 542],
+      [1354, 569],
+      [1366, 566],
+      [1367, 539],
+      [1378, 568],
+      [1379, 544],
+      [1395, 543]
+    ]
+  },
+  "fonts": {
+    "watch_display": {
+      "glyphs": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,;:'\"!?-–—()/&+−×%·’‘“”…=→[]#",
+      "key": "#ff00ff",
+      "spacing": -2,
+      "baseline": 22,
+      "capHeight": 20,
+      "metrics": {
+        "0": [963, 18],
+        "1": [982, 16],
+        "2": [999, 18],
+        "3": [1018, 18],
+        "4": [1037, 18],
+        "5": [1056, 18],
+        "6": [1075, 18],
+        "7": [1094, 18],
+        "8": [1113, 18],
+        "9": [1132, 18],
+        " ": [1, 9],
+        "A": [11, 18],
+        "B": [30, 18],
+        "C": [49, 18],
+        "D": [68, 18],
+        "E": [87, 18],
+        "F": [106, 18],
+        "G": [125, 18],
+        "H": [144, 18],
+        "I": [163, 12],
+        "J": [176, 16],
+        "K": [193, 18],
+        "L": [212, 18],
+        "M": [231, 20],
+        "N": [252, 18],
+        "O": [271, 18],
+        "P": [290, 18],
+        "Q": [309, 18],
+        "R": [328, 18],
+        "S": [347, 18],
+        "T": [366, 18],
+        "U": [385, 18],
+        "V": [404, 18],
+        "W": [423, 20],
+        "X": [444, 18],
+        "Y": [463, 18],
+        "Z": [482, 18],
+        "a": [501, 17],
+        "b": [519, 17],
+        "c": [537, 17],
+        "d": [555, 17],
+        "e": [573, 17],
+        "f": [591, 17],
+        "g": [609, 17],
+        "h": [627, 17],
+        "i": [645, 11],
+        "j": [657, 15],
+        "k": [673, 17],
+        "l": [691, 17],
+        "m": [709, 18],
+        "n": [728, 17],
+        "o": [746, 17],
+        "p": [764, 17],
+        "q": [782, 17],
+        "r": [800, 17],
+        "s": [818, 17],
+        "t": [836, 17],
+        "u": [854, 17],
+        "v": [872, 17],
+        "w": [890, 18],
+        "x": [909, 17],
+        "y": [927, 17],
+        "z": [945, 17],
+        ".": [1151, 8],
+        ",": [1160, 8],
+        ";": [1169, 8],
+        ":": [1178, 8],
+        "'": [1187, 8],
+        "\"": [1196, 14],
+        "!": [1211, 10],
+        "?": [1222, 18],
+        "-": [1241, 14],
+        "–": [1256, 16],
+        "—": [1273, 20],
+        "(": [1294, 12],
+        ")": [1307, 12],
+        "/": [1320, 16],
+        "&": [1337, 18],
+        "+": [1356, 16],
+        "−": [1373, 18],
+        "×": [1392, 18],
+        "%": [1411, 20],
+        "·": [1432, 8],
+        "’": [1441, 8],
+        "‘": [1450, 8],
+        "“": [1459, 14],
+        "”": [1474, 14],
+        "…": [1489, 20],
+        "=": [1510, 16],
+        "→": [1527, 20],
+        "[": [1548, 12],
+        "]": [1561, 12],
+        "#": [1574, 18]
+      }
+    },
+    "watch_gold": {
+      "glyphs": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,;:'\"!?-–—()/&+−×%·’‘“”…=→[]#",
+      "key": "#ff00ff",
+      "spacing": -2,
+      "baseline": 22,
+      "capHeight": 20,
+      "metrics": {
+        "0": [963, 18],
+        "1": [982, 16],
+        "2": [999, 18],
+        "3": [1018, 18],
+        "4": [1037, 18],
+        "5": [1056, 18],
+        "6": [1075, 18],
+        "7": [1094, 18],
+        "8": [1113, 18],
+        "9": [1132, 18],
+        " ": [1, 9],
+        "A": [11, 18],
+        "B": [30, 18],
+        "C": [49, 18],
+        "D": [68, 18],
+        "E": [87, 18],
+        "F": [106, 18],
+        "G": [125, 18],
+        "H": [144, 18],
+        "I": [163, 12],
+        "J": [176, 16],
+        "K": [193, 18],
+        "L": [212, 18],
+        "M": [231, 20],
+        "N": [252, 18],
+        "O": [271, 18],
+        "P": [290, 18],
+        "Q": [309, 18],
+        "R": [328, 18],
+        "S": [347, 18],
+        "T": [366, 18],
+        "U": [385, 18],
+        "V": [404, 18],
+        "W": [423, 20],
+        "X": [444, 18],
+        "Y": [463, 18],
+        "Z": [482, 18],
+        "a": [501, 17],
+        "b": [519, 17],
+        "c": [537, 17],
+        "d": [555, 17],
+        "e": [573, 17],
+        "f": [591, 17],
+        "g": [609, 17],
+        "h": [627, 17],
+        "i": [645, 11],
+        "j": [657, 15],
+        "k": [673, 17],
+        "l": [691, 17],
+        "m": [709, 18],
+        "n": [728, 17],
+        "o": [746, 17],
+        "p": [764, 17],
+        "q": [782, 17],
+        "r": [800, 17],
+        "s": [818, 17],
+        "t": [836, 17],
+        "u": [854, 17],
+        "v": [872, 17],
+        "w": [890, 18],
+        "x": [909, 17],
+        "y": [927, 17],
+        "z": [945, 17],
+        ".": [1151, 8],
+        ",": [1160, 8],
+        ";": [1169, 8],
+        ":": [1178, 8],
+        "'": [1187, 8],
+        "\"": [1196, 14],
+        "!": [1211, 10],
+        "?": [1222, 18],
+        "-": [1241, 14],
+        "–": [1256, 16],
+        "—": [1273, 20],
+        "(": [1294, 12],
+        ")": [1307, 12],
+        "/": [1320, 16],
+        "&": [1337, 18],
+        "+": [1356, 16],
+        "−": [1373, 18],
+        "×": [1392, 18],
+        "%": [1411, 20],
+        "·": [1432, 8],
+        "’": [1441, 8],
+        "‘": [1450, 8],
+        "“": [1459, 14],
+        "”": [1474, 14],
+        "…": [1489, 20],
+        "=": [1510, 16],
+        "→": [1527, 20],
+        "[": [1548, 12],
+        "]": [1561, 12],
+        "#": [1574, 18]
+      }
+    },
+    "watch_body": {
+      "glyphs": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,;:'\"!?-–—()/&+−×%·’‘“”…=→[]#",
+      "key": "#ff00ff",
+      "spacing": 0,
+      "baseline": 10,
+      "capHeight": 9,
+      "metrics": {
+        "0": [416, 7],
+        "1": [424, 7],
+        "2": [432, 7],
+        "3": [440, 7],
+        "4": [448, 7],
+        "5": [456, 7],
+        "6": [464, 7],
+        "7": [472, 7],
+        "8": [480, 7],
+        "9": [488, 7],
+        " ": [1, 4],
+        "A": [6, 7],
+        "B": [14, 7],
+        "C": [22, 7],
+        "D": [30, 7],
+        "E": [38, 7],
+        "F": [46, 7],
+        "G": [54, 7],
+        "H": [62, 7],
+        "I": [70, 5],
+        "J": [76, 6],
+        "K": [83, 7],
+        "L": [91, 7],
+        "M": [99, 9],
+        "N": [109, 7],
+        "O": [117, 7],
+        "P": [125, 7],
+        "Q": [133, 7],
+        "R": [141, 7],
+        "S": [149, 7],
+        "T": [157, 7],
+        "U": [165, 7],
+        "V": [173, 7],
+        "W": [181, 9],
+        "X": [191, 7],
+        "Y": [199, 7],
+        "Z": [207, 7],
+        "a": [215, 7],
+        "b": [223, 7],
+        "c": [231, 7],
+        "d": [239, 7],
+        "e": [247, 7],
+        "f": [255, 6],
+        "g": [262, 7],
+        "h": [270, 7],
+        "i": [278, 3],
+        "j": [282, 5],
+        "k": [288, 7],
+        "l": [296, 4],
+        "m": [301, 9],
+        "n": [311, 7],
+        "o": [319, 7],
+        "p": [327, 7],
+        "q": [335, 7],
+        "r": [343, 6],
+        "s": [350, 7],
+        "t": [358, 7],
+        "u": [366, 7],
+        "v": [374, 7],
+        "w": [382, 9],
+        "x": [392, 7],
+        "y": [400, 7],
+        "z": [408, 7],
+        ".": [496, 4],
+        ",": [501, 4],
+        ";": [506, 4],
+        ":": [511, 4],
+        "'": [516, 4],
+        "\"": [521, 5],
+        "!": [527, 3],
+        "?": [531, 7],
+        "-": [539, 5],
+        "–": [545, 7],
+        "—": [553, 10],
+        "(": [564, 5],
+        ")": [570, 5],
+        "/": [576, 7],
+        "&": [584, 7],
+        "+": [592, 7],
+        "−": [600, 7],
+        "×": [608, 7],
+        "%": [616, 9],
+        "·": [626, 4],
+        "’": [631, 4],
+        "‘": [636, 4],
+        "“": [641, 5],
+        "”": [647, 5],
+        "…": [653, 9],
+        "=": [663, 7],
+        "→": [671, 9],
+        "[": [681, 5],
+        "]": [687, 5],
+        "#": [693, 7]
+      }
+    },
+    "watch_shadow": {
+      "glyphs": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,;:'\"!?-–—()/&+−×%·’‘“”…=→[]#",
+      "key": "#ff00ff",
+      "spacing": 0,
+      "baseline": 10,
+      "capHeight": 9,
+      "metrics": {
+        "0": [416, 7],
+        "1": [424, 7],
+        "2": [432, 7],
+        "3": [440, 7],
+        "4": [448, 7],
+        "5": [456, 7],
+        "6": [464, 7],
+        "7": [472, 7],
+        "8": [480, 7],
+        "9": [488, 7],
+        " ": [1, 4],
+        "A": [6, 7],
+        "B": [14, 7],
+        "C": [22, 7],
+        "D": [30, 7],
+        "E": [38, 7],
+        "F": [46, 7],
+        "G": [54, 7],
+        "H": [62, 7],
+        "I": [70, 5],
+        "J": [76, 6],
+        "K": [83, 7],
+        "L": [91, 7],
+        "M": [99, 9],
+        "N": [109, 7],
+        "O": [117, 7],
+        "P": [125, 7],
+        "Q": [133, 7],
+        "R": [141, 7],
+        "S": [149, 7],
+        "T": [157, 7],
+        "U": [165, 7],
+        "V": [173, 7],
+        "W": [181, 9],
+        "X": [191, 7],
+        "Y": [199, 7],
+        "Z": [207, 7],
+        "a": [215, 7],
+        "b": [223, 7],
+        "c": [231, 7],
+        "d": [239, 7],
+        "e": [247, 7],
+        "f": [255, 6],
+        "g": [262, 7],
+        "h": [270, 7],
+        "i": [278, 3],
+        "j": [282, 5],
+        "k": [288, 7],
+        "l": [296, 4],
+        "m": [301, 9],
+        "n": [311, 7],
+        "o": [319, 7],
+        "p": [327, 7],
+        "q": [335, 7],
+        "r": [343, 6],
+        "s": [350, 7],
+        "t": [358, 7],
+        "u": [366, 7],
+        "v": [374, 7],
+        "w": [382, 9],
+        "x": [392, 7],
+        "y": [400, 7],
+        "z": [408, 7],
+        ".": [496, 4],
+        ",": [501, 4],
+        ";": [506, 4],
+        ":": [511, 4],
+        "'": [516, 4],
+        "\"": [521, 5],
+        "!": [527, 3],
+        "?": [531, 7],
+        "-": [539, 5],
+        "–": [545, 7],
+        "—": [553, 10],
+        "(": [564, 5],
+        ")": [570, 5],
+        "/": [576, 7],
+        "&": [584, 7],
+        "+": [592, 7],
+        "−": [600, 7],
+        "×": [608, 7],
+        "%": [616, 9],
+        "·": [626, 4],
+        "’": [631, 4],
+        "‘": [636, 4],
+        "“": [641, 5],
+        "”": [647, 5],
+        "…": [653, 9],
+        "=": [663, 7],
+        "→": [671, 9],
+        "[": [681, 5],
+        "]": [687, 5],
+        "#": [693, 7]
+      }
+    }
+  }
+}

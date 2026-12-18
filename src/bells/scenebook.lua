@@ -5,6 +5,7 @@
 -- the board's painted portraits, turned to face each other, with the old duel's pictures (art/siege/duels).
 local W = require("src.bells.rules")
 local A = require("src.bells.siege_art") -- the second art pack (art/siege2: INTEGRATION.md 5 and 6)
+local WA = require("art.siege3.watch") -- the third: the seven watches behind the scenes, the ribbons, numbers, stamps
 local book = W.book
 local L = love.graphics
 
@@ -136,13 +137,16 @@ local function header(D, head, a)
   D.text(head, X0, Y0 + 34, 32, "f7ead4", BW, "center")
 end
 
+-- The scene behind a set piece: the walk at this round's hour, nightfall to dawn (art/siege3: sky, far, mid, stage).
+local function watch(sc, a)
+  L.setColor(0.02, 0.02, 0.05, 1); L.rectangle("fill", X0, Y0, BW, BH)
+  WA.world(sc.round or 1, love.timer.getTime(), X0, Y0, BW, BH, a)
+end
+local FEET = 52 -- (the troops' feet onto the watch's walk: its back at y 740 of 1024)
 local function closeUp(sc, D)
   local t = sc.t
   local a = math.min(1, t / 0.25, (sc.dur - t) / 0.25)
-  L.setColor(0.02, 0.02, 0.05, 1); L.rectangle("fill", X0, Y0, BW, BH)
-  local bg = image("art/siege/Duel.png", true)
-  if bg then cover(bg, X0, Y0, BW, BH, a) end
-  D.box(X0, Y0, BW, BH, "040a19", 0.25)
+  watch(sc, a)
   local h, v = sc.hero, sc.foe
   -- Run in (0-0.6), strike (ours at 0.6, theirs a beat later), then the aftermath: they settle, the side that
   -- was hit is knocked back a step and flashes, the dead topple.
@@ -157,8 +161,8 @@ local function closeUp(sc, D)
   end
   local hf, vf = falls(h, 4), falls(v, 4)
   local Z = 5
-  local LEFT = { { 400 + OX, 620 }, { 300 + OX, 585 }, { 225 + OX, 640 }, { 150 + OX, 575 } }
-  local RIGHT = { { 624 + OX, 620 }, { 724 + OX, 585 }, { 800 + OX, 640 }, { 874 + OX, 575 } }
+  local LEFT = { { 400 + OX, 620 + FEET }, { 300 + OX, 585 + FEET }, { 225 + OX, 640 + FEET }, { 150 + OX, 575 + FEET } }
+  local RIGHT = { { 624 + OX, 620 + FEET }, { 724 + OX, 585 + FEET }, { 800 + OX, 640 + FEET }, { 874 + OX, 575 + FEET } }
   local draws, slashes = {}, {}
   -- one side's men: run, strike, settle
   local function side(list, whoOf, right, start, hurt, downOf)
@@ -212,29 +216,22 @@ local function closeUp(sc, D)
     L.setColor(1, 1, 1, a); A.draw("slash_2", sl.age, sl.x, sl.y, sl.dir * 0.9, 0.9)
   end
   -- where the two lines meet: the blow's impact, then the other side's a beat later
-  local cx, cy = (LEFT[1][1] + RIGHT[1][1]) / 2, 520
+  local cx, cy = (LEFT[1][1] + RIGHT[1][1]) / 2, 520 + FEET
   L.setColor(1, 1, 1, a)
   A.draw("impact_1", t - 0.76, cx, cy, 1.1)
   A.draw("impact_2", t - 0.9, cx + 18, cy - 24, 0.9)
-  header(D, sc.head, a)
-  -- the two sides' names, and what the blow cost each
-  local hn, vn = book[h.t][1], book[v.t][1]
+  WA.ribbon(sc.head, false, t, sc.dur)
+  -- what the blow cost each side: the number, then the stamp (broken, fallen, holds), no words
   if clashed then
-    local k = math.min(1, (t - 0.9) / 0.2)
-    if h.after < h.before then D.box(185 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (h.before - h.after), 185 + OX, Y0 + 228, 26, "ff9683", 80, "center") end
-    if v.after < v.before then D.box(759 + OX, Y0 + 225, 80, 40, "111420", 0.9 * a * k); D.text("−" .. (v.before - v.after), 759 + OX, Y0 + 228, 26, "82e4c5", 80, "center") end
-    if h.after <= 0 and t > 1.1 then D.text(hn .. " falls", 60 + OX, Y0 + 278, 22, "ff9683", 330, "center") end
-    if v.after <= 0 and t > 1.1 then D.text("The " .. vn .. " are broken", 634 + OX, Y0 + 278, 22, "82e4c5", 330, "center") end
+    if h.after < h.before then WA.result(h, false, 303, t - 0.9, a) end
+    if v.after < v.before then WA.result(v, true, 881, t - 0.9, a) end
   end
 end
 
 local function champion(sc, D)
   local t = sc.t
   local a = math.min(1, t / 0.25, (sc.dur - t) / 0.25)
-  L.setColor(0.02, 0.02, 0.05, 1); L.rectangle("fill", X0, Y0, BW, BH)
-  local bg = image("art/siege/Duel.png", true)
-  if bg then cover(bg, X0, Y0, BW, BH, a * 0.8) end
-  D.box(X0, Y0, BW, BH, "07050f", 0.45)
+  watch(sc, a * 0.85)
   local h, v = sc.hero, sc.foe
   local come = ease(t / 0.45)
   local d = 300
@@ -247,7 +244,7 @@ local function champion(sc, D)
     if t >= 0.78 and t < 0.95 and u.after < u.before then D.box(x, py, d, d, "e45137", 0.45 * a) end
     D.box(x, py, d, d, colour, a, true)
     D.text(book[t2][1], x, py + d + 16, 26, colour, d, "center")
-    if t >= 0.8 and u.after < u.before then D.text("−" .. (u.before - u.after), x, py + d + 58, 24, "ff9683", d, "center") end
+    if t >= 0.8 and u.after < u.before then WA.number(u.after - u.before, colour == "ff9683", true, x + d / 2, py + d + 84, t - 0.8, a) end
   end
   L.setColor(1, 1, 1, a); A.draw("clash_speed", t - 0.7, BW / 2, py + d / 2, 1.3)
   card(h.t, lx, SB.flip(h.t, true), h, "82e4c5")
@@ -269,37 +266,25 @@ local function champion(sc, D)
     A.draw("clash_ring", t - 0.7, cx, my, 1)
     A.draw("champion_clash", t - 0.72, cx, my, 1)
   end
-  header(D, sc.title, a)
+  WA.ribbon(sc.title, true, t, sc.dur)
 end
 
 -- Dawn, after a siege is won: the one view with a horizon. The sun comes up over the pass (art/siege2 victory_sky
 -- and victory_rays), the walkway in the foreground (the close-up's own), and the heroes still standing on it.
 function SB.dawn(D, age, s, alpha)
   L.setColor(0.02, 0.02, 0.05, alpha); L.rectangle("fill", X0, Y0, BW, BH)
-  local im, q = A.cell("victory_sky", 0)
-  local k = (BH * 0.78) / 512
-  local ox = X0 + (BW - 1536 * k) / 2
-  local rise = 1 - ease(age / 1.6)
-  local top = Y0 + rise * 46 * k
-  L.setColor(1, 1, 1, alpha); L.draw(im, q, ox, top, 0, k, k)
-  L.setColor(1, 1, 1, alpha); A.draw("victory_rays", age - 0.3, ox + 769 * k, top + 395 * k, k, k, 0, true)
-  -- the walkway: the bottom of the close-up's backdrop, warmed
-  local bg = image("art/siege/Duel.png", true)
-  if bg then
-    local iw, ih = bg:getDimensions()
-    local sy = 150
-    local sc = BW / iw
-    local h = (ih - sy) * sc
-    L.setColor(1, 0.92, 0.82, alpha)
-    L.draw(bg, L.newQuad(0, sy, iw, ih - sy, iw, ih), X0, Y0 + BH - h, 0, sc, sc)
-  end
+  WA.world(7, love.timer.getTime(), X0, Y0, BW, BH, alpha) -- the seventh watch: the sun at the pass
+  local k = BW / 1536
+  L.setBlendMode("add"); L.setColor(1, 0.9, 0.7, alpha * 0.8)
+  A.draw("victory_rays", age - 0.3, X0 + 768 * k, Y0 + 500 * (BH / 1024), k, BH / 1024, 0, true)
+  L.setBlendMode("alpha")
   -- the heroes still standing, along the parapet, looking out at it
   local alive = {}
   for _, u in ipairs(s.heroes) do if u.h > 0 then alive[#alive + 1] = u end end
   local n = #alive
   for i, u in ipairs(alive) do
     local x = X0 + BW / 2 + (i - (n + 1) / 2) * 120
-    figure(heroFigure(u.t), x, Y0 + BH - 92 + (i % 2) * 14, 5, i <= n / 2, "stand", nil, nil, 0.9, alpha)
+    figure(heroFigure(u.t), x, Y0 + BH - 70 + (i % 2) * 14, 5, i <= n / 2, "stand", nil, nil, 0.9, alpha)
   end
 end
 

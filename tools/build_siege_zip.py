@@ -27,6 +27,7 @@ for m in ["board", "host", "rules", "scenes", "scenebook", "scenery", "siege_art
 add("src/sound.lua"); add("data/bells.lua"); add("data/sounds.lua")
 add_glob("art/bells/*.png"); add_glob("art/outworks/**/*.png"); add("art/outworks/manifest.json")
 add_glob("art/siege2/**/*.png"); add("art/siege2/manifest.json")
+add_glob("art/siege3/**/*.png"); add("art/siege3/manifest.json"); add("art/siege3/watch.lua")
 add("art/fonts/Cinzel-Bold.ttf"); add("art/fonts/AtkinsonHyperlegible-Bold.ttf")
 add("art/siege/Duel.png"); add_glob("art/siege/duels/*.png")
 

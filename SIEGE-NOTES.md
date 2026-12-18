@@ -168,6 +168,19 @@ src/bells/siege_art.lua (as supplied).
 - Posts: a lit standard where the selected hero can go. Hover cards, the story line: the pack's panels. Pipes: an
   echo running through the wall when they are knocked (cleared on undo).
 
+## Art round 3: the seven watches (2026-12-17)
+
+From Erik's SCYLD-Siege-Art-Round-3.zip: art/siege3 with its own helper (art/siege3/watch.lua, as supplied).
+- The close-ups, the champions' clash and the dawn after a win stand on the walk at the round's hour: nightfall,
+  night, deep night, small hours, false dawn, blue hour, dawn (sky, far, mid, stage; stars, clouds, campfires; the sun
+  and its beams in round 7). The troops' feet moved down onto its walk.
+- The board takes the watch's light (one grade plate a round, cross-faded as the round turns) and its braziers' warmth.
+- The header: the tracker (moon to sun), the wall's name in its cartouche, the goal in its plate.
+- All lettering is the pack's bitmap faces (carved display and gold for titles, the body face with its shadow).
+- Numbers are drawn: wound, host and heal colours, a slash behind, a punch-in. The close-ups show the blow's cost
+  as a number and a stamp (broken, fallen, holds) in place of the words. Headlines sit in the ribbons (company,
+  champion). A wall's fall drops the breach banner. The captain's crown is the pack's.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

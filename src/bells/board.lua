@@ -14,6 +14,7 @@ local S=require("src.bells.scenes")
 local SB=require("src.bells.scenebook")
 local Sc=require("src.bells.scenery") -- the battlefield and its weather (Erik's Outworks pack)
 local A=require("src.bells.siege_art") -- the second art pack (art/siege2: its INTEGRATION.md)
+local WA=require("art.siege3.watch") -- the third: the seven watches, the lettering, the numbers (art/siege3)
 local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
@@ -27,10 +28,19 @@ local EY=600 -- the host's row (feet of its tokens' frames at EY+72)
 local ROMAN={"I","II","III","IV","V","VI"}
 local function col(s,a)L.setColor(tonumber(s:sub(1,2),16)/255,tonumber(s:sub(3,4),16)/255,tonumber(s:sub(5),16)/255,a or 1) end
 local function box(x,y,w,h,c,a,e)col(c,a);L.rectangle(e and "line" or "fill",x,y,w,h,4,4) end
-local function text(t,x,y,n,c,w,a)
- if not fonts[n] then fonts[n]=L.newFont("art/fonts/"..(n>=25 and "Cinzel-Bold" or "AtkinsonHyperlegible-Bold")..".ttf",n);fonts[n]:setFilter("linear","linear") end
- L.setFont(fonts[n]);col(c or white);L.printf(t,x,y,w or 300,a or "left")
+-- Lettering in the third pack's bitmap faces (art/siege3/type): the carved display face from 25 px up (its gold face
+-- for gold), the body face with its shadow below that, scaled to the size asked.
+local function face_of(n,c)
+ local f,k=WA.typeface(n)
+ if n>=25 and c==gold then f=WA.font("gold") end
+ return f,k
 end
+local function text(t,x,y,n,c,w,a)
+ local f,k=face_of(n,c)
+ if n>=25 and c==gold then L.setColor(1,1,1,1) else col(c or white) end
+ WA.text(f,t,x,y,w or 300,a or "left",k)
+end
+local function wrap(t,n,w) local f,k=face_of(n);local _,lines=f:getWrap(t,w/k);return lines,f:getHeight()*k end
 local function pic(name)
  if not img[name] then img[name]=L.newImage("art/bells/"..name..".png");img[name]:setFilter("linear","linear") end
  return img[name]
@@ -123,6 +133,7 @@ local WARM={"slash_1","slash_2","slash_3","impact_1","impact_2","heavy_hit","blo
 function B.launch(s)
  B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
  for _,n in ipairs(WARM) do pcall(A.cell,n,0) end
+ WA.reset()
  if s.flood or s.release then for _,n in ipairs({"flood_surge","flood_churn","flood_drain"}) do pcall(A.cell,n,0) end end
  if s.bell then pcall(A.cell,"pipes_echo",0) end
  refresh(B.war)
@@ -158,7 +169,7 @@ local function advance(z)
   z.stop=(f.kind=="Clash" or f.kind=="Flank" or f.kind=="Volley") and .085 or nil -- a beat's hit stop as the blows land
   if f.kind=="fall" then z.shake=.9 end
   local cut=S.pick(z.cine,f,z.s.turn) -- a set piece before this frame, if it is a moment that matters
-  if cut then cut.t=0;z.scene=cut;B.sfx(cut.kind=="champion" and "edge" or "tramp") end
+  if cut then cut.t=0;cut.round=z.s.turn;z.scene=cut;B.sfx(cut.kind=="champion" and "edge" or "tramp") end
   B.sfx(({Clash="clash",Flank="hit",Volley="bow",Recovery="heal",Flood="slosh",death="death",fall="broken"})[f.kind] or "step")
  else
   z.frame=nil;z.index=nil;z.s=z.pred;B.r.battle=z.s;B.saved();z.view=z.s.front;z.undo={}
@@ -226,13 +237,8 @@ local function captain(fx,fy)
   col("3a2408");L.polygon("fill",c[1],c[2]-6,c[1]+6,c[2],c[1],c[2]+6,c[1]-6,c[2])
   col("f3c766");L.polygon("fill",c[1],c[2]-4,c[1]+4,c[2],c[1],c[2]+4,c[1]-4,c[2])
  end
- -- the crown, over the top edge
- local cx,cy=fx+48,fy-4
- local pts={cx-17,cy+2,cx-17,cy-11,cx-9,cy-4,cx,cy-15,cx+9,cy-4,cx+17,cy-11,cx+17,cy+2}
- col("3a2408");L.setLineWidth(5);L.line(pts);L.polygon("fill",cx-19,cy+4,cx+19,cy+4,cx+19,cy-2,cx-19,cy-2)
- col("f3c766");for _,tri in ipairs(love.math.triangulate(pts)) do L.polygon("fill",tri) end
- col("fff0b8");L.rectangle("fill",cx-17,cy-1,34,3)
- col("e45137");L.circle("fill",cx,cy-5,2.4);col("82e4c5");L.circle("fill",cx-10,cy-2,1.6);L.circle("fill",cx+10,cy-2,1.6)
+ -- the crown, over the top edge (art/siege3 watch_crown, glinting)
+ L.setColor(1,1,1,1);WA.draw("watch_crown",t,fx+48,fy+4,1)
  L.setLineWidth(1)
 end
 -- The flood's crest reaches a lane this long after the surge begins (left to right).
@@ -306,11 +312,9 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
   local c=diff<0 and red or mint
   if f then -- the blow: a flash on the portrait, the number popping and floating up
    box(fx+4,fy+4,88,86,diff<0 and "e45137" or mint,math.max(0,tt-.36)*.6)
-   local p=math.min(1,(.75-tt)/.6);local k=1+.5*math.max(0,1-p*4)
-   L.push();L.translate(x+40,y-40-p*26);L.scale(k,k)
-   box(-23,-14,46,27,"111420",1-p*.6);text((diff>0 and "+" or "")..diff,-23,-13,19,c,46,"center")
-   L.pop()
-  else box(x+22,y-52,46,27,"111420");text((diff>0 and "+" or "")..diff,x+22,y-51,19,c,46,"center") end
+   local age=.75-tt;local p=math.min(1,age/.6)
+   WA.number(diff,isEnemy,false,x+36,y-44-p*20,age,1-math.max(0,p-.75)*2)
+  else WA.number(diff,isEnemy,false,x+36,y-46,nil,1) end
  end
  if dead then -- ash drifting up off the fallen
   local t=love.timer.getTime();local ash=Sc.image("fx/ash.png")
@@ -392,6 +396,7 @@ local function board(z,s)
  local slide=0
  if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
+ Sc.round=math.max(1,math.min(7,(f and f.state or s).turn or 1))
  Sc.ground(CW,CH)
  if view>=5 then -- the keep behind the innermost wall, when it is near; on a loss, its gate giving way
   local topVI=Sc.wallTop(rowY(6-view)+slide);Sc.keep(topVI)
@@ -412,7 +417,7 @@ local function board(z,s)
  end
  Sc.fog(Sc.wallTop(rowY(0)+slide),t,2,CW);Sc.fog(Sc.wallTop(rowY(0)+slide),t,3,CW)
  Sc.snow(t,0,65,CW,CH-65)
- Sc.dawn(dawn,0,65,CW,CH-65)
+ WA.clock((f and f.state or s).turn or 1,t);L.setColor(1,1,1,1);WA.grade(0,65,CW,CH-65) -- the watch's light
  if f and f.kind=="Flood" then -- the surge, the churn, the drain, behind the host's cards
   local age=B.FLOOD-z.time;L.setColor(1,1,1,1)
   if age<1.2 then A.draw("flood_surge",age,0,512,Sc.K)
@@ -491,12 +496,8 @@ local function board(z,s)
    if orders and i>=s.front then buttons[#buttons+1]={x,y,w,h,function()z.view=i end,label="wall "..i} end
   end
  end
- if not plate("header",0,0,CW,65) then box(0,0,CW,65,dark) end
- text("Round "..s.turn.." / 7",24,19,21,white)
- text(W.walls[math.min(6,view)],CW/2-210,14,26,white,420,"center")
- -- the goal, in the header's right corner (Erik: good context, out of the way)
- text("Hold until dawn",CW-380,9,18,gold,360,"right")
- text("7 rounds, or kill the enemy captain",CW-380,34,15,grey,360,"right")
+ -- the header: the watch's tracker (moon to sun), the wall's name, the goal (art/siege3)
+ WA.header(W.walls[math.min(6,view)],t)
  return inspected or z.sel
 end
 -- Targeting (INTEGRATION.md 4): for the unit selected or under the pointer, an arrow to each unit it will strike this
@@ -587,15 +588,14 @@ local function card(z,s,u)
   elseif s.fire and u.w>s.front then extra="In reserve: +2 HP a round (hot walls)." end
  end
  local w=300
- text("",0,0,16);text("",0,0,15)
- local _,ab=fonts[16]:getWrap(b[5],w-28);local _,ex=fonts[15]:getWrap(extra or "",w-28)
- local h=50+#ab*20+(extra and 8+#ex*19 or 0)+12
+ local ab,lh=wrap(b[5],16,w-28);local ex,eh=wrap(extra or "",15,w-28)
+ local h=50+#ab*lh+(extra and 8+#ex*eh or 0)+12
  local x=p[1]+62;if x+w>CW-8 then x=p[1]-62-w end
  local y=math.max(72,math.min(742-h-8,p[2]-58))
  L.setColor(1,1,1,1);A.panel(enemy and "hover_host" or "hover_panel",x,y,w,h)
  text(b[1],x+14,y+10,25,gold,w-28)
  text(b[5],x+14,y+46,16,white,w-28)
- if extra then text(extra,x+14,y+54+#ab*20,15,mint,w-28) end
+ if extra then text(extra,x+14,y+54+#ab*lh,15,mint,w-28) end
 end
 -- The orders' buttons, a small cluster in the bottom-right corner over the art (no bar: Erik, 2026-12-17). Above
 -- them, the flood and the pipes when there are any; above those, a word: what the round is doing, or why an order
@@ -618,7 +618,7 @@ local function corner(z,s,f)
   end
  end
  if word then
-  local tw=fonts[17] and fonts[17]:getWidth(word) or #word*8
+  local f,k=face_of(17);local tw=f:getWidth(word)*k
   box(CW-14-tw-24,y-40,tw+24,30,"0b0d18",.85);text(word,CW-14-tw-12,y-35,17,f and gold or white,tw+4,"left")
  end
 end
@@ -655,12 +655,9 @@ function B.warDraw()
   -- (the round plays: the bar says what)
  elseif f and f.kind=="fall" then
   -- (the wall comes down in the open; the word of it after, in a band)
-  local a=math.max(0,math.min(1,(B.FALL-z.time-2.0)/.4))
-  if a>0 then
-   box(0,250,CW,94,"030711",.78*a) -- (between the two walls' rows of cards)
-   text(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",0,258,32,red,CW,"center")
-   text(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",0,306,21,white,CW,"center")
-  end
+  local age=B.FALL-z.time-2.0
+  if age>0 then WA.breach(age,s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",
+   s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way") end
  else
   buttons={}
   local X=CW/2-474

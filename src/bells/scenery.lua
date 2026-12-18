@@ -54,8 +54,12 @@ local function fire(top, t, id, dawn)
     if glow then -- behind the flame, a little above the bowl, breathing
       local d = 163 * K * (1 + 0.1 * math.sin(t * 3.1 + ph) + 0.04 * math.sin(t * 11 + ph))
       L.setBlendMode("add")
-      L.setColor(1, 0.72, 0.4, 0.5 * (1 - 0.65 * dawn))
-      L.draw(glow, x, y - 10 * K, 0, d / 192, d / 192, 96, 96)
+      local WA = require("art.siege3.watch") -- the watch's own warmth and reach for this round (art/siege3 brazier)
+      local n = Sc.round or 1
+      L.setColor(1, 1, 1, 0.42 + 0.12 * math.sin(t * 10 + ph) + 0.09 * math.sin(t * 17 + ph))
+      if not WA.draw("watch_brazier_0" .. n, 0, x, y - 10 * K, K * 0.92 * d / (163 * K)) then
+        L.setColor(1, 0.72, 0.4, 0.5 * (1 - 0.65 * dawn)); L.draw(glow, x, y - 10 * K, 0, d / 192, d / 192, 96, 96)
+      end
       L.setBlendMode("alpha")
     end
     if flame then
