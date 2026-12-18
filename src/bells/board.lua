@@ -452,8 +452,11 @@ local function board(z,s)
  local f=z.frame;local view=f and math.min(6,s.front) or math.min(6,z.view)
  -- a wall falling: its collapse plays where it stood (a row below the new front), then the view eases back a wall
  local fall=f and f.kind=="fall" and (B.FALL-z.time)
+ -- the last wall: no wall behind it to ease back to, so it comes down where it stands, in front of the keep, and
+ -- stays down (the loss does not raise it to bring it down again)
+ local last=fall and f.info>=6
  local slide=0
- if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
+ if fall and not last then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
  local lost=not f and s.outcome=="Lost" and (function() z.outcomeAt=z.outcomeAt or t;return t-z.outcomeAt end)()
  Sc.round=watch(s,(f and f.state or s).turn)
@@ -466,11 +469,12 @@ local function board(z,s)
  local won=not f and (s.outcome=="Dawn" or s.outcome=="The captain fell")
  for d=1,0,-1 do local w=view+d
   -- on a loss the wall the heroes held comes down (the same crumble as a fall), before the gate gives way
-  local state=d==0 and lost and (lost<2 and {collapse=lost/2} or "ruin") or nil
+  local state=d==0 and lost and "ruin" or nil
+  if last and d==0 then state=fall<2 and {collapse=fall/2} or "ruin" end
   if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn,state) end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
  end
- if fall then Sc.wall(Sc.wallTop(rowY(-1)+slide),"front",t,f.info,dawn,fall<2 and {collapse=fall/2} or "ruin") end
+ if fall and not last then Sc.wall(Sc.wallTop(rowY(-1)+slide),"front",t,f.info,dawn,fall<2 and {collapse=fall/2} or "ruin") end
  if view==math.min(6,s.front) then -- (on a loss, the host stays at the last wall as the gate goes)
   local lift=0
   if z.enter and next(z.enter) then lift=6 end
@@ -534,7 +538,7 @@ local function board(z,s)
   button("Back to the fighting",CW/2-168,560,336,52,function()z.view=s.front end)
  end
  arrows(z,s,view)
- if fall then Sc.breachDust(Sc.wallTop(rowY(-1)+slide),fall,CW) end
+ if fall then Sc.breachDust(Sc.wallTop(rowY(last and 0 or -1)+slide),fall,CW) end
  -- the walls, along the foot of the field, while orders are given: lost, the front, the one in view; a diamond
  -- for each hero on it
  for i=1,orders and 6 or 0 do
