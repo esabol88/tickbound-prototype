@@ -57,7 +57,7 @@ local TITLE_MENU = {
     text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
     act = "board" },
   { key = "7", name = "Three Bells siege", page = "tests", icon = "test", sub = "The siege board on its own", heading = "Hold until dawn",
-    text = { "The campaign's siege with the prototype's own roster and no unlocks: seven rounds, six walls. Press 1 on the board for the same again, 2 for every unlock." },
+    text = { "The campaign's siege with the prototype's own roster and no unlocks: seven rounds, six walls. It opens on the Muster: choose up to six defenders and set them on the walls. Press 1 on the board for the same again, 2 for every unlock." },
     act = "bells" },
   { key = "0", name = "Tile 32px", page = "tests", icon = "test", sub = "One room at 32px tile size", heading = "32px tile room",
     text = { "One keep room rendered at 32px tile size (zoom x8). Tiles are twice as large on screen; the view covers fewer of them." },
@@ -295,9 +295,12 @@ startSiege = function()
   end
   launchBells(run.battle)
 end
-local function standaloneBells(all)
+-- muster: open on the Muster first (the test from the menu, and 1 or 2 on the board; not the test harnesses).
+local function standaloneBells(all, muster)
   local W = require("src.bells.rules")
-  launchBells(W.new(all and { sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true } or {}), true)
+  local s = W.new(all and { sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true } or {})
+  s.muster = muster and not musterOff or nil
+  launchBells(s, true)
 end
 
 -- The chronicle: every fortress you held or lost, kept between games in the save folder (chronicle.lua).
@@ -795,7 +798,7 @@ function titleChoose(i, entry)
   elseif e.act == "continue" then continueRun()
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
   elseif e.act == "board" then newBoard()
-  elseif e.act == "bells" then standaloneBells(false)
+  elseif e.act == "bells" then standaloneBells(false, true)
   elseif e.act == "quit" then love.event.quit()
   elseif e.act == "room32" then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()); newGame("room32")
   else newGame(e.act) end
@@ -1045,7 +1048,7 @@ end
 function love.keypressed(key)
   if bellsOn() then
     -- the board's own test: 1 for the prototype's roster again, 2 for every unlock (as in the supplied demo)
-    if BellsHost.test and (key == "1" or key == "2") then standaloneBells(key == "2"); return end
+    if BellsHost.test and (key == "1" or key == "2") then standaloneBells(key == "2", true); return end
     Bells.warKey(key)
     return
   end
