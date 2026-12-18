@@ -93,12 +93,19 @@ local function conversation(t)
  for i,v in ipairs(lines) do
   local k=v[1];local m=H.life.members[k];local c=i==1 and gold or mint
   if not portraits[k] then
-   local im=L.newImage("art/roster/"..m[3]..".png");im:setFilter("nearest","nearest")
-   portraits[k]={im,L.newQuad(0,0,32,32,im:getDimensions())}
+   -- a resident's painted portrait (art round 5, art/keep5/people/<id>/portrait.png, 512 px), else the figure's face
+   local painted="art/keep5/people/"..k.."/portrait.png"
+   if love.filesystem.getInfo(painted) then
+    local im=L.newImage(painted,{mipmaps=true});im:setFilter("linear","linear");im:setMipmapFilter("linear")
+    portraits[k]={im,L.newQuad(0,0,512,512,512,512),96/512}
+   else
+    local im=L.newImage("art/roster/"..m[3]..".png");im:setFilter("nearest","nearest")
+    portraits[k]={im,L.newQuad(0,0,32,32,im:getDimensions()),3}
+   end
   end
   if i==2 then rect(256,y-2,765,1,"485265") end
   rect(254,y+10,98,98,"232837");rect(254,y+10,98,98,c,.5,true)
-  L.setColor(1,1,1);L.draw(portraits[k][1],portraits[k][2],255,y+11,0,3,3)
+  L.setColor(1,1,1);L.draw(portraits[k][1],portraits[k][2],255,y+11,0,portraits[k][3],portraits[k][3])
   text(m[2],375,y+9,24,c,635)
   text(H.life.people[k][1],375,y+14,17,grey,640,"right")
   text(v[2],375,y+46,20,white,628)

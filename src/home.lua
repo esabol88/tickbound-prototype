@@ -82,7 +82,10 @@ function H.refresh()
  H.decorate(obj,set);H.life.decorate(obj,set);H.life.begin();H.market.decorate(obj);H.R.decorate(obj)
  for _,t in ipairs(D.people) do if H.present(t[1]) then
   local key=t[1];local pos=t[r.period+3]
+  -- working: by day, at their trade, a resident plays their two work poses while they stand (art round 5)
+  local working=false
   if r.period<=2 then
+   working=true
    if key=="hanna" and r.design.herbs and r.period==2 then pos={16,106}
    elseif key=="hal" and r.design.sky then pos={162,97}
    elseif key=="old" and r.design.atlas then pos={19,99}
@@ -91,7 +94,7 @@ function H.refresh()
    elseif key=="wenna" and r.done.infirmary then pos={17,91}
    elseif key=="hild" and r.done.forge then pos={51,90}
    elseif key=="osric" and r.done.drill_yard and r.front<=5 and r.period==2 then pos={31,69}
-   end
+   else working=(key=="pell" and r.done.lift) or (key=="rusk" and r.done.garden) or (key=="hanna" and r.done.range and r.period==1) end
   elseif r.period==4 and r.done.barracks and (key=="bram" or key=="osric" or key=="garm") then pos=({bram={13,82},osric={17,83},garm={19,81}})[key] end
   if r.period==4 and r.design.hearth and (key=="garm" or key=="osric") then pos={key=="garm" and 26 or 28,98} end
   if r.period==3 and not r.done.range and key=="hanna" then pos={17,106} end
@@ -99,7 +102,7 @@ function H.refresh()
   for _,d in ipairs({{0,0},{1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,-1},{2,0},{-2,0},{0,2},{0,-2}}) do
    local x,y=pos[1]+d[1],pos[2]+d[2]
    if w:isFree(p,x,y) and not H.objects[w:idx(x,y)] and w:terrain(x,y).door=="none" then
-    local a=g:spawn("hero",x,y);a.def=require("src.util").copy(a.def);a.def.tile="resident"..t[3];a.name=t[2];a.resident=true;H.life.actors[key]=a
+    local a=g:spawn("hero",x,y);a.def=require("src.util").copy(a.def);a.def.tile=g.D.tiles.keep5 and g.D.tiles.keep5[key] or "resident"..t[3];a.workTile=working and g.D.tiles.keep5work and g.D.tiles.keep5work[key] or nil;a.name=t[2];a.resident=true;H.life.actors[key]=a
     obj(x,y,key,t[2]);break
    end
   end

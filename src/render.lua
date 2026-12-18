@@ -1071,7 +1071,12 @@ function Render:draw(ui)
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
     local outline
-    if tile and tile.hero then
+    if a.workTile and a.move_fraction >= 1 and math.abs(a.ox) + math.abs(a.oy) <= 0.1 and (a.hurtUntil or 0) <= g.frame
+      and TL.people[a.workTile] then
+      -- a resident at their trade (src/home.lua working): two work poses, 2.5 a second, each on their own beat
+      tile, flip, outline = TL.people[a.workTile], false, false
+      frame = math.floor((g.frame + a.uid * 11) / 24)
+    elseif tile and tile.hero then
       tile, flip = self:heroTile(tile, a); frame = 0
       if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
     end

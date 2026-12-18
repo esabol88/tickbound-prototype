@@ -95,5 +95,13 @@ return function(H,shot,log)
  r.dead.e=true;H.refresh();use("book");assert(H.dialog.body:find("Ealhstan"));shot("register")
  H.save();H.new(true);assert(H.r.life.found.bread and H.r.life.found.steel)
  log("PASS seven independent projects, real rewards, persistence")
+ -- art round 5: the residents wear their own figures, and by day at their trade play their two work poses
+ H.new(false);H.choose(1);r=H.r;r.done.workshop=true;r.done.forge=true;r.done.lift=true;r.period=1;H.refresh()
+ local bram=H.life.actors.bram;assert(bram and bram.def.tile=="keep5_bram","Bram wears his own figure")
+ assert(bram.workTile=="keep5_bramw" and H.life.actors.hild.workTile and H.life.actors.pell.workTile,"at their trade by day")
+ assert(not H.life.actors.garm.workTile,"Garmund has no trade by day")
+ H.jump(bram.x-2,bram.y);pass();shot("working")
+ r.period=3;H.refresh();assert(not H.life.actors.bram or not H.life.actors.bram.workTile,"no work in the evening")
+ log("PASS residents in their own figures; work poses at their trade by day")
  H.new(false)
 end

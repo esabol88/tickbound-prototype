@@ -321,6 +321,20 @@ for _, e in ipairs(require("data.roster")) do
   TL.roster32[#TL.roster32 + 1] = t
   TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t }
 end
+-- The keep's fourteen residents in their own figures (art round 5, pack B: tools/importkeep5.py): the roster's
+-- layout, six columns wide, with each one's jog strip side on. src/home.lua dresses a resident in keep5_<id>.
+TL.keep5, TL.keep5work = {}, {}
+for _, id in ipairs({ "garm", "cuth", "osric", "old", "wenna", "hal", "archer", "axe", "bram", "hild", "hanna", "asta", "rusk", "pell" }) do
+  local key = "keep5_" .. id
+  sheets[key] = "art/keep5/residents/" .. id .. ".png"
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true }
+  TL.people[key] = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = true, hd32 = t }
+  TL.keep5[id] = key
+  -- the two work poses (src/render.lua: while a working resident stands)
+  sheets[key .. "w"] = "art/keep5/residents/" .. id .. "_work.png"
+  TL.people[key .. "w"] = { key .. "w", 0, 0, size = 32, frames = 2, step = 1 }
+  TL.keep5work[id] = key .. "w"
+end
 -- The named people's 32 px figures. Eadburh is the roster's Eadburh; the rest take figures in order.
 TL.rosterNamed = { hanna = "48" }
 do
