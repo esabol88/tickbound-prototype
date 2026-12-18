@@ -102,7 +102,7 @@ function M.muster(GET, launch, dir)
   local W = require("src.bells.rules")
   local Board = require("src.bells.board")
   local drw = love.draw
-  local shots = { { "open", 0.25 }, { "reveal", 1.3 }, { "full", 2.4 }, { "hover", 2.6 }, { "move", 2.8 }, { "scroll", 3.0 },
+  local shots = { { "open", 0.25 }, { "reveal", 1.3 }, { "full", 2.4 }, { "hover", 2.6 }, { "move", 2.8 }, { "select", 2.9 }, { "wall3", 2.95 }, { "scroll", 3.0 },
     { "unpick", 3.2 }, { "wipe", 3.4 }, { "opened", 3.8 } }
   local real = love.timer.getTime
   local warp = 0
@@ -130,7 +130,15 @@ function M.muster(GET, launch, dir)
       if name == "scroll" then m = setup(6); m.scroll = 140; mx, my = to(948, 300) end
       warp = 0; warp = (m and m.t0 or t0) + at - real()
       if name == "hover" then mx, my = to(131 + 202 * 2 + 90, 179 + 120) end
-      if name == "move" then mx, my = to(31 + 86 * 3 + 40, 891 + 40); m.sel = m.walls[1] .. "/2" end
+      if name == "move" then -- Garmund dragged over the Outworks' fifth post
+        mx, my = to(237 + 112 * 4 + 48, 884 + 56); m.press = { dragging = true, i = 1, what = "card", x = 0, y = 0 }
+      end
+      if name == "select" then m.press = nil; m.sel = 4; mx, my = to(237 + 112 * 5 + 48, 884 + 56) end
+      if name == "wall3" then -- the surgeon alone on the Iron Wall, Osric on the King's Wall
+        m.sel = nil; m.wall = 3
+        for key, i in pairs(m.place) do if i == 5 or i == 3 then m.place[key] = nil end end
+        m.place["3/4"] = 5; m.place["5/3"] = 3; mx, my = to(600, 600)
+      end
       if name == "unpick" then mx, my = 0, 0; m.anim[2] = { "muster_card_unpick", real() + warp - 0.12 }; for key, i in pairs(m.place) do if i == 2 then m.place[key] = nil end end end
       if name == "wipe" then m.wipeAt = real() + warp - 0.45 end
       if name == "opened" then
@@ -138,7 +146,9 @@ function M.muster(GET, launch, dir)
         GET("host").war.openAt = real() + warp
       end
     end
+    local c0 = os.clock()
     local ok, err = xpcall(drw, debug.traceback)
+    if os.getenv("MUSTER_TIME") and n == 5 then print(("draw %s: %.1f ms"):format(sh[1], (os.clock() - c0) * 1000)) end
     if not ok then print(err); love.event.quit(1); love.draw = function() end; return end
     if n == 6 then
       local last = k == #shots

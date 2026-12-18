@@ -184,6 +184,12 @@ M.manifest). The screen is src/bells/muster.lua; a new siege opens on it (main.l
   Shields. More pairings are Erik's to add.
 - No title in the header (Erik): its cartouche shows how many are chosen.
 - Muster closes the gates; the board opens behind them. Test runs and programmed playtests skip the Muster.
+- Erik's notes (2026-12-18): any hero on any post of any standing wall, his call (a wall left empty falls when the
+  host reaches it). Tabs for all six walls with how many stand on each; drag and drop (onto a post, or a wall's tab
+  for its first free post; off the posts to send back), or click a hero then a post; double-click for the shown
+  wall's first free post. Placed cards show their wall. The hover line repeats no ability. The 6 and 8 frame loops
+  (the captain's embers, the Muster button's sheen, candles, hearth) now fade frame into frame.
+- The main menu is cut to Continue, Campaign, Siege Mode (the Three Bells siege test) and Quit.
 - The weapon icons are on the board's cards too (rimmed teal for heroes, red for the host); my drawn bow is retired.
 
 ## Art round 3: the seven watches (2026-12-17)

@@ -1,13 +1,16 @@
--- The Muster: before a siege, choose up to X defenders from the company and set each on a post of the first two
--- standing walls. Art: art/siege4 (Erik's Muster pack: its INTEGRATION.md and manifest layout). The pack is drawn
--- on a 1536 x 1024 origin; this screen draws in that space inside the board's (1184 x 806: down 8.33, then x 0.7708).
---   Roster (left): the heroes, 4 across, scrolling past two rows (the scroll bar: wheel, drag or click the track).
---     Click a card to choose it (it takes its usual post, or the first free one); click again to send it back.
---   The posts (bottom): the two walls' lanes. Click a chosen hero's post, then another post, to move or swap them;
---     right-click a post to send its hero back. The host's first troops show above the front wall's posts.
+-- The Muster: before a siege, choose up to X defenders from the company and set each on any post of any standing
+-- wall. Art: art/siege4 (Erik's Muster pack: its INTEGRATION.md and manifest layout). The pack is drawn on a
+-- 1536 x 1024 origin; this screen draws in that space inside the board's (1184 x 806: down 8.33, then x 0.7708).
+--   Your company (left): the heroes, 4 across, scrolling past two rows (the scroll bar: wheel, drag or the track).
+--   The walls (bottom): a tab for each standing wall (with how many stand on it) and the chosen wall's posts, one a
+--     lane, as many as the wall is wide (the walls narrow toward the keep: W.span).
+--   Placing (Erik: any hero on any post, his call): drag a card or a manned post onto a post (or onto a wall's tab:
+--     its first free post); or click a hero, then a post. A double-click sends a hero to the shown wall's first free
+--     post. Dragging a hero off the posts, or right-clicking, sends it back to the company.
 --   What comes (right): the enemy captain (veiled, then revealed), the sub-captain, the host by troop type with a
 --     count and a threat mark, and how many arrive each round, nightfall to dawn.
--- Muster closes the gates (the wipe) and the siege opens behind them with the heroes where they were set.
+-- Muster closes the gates (the wipe) and the siege opens behind them with the heroes where they were set. A wall
+-- left empty falls when the host reaches it (src/bells/rules.lua advance): that is the player's call.
 local W = require("src.bells.rules")
 local MA = require("art.siege4.muster")
 local A = require("src.bells.siege_art")
@@ -43,21 +46,32 @@ local function host()
   return count, per, leaders
 end
 
--- How a hero stands against this host: 0 strong, 1 very strong, 2 weak (muster_match), and why, from the abilities.
+-- How a hero stands against this host: 0 strong, 1 very strong, 2 weak (muster_match), from the abilities; and a
+-- line for the card only where the ability does not already say it (Erik: no info twice).
 local function matchup(t, count, leaders)
-  if t == "g" and count.s then return 0, "Takes half damage from the Spears coming." end
-  if t == "k" and leaders.H and leaders.B then return 1, "Extra damage to both enemy captains." end
-  if t == "k" and (leaders.H or leaders.B) then return 0, "Extra damage to the enemy captain." end
+  if t == "g" and count.s then return 0 end
+  if t == "k" and leaders.H and leaders.B then return 1 end
+  if t == "k" and (leaders.H or leaders.B) then return 0 end
   if t == "f" and count.t then return 2, "The Shields coming take half damage from her arrows." end
 end
 
 local function weapon(t) local w = M.pack.weapons; return w.byUnit[t] or w.fallback end
 
+-- Posts: a standing wall's lanes that are on the wall (W.span), keyed "wall/lane" as the board keys them.
+function M.open(z, w, l) local sp = W.span[w]; return w >= z.s.front and sp and l >= sp[1] and l <= sp[2] end
+local function chosen(z) local n = 0; for _ in pairs(z.place) do n = n + 1 end; return n end
+local function keyOf(z, i) for k, v in pairs(z.place) do if v == i then return k end end end
+local function onWall(z, w) local n = 0; for k in pairs(z.place) do if tonumber(k:match("^(%d+)")) == w then n = n + 1 end end; return n end
+local function firstFree(z, w)
+  local sp = W.span[w]
+  if not sp or w < z.s.front then return end
+  for l = sp[1], sp[2] do if not z.place[w .. "/" .. l] then return w .. "/" .. l end end
+end
+
 function M.new(s, kit)
   M.pack = MA.manifest()
-  local z = { s = s, kit = kit, t0 = love.timer.getTime(), scroll = 0, place = {}, roster = {}, anim = {}, drop = {} }
-  z.walls = { s.front }
-  if s.front < 6 then z.walls[2] = s.front + 1 end
+  local z = { s = s, kit = kit, t0 = love.timer.getTime(), scroll = 0, place = {}, roster = {}, anim = {}, drop = {},
+              wall = s.front }
   z.count, z.per, z.leaders = host()
   -- the roster: the heroes here, in the formation's order, then those the company does not have yet
   local here = {}
@@ -65,17 +79,18 @@ function M.new(s, kit)
   for _, v in ipairs(W.form) do
     local t = v[1]
     local u = here[t]
-    z.roster[#z.roster + 1] = { t = t, u = u, seat = { v[2], v[3] }, reason = not u and 2 or nil }
+    z.roster[#z.roster + 1] = { t = t, u = u, reason = not u and 2 or nil }
     here[t] = nil
   end
-  for t, u in pairs(here) do z.roster[#z.roster + 1] = { t = t, u = u, seat = { 1, 1 } } end
-  for i, r in ipairs(z.roster) do r.match, r.why = matchup(r.t, z.count, z.leaders) end
-  if kit.extra then for i = 1, kit.extra do local r = z.roster[(i - 1) % 8 + 1]; z.roster[#z.roster + 1] = { t = r.t, u = r.u and W.copy({ r.u })[1], seat = r.seat, reason = r.reason } end end
+  for t, u in pairs(here) do z.roster[#z.roster + 1] = { t = t, u = u } end
+  for _, r in ipairs(z.roster) do r.match, r.why = matchup(r.t, z.count, z.leaders) end
+  if kit.extra then for i = 1, kit.extra do local r = z.roster[(i - 1) % 8 + 1]; z.roster[#z.roster + 1] = { t = r.t, u = r.u and W.copy({ r.u })[1], reason = r.reason, match = r.match, why = r.why } end end
   -- start with the heroes on the posts the campaign gave them, up to the number allowed
   local n = 0
   for i, r in ipairs(z.roster) do
     if r.u and n < CAP and i <= #W.form then
-      local key = M.free(z, r.u.w, r.u.l) and (r.u.w .. "/" .. r.u.l) or M.seat(z, r)
+      local key = r.u.w .. "/" .. r.u.l
+      if not (M.open(z, r.u.w, r.u.l) and not z.place[key]) then key = firstFree(z, s.front) or firstFree(z, s.front + 1) end
       if key then z.place[key] = i; n = n + 1 end
     end
   end
@@ -83,30 +98,14 @@ function M.new(s, kit)
   return z
 end
 
--- Posts: the two walls' lanes that are on the wall (W.span), keyed "wall/lane" as the board keys them.
-function M.open(z, w, l) local sp = W.span[w]; return sp and l >= sp[1] and l <= sp[2] end
-function M.free(z, w, l)
-  local ok = false
-  for _, x in ipairs(z.walls) do if x == w then ok = true end end
-  return ok and M.open(z, w, l) and not z.place[w .. "/" .. l]
-end
-function M.seat(z, r)
-  local w, l = z.walls[1] + r.seat[1] - 1, r.seat[2]
-  if M.free(z, w, l) then return w .. "/" .. l end
-  for _, x in ipairs(z.walls) do for k = 1, 6 do if M.free(z, x, k) then return x .. "/" .. k end end end
-end
-local function chosen(z) local n = 0; for _ in pairs(z.place) do n = n + 1 end; return n end
-local function keyOf(z, i) for k, v in pairs(z.place) do if v == i then return k end end end
-
 -- Layout, on the 1536 origin.
 local RX, RY, SX, SY, COLS, VIS = 131, 179, 202, 283, 4, 2
 local CLIP = { 112, 168, 820, 556 }
 local BAR = { 940, 179, 18, 535 }
-local SLOT = 0.85
-local function slotXY(gi, l)
-  local x0 = 31 + (gi - 1) * (512 + 44)
-  return x0 + (l - 1) * 86, 891
-end
+local TAB = { x = 24, y = 790, w = 150, h = 64, gap = 2 } -- the six walls' tabs, above the rail
+local function tabBox(w) return { TAB.x + (w - 1) * (TAB.w + TAB.gap), TAB.y, TAB.w, TAB.h } end
+local POST = { y = 884, step = 112 } -- the shown wall's posts, at the pack's full size, centred on the rail
+local function postXY(l) return 15 + (1100 - (6 * POST.step - 16)) / 2 + (l - 1) * POST.step, POST.y end
 local function rows(z) return math.ceil(#z.roster / COLS) end
 local function maxScroll(z) return math.max(0, (rows(z) - VIS) * SY) end
 local function cardXY(z, i) return RX + (i - 1) % COLS * SX, RY + math.floor((i - 1) / COLS) * SY - z.scroll end
@@ -123,55 +122,102 @@ local function thumb(z)
 end
 local BTN = { muster = { 1143, 869, 354, 72 }, clear = { 1143, 950, 354, 60 } }
 
+-- What is under the pointer: a card, a post of the shown wall, a wall's tab, or the company's area.
+local function hit(z, x, y)
+  for w = 1, 6 do if inside(x, y, tabBox(w)) then return "tab", w end end
+  for l = 1, 6 do
+    local px, py = postXY(l)
+    if M.open(z, z.wall, l) and inside(x, y, { px, py, 96, 112 }) then return "post", z.wall .. "/" .. l end
+  end
+  if inside(x, y, CLIP) then
+    for i = 1, #z.roster do
+      local cx, cy = cardXY(z, i)
+      if inside(x, y, { cx, cy, 184, 252 }) then return "card", i end
+    end
+    return "company"
+  end
+end
+
+-- Moves -------------------------------------------------------------------------------------------------------
+local function sendBack(z, i, now)
+  local key = keyOf(z, i)
+  if key then z.place[key] = nil; z.anim[i] = { "muster_card_unpick", now }; z.kit.sfx("ui_pick") end
+end
+-- Put hero i on post key: a hero already there swaps to i's old post, or goes back to the company if i had none.
+local function put(z, i, key, now)
+  local r = z.roster[i]
+  if not r.u or not key then z.refuse = { i, now }; return false end
+  local from = keyOf(z, i)
+  if from == key then return true end
+  local there = z.place[key]
+  if not from and not there and chosen(z) >= CAP then z.refuse = { i, now }; return false end
+  if from then z.place[from] = there; if there then z.drop[from] = now end
+  elseif there then z.anim[there] = { "muster_card_unpick", now } end
+  z.place[key] = i; z.drop[key] = now
+  if not from then z.anim[i] = { "muster_card_pick", now } end
+  z.kit.sfx("ui_place")
+  return true
+end
+
 -- Input -------------------------------------------------------------------------------------------------------
 function M.wheel(z, dy) z.scroll = math.max(0, math.min(maxScroll(z), z.scroll - dy * 90)) end
-local function pick(z, i, now)
-  local r = z.roster[i]
-  local key = keyOf(z, i)
-  if key then -- send it back
-    z.place[key] = nil; z.anim[i] = { "muster_card_unpick", now }; z.sel = nil; z.kit.sfx("ui_pick"); return
-  end
-  if not r.u or chosen(z) >= CAP then z.refuse = { i, now }; return end
-  local seat = M.seat(z, r)
-  if not seat then z.refuse = { i, now }; return end
-  z.place[seat] = i; z.anim[i] = { "muster_card_pick", now }; z.drop[seat] = now; z.kit.sfx("ui_place")
-end
 function M.click(z, bx, by, b)
   local x, y = bx / K, (by - TY) / K
   local now = love.timer.getTime()
   if z.wipeAt then return end
+  if b == 2 then -- send back
+    local what, v = hit(z, x, y)
+    if what == "post" and z.place[v] then sendBack(z, z.place[v], now) end
+    if what == "card" then sendBack(z, v, now) end
+    z.sel = nil
+    return
+  end
   if inside(x, y, BTN.muster) then if chosen(z) > 0 then return M.muster(z, now) end; return end
   if inside(x, y, BTN.clear) then z.place = {}; z.sel = nil; z.kit.sfx("ui_pick"); return end
   -- the scroll bar: drag the thumb, or page with the track
   if inside(x, y, { BAR[1] - 6, BAR[2], BAR[3] + 12, BAR[4] }) and maxScroll(z) > 0 then
     local tx, ty, tw, th = thumb(z)
-    if y >= ty and y < ty + th then z.drag = { y, z.scroll }
+    if y >= ty and y < ty + th then z.bar = { y, z.scroll }
     else M.wheel(z, y < ty and VIS or -VIS) end
     return
   end
-  -- the posts
-  for gi, w in ipairs(z.walls) do
-    for l = 1, 6 do
-      local sx, sy = slotXY(gi, l)
-      if M.open(z, w, l) and inside(x, y, { sx, sy, 96 * SLOT, 112 * SLOT }) then
-        local key = w .. "/" .. l
-        if b == 2 then if z.place[key] then pick(z, z.place[key], now) end; return end
-        if z.sel == key then z.sel = nil
-        elseif z.sel then
-          z.place[key], z.place[z.sel] = z.place[z.sel], z.place[key]
-          z.drop[key] = now; if z.place[z.sel] then z.drop[z.sel] = now end
-          z.sel = nil; z.kit.sfx("ui_place")
-        elseif z.place[key] then z.sel = key; z.kit.sfx("ui_pick") end
-        return
-      end
-    end
+  -- a press: a drag if the pointer moves, a click if it is let go where it was (handled in M.update)
+  local what, v = hit(z, x, y)
+  local i = what == "card" and v or what == "post" and z.place[v] or nil
+  z.press = { x = x, y = y, what = what, v = v, i = i, at = now }
+end
+local function release(z, x, y, now)
+  local p = z.press; z.press = nil
+  local what, v = hit(z, x, y)
+  if p.dragging then -- the drop
+    local i = p.i
+    if what == "post" then put(z, i, v, now)
+    elseif what == "tab" then if M.open(z, v, W.span[v][1]) then z.wall = v; put(z, i, firstFree(z, v), now) end
+    elseif p.what == "post" then sendBack(z, i, now) end -- dragged off the posts: back to the company
+    z.sel = nil
+    return
   end
-  -- the roster
-  if inside(x, y, CLIP) then
-    for i = 1, #z.roster do
-      local cx, cy = cardXY(z, i)
-      if inside(x, y, { cx, cy, 184, 252 }) then return pick(z, i, now) end
+  -- a click
+  if what == "tab" then if v >= z.s.front then z.wall = v; z.kit.sfx("ui_pick") end; return end
+  if what == "card" then
+    local r = z.roster[v]
+    if z.last and z.last[1] == v and now - z.last[2] < 0.35 then -- a double-click: to the shown wall's first free post
+      z.last = nil; z.sel = nil
+      if not keyOf(z, v) then put(z, v, firstFree(z, z.wall) or firstFree(z, z.s.front), now) end
+      return
     end
+    z.last = { v, now }
+    if r.reason then z.refuse = { v, now }; return end
+    z.sel = z.sel ~= v and v or nil
+    local key = keyOf(z, v)
+    if z.sel and key then z.wall = tonumber(key:match("^(%d+)")) end
+    z.kit.sfx("ui_pick")
+    return
+  end
+  if what == "post" then
+    if z.sel then put(z, z.sel, v, now); z.sel = nil
+    elseif z.place[v] then z.sel = z.place[v]; z.kit.sfx("ui_pick") end
+    return
   end
   z.sel = nil
 end
@@ -180,25 +226,43 @@ function M.key(z, k)
   if (k == "return" or k == "space") and chosen(z) > 0 then M.muster(z, love.timer.getTime())
   elseif k == "backspace" or k == "c" then z.place = {}; z.sel = nil
   elseif k == "escape" then z.sel = nil
+  elseif k == "left" then for w = z.wall - 1, z.s.front, -1 do if W.span[w] then z.wall = w; break end end
+  elseif k == "right" then if z.wall < 6 then z.wall = z.wall + 1 end
   elseif k == "down" or k == "pagedown" then M.wheel(z, -VIS)
   elseif k == "up" or k == "pageup" then M.wheel(z, VIS) end
 end
 function M.update(z, dt)
-  if z.drag then
-    if not love.mouse.isDown(1) then z.drag = nil
+  local now = love.timer.getTime()
+  local x, y = mouse(z)
+  if z.bar then
+    if not love.mouse.isDown(1) then z.bar = nil
     else
-      local _, y = mouse(z)
       local _, _, _, th = thumb(z)
       local span = BAR[4] - th
-      if span > 0 then z.scroll = math.max(0, math.min(maxScroll(z), z.drag[2] + (y - z.drag[1]) * maxScroll(z) / span)) end
+      if span > 0 then z.scroll = math.max(0, math.min(maxScroll(z), z.bar[2] + (y - z.bar[1]) * maxScroll(z) / span)) end
     end
+  end
+  local p = z.press
+  if p then
+    if not p.dragging and p.i and z.roster[p.i].u and (math.abs(x - p.x) + math.abs(y - p.y)) > 10 then
+      p.dragging = true; z.sel = nil; z.kit.sfx("ui_pick")
+    end
+    -- while dragging, resting on a wall's tab shows that wall
+    if p.dragging then
+      local what, v = hit(z, x, y)
+      if what == "tab" and v >= z.s.front and v ~= z.wall then
+        p.tab = p.tab and p.tab[1] == v and p.tab or { v, now }
+        if now - p.tab[2] > 0.3 then z.wall = v end
+      else p.tab = nil end
+    end
+    if not love.mouse.isDown(1) then release(z, x, y, now) end
   end
 end
 
 -- Muster: the horn and the gates; the siege's heroes are set from the posts (the copies of the units the campaign
 -- gave, so their recruits and strength carry), and the board opens behind the closed gates.
 function M.muster(z, now)
-  z.wipeAt = now; z.kit.sfx("drum")
+  z.wipeAt = now; z.sel = nil; z.press = nil; z.kit.sfx("drum")
 end
 function M.commit(z)
   local heroes = {}
@@ -219,31 +283,67 @@ local function white(a) L.setColor(1, 1, 1, a or 1) end
 local function add() L.setBlendMode("add", "alphamultiply") end
 local function alpha() L.setBlendMode("alpha", "alphamultiply") end
 
+local function cellAt(id, i, x, y, sx, sy)
+  local im, q = MA.cell(id, i)
+  local p = M.pack.frames[id].pivot
+  L.draw(im, q, x, y, 0, sx or 1, sy or sx or 1, p[1], p[2])
+end
+-- A looping strip drawn smoothly: each frame fades into the next (Erik: the 6 and 8 a second loops looked laggy).
+local function smooth(id, t, x, y, sx, sy, a)
+  local f = M.pack.frames[id]
+  local p = t * f.fps
+  local i = math.floor(p) % f.count
+  local k = p - math.floor(p)
+  local r, g, b = L.getColor()
+  L.setColor(r, g, b, (a or 1) * (1 - k)); cellAt(id, i, x, y, sx, sy)
+  L.setColor(r, g, b, (a or 1) * k); cellAt(id, (i + 1) % f.count, x, y, sx, sy)
+  L.setColor(r, g, b, a or 1)
+end
+local function smoothPanel(id, t, x, y, w, h, a)
+  local f = M.pack.frames[id]
+  local p = t * f.fps
+  local i = math.floor(p) % f.count
+  local k = p - math.floor(p)
+  white((a or 1) * (1 - k)); MA.panel(id, x, y, w, h, i)
+  white((a or 1) * k); MA.panel(id, x, y, w, h, (i + 1) % f.count)
+end
+
+local function portrait(z, t, x, y, d, a, grey)
+  local sx, sy = L.transformPoint(x, y)
+  local ex, ey = L.transformPoint(x + d, y + d)
+  L.push("all"); L.intersectScissor(sx, sy, ex - sx, ey - sy)
+  if grey then z.kit.greyscale(true) end
+  z.kit.face(t, x, y, d, nil, a)
+  if grey then z.kit.greyscale(false) end
+  L.pop()
+end
+
 local function card(z, i, x, y, now, over)
   local kit, r = z.kit, z.roster[i]
-  local picked = keyOf(z, i)
+  local key = keyOf(z, i)
   local an = z.anim[i]
-  -- the portrait behind the frame, clipped to its window
-  local sx, sy = L.transformPoint(x + 16, y + 14)
-  local ex, ey = L.transformPoint(x + 168, y + 166)
-  L.push("all"); L.intersectScissor(sx, sy, ex - sx, ey - sy)
-  if r.reason then kit.greyscale(true); kit.face(r.t, x + 16, y + 14, 152, nil, 0.55); kit.greyscale(false)
-  else kit.face(r.t, x + 16, y + 14, 152) end
-  L.pop()
-  white()
+  local lifted = z.press and z.press.dragging and z.press.i == i
+  portrait(z, r.t, x + 16, y + 14, 152, r.reason and 0.55 or lifted and 0.4 or 1, r.reason)
+  white(lifted and 0.5 or 1)
   local shake = z.refuse and z.refuse[1] == i and now - z.refuse[2] < 0.3 and math.sin((now - z.refuse[2]) * 60) * 5 or 0
   x = x + shake
   if r.reason then MA.draw("muster_card_locked", 0, x, y)
   elseif an and now - an[2] < 0.4 then MA.draw(an[1], now - an[2], x, y, 1, 1, 0, true)
-  elseif picked then MA.draw("muster_card_picked", 0, x, y)
-  elseif over then MA.draw("muster_card_hover", now, x, y)
+  elseif key then MA.draw("muster_card_picked", 0, x, y)
+  elseif over or z.sel == i then smooth("muster_card_hover", now, x, y)
   else MA.draw("muster_card", 0, x, y) end
-  if picked and over then add(); white(0.12); L.rectangle("fill", x + 16, y + 14, 152, 152); alpha() end
+  if z.sel == i then L.setLineWidth(5); kit.box(x + 4, y + 4, 176, 244, "ffcf83", 0.7 + 0.3 * math.sin(now * 7), true); L.setLineWidth(1) end
   white()
   -- the badges: role (top left), how it stands against this host (bottom right of the portrait), or why not
   if ROLE[r.t] then local im, q = MA.cell("muster_role", ROLE[r.t]); L.draw(im, q, x + 31 - 16, y + 29 - 16) end
   if r.match and not r.reason then local im, q = MA.cell("muster_match", r.match); L.draw(im, q, x + 152 - 12, y + 150 - 12) end
   if r.reason then local im, q = MA.cell("muster_reason", r.reason); L.draw(im, q, x + 92 - 21, y + 90 - 21, 0, 1.5, 1.5) end
+  -- which wall it stands on, over the portrait's foot
+  if key then
+    local w = tonumber(key:match("^(%d+)"))
+    kit.box(x + 18, y + 136, 44, 28, "0b1431", 0.88); L.setLineWidth(2); kit.box(x + 18, y + 136, 44, 28, "ffcf83", 0.9, true); L.setLineWidth(1)
+    kit.text(ROMAN[w], x + 18, y + 137, 21, "ffcf83", 44, "center")
+  end
   -- name, the unit's own weapon with its attack, the heart with its health
   local dim = r.reason and "8c93a8" or nil
   kit.text(W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", 158, "center")
@@ -254,7 +354,7 @@ local function card(z, i, x, y, now, over)
   kit.text(tostring(r.u and r.u.h or W.book[r.t][4]), x + 131, y + 210, 23, dim or "f7ead4", 36, "center")
 end
 
--- What the hovered card does, beside it.
+-- What the hovered card does, beside it: the ability, and only what the card and the ability do not already say.
 local function tip(z, i, x, y)
   local kit, r = z.kit, z.roster[i]
   local b = W.book[r.t]
@@ -283,7 +383,7 @@ local function scrollbar(z, mx, my)
   z.kit.box(x, y, w, h, "070a14", 0.85)
   L.setLineWidth(2); z.kit.box(x, y, w, h, "20695f", m > 0 and 1 or 0.4, true); L.setLineWidth(1)
   local tx, ty, tw, th = thumb(z)
-  local hot = m > 0 and (z.drag or (mx >= tx - 6 and mx < tx + tw + 6 and my >= ty and my < ty + th))
+  local hot = m > 0 and (z.bar or (mx >= tx - 6 and mx < tx + tw + 6 and my >= ty and my < ty + th))
   z.kit.box(tx + 3, ty + 3, tw - 6, th - 6, m == 0 and "3a3f50" or hot and "ffcf83" or "c98a3b", 1)
   z.kit.box(tx + 3, ty + 3, tw - 6, 3, m == 0 and "586277" or "ffe77e", m > 0 and 0.9 or 0.5)
   if m > 0 then for k = -1, 1 do z.kit.box(tx + 5, ty + th / 2 + k * 7 - 1, tw - 10, 2, "6b3a1c", 0.9) end end
@@ -304,7 +404,7 @@ local function report(z, now)
   local a = math.min(1, (age - 0.45) / 0.3)
   -- the enemy captain: veiled, then the veil tears
   local rev = age - 1.1
-  add(); white(0.8 * a); MA.draw("muster_champion_aura", now, 1118, 266, 0.75); alpha()
+  add(); white(); smooth("muster_champion_aura", now, 1118, 266, 0.75, 0.75, 0.8 * a); alpha()
   local sx, sy = L.transformPoint(1027, 165)
   local ex, ey = L.transformPoint(1207, 345)
   L.push("all"); L.intersectScissor(sx, sy, ex - sx, ey - sy)
@@ -321,9 +421,7 @@ local function report(z, now)
   -- the sub-captain
   if z.leaders.H then
     kit.text("Sub-captain", 1250, 152, 22, "ff9683", 226, "center")
-    local px, py = L.transformPoint(1307, 202)
-    local qx, qy = L.transformPoint(1419, 314)
-    L.push("all"); L.intersectScissor(px, py, qx - px, qy - py); kit.face("H", 1307, 202, 112, nil, a); L.pop()
+    portrait(z, "H", 1307, 202, 112, a)
     white(a); MA.draw("muster_leader_frame", 0, 1288, 185)
     kit.text(W.book.H[1], 1312, 328, 19, "f7ead4", 102, "center")
   end
@@ -354,8 +452,60 @@ local function report(z, now)
   for r, n in ipairs(z.per) do
     for k = 1, math.min(6, n) do white(a); MA.draw("muster_arrival_tick", 0, cs[r] - 7, 781 - (k - 1) * 8) end
   end
-  add(); white(a); MA.draw("muster_arrival_peak", now, cs[bi], 726); alpha()
+  add(); white(); smooth("muster_arrival_peak", now, cs[bi], 726, 1, 1, a); alpha()
   kit.text("The largest wave comes at " .. HOURS[bi] .. ".", 998, 801, 21, "f7ead4", 484, "center")
+end
+
+-- The walls: a tab each (its numeral and how many stand on it), and the shown wall's posts on the rail.
+local function walls(z, now, mx, my)
+  local kit = z.kit
+  local dragging = z.press and z.press.dragging
+  for w = 1, 6 do
+    local b = tabBox(w)
+    local lost = w < z.s.front
+    local here = w == z.wall
+    local hot = not lost and inside(mx, my, b)
+    white(lost and 0.45 or 1); MA.panel("muster_count", b[1], b[2], b[3], b[4])
+    if here then L.setLineWidth(3); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "ffcf83", 0.95, true); L.setLineWidth(1)
+    elseif hot then L.setLineWidth(2); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "82e4c5", dragging and 0.95 or 0.6, true); L.setLineWidth(1) end
+    kit.text(ROMAN[w], b[1] + 6, b[2] + 12, 27, lost and "586277" or here and "ffcf83" or "f7ead4", 64, "center")
+    local n = onWall(z, w)
+    local sp = W.span[w]
+    if lost then kit.text("lost", b[1] + 64, b[2] + 18, 19, "586277", 74, "center")
+    else kit.text(n .. " / " .. (sp[2] - sp[1] + 1), b[1] + 64, b[2] + 18, 20, n > 0 and "82e4c5" or "8c93a8", 74, "center") end
+  end
+  -- the shown wall's name at the rail's ends is the tab's job; the posts, one a lane
+  for l = 1, 6 do
+    local x, y = postXY(l)
+    local key = z.wall .. "/" .. l
+    local i = z.place[key]
+    local lifted = i and dragging and z.press.i == i
+    white()
+    if not M.open(z, z.wall, l) then MA.draw("muster_slot_locked", 0, x, y)
+    elseif i then
+      local d = z.drop[key] and now - z.drop[key]
+      local dropping = d and d < 8 / 22
+      local off = dropping and M.pack.frames.muster_slot_drop.portraitOffsets[MA.frame("muster_slot_drop", d, true) + 1] or { 0, 0 }
+      portrait(z, z.roster[i].t, x + 10, y + 10 + off[2], 76, lifted and 0.35 or 1)
+      white()
+      if dropping then MA.draw("muster_slot_drop", d, x, y) else MA.draw("muster_slot_filled", 0, x, y) end
+      local im, q = MA.cell("muster_weapon_ally", weapon(z.roster[i].t)); L.draw(im, q, x + 48 - 12, y + 84, 0, 24 / 32, 24 / 32)
+    else MA.draw("muster_slot_empty", 0, x, y) end
+    if M.open(z, z.wall, l) and not z.wipeAt then
+      local hot = inside(mx, my, { x, y, 96, 112 })
+      if (z.sel or dragging) and hot then L.setLineWidth(4); kit.box(x + 3, y + 3, 90, 106, "82e4c5", 0.95, true); L.setLineWidth(1)
+      elseif z.sel and not i then L.setLineWidth(2); kit.box(x + 3, y + 3, 90, 106, "82e4c5", 0.35 + 0.25 * math.sin(now * 5), true); L.setLineWidth(1)
+      elseif hot and i then L.setLineWidth(2); kit.box(x + 3, y + 3, 90, 106, "82e4c5", 0.5, true); L.setLineWidth(1) end
+    end
+    -- the host's first troops, over the front wall's posts
+    local foe = z.wall == z.s.front and z.s.foes[l]
+    if foe and TROOP[foe.t] then
+      local im, q = MA.cell("muster_troop", TROOP[foe.t]); white(0.95); L.draw(im, q, x + 48 - 14, y - 28, 0, 28 / 56, 28 / 56)
+    end
+  end
+  -- the shown wall's name, at the rail's left end
+  kit.text(W.walls[z.wall], 34, 912, 22, "ffcf83", 200, "center")
+  kit.text(z.wall == z.s.front and "faces the host" or z.wall == 6 and "before the keep" or "behind", 34, 944, 18, "bdc7d7", 200, "center")
 end
 
 function M.draw(z)
@@ -369,12 +519,10 @@ function M.draw(z)
   MA.draw("muster_window_snow", now, 1209, 149)
   MA.draw("muster_table", 0, 0, 604)
   add()
-  white(0.8); MA.draw("muster_hearth", now, 0, 674)
-  for _, p in ipairs(M.pack.layout.backdrop.sconces) do white(0.9); MA.draw("muster_candle_glow", now + p[1], p[1], p[2] - 12, 0.75) end
-  white(0.9); MA.draw("muster_candle_glow", now, 1405, 764, 0.75)
+  white(); smooth("muster_hearth", now, 0, 674, 1, 1, 0.8)
+  for _, p in ipairs(M.pack.layout.backdrop.sconces) do white(); smooth("muster_candle_glow", now + p[1], p[1], p[2] - 12, 0.75, 0.75, 0.9) end
   alpha()
-  for _, p in ipairs(M.pack.layout.backdrop.sconces) do white(); MA.draw("muster_candle", now + p[1] * 0.01, p[1], p[2], 0.5) end
-  white(); MA.draw("muster_candle", now, 1405, 776, 0.5)
+  for _, p in ipairs(M.pack.layout.backdrop.sconces) do white(); smooth("muster_candle", now + p[1] * 0.01, p[1], p[2], 0.5, 0.5) end
   -- the header: how many are chosen (no title: Erik), and what to do
   white(); MA.draw("muster_header", 0, 0, 0)
   local n = chosen(z)
@@ -390,60 +538,32 @@ function M.draw(z)
   for i = 1, #z.roster do
     local x, y = cardXY(z, i)
     if y + 252 > CLIP[2] and y < CLIP[2] + CLIP[4] then
-      local hit = not z.wipeAt and inside(mx, my, CLIP) and inside(mx, my, { x, y, 184, 252 })
-      if hit then over = { i, x, y } end
-      card(z, i, x, y, now, hit)
+      local h = not z.wipeAt and not (z.press and z.press.dragging) and inside(mx, my, CLIP) and inside(mx, my, { x, y, 184, 252 })
+      if h then over = { i, x, y } end
+      card(z, i, x, y, now, h)
     end
   end
   L.pop()
   scrollbar(z, mx, my)
   report(z, now)
-  -- the posts: the rail, the two walls' names, each lane's post; the host's first troops over the front wall
   white(); MA.panel("muster_line", 15, 864, 1100, 150)
-  for gi, w in ipairs(z.walls) do
-    local x0 = slotXY(gi, 1)
-    white(); MA.panel("muster_count", x0 + 46, 800, 420, 64)
-    kit.text(ROMAN[w] .. "   " .. W.walls[w], x0 + 46, 817, 24, "ffcf83", 420, "center")
-    for l = 1, 6 do
-      local x, y = slotXY(gi, l)
-      local key = w .. "/" .. l
-      local i = z.place[key]
-      white()
-      if not M.open(z, w, l) then MA.draw("muster_slot_locked", 0, x, y, SLOT)
-      elseif i then
-        local d = z.drop[key] and now - z.drop[key]
-        local dropping = d and d < 8 / 22
-        local off = dropping and M.pack.frames.muster_slot_drop.portraitOffsets[MA.frame("muster_slot_drop", d, true) + 1] or { 0, 0 }
-        local px, py = L.transformPoint(x + 10 * SLOT, y + 10 * SLOT)
-        local qx, qy = L.transformPoint(x + 86 * SLOT, y + 86 * SLOT)
-        L.push("all"); L.intersectScissor(px, py, qx - px, qy - py)
-        kit.face(z.roster[i].t, x + 10 * SLOT, y + (10 + off[2]) * SLOT, 76 * SLOT)
-        L.pop(); white()
-        if dropping then MA.draw("muster_slot_drop", d, x, y, SLOT) else MA.draw("muster_slot_filled", 0, x, y, SLOT) end
-        local im, q = MA.cell("muster_weapon_ally", weapon(z.roster[i].t)); L.draw(im, q, x + 48 * SLOT - 11, y + 86 * SLOT - 4, 0, 22 / 32, 22 / 32)
-      else MA.draw("muster_slot_empty", 0, x, y, SLOT) end
-      if M.open(z, w, l) then
-        local hot = inside(mx, my, { x, y, 96 * SLOT, 112 * SLOT }) and not z.wipeAt
-        if z.sel == key then L.setLineWidth(4); kit.box(x + 2, y + 2, 96 * SLOT - 4, 112 * SLOT - 4, "ffcf83", 0.75 + 0.25 * math.sin(now * 8), true); L.setLineWidth(1)
-        elseif z.sel and hot then L.setLineWidth(3); kit.box(x + 2, y + 2, 96 * SLOT - 4, 112 * SLOT - 4, "82e4c5", 0.9, true); L.setLineWidth(1)
-        elseif hot and i then L.setLineWidth(2); kit.box(x + 2, y + 2, 96 * SLOT - 4, 112 * SLOT - 4, "82e4c5", 0.5, true); L.setLineWidth(1) end
-      end
-      local foe = gi == 1 and z.s.foes[l]
-      if foe and TROOP[foe.t] then
-        local im, q = MA.cell("muster_troop", TROOP[foe.t]); white(0.95); L.draw(im, q, x + 48 * SLOT - 15, y - 30, 0, 30 / 56, 30 / 56)
-      end
-    end
-  end
+  walls(z, now, mx, my)
   -- the buttons
   local ready = n > 0
   local function state(b) if not ready and b == BTN.muster then return 3 end; if inside(mx, my, b) then return love.mouse.isDown(1) and 2 or 1 end; return 0 end
   local sm, sc = state(BTN.muster), state(BTN.clear)
   white(); MA.panel("muster_button_primary", 1143, 869, 354, 72, sm)
-  if ready then add(); white(0.7); MA.panel("muster_button_ready", 1143, 869, 354, 72, MA.frame("muster_button_ready", now)); alpha() end
+  if ready then add(); smoothPanel("muster_button_ready", now, 1143, 869, 354, 72, 0.7); alpha() end
   kit.text("Muster", 1208, 880 + (sm == 2 and 3 or 0) + 4, 32, ready and "fff2d9" or "8c93a8", 250, "center")
   white(); MA.panel("muster_button_secondary", 1143, 950, 354, 60, sc)
   kit.text("Clear", 1171, 961 + (sc == 2 and 3 or 0), 24, "f7ead4", 298, "center")
-  if over then tip(z, over[1], over[2], over[3]) end
+  if over and not z.sel then tip(z, over[1], over[2], over[3]) end
+  -- the hero being dragged, under the pointer
+  if z.press and z.press.dragging then
+    local t = z.roster[z.press.i].t
+    portrait(z, t, mx - 38, my - 48, 76, 0.95)
+    white(); MA.draw("muster_slot_filled", 0, mx - 48, my - 58)
+  end
   -- the horn and the gates closing
   if z.wipeAt then
     local age = now - z.wipeAt
@@ -460,7 +580,6 @@ function M.drawOpen(age)
   local i = math.max(0, 11 - math.floor(age * 20))
   local im, q = MA.cell("muster_wipe", i)
   white(); L.draw(im, q, 0, 0)
-  -- (the gate art leaves the board's top and bottom margins: cover them while it is shut)
   L.pop()
   return true
 end
