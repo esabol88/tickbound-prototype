@@ -143,9 +143,11 @@ function H.muster(note)
 end
 function H.brief()
  local n=#r.history+1
+ local card=({"ford","ice","bows","red","six","swerting"})[n]
  say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n\n"..(n==6 and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
   r.await=nil;local s=W.new(H.forces());s.muster=not H.noMuster or nil;B.launch(s);H.save()
  end}})
+ if card then H.dialog.picture="card_"..card end -- the siege's painted card (art/siege5)
 end
 local function fallen()
  local list={}
@@ -154,6 +156,7 @@ local function fallen()
 end
 function H.roll()
  say(r.finished or "Roll of honour",table.concat(r.history,"\n").."\n\n"..fallen().."\n"..H.total().." repairs   /   "..r.meals..(r.meals==1 and " shared supper" or " shared suppers").."\n\n"..(r.finished=="The keep fell" and "The men carry the door of the great hall down the mountain. On it, the wounded." or r.finished and "From the roof you can see the tracks. Every one of them leads south. Even the tracks of those who turned and ran." or "The watch will be called again."),{{"Continue"},{"Start a new campaign",H.restart}})
+ if r.finished then H.dialog.picture=r.finished=="The keep fell" and "end_fell" or "end_thaw" end
 end
 function B.after(s)
  B.war=nil;u.battle=nil;r.await=nil;r.braced=nil;r.fed=nil;r.promise=nil;u.flood=s.flood
@@ -172,6 +175,22 @@ function B.after(s)
  else
   r.returning=true
   H.tick(result.."\n"..fallen(),true)
+  -- the dawn report first (art/siege5): what the night cost and earned; then the morning as before
+  local day=H.dialog
+  if day then
+   local lost=s.front-old;local rows={}
+   rows[#rows+1]={0,s.kills..(s.kills==1 and " company broken" or " companies broken")}
+   rows[#rows+1]={1,lost==0 and "No wall lost" or lost..(lost==1 and " wall lost" or " walls lost")}
+   local names={};for _,t in ipairs(s.dead) do names[#names+1]=W.book[t][1] end
+   rows[#rows+1]={2,#names==0 and "Every name answered" or table.concat(names,", ")..(#names==1 and " fell" or " fell")}
+   if s.outcome~="Lost" then rows[#rows+1]={3,"The watch brings 20 silver"} end
+   if s.saved then rows[#rows+1]={4,W.book[s.saved][1].." kept the promise"} end
+   local banner=s.outcome~="Lost" and ({"ford","ice","bows","red","six"})[r.held or 0]
+   if banner then rows[#rows+1]={5,"A banner for the hall"} end
+   local lines={};for _,v in ipairs(rows) do lines[#lines+1]=v[2] end
+   say("Dawn after siege "..s.night,table.concat(lines,"\n"),{{"Continue",function() H.dialog=day end}})
+   H.dialog.dawn={rows=rows,banner=banner and "dawn_banner_"..banner}
+  end
  end
 end
 local entries={shelf={"A",8,2},oldDoor={"K",8,8},saltDoor={"S",8,2},well={"C",8,2},flue={"F",13,5},underGate={"G",14,5},road={"X",8,8}}

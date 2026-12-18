@@ -518,12 +518,29 @@ function R.totals()
  end
  return f,d,#P,owed
 end
+-- The ledger is the pack's parchment book when art/siege5 is there (dark ink; it opens, and turns a page for a
+-- new region), else the dark panel.
+local S5ok,S5=pcall(require,"art.siege5.siege5");if not S5ok then S5=nil end
+local STAMP={restored=0,building=1,found=2,unknown=3,lost=4}
+local function s5(id,age,x,y,k,hold)
+ local i=S5.frame(id,age,hold);if not i then return false end
+ local im,q=S5.cell(id,i);love.graphics.setColor(1,1,1,1);love.graphics.draw(im,q,x,y,0,k or 1,k or 1);return true
+end
 function R.ledger(panel,text,rect,button)
  local r=H.r;local l=H.ledger;local gold,mint,grey,white,red="ffcc82","8bdfbf","9aa3b4","fff3df","e8826b"
  local v=H.render;local mx,my=love.mouse.getPosition();mx=(mx-v.ox)/(v.scale/2);my=(my-v.oy)/(v.scale/2)
  rect(0,0,1280,720,"05070d",.6)
- panel(40,22,1200,676)
- text("The Great Restoration",70,40,30,gold)
+ local book=S5 and true
+ local now=love.timer.getTime()
+ if book then
+  l.opened=l.opened or now
+  gold,mint,grey,white,red="7a3414","2e6a4c","6e5c49","2a1c10","9b2c1f"
+  if now-l.opened<10/18 then s5("ledger_open",now-l.opened,40,22);return end
+  s5("ledger_panel",0,40,22)
+ else panel(40,22,1200,676) end
+ if book then -- (smaller, clear of the book's ribbon)
+  love.graphics.push();love.graphics.translate(68,46);love.graphics.scale(0.72);text("The Great Restoration",0,0,30,gold,600);love.graphics.pop()
+ else text("The Great Restoration",70,40,30,gold) end
  local f,d,n,owed=R.totals()
  text(f.." of "..n.." found     ·     "..d.." restored     ·     "..owed.." silver to finish what you have found",520,52,17,grey,690,"right")
  local y=98
@@ -531,9 +548,13 @@ function R.ledger(panel,text,rect,button)
   text(wing:upper(),66,y,13,grey);y=y+17
   for i,g in ipairs(P.regions) do if g.wing==wing then
    local gf,gd,gn=counts(g)
-   button("",62,y,352,20,function()l.sel=i end,l.sel==i)
-   text(g.name,76,y,16,l.sel==i and gold or (gf>0 and white or grey),220)
-   text(gf.." / "..gn,282,y,16,gd==gn and mint or grey,120,"right")
+   if book then
+    button("",62,y,352,20,function()l.sel=i end,l.sel==i,true)
+    if l.sel==i then s5("ledger_row_selected",0,62,y) end
+   else button("",62,y,352,20,function()l.sel=i end,l.sel==i) end
+   local on=book and l.sel==i and "f8e6bd" -- (light ink on the book's red marker)
+   text(g.name,76,y,16,on or (l.sel==i and gold or (gf>0 and white or grey)),220)
+   text(gf.." / "..gn,282,y,16,on or (gd==gn and mint or grey),120,"right")
    if gd>0 then rect(66,y+3,3,14,mint,.4+.6*gd/gn) end
    y=y+21
   end end
@@ -541,7 +562,12 @@ function R.ledger(panel,text,rect,button)
  end
  local g=P.regions[l.sel]
  local gf,gd,gn=counts(g)
- text(g.name,444,96,26,gold,500)
+ local titleX=444
+ if book then
+  local order=S5.spec("ledger_region").order or {}
+  for k,id in ipairs(order) do if id==g.id then s5("ledger_region",k-1,444,86,0.75);titleX=486 end end
+ end
+ text(g.name,titleX,96,26,gold,500)
  local status=g.wing
  if g.need and not r.done[g.need] then status=status.."     ·     a ruin until the "..H.D.jobs[g.need][3]:lower().." is repaired" end
  if g.zone and R.lost({zone=g.zone}) then status=status.."     ·     behind a fallen wall" end
@@ -553,8 +579,13 @@ function R.ledger(panel,text,rect,button)
   local found,done=r.found[p.id],r.design[p.id]
   local building=(r.build and r.build.key==p.id) and r.build or (r.build2 and r.build2.key==p.id) and r.build2
   local c=R.lost(p) and red or done and mint or building and gold or found and white or grey
-  rect(450,y+5,9,9,c,found and 1 or .5,not found)
-  if my>=y and my<y+20 and mx>=444 and mx<1210 then hover=p;rect(444,y-1,766,21,"ffffff",.05) end
+  if book then
+   local st=R.lost(p) and "lost" or done and "restored" or building and "building" or found and "found" or "unknown"
+   s5("ledger_stamp",STAMP[st],442,y+2,0.5)
+  else rect(450,y+5,9,9,c,found and 1 or .5,not found) end
+  if my>=y and my<y+20 and mx>=444 and mx<1210 then hover=p
+   if book then s5("ledger_row_hover",0,444,y-1) else rect(444,y-1,766,21,"ffffff",.05) end
+  end
   if found or R.has("oldPlans") then
    text(p.name..(p.great and "   ·   great work" or ""),470,y,16,p.great and (found and gold or "b89a6e") or (found and white or grey),380)
   else text("Not yet found",470,y,16,grey,380) end
@@ -566,6 +597,10 @@ function R.ledger(panel,text,rect,button)
   else st=R.hint(p) end
   text(st,850,y,15,c,356,"right")
   y=y+21
+ end
+ if book then -- a new region turns the right-hand page
+  if l.shown~=l.sel then l.turned=l.shown and now or l.turned;l.shown=l.sel end
+  if l.turned and now-l.turned<8/18 then s5("ledger_turn",now-l.turned,640,22) end
  end
  rect(444,648,766,1,"485265")
  local p=hover

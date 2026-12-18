@@ -1,0 +1,6209 @@
+{
+  "size": [
+    1536,
+    1024
+  ],
+  "version": 5,
+  "origin": "Top left. Straight RGBA. File paths relative to art/siege5/. Zero-based cells. Slices in left, top, right, bottom order.",
+  "frames": {
+    "wall1_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall1_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall1_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_1_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours1",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_1_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours1",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_1_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_1_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_1_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "wall2_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall2_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall2_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_2_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours2",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_2_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours2",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_2_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_2_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_2_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "wall3_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall3_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall3_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_3_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours3",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_3_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours3",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_3_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_3_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_3_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "wall4_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall4_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall4_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_4_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours4",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_4_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours4",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_4_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_4_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_4_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "wall5_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall5_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall5_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_5_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours5",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_5_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours5",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_5_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_5_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_5_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "wall6_dress": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall6_dress_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "wall6_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_6_up": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours6",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_6_up_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "restorationId": "colours6",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_6_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_6_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 16,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_6_ruin": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "colours_bare": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "colours_bare_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_cold": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "repairId": "watchtower",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_cold_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "repairId": "watchtower",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_lit": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "repairId": "watchtower",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_lit_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "repairId": "watchtower",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_fall": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 12,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "repairId": "watchtower",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_fall_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 12,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "repairId": "watchtower",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "beacon_glow": {
+      "size": [
+        400,
+        400
+      ],
+      "count": 10,
+      "fps": 10,
+      "pivot": [
+        200,
+        200
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "at": [
+        1498,
+        75
+      ]
+    },
+    "tower4_window_dark": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_2": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_2_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_3": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_3_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_4": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_dark_4_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_2": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_2_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_3": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_3_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_4": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_lit_4_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_2": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_2_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_3": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_3_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_4": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_out_4_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 12,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 1,
+      "restorationId": "bunks4a",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_2": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_2_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 2,
+      "restorationId": "bunks4b",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_3": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_3_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 3,
+      "restorationId": "bunks4c",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_4": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "front",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tower4_window_glow_4_rear": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "tower": 4,
+      "restorationId": "bunks4d",
+      "plane": "rear",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "yard_bare": {
+      "size": [
+        1536,
+        200
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "offset": [
+        0,
+        -119
+      ]
+    },
+    "yard_straw": {
+      "size": [
+        1536,
+        200
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "offset": [
+        0,
+        -119
+      ]
+    },
+    "yard_ring": {
+      "size": [
+        1536,
+        200
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "offset": [
+        0,
+        -119
+      ]
+    },
+    "yard_lost": {
+      "size": [
+        1536,
+        200
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "offset": [
+        0,
+        -119
+      ]
+    },
+    "braced_line": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "front",
+      "centres": [
+        288,
+        480,
+        672,
+        864,
+        1056,
+        1248
+      ]
+    },
+    "braced_line_shimmer": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "plane": "front",
+      "centres": [
+        288,
+        480,
+        672,
+        864,
+        1056,
+        1248
+      ]
+    },
+    "braced_end": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 12,
+      "fps": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "plane": "front",
+      "centres": [
+        288,
+        480,
+        672,
+        864,
+        1056,
+        1248
+      ]
+    },
+    "hotwalls": {
+      "size": [
+        1536,
+        320
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "plane": "rear",
+      "centres": [
+        288,
+        480,
+        672,
+        864,
+        1056,
+        1248
+      ]
+    },
+    "tunnel_bury": {
+      "size": [
+        1536,
+        512
+      ],
+      "count": 20,
+      "fps": 14,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "at": [
+        0,
+        0
+      ]
+    },
+    "tunnel_bury_dust": {
+      "size": [
+        1536,
+        512
+      ],
+      "count": 20,
+      "fps": 14,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "add",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ]
+    },
+    "keep_hall_lit": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "add",
+      "holdLast": false
+    },
+    "keep_hall_lit_flicker": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 6,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false
+    },
+    "keep_banners_1": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ],
+      "restorationId": "fordBanner"
+    },
+    "keep_banners_2": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ],
+      "restorationId": "iceBanner"
+    },
+    "keep_banners_3": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ],
+      "restorationId": "bowBanner"
+    },
+    "keep_banners_4": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ],
+      "restorationId": "redBanner"
+    },
+    "keep_banners_5": {
+      "size": [
+        1084,
+        1224
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        0,
+        0
+      ],
+      "restorationId": "sixBanner"
+    },
+    "braced_card": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "badgeAt": [
+        19,
+        114
+      ]
+    },
+    "drill_card": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "badgeAt": [
+        109,
+        114
+      ]
+    },
+    "braced_clang": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 10,
+      "fps": 24,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "add",
+      "holdLast": false
+    },
+    "drill_flourish": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 8,
+      "fps": 20,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "drill_end": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 6,
+      "fps": 15,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "mended_1": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 14,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false,
+      "hp": [
+        1,
+        2
+      ]
+    },
+    "mended_2": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 14,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false,
+      "hp": [
+        3,
+        5
+      ]
+    },
+    "mended_3": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 14,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false,
+      "hp": [
+        6,
+        null
+      ]
+    },
+    "promise_card": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 4,
+      "fps": 6,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "promise_saved": {
+      "size": [
+        128,
+        160
+      ],
+      "count": 16,
+      "fps": 20,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "muster_card_fallen": {
+      "size": [
+        184,
+        252
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "flameAt": [
+        92,
+        128
+      ],
+      "badgeAt": [
+        92,
+        224
+      ]
+    },
+    "muster_card_fallen_candle": {
+      "size": [
+        24,
+        40
+      ],
+      "count": 6,
+      "fps": 8,
+      "pivot": [
+        12,
+        38
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        92,
+        128
+      ]
+    },
+    "muster_card_fallen_candle_glow": {
+      "size": [
+        112,
+        112
+      ],
+      "count": 6,
+      "fps": 8,
+      "pivot": [
+        56,
+        56
+      ],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "at": [
+        92,
+        114
+      ]
+    },
+    "muster_reason": {
+      "size": [
+        28,
+        28
+      ],
+      "count": 5,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "wounded",
+        "away",
+        "unrecruited",
+        "resting",
+        "fallen"
+      ]
+    },
+    "muster_wounded": {
+      "size": [
+        184,
+        252
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "barBox": [
+        100,
+        240,
+        64,
+        5
+      ]
+    },
+    "muster_perk_frame": {
+      "size": [
+        220,
+        44
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        12,
+        11,
+        12,
+        11
+      ],
+      "textBox": [
+        46,
+        7,
+        161,
+        30
+      ],
+      "badgeAt": [
+        24,
+        22
+      ]
+    },
+    "muster_perk": {
+      "size": [
+        40,
+        40
+      ],
+      "count": 14,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "braced",
+        "drilled",
+        "mended",
+        "promise",
+        "tunnel",
+        "flood",
+        "pipes",
+        "hotwalls",
+        "beacon",
+        "colours"
+      ],
+      "reserved": [
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "muster_lost_tab": {
+      "size": [
+        150,
+        64
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        28,
+        8,
+        94,
+        47
+      ]
+    },
+    "dawn_icon": {
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "companiesBroken",
+        "wallsLost",
+        "dead",
+        "silver",
+        "promiseKept",
+        "bannerEarned"
+      ]
+    },
+    "card_ford": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 1
+    },
+    "card_ice": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 2
+    },
+    "card_bows": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 3
+    },
+    "card_red": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 4
+    },
+    "card_six": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 5
+    },
+    "card_swerting": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 6
+    },
+    "end_thaw": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true
+    },
+    "end_fell": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [
+        64,
+        761,
+        552,
+        195
+      ],
+      "opaque": true
+    },
+    "card_frame": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        62,
+        62,
+        62,
+        62
+      ]
+    },
+    "card_open": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 12,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false,
+      "swapAt": 5
+    },
+    "card_riders": {
+      "size": [
+        400,
+        200
+      ],
+      "count": 12,
+      "fps": 10,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [
+        1070,
+        788
+      ]
+    },
+    "end_thaw_meltwater": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "end_fell_smoke": {
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 8,
+      "fps": 8,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "dawn_banner_ford": {
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "restorationId": "fordBanner"
+    },
+    "dawn_banner_ice": {
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "restorationId": "iceBanner"
+    },
+    "dawn_banner_bows": {
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "restorationId": "bowBanner"
+    },
+    "dawn_banner_red": {
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "restorationId": "redBanner"
+    },
+    "dawn_banner_six": {
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "restorationId": "sixBanner"
+    },
+    "dawn_report": {
+      "size": [
+        1100,
+        640
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        60,
+        62,
+        60,
+        62
+      ],
+      "textBox": [
+        62,
+        57,
+        957,
+        62
+      ]
+    },
+    "dawn_row": {
+      "size": [
+        1000,
+        56
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        60,
+        8,
+        25,
+        8
+      ],
+      "badgeAt": [
+        28,
+        28
+      ],
+      "textBox": [
+        73,
+        6,
+        890,
+        44
+      ]
+    },
+    "end_roll": {
+      "size": [
+        900,
+        800
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        42,
+        50,
+        42,
+        50
+      ],
+      "textBox": [
+        42,
+        58,
+        816,
+        692
+      ],
+      "columnBoxes": [
+        [
+          45,
+          120,
+          130,
+          614
+        ],
+        [
+          181,
+          120,
+          130,
+          614
+        ],
+        [
+          317,
+          120,
+          130,
+          614
+        ],
+        [
+          453,
+          120,
+          130,
+          614
+        ],
+        [
+          589,
+          120,
+          130,
+          614
+        ],
+        [
+          725,
+          120,
+          130,
+          614
+        ]
+      ]
+    },
+    "end_name_fallen": {
+      "size": [
+        800,
+        48
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        56,
+        5,
+        8,
+        5
+      ],
+      "textBox": [
+        65,
+        4,
+        720,
+        40
+      ]
+    },
+    "ledger_panel": {
+      "size": [
+        1200,
+        676
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        410,
+        90,
+        35,
+        56
+      ],
+      "textBox": [
+        29,
+        15,
+        302,
+        43
+      ],
+      "summaryBox": [
+        480,
+        22,
+        690,
+        32
+      ],
+      "regionBox": [
+        22,
+        76,
+        352,
+        531
+      ],
+      "projectsBox": [
+        404,
+        144,
+        766,
+        483
+      ]
+    },
+    "ledger_open": {
+      "size": [
+        1200,
+        676
+      ],
+      "count": 10,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "ledger_turn": {
+      "size": [
+        600,
+        676
+      ],
+      "count": 8,
+      "fps": 18,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "ledger_row_hover": {
+      "size": [
+        766,
+        21
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        7,
+        3,
+        7,
+        3
+      ],
+      "textBox": [
+        26,
+        0,
+        736,
+        20
+      ]
+    },
+    "ledger_row_selected": {
+      "size": [
+        352,
+        21
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [
+        14,
+        3,
+        16,
+        3
+      ],
+      "textBox": [
+        15,
+        0,
+        318,
+        20
+      ]
+    },
+    "ledger_region": {
+      "size": [
+        48,
+        48
+      ],
+      "count": 20,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "hall",
+        "entrance",
+        "library",
+        "kitchen",
+        "tower",
+        "cellarStair",
+        "quarters",
+        "warRoom",
+        "loft",
+        "roof",
+        "square",
+        "barracks",
+        "infirmary",
+        "chapel",
+        "workshop",
+        "forge",
+        "cellar",
+        "drill",
+        "walls",
+        "beacon"
+      ]
+    },
+    "ledger_stamp": {
+      "size": [
+        64,
+        32
+      ],
+      "count": 5,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "restored",
+        "building",
+        "found",
+        "unknown",
+        "lost"
+      ]
+    },
+    "ledger_great_seal": {
+      "size": [
+        40,
+        40
+      ],
+      "count": 1,
+      "fps": 0,
+      "pivot": [
+        0,
+        0
+      ],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "watch_flame": {
+      "pivot": [
+        48,
+        78
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 32,
+      "mode": "loop",
+      "fps": 32
+    },
+    "watch_radiance": {
+      "pivot": [
+        80,
+        80
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        160,
+        160
+      ],
+      "count": 32,
+      "mode": "loop",
+      "fps": 32
+    },
+    "colours_1_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_1_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_2_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_2_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_3_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_3_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_4_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_4_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_5_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_5_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_6_tower": {
+      "pivot": [
+        56,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        112,
+        146
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "colours_6_pennant": {
+      "pivot": [
+        118,
+        6
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        236,
+        76
+      ],
+      "count": 48,
+      "mode": "loop",
+      "fps": 24,
+      "columns": 8,
+      "rows": 6
+    },
+    "clean_towers": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "wall1_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "wall2_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "wall3_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "wall4_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "wall5_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "wall6_break": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        320
+      ],
+      "count": 7,
+      "mode": "once",
+      "fps": 10,
+      "firstCollapseFrame": 1
+    },
+    "beacon_fire": {
+      "pivot": [
+        186,
+        93
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        224,
+        160
+      ],
+      "count": 32,
+      "mode": "loop",
+      "fps": 32,
+      "columns": 8,
+      "rows": 4
+    }
+  },
+  "files": {
+    "wall1_dress": {
+      "path": "walls/wall1_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall1_dress_rear": {
+      "path": "walls/wall1_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall1_ruin": {
+      "path": "walls/wall1_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_1_up": {
+      "path": "restorations/colours_1_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_1_up_rear": {
+      "path": "restorations/colours_1_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_1_fall": {
+      "path": "restorations/colours_1_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_1_fall_rear": {
+      "path": "restorations/colours_1_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_1_ruin": {
+      "path": "restorations/colours_1_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall2_dress": {
+      "path": "walls/wall2_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall2_dress_rear": {
+      "path": "walls/wall2_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall2_ruin": {
+      "path": "walls/wall2_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_2_up": {
+      "path": "restorations/colours_2_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_2_up_rear": {
+      "path": "restorations/colours_2_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_2_fall": {
+      "path": "restorations/colours_2_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_2_fall_rear": {
+      "path": "restorations/colours_2_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_2_ruin": {
+      "path": "restorations/colours_2_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall3_dress": {
+      "path": "walls/wall3_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall3_dress_rear": {
+      "path": "walls/wall3_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall3_ruin": {
+      "path": "walls/wall3_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_3_up": {
+      "path": "restorations/colours_3_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_3_up_rear": {
+      "path": "restorations/colours_3_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_3_fall": {
+      "path": "restorations/colours_3_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_3_fall_rear": {
+      "path": "restorations/colours_3_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_3_ruin": {
+      "path": "restorations/colours_3_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall4_dress": {
+      "path": "walls/wall4_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall4_dress_rear": {
+      "path": "walls/wall4_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall4_ruin": {
+      "path": "walls/wall4_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_4_up": {
+      "path": "restorations/colours_4_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_4_up_rear": {
+      "path": "restorations/colours_4_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_4_fall": {
+      "path": "restorations/colours_4_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_4_fall_rear": {
+      "path": "restorations/colours_4_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_4_ruin": {
+      "path": "restorations/colours_4_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall5_dress": {
+      "path": "walls/wall5_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall5_dress_rear": {
+      "path": "walls/wall5_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall5_ruin": {
+      "path": "walls/wall5_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_5_up": {
+      "path": "restorations/colours_5_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_5_up_rear": {
+      "path": "restorations/colours_5_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_5_fall": {
+      "path": "restorations/colours_5_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_5_fall_rear": {
+      "path": "restorations/colours_5_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_5_ruin": {
+      "path": "restorations/colours_5_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall6_dress": {
+      "path": "walls/wall6_dress.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall6_dress_rear": {
+      "path": "walls/wall6_dress_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall6_ruin": {
+      "path": "walls/wall6_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_6_up": {
+      "path": "restorations/colours_6_up.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_6_up_rear": {
+      "path": "restorations/colours_6_up_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "colours_6_fall": {
+      "path": "restorations/colours_6_fall.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_6_fall_rear": {
+      "path": "restorations/colours_6_fall_rear.png",
+      "width": 24576,
+      "height": 320
+    },
+    "colours_6_ruin": {
+      "path": "restorations/colours_6_ruin.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_bare": {
+      "path": "restorations/colours_bare.png",
+      "width": 1536,
+      "height": 320
+    },
+    "colours_bare_rear": {
+      "path": "restorations/colours_bare_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "beacon_cold": {
+      "path": "restorations/beacon_cold.png",
+      "width": 1536,
+      "height": 320
+    },
+    "beacon_cold_rear": {
+      "path": "restorations/beacon_cold_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "beacon_lit": {
+      "path": "restorations/beacon_lit.png",
+      "width": 15360,
+      "height": 320
+    },
+    "beacon_lit_rear": {
+      "path": "restorations/beacon_lit_rear.png",
+      "width": 15360,
+      "height": 320
+    },
+    "beacon_fall": {
+      "path": "restorations/beacon_fall.png",
+      "width": 18432,
+      "height": 320
+    },
+    "beacon_fall_rear": {
+      "path": "restorations/beacon_fall_rear.png",
+      "width": 18432,
+      "height": 320
+    },
+    "beacon_glow": {
+      "path": "fx/beacon_glow.png",
+      "width": 4000,
+      "height": 400
+    },
+    "tower4_window_dark": {
+      "path": "restorations/tower4_window_dark.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_rear": {
+      "path": "restorations/tower4_window_dark_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_2": {
+      "path": "restorations/tower4_window_dark_2.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_2_rear": {
+      "path": "restorations/tower4_window_dark_2_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_3": {
+      "path": "restorations/tower4_window_dark_3.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_3_rear": {
+      "path": "restorations/tower4_window_dark_3_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_4": {
+      "path": "restorations/tower4_window_dark_4.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_dark_4_rear": {
+      "path": "restorations/tower4_window_dark_4_rear.png",
+      "width": 1536,
+      "height": 320
+    },
+    "tower4_window_lit": {
+      "path": "restorations/tower4_window_lit.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_rear": {
+      "path": "restorations/tower4_window_lit_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_2": {
+      "path": "restorations/tower4_window_lit_2.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_2_rear": {
+      "path": "restorations/tower4_window_lit_2_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_3": {
+      "path": "restorations/tower4_window_lit_3.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_3_rear": {
+      "path": "restorations/tower4_window_lit_3_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_4": {
+      "path": "restorations/tower4_window_lit_4.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_lit_4_rear": {
+      "path": "restorations/tower4_window_lit_4_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_out": {
+      "path": "restorations/tower4_window_out.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_rear": {
+      "path": "restorations/tower4_window_out_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_2": {
+      "path": "restorations/tower4_window_out_2.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_2_rear": {
+      "path": "restorations/tower4_window_out_2_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_3": {
+      "path": "restorations/tower4_window_out_3.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_3_rear": {
+      "path": "restorations/tower4_window_out_3_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_4": {
+      "path": "restorations/tower4_window_out_4.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_out_4_rear": {
+      "path": "restorations/tower4_window_out_4_rear.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tower4_window_glow": {
+      "path": "restorations/tower4_window_glow.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_rear": {
+      "path": "restorations/tower4_window_glow_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_2": {
+      "path": "restorations/tower4_window_glow_2.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_2_rear": {
+      "path": "restorations/tower4_window_glow_2_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_3": {
+      "path": "restorations/tower4_window_glow_3.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_3_rear": {
+      "path": "restorations/tower4_window_glow_3_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_4": {
+      "path": "restorations/tower4_window_glow_4.png",
+      "width": 9216,
+      "height": 320
+    },
+    "tower4_window_glow_4_rear": {
+      "path": "restorations/tower4_window_glow_4_rear.png",
+      "width": 9216,
+      "height": 320
+    },
+    "yard_bare": {
+      "path": "restorations/yard_bare.png",
+      "width": 1536,
+      "height": 200
+    },
+    "yard_straw": {
+      "path": "restorations/yard_straw.png",
+      "width": 1536,
+      "height": 200
+    },
+    "yard_ring": {
+      "path": "restorations/yard_ring.png",
+      "width": 9216,
+      "height": 200
+    },
+    "yard_lost": {
+      "path": "restorations/yard_lost.png",
+      "width": 1536,
+      "height": 200
+    },
+    "braced_line": {
+      "path": "greatworks/braced_line.png",
+      "width": 1536,
+      "height": 320
+    },
+    "braced_line_shimmer": {
+      "path": "greatworks/braced_line_shimmer.png",
+      "width": 12288,
+      "height": 320
+    },
+    "braced_end": {
+      "path": "greatworks/braced_end.png",
+      "width": 18432,
+      "height": 320
+    },
+    "hotwalls": {
+      "path": "greatworks/hotwalls.png",
+      "width": 12288,
+      "height": 320
+    },
+    "tunnel_bury": {
+      "path": "greatworks/tunnel_bury.png",
+      "width": 30720,
+      "height": 512
+    },
+    "tunnel_bury_dust": {
+      "path": "greatworks/tunnel_bury_dust.png",
+      "width": 30720,
+      "height": 512
+    },
+    "keep_hall_lit": {
+      "path": "restorations/keep_hall_lit.png",
+      "width": 1084,
+      "height": 1224
+    },
+    "keep_hall_lit_flicker": {
+      "path": "restorations/keep_hall_lit_flicker.png",
+      "width": 6504,
+      "height": 1224
+    },
+    "keep_banners_1": {
+      "path": "restorations/keep_banners_1.png",
+      "width": 8672,
+      "height": 1224
+    },
+    "keep_banners_2": {
+      "path": "restorations/keep_banners_2.png",
+      "width": 8672,
+      "height": 1224
+    },
+    "keep_banners_3": {
+      "path": "restorations/keep_banners_3.png",
+      "width": 8672,
+      "height": 1224
+    },
+    "keep_banners_4": {
+      "path": "restorations/keep_banners_4.png",
+      "width": 8672,
+      "height": 1224
+    },
+    "keep_banners_5": {
+      "path": "restorations/keep_banners_5.png",
+      "width": 8672,
+      "height": 1224
+    },
+    "braced_card": {
+      "path": "greatworks/braced_card.png",
+      "width": 128,
+      "height": 160
+    },
+    "drill_card": {
+      "path": "greatworks/drill_card.png",
+      "width": 128,
+      "height": 160
+    },
+    "braced_clang": {
+      "path": "greatworks/braced_clang.png",
+      "width": 1280,
+      "height": 160
+    },
+    "drill_flourish": {
+      "path": "greatworks/drill_flourish.png",
+      "width": 1024,
+      "height": 160
+    },
+    "drill_end": {
+      "path": "greatworks/drill_end.png",
+      "width": 768,
+      "height": 160
+    },
+    "mended_1": {
+      "path": "greatworks/mended_1.png",
+      "width": 1792,
+      "height": 160
+    },
+    "mended_2": {
+      "path": "greatworks/mended_2.png",
+      "width": 1792,
+      "height": 160
+    },
+    "mended_3": {
+      "path": "greatworks/mended_3.png",
+      "width": 1792,
+      "height": 160
+    },
+    "promise_card": {
+      "path": "greatworks/promise_card.png",
+      "width": 512,
+      "height": 160
+    },
+    "promise_saved": {
+      "path": "greatworks/promise_saved.png",
+      "width": 2048,
+      "height": 160
+    },
+    "muster_card_fallen": {
+      "path": "muster/muster_card_fallen.png",
+      "width": 184,
+      "height": 252
+    },
+    "muster_card_fallen_candle": {
+      "path": "muster/muster_card_fallen_candle.png",
+      "width": 144,
+      "height": 40
+    },
+    "muster_card_fallen_candle_glow": {
+      "path": "muster/muster_card_fallen_candle_glow.png",
+      "width": 672,
+      "height": 112
+    },
+    "muster_reason": {
+      "path": "muster/muster_reason.png",
+      "width": 140,
+      "height": 28
+    },
+    "muster_wounded": {
+      "path": "muster/muster_wounded.png",
+      "width": 184,
+      "height": 252
+    },
+    "muster_perk_frame": {
+      "path": "muster/muster_perk_frame.png",
+      "width": 220,
+      "height": 44
+    },
+    "muster_perk": {
+      "path": "muster/muster_perk.png",
+      "width": 560,
+      "height": 40
+    },
+    "muster_lost_tab": {
+      "path": "muster/muster_lost_tab.png",
+      "width": 150,
+      "height": 64
+    },
+    "dawn_icon": {
+      "path": "dawn/dawn_icon.png",
+      "width": 288,
+      "height": 48
+    },
+    "card_ford": {
+      "path": "cards/card_ford.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_ice": {
+      "path": "cards/card_ice.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_bows": {
+      "path": "cards/card_bows.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_red": {
+      "path": "cards/card_red.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_six": {
+      "path": "cards/card_six.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_swerting": {
+      "path": "cards/card_swerting.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "end_thaw": {
+      "path": "end/end_thaw.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "end_fell": {
+      "path": "end/end_fell.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_frame": {
+      "path": "cards/card_frame.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "card_open": {
+      "path": "cards/card_open.png",
+      "width": 18432,
+      "height": 1024
+    },
+    "card_riders": {
+      "path": "cards/card_riders.png",
+      "width": 4800,
+      "height": 200
+    },
+    "end_thaw_meltwater": {
+      "path": "end/end_thaw_meltwater.png",
+      "width": 12288,
+      "height": 1024
+    },
+    "end_fell_smoke": {
+      "path": "end/end_fell_smoke.png",
+      "width": 12288,
+      "height": 1024
+    },
+    "dawn_banner_ford": {
+      "path": "dawn/dawn_banner_ford.png",
+      "width": 3840,
+      "height": 320
+    },
+    "dawn_banner_ice": {
+      "path": "dawn/dawn_banner_ice.png",
+      "width": 3840,
+      "height": 320
+    },
+    "dawn_banner_bows": {
+      "path": "dawn/dawn_banner_bows.png",
+      "width": 3840,
+      "height": 320
+    },
+    "dawn_banner_red": {
+      "path": "dawn/dawn_banner_red.png",
+      "width": 3840,
+      "height": 320
+    },
+    "dawn_banner_six": {
+      "path": "dawn/dawn_banner_six.png",
+      "width": 3840,
+      "height": 320
+    },
+    "dawn_report": {
+      "path": "dawn/dawn_report.png",
+      "width": 1100,
+      "height": 640
+    },
+    "dawn_row": {
+      "path": "dawn/dawn_row.png",
+      "width": 1000,
+      "height": 56
+    },
+    "end_roll": {
+      "path": "end/end_roll.png",
+      "width": 900,
+      "height": 800
+    },
+    "end_name_fallen": {
+      "path": "end/end_name_fallen.png",
+      "width": 800,
+      "height": 48
+    },
+    "ledger_panel": {
+      "path": "ledger/ledger_panel.png",
+      "width": 1200,
+      "height": 676
+    },
+    "ledger_open": {
+      "path": "ledger/ledger_open.png",
+      "width": 12000,
+      "height": 676
+    },
+    "ledger_turn": {
+      "path": "ledger/ledger_turn.png",
+      "width": 4800,
+      "height": 676
+    },
+    "ledger_row_hover": {
+      "path": "ledger/ledger_row_hover.png",
+      "width": 766,
+      "height": 21
+    },
+    "ledger_row_selected": {
+      "path": "ledger/ledger_row_selected.png",
+      "width": 352,
+      "height": 21
+    },
+    "ledger_region": {
+      "path": "ledger/ledger_region.png",
+      "width": 960,
+      "height": 48
+    },
+    "ledger_stamp": {
+      "path": "ledger/ledger_stamp.png",
+      "width": 320,
+      "height": 32
+    },
+    "ledger_great_seal": {
+      "path": "ledger/ledger_great_seal.png",
+      "width": 40,
+      "height": 40
+    },
+    "watch_flame": {
+      "path": "fx/watch_flame.png",
+      "width": 3072,
+      "height": 96
+    },
+    "watch_radiance": {
+      "path": "fx/watch_radiance.png",
+      "width": 5120,
+      "height": 160
+    },
+    "colours_1_tower": {
+      "path": "restorations/colours_1_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_1_pennant": {
+      "path": "restorations/colours_1_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "colours_2_tower": {
+      "path": "restorations/colours_2_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_2_pennant": {
+      "path": "restorations/colours_2_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "colours_3_tower": {
+      "path": "restorations/colours_3_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_3_pennant": {
+      "path": "restorations/colours_3_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "colours_4_tower": {
+      "path": "restorations/colours_4_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_4_pennant": {
+      "path": "restorations/colours_4_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "colours_5_tower": {
+      "path": "restorations/colours_5_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_5_pennant": {
+      "path": "restorations/colours_5_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "colours_6_tower": {
+      "path": "restorations/colours_6_tower.png",
+      "width": 896,
+      "height": 876
+    },
+    "colours_6_pennant": {
+      "path": "restorations/colours_6_pennant.png",
+      "width": 1888,
+      "height": 456
+    },
+    "clean_towers": {
+      "path": "walls/clean_towers.png",
+      "width": 1536,
+      "height": 320
+    },
+    "wall1_break": {
+      "path": "walls/wall1_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "wall2_break": {
+      "path": "walls/wall2_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "wall3_break": {
+      "path": "walls/wall3_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "wall4_break": {
+      "path": "walls/wall4_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "wall5_break": {
+      "path": "walls/wall5_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "wall6_break": {
+      "path": "walls/wall6_break.png",
+      "width": 10752,
+      "height": 320
+    },
+    "beacon_fire": {
+      "path": "restorations/beacon_fire.png",
+      "width": 1792,
+      "height": 640
+    }
+  },
+  "layout": {
+    "walls": {
+      "front": {
+        "offset": [
+          0,
+          0
+        ],
+        "suffix": "",
+        "at": [
+          0,
+          360
+        ]
+      },
+      "rear": {
+        "offset": [
+          0,
+          0
+        ],
+        "suffix": "_rear",
+        "at": [
+          0,
+          64
+        ]
+      },
+      "collapsed": {
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "boardTransform": {
+        "scale": 0.7708333333333334,
+        "logicalTop": "rowY - 88",
+        "laneCentres": [
+          288,
+          480,
+          672,
+          864,
+          1056,
+          1248
+        ]
+      },
+      "braziers": [
+        [
+          176,
+          86
+        ],
+        [
+          176,
+          159
+        ],
+        [
+          1361,
+          86
+        ],
+        [
+          1361,
+          159
+        ]
+      ],
+      "colours": [
+        [
+          87,
+          106
+        ],
+        [
+          1448,
+          106
+        ]
+      ],
+      "pennantAt": [
+        [
+          768,
+          195
+        ],
+        [
+          768,
+          46
+        ],
+        [
+          768,
+          156
+        ],
+        [
+          768,
+          105
+        ],
+        [
+          768,
+          122
+        ],
+        [
+          768,
+          173
+        ]
+      ],
+      "colourPhase": [
+        0,
+        0.36,
+        0.66
+      ],
+      "brazierPhase": [
+        0,
+        10,
+        19,
+        26
+      ],
+      "breakFrames": [
+        1,
+        7
+      ]
+    },
+    "tower4": {
+      "centres": [
+        [
+          378,
+          120
+        ],
+        [
+          641,
+          120
+        ],
+        [
+          903,
+          120
+        ],
+        [
+          1165,
+          120
+        ]
+      ],
+      "restorationIds": [
+        "bunks4a",
+        "bunks4b",
+        "bunks4c",
+        "bunks4d"
+      ]
+    },
+    "beacon": {
+      "at": [
+        1498,
+        93
+      ],
+      "glowAt": [
+        1498,
+        75
+      ],
+      "repairId": "watchtower"
+    },
+    "yard": {
+      "offsetFromFront": [
+        0,
+        -119
+      ],
+      "offsetFromRear": [
+        0,
+        177
+      ]
+    },
+    "keep": {
+      "size": [
+        1084,
+        1224
+      ],
+      "relativeToLastWall": [
+        410,
+        -686,
+        716,
+        808
+      ]
+    },
+    "cards": {
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "plate": [
+        30,
+        708,
+        920,
+        271
+      ],
+      "ridersAt": [
+        1070,
+        788
+      ],
+      "frame": [
+        0,
+        0,
+        1536,
+        1024
+      ],
+      "reuseWipe": "art/siege4/fx/muster_wipe.png"
+    },
+    "dawn": {
+      "panel": [
+        218,
+        192,
+        1100,
+        640
+      ],
+      "rows": [
+        [
+          268,
+          329,
+          723,
+          56
+        ],
+        [
+          268,
+          399,
+          723,
+          56
+        ],
+        [
+          268,
+          469,
+          723,
+          56
+        ],
+        [
+          268,
+          539,
+          723,
+          56
+        ],
+        [
+          268,
+          609,
+          723,
+          56
+        ],
+        [
+          268,
+          679,
+          723,
+          56
+        ]
+      ],
+      "banner": [
+        1021,
+        338,
+        240,
+        320
+      ]
+    },
+    "ledger": {
+      "origin": [
+        1280,
+        720
+      ],
+      "panel": [
+        40,
+        22,
+        1200,
+        676
+      ],
+      "regions": [
+        {
+          "id": "hall",
+          "at": [
+            62,
+            115,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            115,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            115,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "entrance",
+          "at": [
+            62,
+            136,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            136,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            136,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "library",
+          "at": [
+            62,
+            157,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            157,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            157,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "kitchen",
+          "at": [
+            62,
+            178,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            178,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            178,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "tower",
+          "at": [
+            62,
+            199,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            199,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            199,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "cellarStair",
+          "at": [
+            62,
+            220,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            220,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            220,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "quarters",
+          "at": [
+            62,
+            263,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            263,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            263,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "warRoom",
+          "at": [
+            62,
+            284,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            284,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            284,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "loft",
+          "at": [
+            62,
+            305,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            305,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            305,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "roof",
+          "at": [
+            62,
+            326,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            326,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            326,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "square",
+          "at": [
+            62,
+            369,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            369,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            369,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "barracks",
+          "at": [
+            62,
+            390,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            390,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            390,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "infirmary",
+          "at": [
+            62,
+            411,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            411,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            411,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "chapel",
+          "at": [
+            62,
+            432,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            432,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            432,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "workshop",
+          "at": [
+            62,
+            453,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            453,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            453,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "forge",
+          "at": [
+            62,
+            474,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            474,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            474,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "cellar",
+          "at": [
+            62,
+            517,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            517,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            517,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "drill",
+          "at": [
+            62,
+            560,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            560,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            560,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "walls",
+          "at": [
+            62,
+            581,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            581,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            581,
+            120,
+            20
+          ]
+        },
+        {
+          "id": "beacon",
+          "at": [
+            62,
+            602,
+            352,
+            21
+          ],
+          "textBox": [
+            76,
+            602,
+            220,
+            20
+          ],
+          "countBox": [
+            282,
+            602,
+            120,
+            20
+          ]
+        }
+      ],
+      "projectRows": [
+        {
+          "textBox": [
+            470,
+            166,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            166,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            187,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            187,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            208,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            208,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            229,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            229,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            250,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            250,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            271,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            271,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            292,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            292,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            313,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            313,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            334,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            334,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            355,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            355,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            376,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            376,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            397,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            397,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            418,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            418,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            439,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            439,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            460,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            460,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            481,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            481,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            502,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            502,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            523,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            523,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            544,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            544,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            565,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            565,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            586,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            586,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            607,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            607,
+            356,
+            20
+          ]
+        },
+        {
+          "textBox": [
+            470,
+            628,
+            380,
+            20
+          ],
+          "statusBox": [
+            850,
+            628,
+            356,
+            20
+          ]
+        }
+      ],
+      "projectHover": [
+        444,
+        165,
+        766,
+        21
+      ],
+      "rowStep": 21,
+      "regionTextBox": [
+        444,
+        96,
+        500,
+        36
+      ],
+      "statusTextBox": [
+        446,
+        134,
+        420,
+        22
+      ],
+      "totalsTextBox": [
+        760,
+        134,
+        450,
+        22
+      ],
+      "footerTextBox": [
+        444,
+        650,
+        766,
+        30
+      ]
+    },
+    "muster": {
+      "fallen": {
+        "portraitBox": [
+          16,
+          14,
+          152,
+          152
+        ],
+        "flameAt": [
+          92,
+          128
+        ],
+        "glowAt": [
+          92,
+          114
+        ]
+      },
+      "perkRow": [
+        982,
+        793,
+        124,
+        44,
+        4
+      ],
+      "perkStep": 128,
+      "lostTab": [
+        24,
+        790,
+        150,
+        64,
+        2
+      ],
+      "eightSlots": {
+        "x": 40,
+        "y": 883,
+        "step": 110
+      }
+    },
+    "end": {
+      "rollAt": [
+        318,
+        112
+      ],
+      "thawTextBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "fellTextBox": [
+        64,
+        761,
+        552,
+        195
+      ]
+    },
+    "references": {
+      "card_to_muster": "art/siege4/fx/muster_wipe.png",
+      "keep_gate_breach": "art/siege2/collapse/gate_breach.png"
+    },
+    "events": {
+      "tower4_window_dark": [
+        "tower4_window_dark",
+        "tower4_window_dark_2",
+        "tower4_window_dark_3",
+        "tower4_window_dark_4"
+      ],
+      "tower4_window_lit": [
+        "tower4_window_lit",
+        "tower4_window_lit_2",
+        "tower4_window_lit_3",
+        "tower4_window_lit_4"
+      ],
+      "tower4_window_out": [
+        "tower4_window_out",
+        "tower4_window_out_2",
+        "tower4_window_out_3",
+        "tower4_window_out_4"
+      ],
+      "tower4_window_glow": [
+        "tower4_window_glow",
+        "tower4_window_glow_2",
+        "tower4_window_glow_3",
+        "tower4_window_glow_4"
+      ]
+    },
+    "families": {
+      "mended": [
+        "mended_1",
+        "mended_2",
+        "mended_3"
+      ],
+      "dawn_banner_earned": [
+        "dawn_banner_ford",
+        "dawn_banner_ice",
+        "dawn_banner_bows",
+        "dawn_banner_red",
+        "dawn_banner_six"
+      ]
+    }
+  }
+}

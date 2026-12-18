@@ -13,6 +13,8 @@
 -- left empty falls when the host reaches it (src/bells/rules.lua advance): that is the player's call.
 local W = require("src.bells.rules")
 local MA = require("art.siege4.muster")
+local S5ok, S5 = pcall(require, "art.siege5.siege5") -- art round 5: the fallen's memorial card, the wounded's bar
+if not S5ok then S5 = nil end
 local A = require("src.bells.siege_art")
 local WA = require("art.siege3.watch")
 local L = love.graphics
@@ -81,7 +83,7 @@ function M.new(s, kit)
   for _, v in ipairs(W.form) do
     local t = v[1]
     local u = here[t]
-    z.roster[#z.roster + 1] = { t = t, u = u, reason = not u and 2 or nil }
+    z.roster[#z.roster + 1] = { t = t, u = u, reason = not u and 2 or nil, fallen = not u and s.fallen and s.fallen[t] or nil }
     here[t] = nil
   end
   for t, u in pairs(here) do z.roster[#z.roster + 1] = { t = t, u = u } end
@@ -374,15 +376,31 @@ local function card(z, i, x, y, now, over)
   local key = keyOf(z, i)
   local an = z.anim[i]
   local lifted = z.press and z.press.dragging and z.press.i == i
+  if r.fallen and S5 then -- a hero who fell in an earlier siege: grey, under the memorial card, a candle lit
+    portrait(z, r.t, x + 16, y + 14, 152, 0.8, true)
+    white(); S5.draw("muster_card_fallen", 0, x, y)
+    L.setBlendMode("add", "alphamultiply"); white(0.8); S5.draw("muster_card_fallen_candle_glow", now, x + 92, y + 114)
+    L.setBlendMode("alpha"); white(); S5.draw("muster_card_fallen_candle", now, x + 92, y + 128)
+    kit.text(W.book[r.t][1], x + 13, y + 175, 23, "8c93a8", 158, "center")
+    local im, q = S5.cell("muster_reason", 4); L.draw(im, q, x + 92 - 14, y + 224 - 14)
+    return
+  end
   portrait(z, r.t, x + 16, y + 14, 152, r.reason and 0.55 or lifted and 0.4 or 1, r.reason)
   white(lifted and 0.5 or 1)
+  local full = W.book[r.t][4]
+  local hurt = S5 and r.u and r.u.h < full
   local shake = z.refuse and z.refuse[1] == i and now - z.refuse[2] < 0.3 and math.sin((now - z.refuse[2]) * 60) * 5 or 0
   x = x + shake
   if r.reason then MA.draw("muster_card_locked", 0, x, y)
   elseif an and now - an[2] < 0.4 then MA.draw(an[1], now - an[2], x, y, 1, 1, 0, true)
   elseif key then MA.draw("muster_card_picked", 0, x, y)
   elseif over or z.sel == i then smooth("muster_card_hover", now, x, y)
+  elseif hurt then S5.draw("muster_wounded", 0, x, y)
   else MA.draw("muster_card", 0, x, y) end
+  if hurt and not r.reason then -- the wounded's bar: what is left of their health
+    local b = S5.spec("muster_wounded").barBox
+    kit.box(x + b[1], y + b[2], b[3] * math.max(0, r.u.h) / full, b[4], "e45137", 1)
+  end
   if z.sel == i then L.setLineWidth(5); kit.box(x + 4, y + 4, 176, 244, "ffcf83", 0.7 + 0.3 * math.sin(now * 7), true); L.setLineWidth(1) end
   white()
   -- the badges: role (top left), how it stands against this host (bottom right of the portrait), or why not
@@ -411,7 +429,8 @@ local function tip(z, i, x, y)
   local b = W.book[r.t]
   local lines = { { b[5], "f7ead4" } }
   if r.why then lines[#lines + 1] = { r.why, r.match == 2 and "ff9683" or "82e4c5" } end
-  if r.reason then lines[#lines + 1] = { "Not in the company yet.", "bdc7d7" } end
+  if r.fallen then lines = { { "Fell in an earlier siege. The company keeps a light for them.", "bdc7d7" } }
+  elseif r.reason then lines[#lines + 1] = { "Not in the company yet.", "bdc7d7" } end
   local w = 360
   local f = kit.face_of(21)
   local h = 64

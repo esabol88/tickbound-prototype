@@ -84,6 +84,7 @@ function W.new(r)
  local s={front=r.front or 1,turn=1,heroes={},foes={},dead={},stair=r.stair,flood=r.flood,fire=r.firelit,bell=r.knocked,kills=0}
  if r.night then -- the keep's campaign: the formation, moved up past lost walls, without the fallen, wounds carried
   s.night=r.night;s.keep=true;s.cap=#W.form -- (the keep fields its whole company)
+  s.fallen=r.dead -- (for the Muster's memorial cards, art/siege5)
   for _,v in ipairs(W.form) do
    local t=v[1]
    if (t~="m" or r.bram) and (t~="f" or r.sella) and not (r.dead and r.dead[t]) then

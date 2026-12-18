@@ -2,7 +2,11 @@ return function(H)
  local draw=love.draw
  local function log(s) print(s);love.filesystem.append("report.txt",s.."\n") end
  love.filesystem.write("report.txt","TEST\n")
- local function shot(s) H.fade=0;coroutine.yield(s) end
+ local function shot(s) -- (a screen that opens with an animation is shown opened: art/siege5's card, ledger, banner)
+  H.fade=0;local t=love.timer.getTime()-3
+  if H.dialog then H.dialog.opened=t end;if H.ledger then H.ledger.opened=t end
+  coroutine.yield(s)
+ end
  local function run()
   if H.onlyRestore then require("src.restore_tests")(H,shot,log);log("PASS");return end
   require("src.market_tests")(H,shot,log);if H.onlyMarket then log("PASS");return end
@@ -61,7 +65,7 @@ return function(H)
     if B.war.frame and (B.war.frame.kind=="death" or B.war.frame.kind=="fall") then shot(B.war.frame.kind) end
    end
    log(B.war.s.outcome.." / "..#B.war.s.dead.." lost / front "..B.war.s.front)
-   shot("end"..i);reload();B.warKey("space");shot("dawn"..i);choose(1)
+   shot("end"..i);reload();B.warKey("space");shot("dawn"..i);if H.dialog and H.dialog.dawn then choose(1) end;choose(1)
   end
   local function sleep() H.use({key="wait"});choose(H.r.period==4 and 1 or 2,1) end
   sleep();go(115,104);choose(1,1);go(115,104);go(18,105);choose(1)

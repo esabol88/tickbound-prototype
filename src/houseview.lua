@@ -13,8 +13,9 @@ local function pos(x,y)return (x-ox)/scale,(y-oy)/scale end
 local function panel(x,y,w,h)
  rect(x,y,w,h,dark,.97);rect(x+.5,y+.5,w-1,h-1,"84694d",.9,true)
 end
-local function button(t,x,y,w,h,fn,on)
+local function button(t,x,y,w,h,fn,on,bare)
  local a,b=pos(love.mouse.getPosition());local over=a>x and a<x+w and b>y and b<y+h
+ if bare then buttons[#buttons+1]={x,y,w,h,fn};return over end -- a place to click, drawn by its caller
  rect(x,y,w,h,on and "533a26" or over and "303c4c" or "1c2331",.98)
  rect(x+.5,y+.5,w-1,h-1,(on or over) and gold or "49516a",1,true)
  text(t,x+4,y+(h-22)/2,18,on and gold or white,w-8,"center");buttons[#buttons+1]={x,y,w,h,fn}
@@ -139,11 +140,67 @@ local function market(t)
  text(r.silver.." silver     ·     "..r.wood.." timber     ·     "..r.stone.." stone",x+30,y+h-34,17,grey,w-60,"left")
  text("Day "..r.day.."    /    "..D.hours[r.period],x+30,y+h-34,17,grey,w-60,"right")
 end
+-- Art round 5 (art/siege5, Pack A's screens; not its wall art): a siege's painted card behind its brief, the
+-- thaw or the fall behind the roll of honour, and the dawn report after a siege.
+local S5ok,S5=pcall(require,"art.siege5.siege5");if not S5ok then S5=nil end
+local smoothed={}
+local function s5(id,age,x,y,k,hold)
+ local i=S5.frame(id,age,hold);if not i then return end
+ local im,q=S5.cell(id,i)
+ if not smoothed[im] then im:setFilter("linear","linear");smoothed[im]=true end
+ local p=S5.spec(id).pivot;L.draw(im,q,x,y,0,k,k,p[1],p[2])
+end
+local function boxed(t,x,y,w,maxh)
+ local _,lines=f[20]:getWrap(t.body,w-56)
+ local start=86+math.max(1,#lines)*(f[20]:getHeight()+2)
+ local h=start+20+#t.options*51
+ y=y-h
+ panel(x,y,w,h)
+ text(t.title,x+28,y+20,29,gold,w-56)
+ text(t.body,x+28,y+74,20,white,w-56)
+ for i,o in ipairs(t.options) do button(o[1],x+28,y+start+51*(i-1),w-56,44,function()H.choose(i)end,t.sel==i) end
+end
+local function pictured(t)
+ local now=love.timer.getTime();t.opened=t.opened or now
+ local age=now-t.opened
+ local k,x0=720/1024,(1280-1536*720/1024)/2
+ local open=t.picture:match("^card_") and age<12/18 and S5.frame("card_open",age)
+ if not (open and open<5) then -- under the frost from its fifth frame on
+  rect(0,0,1280,720,"030613",1);color("ffffff")
+  s5(t.picture,0,x0,0,k)
+  if t.picture=="end_thaw" then s5("end_thaw_meltwater",age,x0,0,k)
+  elseif t.picture=="end_fell" then s5("end_fell_smoke",age,x0,0,k)
+  else s5("card_riders",age,x0+1070*k,788*k,k) end
+  s5("card_frame",0,x0,0,k)
+  boxed(t,x0+40*k,700,t.picture=="end_fell" and 560 or 660)
+ end
+ if open then color("ffffff");s5("card_open",age,x0,0,k) end
+end
+local DAWN={"companiesBroken","wallsLost","dead","silver","promiseKept","bannerEarned"}
+local function dawn(t)
+ local d=t.dawn;local now=love.timer.getTime();t.opened=t.opened or now
+ local k=0.9;local px,py=(1280-1100*k)/2,(720-640*k)/2
+ color("ffffff");s5("dawn_report",0,px,py,k)
+ text(t.title,px+50*k,py+48*k,29,gold,700*k)
+ local row=0
+ for _,v in ipairs(d.rows) do
+  local rx,ry=px+50*k,py+(137+70*row)*k
+  color("ffffff");L.push();L.translate(rx,ry);L.scale(723*k/1000,k);s5("dawn_row",0,0,0,1);L.pop()
+  local im,q=S5.cell("dawn_icon",v[1]);color("ffffff");L.draw(im,q,rx+8*k,ry+4*k,0,k,k)
+  text(v[2],rx+68*k,ry+14*k,20,white,630*k)
+  row=row+1
+ end
+ if d.banner then color("ffffff");s5(d.banner,now-t.opened,px+803*k,py+146*k,k,true) end
+ local by=py+(137+70*math.max(row,4))*k+18
+ for i,o in ipairs(t.options) do button(o[1],px+50*k,by+51*(i-1),723*k,44,function()H.choose(i)end,t.sel==i) end
+end
 local function dialog(t)
  buttons={};rect(0,0,1280,720,"030613",.62)
  if not f[20] then f[20]=L.newFont("art/fonts/AtkinsonHyperlegible-Bold.ttf",20) end
  if t.market then return market(t) end
  if t.actor then return conversation(t) end
+ if S5 and t.picture then return pictured(t) end
+ if S5 and t.dawn then return dawn(t) end
  local _,lines=f[20]:getWrap(t.body,655)
  local start=110+math.max(2,#lines)*(f[20]:getHeight()+2)
  local h=start+24+#t.options*51;local y=(720-h)/2

@@ -141,5 +141,14 @@ return function(H,shot,log)
  r.done.barracks=r.day;H.refresh();assert(v:paintedCell(16,82),"repaired, it is painted");shot("paintAfter")
  assert(not v:paintedCell(30,52) and not v:paintedCell(34,7),"the walls keep their own look")
  log("art round 5: 49 projects with their own pieces; ruins, clues, crews; the fallen in the barracks, chapel and hall; painted rooms once repaired")
+ -- the siege screens (art/siege5): the fall behind the roll, the siege's card behind its brief, the fallen in the Muster
+ r.finished="The keep fell";H.roll();assert(H.dialog.picture=="end_fell");shot("endFell");H.dialog=nil;r.finished=nil
+ r.history={"one","two"};r.await="They come tonight.";H.brief();assert(H.dialog.picture=="card_bows");shot("siegeCard")
+ H.choose(1);local B=require("src.under");assert(B.war and B.war.muster,"the Muster opens")
+ local z=B.war.muster;local f=0;for _,c in ipairs(z.roster or {}) do if c.fallen then f=f+1 end end
+ shot("musterFallen")
+ assert(f==3,"three memorial cards, "..f)
+ B.war=nil;B.r.battle=nil
+ log("siege screens: the painted card, the fall, three memorial cards in the Muster")
  fresh()
 end
