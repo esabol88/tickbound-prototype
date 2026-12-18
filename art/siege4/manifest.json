@@ -1,0 +1,1209 @@
+{
+  "size": [1536, 1024],
+  "version": 4,
+  "origin": "Top left, positive right/down in unscaled cell pixels. Paths relative to art/siege4/. Straight RGBA. Single-row strips, zero-based indices, no gutters. Slices [left,top,right,bottom]. Boxes [x,y,width,height].",
+  "frames": {
+    "weapon_sword": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_spear": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_pike": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_handaxe": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_greataxe": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_twinaxe": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_bow": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_shield": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_surgeon": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_seax": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_blackblade": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "weapon_fists": {
+      "size": [32, 32],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_weapon": {
+      "size": [32, 32],
+      "count": 20,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "sword",
+        "spear",
+        "pike",
+        "handaxe",
+        "greataxe",
+        "twinaxe",
+        "bow",
+        "shield",
+        "surgeon",
+        "seax",
+        "blackblade",
+        "fists"
+      ],
+      "reserved": [12, 13, 14, 15, 16, 17, 18, 19]
+    },
+    "muster_weapon_ally": {
+      "size": [32, 32],
+      "count": 20,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "sword",
+        "spear",
+        "pike",
+        "handaxe",
+        "greataxe",
+        "twinaxe",
+        "bow",
+        "shield",
+        "surgeon",
+        "seax",
+        "blackblade",
+        "fists"
+      ],
+      "reserved": [12, 13, 14, 15, 16, 17, 18, 19]
+    },
+    "muster_weapon_enemy": {
+      "size": [32, 32],
+      "count": 20,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "sword",
+        "spear",
+        "pike",
+        "handaxe",
+        "greataxe",
+        "twinaxe",
+        "bow",
+        "shield",
+        "surgeon",
+        "seax",
+        "blackblade",
+        "fists"
+      ],
+      "reserved": [12, 13, 14, 15, 16, 17, 18, 19]
+    },
+    "muster_role": {
+      "size": [32, 32],
+      "count": 14,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "spear",
+        "pike",
+        "bow",
+        "axe",
+        "shield",
+        "healer",
+        "leader",
+        "old guard",
+        "scout",
+        "lone fighter"
+      ],
+      "reserved": [10, 11, 12, 13]
+    },
+    "muster_match": {
+      "size": [24, 24],
+      "count": 4,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "strong",
+        "very strong",
+        "weak",
+        "very weak"
+      ]
+    },
+    "muster_reason": {
+      "size": [28, 28],
+      "count": 4,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "wounded",
+        "away",
+        "not yet recruited",
+        "resting"
+      ]
+    },
+    "muster_troop": {
+      "size": [56, 56],
+      "count": 12,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "Spears",
+        "Axes",
+        "Bows",
+        "Shields",
+        "Berserkers",
+        "Sixfingers",
+        "champion",
+        "unknown"
+      ],
+      "reserved": [8, 9, 10, 11]
+    },
+    "muster_threat": {
+      "size": [20, 20],
+      "count": 4,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "order": [
+        "none",
+        "one",
+        "two",
+        "three"
+      ]
+    },
+    "muster_header": {
+      "size": [1536, 64],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "textBox": [578, 8, 380, 48],
+      "rightTextBox": [1207, 10, 292, 44]
+    },
+    "muster_report_title": {
+      "size": [520, 72],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [143, 35, 143, 36],
+      "textBox": [136, 13, 248, 45]
+    },
+    "muster_report": {
+      "size": [560, 860],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [48, 48, 48, 48],
+      "textBox": [38, 801, 484, 30],
+      "noteBox": [38, 801, 484, 30],
+      "contentBox": [32, 58, 496, 738]
+    },
+    "muster_report_open": {
+      "size": [560, 860],
+      "count": 10,
+      "fps": 20,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "nineSlice": [48, 48, 48, 48],
+      "openHeights": [96, 124, 188, 292, 426, 568, 690, 784, 840, 860]
+    },
+    "muster_divider": {
+      "size": [480, 16],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_troop_row": {
+      "size": [480, 64],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [76, 12, 126, 12],
+      "iconBox": [7, 4, 56, 56],
+      "textBox": [249, 6, 99, 52],
+      "nameBox": [86, 6, 159, 52],
+      "threatBox": [369, 6, 98, 52]
+    },
+    "muster_arrival_track": {
+      "size": [480, 44],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "centres": [30, 100, 170, 240, 310, 380, 450],
+      "centreY": 22
+    },
+    "muster_arrival_tick": {
+      "size": [14, 8],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_arrival_peak": {
+      "size": [28, 28],
+      "count": 6,
+      "fps": 6,
+      "pivot": [14, 14],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false
+    },
+    "muster_button_secondary": {
+      "size": [180, 60],
+      "count": 4,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [28, 29, 28, 29],
+      "textBox": [28, 9, 124, 38],
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "pressedOffset": [0, 3]
+    },
+    "muster_button_primary": {
+      "size": [260, 72],
+      "count": 4,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "select",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [64, 35, 39, 36],
+      "textBox": [65, 11, 156, 46],
+      "order": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "pressedOffset": [0, 3]
+    },
+    "muster_button_ready": {
+      "size": [260, 72],
+      "count": 8,
+      "fps": 6,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "nineSlice": [64, 35, 39, 36]
+    },
+    "muster_count": {
+      "size": [160, 64],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [23, 31, 23, 31],
+      "textBox": [23, 8, 114, 48]
+    },
+    "muster_line": {
+      "size": [1100, 150],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "nineSlice": [40, 73, 40, 73]
+    },
+    "muster_card": {
+      "size": [184, 252],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_card_hover": {
+      "size": [184, 252],
+      "count": 4,
+      "fps": 8,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_card_picked": {
+      "size": [184, 252],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_card_locked": {
+      "size": [184, 252],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_card_matte": {
+      "size": [152, 152],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [16, 14]
+    },
+    "muster_card_pick": {
+      "size": [184, 252],
+      "count": 8,
+      "fps": 20,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_card_unpick": {
+      "size": [184, 252],
+      "count": 6,
+      "fps": 20,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "portraitBox": [16, 14, 152, 152],
+      "textBox": [13, 172, 158, 30],
+      "statBox": [14, 206, 156, 36],
+      "weaponBox": [22, 208, 32, 32],
+      "attackBox": [55, 207, 30, 34],
+      "heartBox": [99, 208, 32, 32],
+      "healthBox": [131, 207, 36, 34],
+      "badgeAt": [92, 90],
+      "roleAt": [31, 29],
+      "matchAt": [152, 150],
+      "sealAt": [161, 24]
+    },
+    "muster_slot_empty": {
+      "size": [96, 112],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_slot_locked": {
+      "size": [96, 112],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_slot_filled": {
+      "size": [96, 112],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [10, 10, 76, 76]
+    },
+    "muster_slot_drop": {
+      "size": [96, 112],
+      "count": 8,
+      "fps": 22,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true,
+      "portraitBox": [10, 10, 76, 76],
+      "portraitOffsets": [
+        [0, -58],
+        [0, -31],
+        [0, -11],
+        [0, 4],
+        [0, -2],
+        [0, 1],
+        [0, 0],
+        [0, 0]
+      ]
+    },
+    "muster_champion_frame": {
+      "size": [300, 340],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [30, 36, 240, 240],
+      "textBox": [38, 291, 224, 36],
+      "crownAt": [150, 26],
+      "crownBox": [130, 4, 40, 24]
+    },
+    "muster_leader_frame": {
+      "size": [150, 176],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "portraitBox": [19, 17, 112, 112],
+      "textBox": [24, 141, 102, 25]
+    },
+    "muster_backdrop": {
+      "size": [1536, 1024],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [0, 0]
+    },
+    "muster_table": {
+      "size": [1536, 420],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [0, 604],
+      "candleAt": [1405, 776]
+    },
+    "muster_window_snow": {
+      "size": [160, 430],
+      "count": 8,
+      "fps": 10,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false,
+      "at": [1209, 149]
+    },
+    "muster_candle": {
+      "size": [32, 48],
+      "count": 6,
+      "fps": 8,
+      "pivot": [16, 43],
+      "mode": "loop",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_candle_glow": {
+      "size": [128, 128],
+      "count": 6,
+      "fps": 8,
+      "pivot": [64, 64],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false
+    },
+    "muster_hearth": {
+      "size": [600, 350],
+      "count": 8,
+      "fps": 10,
+      "pivot": [0, 0],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false,
+      "at": [0, 674]
+    },
+    "muster_champion_veil": {
+      "size": [240, 240],
+      "count": 1,
+      "fps": 0,
+      "pivot": [0, 0],
+      "mode": "static",
+      "blend": "alpha",
+      "holdLast": false
+    },
+    "muster_champion_reveal": {
+      "size": [240, 240],
+      "count": 12,
+      "fps": 18,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    },
+    "muster_champion_aura": {
+      "size": [360, 400],
+      "count": 8,
+      "fps": 8,
+      "pivot": [180, 200],
+      "mode": "loop",
+      "blend": "add",
+      "holdLast": false
+    },
+    "muster_horn": {
+      "size": [200, 120],
+      "count": 8,
+      "fps": 20,
+      "pivot": [0, 60],
+      "mode": "once",
+      "blend": "add",
+      "holdLast": false
+    },
+    "muster_wipe": {
+      "size": [1536, 1024],
+      "count": 12,
+      "fps": 20,
+      "pivot": [0, 0],
+      "mode": "once",
+      "blend": "alpha",
+      "holdLast": true
+    }
+  },
+  "files": {
+    "weapon_sword": {
+      "path": "icons/weapon_sword.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_spear": {
+      "path": "icons/weapon_spear.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_pike": {
+      "path": "icons/weapon_pike.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_handaxe": {
+      "path": "icons/weapon_handaxe.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_greataxe": {
+      "path": "icons/weapon_greataxe.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_twinaxe": {
+      "path": "icons/weapon_twinaxe.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_bow": {
+      "path": "icons/weapon_bow.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_shield": {
+      "path": "icons/weapon_shield.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_surgeon": {
+      "path": "icons/weapon_surgeon.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_seax": {
+      "path": "icons/weapon_seax.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_blackblade": {
+      "path": "icons/weapon_blackblade.png",
+      "width": 32,
+      "height": 32
+    },
+    "weapon_fists": {
+      "path": "icons/weapon_fists.png",
+      "width": 32,
+      "height": 32
+    },
+    "muster_weapon": {
+      "path": "icons/muster_weapon.png",
+      "width": 640,
+      "height": 32
+    },
+    "muster_weapon_ally": {
+      "path": "icons/muster_weapon_ally.png",
+      "width": 640,
+      "height": 32
+    },
+    "muster_weapon_enemy": {
+      "path": "icons/muster_weapon_enemy.png",
+      "width": 640,
+      "height": 32
+    },
+    "muster_role": {
+      "path": "cards/muster_role.png",
+      "width": 448,
+      "height": 32
+    },
+    "muster_match": {
+      "path": "cards/muster_match.png",
+      "width": 96,
+      "height": 24
+    },
+    "muster_reason": {
+      "path": "cards/muster_reason.png",
+      "width": 112,
+      "height": 28
+    },
+    "muster_troop": {
+      "path": "report/muster_troop.png",
+      "width": 672,
+      "height": 56
+    },
+    "muster_threat": {
+      "path": "report/muster_threat.png",
+      "width": 80,
+      "height": 20
+    },
+    "muster_header": {
+      "path": "backdrop/muster_header.png",
+      "width": 1536,
+      "height": 64
+    },
+    "muster_report_title": {
+      "path": "report/muster_report_title.png",
+      "width": 520,
+      "height": 72
+    },
+    "muster_report": {
+      "path": "report/muster_report.png",
+      "width": 560,
+      "height": 860
+    },
+    "muster_report_open": {
+      "path": "report/muster_report_open.png",
+      "width": 5600,
+      "height": 860
+    },
+    "muster_divider": {
+      "path": "report/muster_divider.png",
+      "width": 480,
+      "height": 16
+    },
+    "muster_troop_row": {
+      "path": "report/muster_troop_row.png",
+      "width": 480,
+      "height": 64
+    },
+    "muster_arrival_track": {
+      "path": "report/muster_arrival_track.png",
+      "width": 480,
+      "height": 44
+    },
+    "muster_arrival_tick": {
+      "path": "report/muster_arrival_tick.png",
+      "width": 14,
+      "height": 8
+    },
+    "muster_arrival_peak": {
+      "path": "report/muster_arrival_peak.png",
+      "width": 168,
+      "height": 28
+    },
+    "muster_button_secondary": {
+      "path": "buttons/muster_button_secondary.png",
+      "width": 720,
+      "height": 60
+    },
+    "muster_button_primary": {
+      "path": "buttons/muster_button_primary.png",
+      "width": 1040,
+      "height": 72
+    },
+    "muster_button_ready": {
+      "path": "buttons/muster_button_ready.png",
+      "width": 2080,
+      "height": 72
+    },
+    "muster_count": {
+      "path": "line/muster_count.png",
+      "width": 160,
+      "height": 64
+    },
+    "muster_line": {
+      "path": "line/muster_line.png",
+      "width": 1100,
+      "height": 150
+    },
+    "muster_card": {
+      "path": "cards/muster_card.png",
+      "width": 184,
+      "height": 252
+    },
+    "muster_card_hover": {
+      "path": "cards/muster_card_hover.png",
+      "width": 736,
+      "height": 252
+    },
+    "muster_card_picked": {
+      "path": "cards/muster_card_picked.png",
+      "width": 184,
+      "height": 252
+    },
+    "muster_card_locked": {
+      "path": "cards/muster_card_locked.png",
+      "width": 184,
+      "height": 252
+    },
+    "muster_card_matte": {
+      "path": "cards/muster_card_matte.png",
+      "width": 152,
+      "height": 152
+    },
+    "muster_card_pick": {
+      "path": "cards/muster_card_pick.png",
+      "width": 1472,
+      "height": 252
+    },
+    "muster_card_unpick": {
+      "path": "cards/muster_card_unpick.png",
+      "width": 1104,
+      "height": 252
+    },
+    "muster_slot_empty": {
+      "path": "line/muster_slot_empty.png",
+      "width": 96,
+      "height": 112
+    },
+    "muster_slot_locked": {
+      "path": "line/muster_slot_locked.png",
+      "width": 96,
+      "height": 112
+    },
+    "muster_slot_filled": {
+      "path": "line/muster_slot_filled.png",
+      "width": 96,
+      "height": 112
+    },
+    "muster_slot_drop": {
+      "path": "line/muster_slot_drop.png",
+      "width": 768,
+      "height": 112
+    },
+    "muster_champion_frame": {
+      "path": "report/muster_champion_frame.png",
+      "width": 300,
+      "height": 340
+    },
+    "muster_leader_frame": {
+      "path": "report/muster_leader_frame.png",
+      "width": 150,
+      "height": 176
+    },
+    "muster_backdrop": {
+      "path": "backdrop/muster_backdrop.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "muster_table": {
+      "path": "backdrop/muster_table.png",
+      "width": 1536,
+      "height": 420
+    },
+    "muster_window_snow": {
+      "path": "backdrop/muster_window_snow.png",
+      "width": 1280,
+      "height": 430
+    },
+    "muster_candle": {
+      "path": "backdrop/muster_candle.png",
+      "width": 192,
+      "height": 48
+    },
+    "muster_candle_glow": {
+      "path": "backdrop/muster_candle_glow.png",
+      "width": 768,
+      "height": 128
+    },
+    "muster_hearth": {
+      "path": "backdrop/muster_hearth.png",
+      "width": 4800,
+      "height": 350
+    },
+    "muster_champion_veil": {
+      "path": "report/muster_champion_veil.png",
+      "width": 240,
+      "height": 240
+    },
+    "muster_champion_reveal": {
+      "path": "report/muster_champion_reveal.png",
+      "width": 2880,
+      "height": 240
+    },
+    "muster_champion_aura": {
+      "path": "report/muster_champion_aura.png",
+      "width": 2880,
+      "height": 400
+    },
+    "muster_horn": {
+      "path": "fx/muster_horn.png",
+      "width": 1600,
+      "height": 120
+    },
+    "muster_wipe": {
+      "path": "fx/muster_wipe.png",
+      "width": 18432,
+      "height": 1024
+    }
+  },
+  "layout": {
+    "viewport": {
+      "size": [1184, 806],
+      "scale": 0.7708333333333334,
+      "translate": [0, 8.333333333333314]
+    },
+    "backdrop": {
+      "at": [0, 0],
+      "windowSnow": [1209, 149],
+      "sconces": [
+        [265, 369],
+        [290, 349],
+        [306, 375],
+        [1458, 375],
+        [1473, 349],
+        [1497, 369]
+      ],
+      "flameScale": 0.5,
+      "hearth": [0, 674],
+      "table": [0, 604],
+      "tableWick": [1405, 776]
+    },
+    "header": {
+      "at": [0, 0],
+      "textBox": [578, 8, 380, 48],
+      "rightTextBox": [1207, 10, 292, 44]
+    },
+    "roster": {
+      "origin": [131, 179],
+      "step": [202, 283],
+      "columns": 4,
+      "rows": 2,
+      "cardSize": [184, 252],
+      "title": {
+        "asset": "muster_report_title",
+        "at": [266, 82],
+        "size": [520, 72],
+        "textBox": [402, 95, 248, 45]
+      },
+      "expanded": {
+        "origin": [10, 75],
+        "step": [189, 259],
+        "columns": 5,
+        "rows": 3,
+        "max": 14,
+        "showTitle": false
+      },
+      "compact": {
+        "origin": [10, 179],
+        "step": [189, 283],
+        "columns": 5,
+        "rows": 2,
+        "max": 10,
+        "showTitle": true
+      }
+    },
+    "report": {
+      "at": [960, 92],
+      "size": [560, 762],
+      "title": {
+        "at": [980, 72],
+        "textBox": [1116, 85, 248, 45]
+      },
+      "noteBox": [998, 799, 484, 30],
+      "textBox": [998, 799, 484, 30],
+      "divider": [1000, 394]
+    },
+    "champion": {
+      "at": [1005, 138],
+      "size": [225, 255],
+      "scale": 0.75,
+      "portraitBox": [1027, 165, 180, 180],
+      "textBox": [1034, 356, 168, 27],
+      "crownAt": [1118, 158],
+      "auraAt": [1118, 266]
+    },
+    "leader": {
+      "at": [1288, 185],
+      "size": [150, 176],
+      "portraitBox": [1307, 202, 112, 112],
+      "textBox": [1312, 326, 102, 25],
+      "roleTextBox": [1250, 149, 226, 32]
+    },
+    "rows": {
+      "origin": [1000, 414],
+      "step": [0, 47],
+      "size": [480, 44],
+      "count": 6,
+      "iconBox": [14, 1, 42, 42],
+      "nameBox": [86, 4, 158, 36],
+      "textBox": [248, 4, 100, 36],
+      "threatBox": [369, 4, 98, 36]
+    },
+    "arrivals": {
+      "at": [1000, 704],
+      "centres": [1030, 1100, 1170, 1240, 1310, 1380, 1450],
+      "tickY": 789,
+      "tickStep": -8,
+      "tickMax": 6,
+      "peakY": 726
+    },
+    "line": {
+      "at": [15, 864],
+      "size": [1100, 150],
+      "slotOrigin": [137, 884],
+      "slotStep": [112, 0],
+      "slots": 6,
+      "maxSlots": 8,
+      "originsByCapacity": [
+        [417, 884],
+        [361, 884],
+        [305, 884],
+        [249, 884],
+        [193, 884],
+        [137, 884],
+        [81, 884],
+        [55, 884]
+      ],
+      "spacingByCapacity": [112, 112, 112, 112, 112, 112, 112, 103],
+      "countAt": [902, 908]
+    },
+    "buttons": {
+      "primary": {
+        "at": [1143, 869],
+        "size": [354, 72],
+        "textBox": [1208, 880, 250, 46]
+      },
+      "secondary": {
+        "at": [1143, 950],
+        "size": [354, 60],
+        "textBox": [1171, 959, 298, 38]
+      },
+      "hornAt": [1191, 906]
+    },
+    "wipe": {
+      "at": [0, 0]
+    }
+  },
+  "weapons": {
+    "byUnit": {
+      "g": 1,
+      "o": 2,
+      "e": 0,
+      "f": 6,
+      "c": 7,
+      "d": 8,
+      "k": 0,
+      "m": 4,
+      "s": 1,
+      "a": 3,
+      "b": 6,
+      "t": 7,
+      "r": 5,
+      "H": 9,
+      "B": 10
+    },
+    "fallback": 11,
+    "order": [
+      "sword",
+      "spear",
+      "pike",
+      "handaxe",
+      "greataxe",
+      "twinaxe",
+      "bow",
+      "shield",
+      "surgeon",
+      "seax",
+      "blackblade",
+      "fists"
+    ]
+  }
+}

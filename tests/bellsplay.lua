@@ -95,6 +95,64 @@ function M.closeup(GET, launch, dir)
 end
 
 -- A wall coming down (the Outworks pack's collapse), photographed through the fall: a fall frame set up by hand.
+-- lovec . --profile bells --bells-muster <folder>: the Muster screen, photographed: as it opens, the captain revealed,
+-- a card hovered, a post picked up, the company scrolled (extra recruits), a card sent back, the gates closing and
+-- opening on the board.
+function M.muster(GET, launch, dir)
+  local W = require("src.bells.rules")
+  local Board = require("src.bells.board")
+  local drw = love.draw
+  local shots = { { "open", 0.25 }, { "reveal", 1.3 }, { "full", 2.4 }, { "hover", 2.6 }, { "move", 2.8 }, { "scroll", 3.0 },
+    { "unpick", 3.2 }, { "wipe", 3.4 }, { "opened", 3.8 } }
+  local real = love.timer.getTime
+  local warp = 0
+  love.timer.getTime = function() return real() + warp end
+  local mx, my = 0, 0
+  love.mouse.getPosition = function() return mx, my end
+  local function setup(extra)
+    Board.musterExtra = extra
+    local s = W.new({ sella = true }); s.muster = true
+    launch(s)
+    return GET("host").war.muster
+  end
+  local m = setup(nil)
+  local t0 = m.t0
+  local k, n = 1, 0
+  love.update = function() end
+  love.draw = function()
+    n = n + 1
+    local sh = shots[k]
+    if n == 3 then
+      local name, at = sh[1], sh[2]
+      local K = 1184 / 1536
+      local function to(x, y) return Board.toWindow(x * K, 8.33 + y * K) end
+      m = GET("host").war.muster
+      if name == "scroll" then m = setup(6); m.scroll = 140; mx, my = to(948, 300) end
+      warp = 0; warp = (m and m.t0 or t0) + at - real()
+      if name == "hover" then mx, my = to(131 + 202 * 2 + 90, 179 + 120) end
+      if name == "move" then mx, my = to(31 + 86 * 3 + 40, 891 + 40); m.sel = m.walls[1] .. "/2" end
+      if name == "unpick" then mx, my = 0, 0; m.anim[2] = { "muster_card_unpick", real() + warp - 0.12 }; for key, i in pairs(m.place) do if i == 2 then m.place[key] = nil end end end
+      if name == "wipe" then m.wipeAt = real() + warp - 0.45 end
+      if name == "opened" then
+        m.wipeAt = real() + warp - 0.7; Board.warUpdate(0.016)
+        GET("host").war.openAt = real() + warp
+      end
+    end
+    local ok, err = xpcall(drw, debug.traceback)
+    if not ok then print(err); love.event.quit(1); love.draw = function() end; return end
+    if n == 6 then
+      local last = k == #shots
+      local name = sh[1]
+      love.graphics.captureScreenshot(function(img)
+        local f = io.open(dir .. "/muster-" .. name .. ".png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+        if last then print("muster: " .. #shots .. " shots"); love.event.quit(0) end
+      end)
+      k = k + 1; n = 0
+      if last then love.draw = drw end
+    end
+  end
+end
+
 -- lovec . --profile bells --bells-fall <folder>
 function M.fall(GET, launch, dir)
   local W = require("src.bells.rules")

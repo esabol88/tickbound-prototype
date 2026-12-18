@@ -23,11 +23,13 @@ def add_glob(pattern):
 
 here = os.path.join(ROOT, "tools", "siege_standalone")
 add("main.lua", os.path.join(here, "main.lua")); add("conf.lua", os.path.join(here, "conf.lua"))
-for m in ["board", "host", "rules", "scenes", "scenebook", "scenery", "siege_art"]: add(f"src/bells/{m}.lua")
+for m in ["board", "host", "rules", "scenes", "scenebook", "scenery", "siege_art", "muster"]: add(f"src/bells/{m}.lua")
 add("src/sound.lua"); add("data/bells.lua"); add("data/sounds.lua")
 add_glob("art/bells/*.png"); add_glob("art/outworks/**/*.png"); add("art/outworks/manifest.json")
 add_glob("art/siege2/**/*.png"); add("art/siege2/manifest.json")
 add_glob("art/siege3/**/*.png"); add("art/siege3/manifest.json"); add("art/siege3/watch.lua")
+for sub in ("backdrop", "buttons", "cards", "fx", "icons", "line", "report"): add_glob("art/siege4/" + sub + "/*.png")
+add("art/siege4/manifest.json"); add("art/siege4/muster.lua")
 add("art/fonts/Cinzel-Bold.ttf"); add("art/fonts/AtkinsonHyperlegible-Bold.ttf")
 add("art/siege/Duel.png"); add_glob("art/siege/duels/*.png")
 

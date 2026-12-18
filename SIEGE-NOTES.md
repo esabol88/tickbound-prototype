@@ -168,6 +168,24 @@ src/bells/siege_art.lua (as supplied).
 - Posts: a lit standard where the selected hero can go. Hover cards, the story line: the pack's panels. Pipes: an
   echo running through the wall when they are knocked (cleared on undo).
 
+## The Muster (2026-12-18)
+
+From Erik's SCYLD-Siege-Art-Round-4-Muster.zip (art/siege4, its helper muster.lua as supplied plus one accessor,
+M.manifest). The screen is src/bells/muster.lua; a new siege opens on it (main.lua startSiege, the standalone zip).
+- Choose up to six (data/bells.lua cap: a new number to tune; the siege was balanced for eight). The company starts on
+  the posts the campaign gave it, up to six; click a card to choose it or send it back.
+- Walls from this screen (Erik): the posts of the first two standing walls, lane by lane as on the board (lanes off a
+  wall's span are capped). Click a chosen hero's post, then another, to move or swap; right-click sends one back. The
+  host's first troops show over the front wall's posts.
+- The scroll bar (Erik): past eight recruits the company scrolls (wheel, drag the thumb, or click the track).
+- What comes: the captain veiled then revealed, the sub-captain, the host by type with counts and threat (troops x
+  attack: 1 under 12, 2 under 20, 3 from 20), the troops arriving each round and the largest wave.
+- Matchups shown from the abilities: Garmund strong against Spears, Halvar against the captains, Hrefna weak against
+  Shields. More pairings are Erik's to add.
+- No title in the header (Erik): its cartouche shows how many are chosen.
+- Muster closes the gates; the board opens behind them. Test runs and programmed playtests skip the Muster.
+- The weapon icons are on the board's cards too (rimmed teal for heroes, red for the host); my drawn bow is retired.
+
 ## Art round 3: the seven watches (2026-12-17)
 
 From Erik's SCYLD-Siege-Art-Round-3.zip: art/siege3 with its own helper (art/siege3/watch.lua, as supplied).

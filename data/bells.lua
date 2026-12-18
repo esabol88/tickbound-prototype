@@ -1,4 +1,5 @@
 return {
+cap=6, -- the Muster: how many defenders a siege takes (src/bells/muster.lua)
 walls={"The Outworks","The Gatehouse","The Iron Wall","The High Wall","The King’s Wall","The Last Wall"},
 span={{1,6},{2,6},{2,6},{2,5},{3,5},{3,4}},
 book={

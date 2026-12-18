@@ -15,6 +15,8 @@ local SB=require("src.bells.scenebook")
 local Sc=require("src.bells.scenery") -- the battlefield and its weather (Erik's Outworks pack)
 local A=require("src.bells.siege_art") -- the second art pack (art/siege2: its INTEGRATION.md)
 local WA=require("art.siege3.watch") -- the third: the seven watches, the lettering, the numbers (art/siege3)
+local MA=require("art.siege4.muster") -- the fourth: the Muster (src/bells/muster.lua) and the weapon icons
+local Mu -- (src/bells/muster.lua, required on first use: it needs the board's helpers)
 local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
@@ -129,6 +131,12 @@ local WARM={"slash_1","slash_2","slash_3","impact_1","impact_2","heavy_hit","blo
  "target_lethal_head","target_lethal_tail","target_lethal_ranged","splash_1","splash_2","splash_3"}
 function B.launch(s)
  B.text=nil;B.war={s=s,view=s.front,undo={},cine={}}
+ if s.muster then -- a new siege: choose the defenders and their posts first (src/bells/muster.lua)
+  Mu=Mu or require("src.bells.muster")
+  B.war.muster=Mu.new(s,{face=face,text=text,col=col,box=box,icon=icon,greyscale=greyscale,coords=coords,face_of=face_of,
+   sfx=function(n) B.sfx(n) end,extra=B.musterExtra})
+  return
+ end
  for _,n in ipairs(WARM) do pcall(A.cell,n,0) end
  WA.reset()
  if s.flood or s.release then for _,n in ipairs({"flood_surge","flood_churn","flood_drain"}) do pcall(A.cell,n,0) end end
@@ -186,6 +194,15 @@ B.FALL=3.2;B.LOSTWALL=2.2 -- (on a loss: the wall's crumble, then the gate)
 B.FLOOD=3.2
 function B.warUpdate(dt)
  local z=B.war
+ if z.muster then
+  Mu.update(z.muster,dt)
+  local m=z.muster
+  if m.wipeAt and love.timer.getTime()-m.wipeAt>=Mu.WIPE then -- the gates are shut: the siege opens behind them
+   B.launch(Mu.commit(m));B.war.openAt=love.timer.getTime()
+   B.hooks_save()
+  end
+  return
+ end
  -- the host's rally: a beat of the drum and a wave of raised weapons, every so often while orders are given
  local now=love.timer.getTime()
  if not z.frame and not z.s.outcome and not z.scene then
@@ -202,6 +219,7 @@ function B.warUpdate(dt)
 end
 function B.warKey(k)
  local z=B.war
+ if z.muster then return Mu.key(z.muster,k) end
  if z.scene and (k=="space" or k=="return" or k=="escape") then z.scene=nil;return end -- skip the set piece
  if k=="space" or k=="return" then return play(z) end
  if z.frame or z.s.outcome then return end
@@ -213,6 +231,7 @@ function B.warKey(k)
 end
 function B.warClick(x,y,b)
  local z=B.war
+ if z.muster then local u,v=coords(x,y);return Mu.click(z.muster,u,v,b) end
  if z.scene then z.scene=nil;return end
  if z.frame then return advance(z) end
  if b==2 then if not z.s.outcome then undo(z) end;return end
@@ -303,7 +322,11 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if u.t=="B" then captain(fx,fy) end
  if a then L.setLineWidth(3);box(fx+1,fy+1,94,88,gold,1,true);L.setLineWidth(1) end
  -- attack and health as the pack's sword and heart (no name plate: the card names them)
- icon((u.t=="b" or u.t=="f") and "bow" or "blade",fx+3,fy+92,24);text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
+ -- the unit's own weapon (art/siege4 muster_weapon: axes for axemen, spears for spearmen), rimmed teal or red
+ local wp=MA.spec("muster_weapon") and MA.manifest()
+ local im,q=MA.cell(isEnemy and "muster_weapon_enemy" or "muster_weapon_ally",wp.weapons.byUnit[u.t] or wp.weapons.fallback)
+ L.setColor(1,1,1,1);L.draw(im,q,fx+3,fy+92,0,24/32,24/32)
+ text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
  icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+73,fy+93,17,white,24,"center")
  if diff and diff~=0 then
   local c=diff<0 and red or mint
@@ -657,6 +680,7 @@ function B.warDraw()
  local w,h=L.getDimensions();sc=math.min(w/CW,h/CH);ox=(w-CW*sc)/2;oy=(h-CH*sc)/2
  L.push("all");L.origin();L.clear(.035,.045,.066);L.translate(ox,oy);L.scale(sc);buttons={}
  L.setScissor(ox,oy,CW*sc,CH*sc)
+ if z.muster then Mu.draw(z.muster);L.setScissor();L.pop();return end
  if z.shake then local a=7*z.shake;local t=love.timer.getTime();L.translate(math.sin(t*61)*a,math.cos(t*47)*a*.6) end
  local u=board(z,s)
  corner(z,s,f)
@@ -702,9 +726,14 @@ function B.warDraw()
   end
  end
  if z.scene then SB.draw(z.scene,D) end
+ if z.openAt and not Mu.drawOpen(love.timer.getTime()-z.openAt) then z.openAt=nil end -- (the gates opening on the board)
  L.setScissor()
  L.pop()
 end
+-- The mouse wheel: scrolls the Muster's company.
+function B.warWheel(dx,dy) local z=B.war;if z and z.muster then Mu.wheel(z.muster,dy) end end
+-- (a save once the defenders are set, so a reload does not muster again)
+function B.hooks_save() local ok,H=pcall(require,"src.bells.host");if ok and H.hooks and H.hooks.save then H.hooks.save() end end
 -- (tests) the centre of a button by its label, in the board's space; and the board's space to the window's
 function B.buttonAt(label)
  for _,v in ipairs(buttons) do if v.label==label then return v[1]+v[3]/2,v[2]+v[4]/2 end end

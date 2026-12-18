@@ -2,6 +2,7 @@
 -- board, its rules, set pieces, scenery and sounds, with no campaign around it: each siege starts fresh.
 --   1  a siege with the base rules        2  a siege with every unlock (the stair, the flood, the fires, the pipes,
 --                                            Sella, Bram)
+-- First the Muster: click recruits to choose them (up to six), click a post then another to move them, Muster.
 -- In the siege: click a hero, then a post; Space or End turn plays the round; Tab or Preview shows the forecast;
 -- Z or right-click undoes; W/S or the wall tiles look along the walls; Space or a click skips a set piece.
 local Bells, Host, W, sound
@@ -12,7 +13,9 @@ local result, unlocks
 local function start(all)
   unlocks = all
   result = nil
-  Bells.launch(W.new(all and { sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true } or {}))
+  local s = W.new(all and { sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true } or {})
+  s.muster = true -- the Muster first: choose the defenders and their posts
+  Bells.launch(s)
 end
 
 function love.load()
@@ -59,6 +62,8 @@ function love.keypressed(k)
   elseif k == "2" then start(true)
   elseif k == "escape" then love.event.quit() end
 end
+
+function love.wheelmoved(dx, dy) if Host.war then Bells.warWheel(dx, dy) end end
 
 function love.mousepressed(x, y, b)
   if Host.war then return Bells.warClick(x, y, b) end

@@ -16,6 +16,7 @@ local Run, run     -- a campaign: sieges and the days between them (src/run.lua)
 local Bells, BellsHost
 local oldBoard, bellsFixture = false, nil
 local function bellsOn() return BellsHost ~= nil and BellsHost.war ~= nil end
+local musterOff = false -- (the test runs and programmed playtests start the siege straight away, without the Muster)
 -- (defined further down; handleResult calls it first. Before 2026-12-17 it was a nil global there, so the
 -- campaign's "Man the walls" could not start a siege.)
 local startSiege
@@ -288,7 +289,10 @@ launchBells = function(state, standalone)
 end
 startSiege = function()
   if oldBoard then newBoard(run:boardOptions()); return end
-  if not run.battle then run.battle = run:bellsState(bellsFixture) end
+  if not run.battle then
+    run.battle = run:bellsState(bellsFixture)
+    run.battle.muster = not musterOff or nil -- choose the defenders and their posts first (src/bells/muster.lua)
+  end
   launchBells(run.battle)
 end
 local function standaloneBells(all)
@@ -552,7 +556,7 @@ function love.mousereleased(x, y, button)
 end
 
 function love.wheelmoved(dx, dy)
-  if bellsOn() then return end
+  if bellsOn() then Bells.warWheel(dx, dy); return end
   if board and not ui.overlay and render then render:scrollBoard(board, -(dy + dx) * 40) end
 end
 
@@ -605,7 +609,7 @@ function love.load(args)
   local quiet = false -- no splash for the test runs, or when a program plays
   local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
-    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" or a == "--bells-arrows" or a == "--bells-closeup" or a == "--bells-fall" then quiet = true end
+    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" or a == "--bells-arrows" or a == "--bells-closeup" or a == "--bells-fall" or a == "--bells-muster" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
@@ -629,6 +633,7 @@ function love.load(args)
     if startChapter > 2 then game.pro.f.helped, game.pro.f.rider = true, true end
     if startChapter > 1 then require("modes.prologue").go(game, startChapter) end
   end
+  musterOff = quiet or playtestOn
   if not quiet then splash = require("src.splash").new() end
   ui.playIntro = not quiet
   Music.sound = sound
@@ -642,6 +647,11 @@ function love.load(args)
     if a == "--bells-closeup" and args[i + 1] then -- the board, then a close-up held at three moments (tests/bellsplay.lua)
       local get = { host = function() return BellsHost end }
       require("tests.bellsplay").closeup(function(name) return get[name] and get[name]() end,
+        function(s) launchBells(s, true) end, args[i + 1])
+    end
+    if a == "--bells-muster" and args[i + 1] then -- the Muster, photographed (tests/bellsplay.lua)
+      local get = { host = function() return BellsHost end }
+      require("tests.bellsplay").muster(function(name) return get[name] and get[name]() end,
         function(s) launchBells(s, true) end, args[i + 1])
     end
     if a == "--bells-fall" and args[i + 1] then -- a wall coming down, photographed as it falls (tests/bellsplay.lua)
