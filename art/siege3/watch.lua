@@ -203,7 +203,7 @@ function M.world(round,t,x,y,w,h,a)
  lg.setBlendMode("add");white(fire[n]);M.draw("watch_campfires",t,0,468)
  lg.setBlendMode("alpha");white();M.draw("watch_stage"..suffix,0,0,0)
  lg.setBlendMode("add")
- for j,u in ipairs({77,1459}) do
+ for j,u in ipairs(M.braziers==false and {} or {77,1459}) do -- (Scyld: off, the braziers painted out of the stage)
   white(.42+.12*math.sin(t*10+j*4)+.09*math.sin(t*17+j*2))
   M.draw("watch_brazier"..suffix,0,u,676,.92)
  end

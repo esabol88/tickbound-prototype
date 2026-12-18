@@ -109,7 +109,7 @@ function M.fall(GET, launch, dir)
   -- wall VI; then the host's rally and a hero gliding to a new post (the orders after the first fall)
   local deep = W.copy(s); deep.front = 6
   for _, h in ipairs(deep.heroes) do h.w = 6 end
-  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1, 1.8, 3.1, "rally", "glide", "flood", "pipes", "dawn-0.7", "dawn-2.2", "dawn-3.4", "lost-1", "lost-2", "captain", "moved", "death-0.5", "death-2.5" }, 0, 1
+  local times, n, k = { 0.3, 0.9, 1.5, 2.1, 2.6, 3.1, 1.8, 3.1, "rally", "glide", "flood", "pipes", "dawn-0.7", "dawn-2.2", "dawn-3.4", "lost-1", "lost-2", "lost-3", "captain", "moved", "death-0.5", "death-2.5" }, 0, 1
   love.update = function() end
   love.draw = function()
     n = n + 1
@@ -140,7 +140,7 @@ function M.fall(GET, launch, dir)
         z.s = o; z.frames = select(2, W.resolve(o)); z.pred = W.resolve(o); z.sel = o.heroes[2]
       end
       if tm:match("^dawn") then local o = W.copy(after); o.outcome = "Dawn"; z.s = o; z.outcomeAt = now - tonumber(tm:match("[%d%.]+$")) end
-      if tm:match("^lost") then local o = W.copy(after); o.outcome = "Lost"; o.front = 7; z.s = o; z.view = 6; z.outcomeAt = now - (tm == "lost-1" and 0.6 or 1.2) end
+      if tm:match("^lost") then local o = W.copy(after); o.outcome = "Lost"; o.front = 7; z.s = o; z.view = 6; z.outcomeAt = now - (tm == "lost-1" and 0.6 or tm == "lost-2" and 1.2 or 2.9) end
       if tm == "glide" then
         local h = after.heroes[1]; local p = z.pos and z.pos[h]
         if p then z.glide = { [h] = { p[1] + 300, p[2] - 228, love.timer.getTime() - 0.17 } } end

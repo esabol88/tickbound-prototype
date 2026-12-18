@@ -181,6 +181,12 @@ From Erik's SCYLD-Siege-Art-Round-3.zip: art/siege3 with its own helper (art/sie
   as a number and a stamp (broken, fallen, holds) in place of the words. Headlines sit in the ribbons (company,
   champion). A wall's fall drops the breach banner. The captain's crown is the pack's.
 
+- Erik's notes on round 3 (2026-12-17): lettering back to Cinzel and Atkinson everywhere (the header, the
+  ribbons, the breach banner, the cards); only the drawn damage numbers stay in the pack's style. The braziers are
+  painted out of the seven stage images (the wall two merlons along copied over them) and their glow is off
+  (art/siege3/watch.lua: M.braziers). The wall buttons' numerals are centred. Archers (Bows, Hrefna) show a bow, not
+  a sword (art/outworks/icons/bow.png, drawn to match). On a loss the held wall crumbles first, then the gate breaks.
+
 ## A bug that was already there
 
 `main.lua` called `startSiege()` from `handleResult` before the line that defined it, so it found a nil global:

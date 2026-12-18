@@ -137,7 +137,24 @@ local function header(D, head, a)
   D.text(head, X0, Y0 + 34, 32, "f7ead4", BW, "center")
 end
 
+-- The headline in the pack's ribbon (art/siege3: steel for a company, red and gold for a champion), in Cinzel.
+local function ribbon(D, head, champ, t, dur)
+  local key = champ and "watch_champion" or "watch_company"
+  local rem = dur - t
+  L.setColor(1, 1, 1, math.max(0, math.min(1, math.min(t, rem) * 10)))
+  if t < 8 / 24 then WA.draw(key .. "_open", t, 592, Y0 + 46, 0.86)
+  elseif rem < 8 / 24 then WA.draw(key .. "_close", 8 / 24 - rem, 592, Y0 + 46, 0.86, 0.86, 0, true)
+  else WA.draw(key .. "_lintel", 0, 592, Y0 + 46, 0.86) end
+  local a = math.max(0, math.min(1, (math.min(t, rem) - 0.14) * 8))
+  if a > 0 then
+    D.text("", 0, 0, 27) -- (sets the face)
+    D.col(champ and "ffe3a0" or "f7ead4", a)
+    L.printf(head, 592 - 306, Y0 + 46 - 18, 612, "center")
+  end
+end
+
 -- The scene behind a set piece: the walk at this round's hour, nightfall to dawn (art/siege3: sky, far, mid, stage).
+WA.braziers = false -- (Erik: no braziers on the walk; painted out of the stage art too)
 local function watch(sc, a)
   L.setColor(0.02, 0.02, 0.05, 1); L.rectangle("fill", X0, Y0, BW, BH)
   WA.world(sc.round or 1, love.timer.getTime(), X0, Y0, BW, BH, a)
@@ -220,7 +237,7 @@ local function closeUp(sc, D)
   L.setColor(1, 1, 1, a)
   A.draw("impact_1", t - 0.76, cx, cy, 1.1)
   A.draw("impact_2", t - 0.9, cx + 18, cy - 24, 0.9)
-  WA.ribbon(sc.head, false, t, sc.dur)
+  ribbon(D, sc.head, false, t, sc.dur)
   -- what the blow cost each side: the number, then the stamp (broken, fallen, holds), no words
   if clashed then
     if h.after < h.before then WA.result(h, false, 303, t - 0.9, a) end
@@ -266,7 +283,7 @@ local function champion(sc, D)
     A.draw("clash_ring", t - 0.7, cx, my, 1)
     A.draw("champion_clash", t - 0.72, cx, my, 1)
   end
-  WA.ribbon(sc.title, true, t, sc.dur)
+  ribbon(D, sc.title, true, t, sc.dur)
 end
 
 -- Dawn, after a siege is won: the one view with a horizon. The sun comes up over the pass (art/siege2 victory_sky

@@ -28,19 +28,16 @@ local EY=600 -- the host's row (feet of its tokens' frames at EY+72)
 local ROMAN={"I","II","III","IV","V","VI"}
 local function col(s,a)L.setColor(tonumber(s:sub(1,2),16)/255,tonumber(s:sub(3,4),16)/255,tonumber(s:sub(5),16)/255,a or 1) end
 local function box(x,y,w,h,c,a,e)col(c,a);L.rectangle(e and "line" or "fill",x,y,w,h,4,4) end
--- Lettering in the third pack's bitmap faces (art/siege3/type): the carved display face from 25 px up (its gold face
--- for gold), the body face with its shadow below that, scaled to the size asked.
-local function face_of(n,c)
- local f,k=WA.typeface(n)
- if n>=25 and c==gold then f=WA.font("gold") end
- return f,k
+-- Lettering: Cinzel for titles (25 px up), Atkinson Hyperlegible below (Erik: back from the pack's pixel faces; only
+-- the damage numbers keep the third pack's drawn digits).
+local function face_of(n)
+ if not fonts[n] then fonts[n]=L.newFont("art/fonts/"..(n>=25 and "Cinzel-Bold" or "AtkinsonHyperlegible-Bold")..".ttf",n);fonts[n]:setFilter("linear","linear") end
+ return fonts[n]
 end
 local function text(t,x,y,n,c,w,a)
- local f,k=face_of(n,c)
- if n>=25 and c==gold then L.setColor(1,1,1,1) else col(c or white) end
- WA.text(f,t,x,y,w or 300,a or "left",k)
+ L.setFont(face_of(n));col(c or white);L.printf(t,x,y,w or 300,a or "left")
 end
-local function wrap(t,n,w) local f,k=face_of(n);local _,lines=f:getWrap(t,w/k);return lines,f:getHeight()*k end
+local function wrap(t,n,w) local f=face_of(n);local _,lines=f:getWrap(t,w);return lines,f:getHeight()*1.0+2 end
 local function pic(name)
  if not img[name] then img[name]=L.newImage("art/bells/"..name..".png");img[name]:setFilter("linear","linear") end
  return img[name]
@@ -184,7 +181,7 @@ local function play(z)
 end
 -- The fall of a wall, in seconds: the pack's 20 frames at 10 a second, the view easing back a wall as it settles,
 -- then the word of it.
-B.FALL=3.2
+B.FALL=3.2;B.LOSTWALL=2.2 -- (on a loss: the wall's crumble, then the gate)
 -- The flood, in seconds: the surge (1.2), the churn (1.0), the drain (1.0) (art/siege2 INTEGRATION.md 1).
 B.FLOOD=3.2
 function B.warUpdate(dt)
@@ -306,8 +303,8 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if u.t=="B" then captain(fx,fy) end
  if a then L.setLineWidth(3);box(fx+1,fy+1,94,88,gold,1,true);L.setLineWidth(1) end
  -- attack and health as the pack's sword and heart (no name plate: the card names them)
- icon("blade",fx+3,fy+92,24);text(tostring(W.power(s,u)),fx+24,fy+93,17,white,24,"center")
- icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+71,fy+93,17,white,24,"center")
+ icon((u.t=="b" or u.t=="f") and "bow" or "blade",fx+3,fy+92,24);text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
+ icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+73,fy+93,17,white,24,"center")
  if diff and diff~=0 then
   local c=diff<0 and red or mint
   if f then -- the blow: a flash on the portrait, the number popping and floating up
@@ -396,15 +393,19 @@ local function board(z,s)
  local slide=0
  if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
+ local lost=not f and s.outcome=="Lost" and (function() z.outcomeAt=z.outcomeAt or t;return t-z.outcomeAt end)()
  Sc.round=math.max(1,math.min(7,(f and f.state or s).turn or 1))
  Sc.ground(CW,CH)
  if view>=5 then -- the keep behind the innermost wall, when it is near; on a loss, its gate giving way
   local topVI=Sc.wallTop(rowY(6-view)+slide);Sc.keep(topVI)
-  if not f and s.outcome=="Lost" then z.outcomeAt=z.outcomeAt or t;L.setColor(1,1,1,1);A.draw("gate_breach",t-z.outcomeAt,768*Sc.K,topVI+122*Sc.K,Sc.K,Sc.K,0,true) end
+  -- (on a loss, only once the wall before it is down: Erik, the gate went first)
+  if lost and lost>=B.LOSTWALL then L.setColor(1,1,1,1);A.draw("gate_breach",lost-B.LOSTWALL,768*Sc.K,topVI+122*Sc.K,Sc.K,Sc.K,0,true) end
  end
  local won=not f and (s.outcome=="Dawn" or s.outcome=="The captain fell")
  for d=1,0,-1 do local w=view+d
-  if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn) end
+  -- on a loss the wall the heroes held comes down (the same crumble as a fall), before the gate gives way
+  local state=d==0 and lost and (lost<2 and {collapse=lost/2} or "ruin") or nil
+  if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn,state) end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
  end
  if fall then Sc.wall(Sc.wallTop(rowY(-1)+slide),"front",t,f.info,dawn,fall<2 and {collapse=fall/2} or "ruin") end
@@ -488,7 +489,12 @@ local function board(z,s)
   if here and not front then L.setLineWidth(2);box(x+1,y+1,w-2,h-2,mint,.9,true);L.setLineWidth(1) end
   if falling then L.setLineWidth(2);box(x-4,y-4,w+8,h+8,red,.9,true);L.setLineWidth(1) end
   if front then col(gold);L.polygon("fill",x+w/2,y-8,x+w/2+6,y-2,x+w/2,y+4,x+w/2-6,y-2) end
-  text(ROMAN[i],x,y+1,25,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
+  -- the numeral set by its capitals, clear of the plate's top edge (Erik: they sat too high): centred in the plate,
+  -- or in the part above the heroes' pips when there are some
+  local pips=false;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==i then pips=true end end
+  local nf=face_of(22);local cap=22*.7
+  local top=pips and y+(32-cap)/2+1 or y+(h-cap)/2
+  text(ROMAN[i],x,top-(nf:getAscent()-cap),22,lost and "3a3f50" or front and gold or here and mint or grey,w,"center")
   if lost then text("×",x+w-24,y+3,24,"6a3038",24,"center")
   else
    local n=0;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==i then n=n+1 end end
@@ -497,7 +503,13 @@ local function board(z,s)
   end
  end
  -- the header: the watch's tracker (moon to sun), the wall's name, the goal (art/siege3)
- WA.header(W.walls[math.min(6,view)],t)
+ -- the header: the watch's plate and tracker (moon to sun), the wall's name, the goal (art/siege3; Cinzel lettering)
+ L.setColor(1,1,1,1);WA.draw("watch_header",0,0,0,CW/1536,65/64)
+ local tim,tq=WA.cell("watch_track",(WA.round or 1)-1);L.draw(tim,tq,18,12,0,.94,1)
+ WA.draw("watch_goal",0,834,4)
+ text(W.walls[math.min(6,view)],CW/2-190,13,27,gold,380,"center")
+ text("Hold until dawn",838,7,18,gold,332,"center")
+ text("7 rounds, or kill the enemy captain",838,31,15,grey,332,"center")
  return inspected or z.sel
 end
 -- Targeting (INTEGRATION.md 4): for the unit selected or under the pointer, an arrow to each unit it will strike this
@@ -618,7 +630,7 @@ local function corner(z,s,f)
   end
  end
  if word then
-  local f,k=face_of(17);local tw=f:getWidth(word)*k
+  local tw=face_of(17):getWidth(word)
   box(CW-14-tw-24,y-40,tw+24,30,"0b0d18",.85);text(word,CW-14-tw-12,y-35,17,f and gold or white,tw+4,"left")
  end
 end
@@ -656,8 +668,14 @@ function B.warDraw()
  elseif f and f.kind=="fall" then
   -- (the wall comes down in the open; the word of it after, in a band)
   local age=B.FALL-z.time-2.0
-  if age>0 then WA.breach(age,s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",
-   s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way") end
+  if age>0 then
+   L.setColor(1,1,1,1);WA.draw("watch_breach_drop",age,592,298,.90,.90,0,true)
+   local a=math.max(0,math.min(1,(age-.22)*7))
+   if a>0 then
+    L.setFont(face_of(28));col("fff2d9",a);L.printf(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",0,262,CW,"center")
+    L.setFont(face_of(17));col("ffe5c8",a);L.printf(s.front<=6 and "Fall back to "..W.walls[s.front] or "The gate gives way",0,301,CW,"center")
+   end
+  end
  else
   buttons={}
   local X=CW/2-474
@@ -665,7 +683,7 @@ function B.warDraw()
   z.outcomeAt=z.outcomeAt or now
   -- a loss: the gate gives way (in the board, behind) before the word of it covers it
   -- (a win: the sun comes up over the walls first, and the board stays lit under the word of it)
-  local wait=(not f and s.outcome) and (s.outcome=="Lost" and 1.4 or 2.6)-(now-z.outcomeAt) or 0
+  local wait=(not f and s.outcome) and (s.outcome=="Lost" and B.LOSTWALL+1.6 or 2.6)-(now-z.outcomeAt) or 0
   if not f and s.outcome and s.outcome~="Lost" then -- then the one view with a horizon: the sun over the pass
    local age=now-z.outcomeAt-1.0
    if age>0 then SB.dawn(D,age,s,math.min(1,age/.8)) end
