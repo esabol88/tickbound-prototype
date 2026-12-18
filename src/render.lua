@@ -1020,6 +1020,7 @@ function Render:draw(ui)
       self:worldThing(TL.sprites[it.sprite], it.sprite, px, py, it.ramp, vis and lightShift(W:lightAt(x, y)) or 0, not vis)
     end
   end
+  if self.houseArt then self.houseArt(self) end
   -- Actors: drawn at their picture position plus nudge offsets.
   local list = {}
   for _, a in ipairs(W.actors) do

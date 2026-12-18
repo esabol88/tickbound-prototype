@@ -16,7 +16,12 @@
 --   enter | space | esc | tab | back
 --   key <name>               any LOVE key name, for anything else (the war board: key a, key m, ...)
 --   help                     this list
-local Playtest = { on = false, queue = {}, log = {}, IN = "playtest_in.txt", OUT = "playtest_out.txt" }
+-- Optional absolute workspace path; set SCYLD_PLAYTEST_DIR before launching.
+-- Standard io is intentional: LÖVE's save directory may be sandbox-read-only.
+local exchange = "C:/Users/esabo/AppData/Local/Temp/scyld-playtest"
+exchange = exchange:gsub("[\\\\/]$", "")
+local Playtest = { on = false, queue = {}, log = {},
+  IN = exchange .. "/playtest_in.txt", OUT = exchange .. "/playtest_out.txt" }
 
 local DIRS = { n = "up", north = "up", up = "up", s = "down", south = "down", down = "down",
   e = "right", east = "right", right = "right", w = "left", west = "left", left = "left" }
@@ -178,7 +183,8 @@ function Playtest.emit(text)
   Playtest.last = text
   for line in (text .. "\n"):gmatch("(.-)\n") do print("@@PT " .. line) end
   print("@@PT END")
-  if love and love.filesystem then pcall(love.filesystem.write, Playtest.OUT, text) end
+  local f = io.open(Playtest.OUT, "wb")
+  if f then f:write(text); f:close() end
 end
 
 ---------------------------------------------------------------------------
@@ -187,10 +193,11 @@ end
 ---------------------------------------------------------------------------
 function Playtest.update(ctx)
   if not Playtest.on then return end
-  local fs = love and love.filesystem
-  if fs and fs.getInfo(Playtest.IN) then
-    local text = fs.read(Playtest.IN)
-    fs.remove(Playtest.IN)
+  local f = io.open(Playtest.IN, "rb")
+  if f then
+    local text = f:read("*a")
+    f:close()
+    os.remove(Playtest.IN)
     if text and text:match("%S") then Playtest.push(text) end
   end
   if not Playtest.pending then return end
@@ -229,3 +236,7 @@ function Playtest.update(ctx)
 end
 
 return Playtest
+
+
+
+

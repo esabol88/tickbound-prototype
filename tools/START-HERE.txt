@@ -1,0 +1,27 @@
+SCYLD     /     The Great Restoration
+A Windows playtest
+
+Extract everything into a new folder. Run SCYLD-The-Great-Restoration.exe from that folder. LÖVE is included.
+
+This build keeps its own saves. The first time it starts, it carries on a Winter Market campaign if you have one.
+Your Winter Market save is not changed, and the Winter Market build still plays it.
+
+Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the plan. Space opens orders.
+R previews a restoration near you. L opens the ledger. Esc closes dialogue or opens the guide. Closing the game saves.
+
+What is new
+
+There are now 197 restorations in 20 places, from the library to the north beacon. You find each one where it is.
+Most you find just by seeing them. A room that is a ruin hides its work until you repair it. Banners for the great
+hall come with each siege the walls hold. Seven great works are found by a clue: look for a sheet of paper on the
+floor. The ledger (L) shows what you have found in each place, what it costs, and what is still missing.
+
+The great works cost real silver, timber, stone and nights, and they matter in the sieges. Some heal your company
+before every siege. One braces the line. One makes drill last two rounds. One gives you a second building crew.
+Work between the walls is lost if the wall in front of it falls.
+
+One lead for your first morning
+
+Walk to the library, west of the great hall, and look near the reading carpet.
+
+The Notes folder has the design notes and the automated test results. Source has the Lua source.

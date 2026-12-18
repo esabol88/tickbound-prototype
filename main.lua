@@ -1,1027 +1,141 @@
--- Entry point: fixed 40 Hz simulation, input buffering, screens.
--- `love .` plays. `lovec . --test` runs the headless tests and exits with their result.
-local U = require("src.util")
-local Game, Render, Sound, R
-local game, render, sound
-local ui = { overlay = "title", aim = nil }
-local acc = 0
-local buffered = nil -- the last command pressed while the player could not act
-local modeId = "dungeon"
-local Board, board -- the war board (defense mode); nil while a tile game is on screen
-local Run, run     -- a campaign: sieges and the days between them (src/run.lua); nil outside one
-
-local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu (below)
--- The start menu: each entry's key, name, one line under it, a longer description, and what it starts. The main
--- page lists the campaign, the chronicle, the tests and Quit; the tests open a page of their own (page = "tests").
--- Shortcut keys work from either page.
-local SAVE = "campaign.lua" -- the campaign under way, saved each morning (src/run.lua Run:save)
-local TITLE_MENU = {
-  { key = "c", name = "Continue", icon = "continue", sub = "Resume your campaign", heading = "Continue",
-    text = { "Wake in the fortress on the morning you last saw, as you left it." }, act = "continue",
-    show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
-  { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
-    text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
-             "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
-    act = "campaign" },
-  { key = "p", name = "The road to the fortress", page = "campaign", icon = "continue", sub = "The prologue: about half an hour", heading = "The road to the fortress",
-    text = { "How a captain who ran from one war came to hold a fortress in the next." }, act = "prologue" },
-  { key = "f", name = "Begin at the fortress", page = "campaign", icon = "campaign", sub = "Skip the prologue; you miss nothing you need", heading = "Begin at the fortress",
-    text = { "Wake in the ruined keep on the first day." }, act = "fortress" },
-  { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
-  { key = "6", name = "The Chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
-    text = { "Each campaign you finish is written down: how long you held, what you rebuilt, and who fell." },
-    act = "chronicle" },
-  { key = "t", name = "Tests", icon = "tests", sub = "One system at a time", heading = "Tests",
-    text = { "Small modes that each test one part of the game." }, act = "tests" },
-  { key = "1", name = "Crypt", page = "tests", icon = "test", sub = "Explore and fight on foot", heading = "The crypt",
-    text = { "Find the iron key and clear every enemy. A test of walking, fighting, light and items." },
-    act = "dungeon" },
-  { key = "2", name = "Arena", page = "tests", icon = "test", sub = "Waves until you fall", heading = "The arena",
-    text = { "Wave after wave of enemies. Death ends the run." }, act = "arena" },
-  { key = "3", name = "Siege on foot", page = "tests", icon = "test", sub = "Hold two walls and a keep", heading = "The siege on foot",
-    text = { "Hold two walls and the keep against three waves. Between waves, T falls back to the next wall." },
-    act = "siege" },
-  { key = "4", name = "War board", page = "tests", icon = "test", sub = "One siege, wall by wall", heading = "The war board",
-    text = { "The pass seen from the side: deploy your companies on six walls and fight three waves with orders and fittings." },
-    act = "board" },
-  { key = "0", name = "Tile 32px", page = "tests", icon = "test", sub = "One room at 32px tile size", heading = "32px tile room",
-    text = { "One keep room rendered at 32px tile size (zoom x8). Tiles are twice as large on screen; the view covers fewer of them." },
-    act = "room32" },
-  { key = "b", name = "Back", page = "tests", icon = "back", sub = "To the main menu", heading = "Back",
-    text = { "Back to the main menu." }, act = "back" },
-  { key = "q", name = "Quit", icon = "quit", sub = "Close the game", heading = "Quit", text = { "Close Scyld." }, act = "quit" },
-}
--- The entries on the page shown (ui.titlePage: nil for the main page, or "tests").
-local function titlePage(page)
-  ui.titlePage = page
-  ui.titleMenu = {}
-  for _, e in ipairs(TITLE_MENU) do
-    if e.page == page and (not e.show or e.show()) then ui.titleMenu[#ui.titleMenu + 1] = e end
-  end
-  ui.titleSel = 1
+local H=require("src.home")
+local B=require("src.campaign")(H)
+local D=H.D
+local R=require("src.renew");R.setup(H)
+local P=require("src.life")(H)
+local M=require("src.market")(H)
+local U=require("src.util")
+local L=love.graphics
+local qa,view
+local dirs={up=1,w=1,right=2,d=2,down=3,s=3,left=4,a=4}
+local err=love.errorhandler
+function love.errorhandler(e)
+ if not qa then return err(e) end
+ local s=debug.traceback(tostring(e));print(s);love.filesystem.append("report.txt",s.."\n");return function()return 1 end
 end
--- Back to the start menu: a campaign under way is saved first, so Continue is there.
-local saveRunHook -- saveRun, once it is defined below
-local function showTitle()
-  if saveRunHook then saveRunHook() end
-  if Render then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()) end -- restore zoom from room32 or any override
-  titlePage(ui.titlePage)
-  ui.overlay = "title"
-end
-local DIRKEYS = {
-  up = { 0, -1 }, w = { 0, -1 }, kp8 = { 0, -1 },
-  right = { 1, 0 }, d = { 1, 0 }, kp6 = { 1, 0 },
-  down = { 0, 1 }, s = { 0, 1 }, kp2 = { 0, 1 },
-  left = { -1, 0 }, a = { -1, 0 }, kp4 = { -1, 0 },
-}
-
-local function runTests()
-  local ok, passed, text = pcall(function() return dofile("tests/run.lua") end)
-  if not ok then print(passed); return false end
-  return passed
-end
-
-local function newGame(mode)
-  board, run = nil, nil
-  modeId = mode or modeId
-  game = Game.new({ mode = modeId, seed = os.time() })
-  if render then render:setGame(game) else render = Render.new(game) end
-  ui.overlay, ui.aim, buffered = nil, nil, nil
-end
-
-local function newBoard(opts)
-  if not opts then run = nil end
-  board = Board.new(opts or { seed = os.time() })
-  board.inRun = opts ~= nil
-  render:setBoard(board)
-  ui.overlay, ui.held, ui.bw, ui.bs, ui.bf, ui.drag, ui.lastFront = nil, nil, board.lost + 1, 1, false, nil, nil
-end
-
--- A campaign (bible: Run structure): the fortress between sieges is a tile game (modes/fortress.lua) that
--- belongs to the run; a siege is a war board built from the run.
-local function newRun(name, r)
-  board = nil
-  run = r or Run.new({ seed = os.time() })
-  if name then run.hero = run.hero or {}; run.hero.name = name end
-  if run.letter == nil then run.letter = true end -- skipped the prologue: the order was read (modes/prologue.lua)
-  game = Game.new({ mode = "fortress", seed = os.time(), run = run })
-  modeId = "dungeon" -- R and the title's restart go back to the crypt, never to a half-built fortress
-  render:setGame(game)
-  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
-end
-
--- The prologue (modes/prologue.lua): the road to the fortress, five chapters, ending in a one-wave siege.
-local function startPrologue(name)
-  board, run = nil, nil
-  require("modes.prologue").pendingName = name
-  game = Game.new({ mode = "prologue", seed = os.time() })
-  modeId = "dungeon"
-  render:setGame(game)
-  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
-end
-
--- Saving: each morning in the fortress, and when the game closes there. The save goes when the campaign ends.
-local savedDay
-local function saveRun()
-  if not (run and run.phase == "camp" and not board) then return end
-  local ok, text = pcall(run.save, run)
-  if ok then love.filesystem.write(SAVE, text); savedDay = run.day end
-end
-saveRunHook = saveRun
-local function dropSave()
-  if love.filesystem.getInfo(SAVE) then love.filesystem.remove(SAVE) end
-  savedDay = nil
-end
-local function continueRun()
-  local text = love.filesystem.read(SAVE)
-  local r, why = text and Run.load(text)
-  if not r then
-    dropSave()
-    titlePage(nil)
-    return
-  end
-  board, run = nil, r
-  game = Game.new({ mode = "fortress", seed = os.time(), run = run })
-  modeId = "dungeon"
-  savedDay = run.day
-  render:setGame(game)
-  ui.overlay, ui.aim, ui.prompt, ui.fade, buffered = nil, nil, nil, nil, nil
-end
-
--- Popups from the fortress (game.prompt) and what their choices return.
-local function firstEnabled(p, from, step)
-  local n = #p.options
-  for k = 0, n - 1 do
-    local i = ((from - 1 + k * step) % n) + 1
-    if not p.options[i].disabled then return i end
-  end
-  return from
-end
-local function showPrompt(p)
-  -- t0: when the words began typing out (a conversation, src/render/board.lua); the playtest bridge reads them whole.
-  ui.prompt = { p = p, sel = p.sel or firstEnabled(p, 1, 1), t0 = love.timer.getTime(), full = require("src.playtest").on or nil }
-  ui.overlay, ui.walk = "prompt", nil
-end
-local function handleResult(result)
-  if type(result) == "table" then showPrompt(result)
-  elseif result == "siege" then startSiege()
-  elseif result == "prologue_siege" then -- the prologue's outer wall (modes/prologue.lua): a one-wave war board
-    game.pro.run = game.pro.run or Run.new({ seed = os.time() })
-    newBoard(require("modes.prologue").boardOptions(game, game.pro.run))
-    board.prologue = true
-  elseif result == "tabletop" then -- Hunlaf's game of siege in the prologue's inn (modes/prologue.lua)
-    newBoard(require("modes.prologue").tableOptions(game))
-    board.tabletop = true
-  elseif result == "newrun" then newRun()
-  elseif result == "title" then saveRun(); board, run = nil, nil; showTitle() end
-end
-local function choose(i)
-  local o = ui.prompt and ui.prompt.p.options[i]
-  if not o or o.disabled then return end
-  ui.prompt, ui.overlay = nil, nil
-  if o.fade then ui.fade = { t = 0, act = o.act } -- fade out, act while dark, fade back in
-  else handleResult(o.act and o.act()) end
-end
-
--- Day 1 of the campaign, from the prologue as played: the captain's name, his experience, and his choices.
-local function finishPrologue()
-  local P = require("modes.prologue")
-  local pro = game.pro
-  local r = pro.run
-  local res = P.results(game)
-  r.hero = { name = pro.name }
-  r:keepHero(game.player)
-  r.prologue = res
-  r.letter = res.read
-  r.burned = res.burned or nil
-  board = nil
-  newRun(pro.name, r)
-  local text = "The vanguard falls back down the pass to wait for the rest of the host. The hall has no roof, and the high seat is cold. You sit in it anyway."
-  if res.burned then text = text .. " Ealhstan's men watch you from the doorway. They'll come when you call. Not quickly." end
-  showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1" } } })
-end
-
--- Skipped the prologue: three sentences of how you got here.
-local function skipCard(name)
-  showPrompt({ title = "How you got here",
-    text = ("You are %s. Eleven years ago you ran from the line at the river ford, and Lord Hrothmund, who could have hanged you, let you go. Now he is dead, the fortress he kept is a ruin with a handful of men in it, and his last order gave it to you. The host is coming back up the pass."):format(name),
-    options = { { label = "Day 1" } } })
-end
-local function startSiege() newBoard(run:boardOptions()) end
-
--- The chronicle: every fortress you held or lost, kept between games in the save folder (chronicle.lua).
-local CHRONICLE = "chronicle.lua"
-local function loadChronicle()
-  if not love.filesystem.getInfo(CHRONICLE) then return {} end
-  local ok, chunk = pcall(love.filesystem.load, CHRONICLE)
-  if not ok or not chunk then return {} end
-  local ok2, list = pcall(chunk)
-  return (ok2 and type(list) == "table") and list or {}
-end
-local function saveToChronicle(entry)
-  local list = loadChronicle()
-  entry.when = os.date("%Y-%m-%d")
-  list[#list + 1] = entry
-  love.filesystem.write(CHRONICLE, "return " .. U.serialize(list) .. "\n")
-end
-
-local function endSiege()
-  if board.prologue then finishPrologue(); return end -- the outer wall: on to day 1, won or lost
-  if board.tabletop then -- Hunlaf's game: back to the inn
-    local won = board.phase == "won"
-    board = nil
-    require("modes.prologue").afterTable(game, won)
-    return
-  end
-  run:afterSiege(board)
-  board = nil
-  if run.chronicle then saveToChronicle(run.chronicle) end
-  if run.phase ~= "camp" then dropSave() end
-  if run.phase == "lost" then
-    -- One last walk through the fortress while it burns (modes/fortress.lua).
-    ui.fade = { t = 0, act = function() return game.mode.fall(game) end }
-    return
-  end
-  if run.phase == "camp" then
-    game.mode.refresh(game)
-    showPrompt({ title = "The host falls back", text = ("The host draws off to lick its wounds. Scouts say it will "
-      .. "return between day %d and day %d."):format(run.window[1], run.window[2]),
-      options = { { label = "Rebuild", act = function() return game.mode.storyPrompt and game.mode.storyPrompt(game, "morning") end } } })
-  else
-    local won = run.phase == "won"
-    showPrompt({ title = won and "The fortress holds" or "The fortress has fallen",
-      text = (won and "The host breaks and does not come back. " or "") .. run:epitaph()
-        .. " It is written in the chronicle (6 on the title screen).",
-      options = { { label = "A new campaign", act = function() return "newrun" end },
-                  { label = "Back to the title", act = function() return "title" end } } })
-  end
-end
-
--- Select the slot a company stands in.
-local function selectUnit(u)
-  if u and u.wall then ui.bw, ui.bs, ui.bf = u.wall, u.slot, u.field end
-end
-
--- War board orders shared by keys, buttons and the mouse (bible: Defense mode > Controls).
-local function sfx(name) if sound then sound:play(name) end end
-
--- The order burned in the prologue (src/board.lua hesitant): the men are slow to follow a captain without the
--- lord's seal. Each order must be held down for HOLD_TIME before it is given; let go early and nothing happens.
-local HOLD_TIME = 0.4
-local HELD_ORDERS = { ability = true, ability2 = true, repair = true, fitting = true }
-local boardAction
-local function holdOrder(action)
-  ui.hold = { action = action, t = 0, key = ui.lastInput or "mouse" }
-end
-
-boardAction = function(action, held)
-  local b = board
-  if b.hesitant and HELD_ORDERS[action] and not held and not render:boardBusy() then holdOrder(action); return end  if render:boardBusy() then -- a round is playing: Space goes on to the next action; Enter or Skip shows the rest
-    if action == "skip" then render:skipBeats() elseif action == "go" then render:nextBeat() end
-    return
-  end
-  if action == "end" then -- the main button once the siege is won or lost (src/render/siege.lua)
-    if b.inRun then endSiege() else newBoard() end
-    return
-  end
-  if action == "go" then
-    ui.held = nil
-    if b.phase == "deploy" then b:startWave() elseif b.phase == "orders" then b:endRound() end
-  elseif action == "ability" or action == "ability2" then
-    local here = b:unitAt(ui.bw, ui.bs, ui.bf)
-    if here then
-      local ok, why = b:useAbility(here, action == "ability2" and 2 or 1)
-      sfx(ok and "ui_place" or "ui_refuse")
-      if not ok then b:msg("No order given: " .. why .. ".") end
-    end
-  elseif action == "second" then
-    local here = b:unitAt(ui.bw, ui.bs, ui.bf)
-    if here then
-      local ok, why = b:cycleSecond(here)
-      sfx(ok and "ui_place" or "ui_refuse")
-      if not ok then b:msg("No second: " .. why .. ".") end
-    end
-  elseif action == "repair" and not ui.bf then
-    local ok, why = b:repair(ui.bw)
-    sfx(ok and "wood" or "ui_refuse")
-    if not ok then b:msg("Not mended: " .. why .. ".") end
-  elseif action == "fitting" and not ui.bf then
-    local ok, why = b:useFitting(ui.bw)
-    if not ok then sfx("ui_refuse") end
-    if not ok then b:msg("Nothing used: " .. why .. ".") end
-  elseif action:match("^choice") and b.phase == "event" then
-    b:choose(tonumber(action:sub(7)))
-  elseif action:match("^challenge") and b.phase == "challenge" then -- a duelist, or 0 to refuse (bible: Duels)
-    b:answerChallenge(tonumber(action:sub(10)))
-    sfx("ui_place")
-  elseif action:match("^duel_") and b.phase == "duel" then
-    b:duelMove(action:sub(6))
-  end
-end
-
-local function clampSlot() ui.bf = false; ui.bs = U.clamp(ui.bs, 1, board.walls[ui.bw].size) end
-
-local splash -- the studio splash at launch (src/splash.lua), until it ends or is skipped
-local intro  -- then the opening cutscene (src/intro.lua), until it ends on the menu or is skipped
-local Music = require("src.music")
-local Playtest = require("src.playtest") -- play by text (--playtest; the web page's ?playtest=1)
-local ACC_MAX = 0.25 -- the most game time one frame may catch up (more under --playtest: agents' browsers run slow)
-
-function love.mousepressed(x, y, button)
-  if splash then splash:skip(); return end
-  if intro then intro:skip(); return end
-  if ui.nameEntry then return end
-  ui.lastInput = "mouse"
-  if ui.overlay == "title" and render and button == 1 then
-    local cx, cy = render:toCanvas(x, y)
-    for i, r in ipairs(render.titleRects or {}) do
-      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then titleChoose(i) end
-    end
-    return
-  end
-  if game and not board and not ui.overlay and not ui.fade and render and button == 1 then
-    local tx, ty = render:toTile(render:toCanvas(x, y))
-    local path = tx and walkPath(tx, ty)
-    ui.walk = path and { path = path, i = 1, enemies = enemiesInSight() } or nil
-    return
-  end
-  if ui.overlay == "prompt" and render and not ui.fade then
-    if render:promptRevealing(ui) then ui.prompt.full = true; return end -- a click shows the rest of the words
-    local cx, cy = render:toCanvas(x, y)
-    for i, r in ipairs(render.promptRects or {}) do
-      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then choose(i); return end
-    end
-    -- A click outside the popup closes it, as Esc does: not if its last option does something.
-    local b = render.promptBox
-    if b and not (cx >= b.x and cx <= b.x + b.w and cy >= b.y and cy <= b.y + b.h) then
-      local p = ui.prompt.p
-      local last = p.options[#p.options]
-      if not last.act and not last.fade then ui.prompt, ui.overlay = nil, nil end
-    end
-    return
-  end
-  if not (board and not ui.overlay and render) then return end
-  local cx, cy = render:toCanvas(x, y)
-  local p = render:boardPick(board, cx, cy)
-  if not p then return end
-  local busy = render:boardBusy()
-  if p.kind == "button" then boardAction(p.action)
-  elseif p.kind == "map" then ui.bw = p.wall; clampSlot()
-  elseif p.kind == "card" then
-    selectUnit(p.unit)
-    if p.unit.health > 0 and not busy then ui.drag = { kind = "unit", unit = p.unit, sx = cx, sy = cy } end
-  elseif p.kind == "slot" then
-    ui.bw, ui.bs, ui.bf = p.wall, p.slot, p.field
-    local u = board:unitAt(p.wall, p.slot, p.field)
-    if u and not busy then ui.drag = { kind = "unit", unit = u, sx = cx, sy = cy } end
-  elseif p.kind == "fitting" then
-    ui.bw = p.wall; clampSlot()
-    if board.phase == "deploy" then ui.drag = { kind = "fitting", wall = p.wall, sx = cx, sy = cy } end
-  elseif p.kind == "wall" then ui.bw = p.wall; clampSlot() end
-  ui.mx, ui.my = cx, cy
-end
-
-function love.mousemoved(x, y)
-  if ui.overlay == "title" and render then
-    local cx, cy = render:toCanvas(x, y)
-    for i, r in ipairs(render.titleRects or {}) do
-      if cx >= r.x and cx <= r.x + r.w and cy >= r.y and cy <= r.y + r.h then ui.titleSel = i end
-    end
-  end
-  if render then ui.mx, ui.my = render:toCanvas(x, y) end -- always: the prologue's popups have no run or board
-  if ui.overlay == "prompt" and render then
-    for i, r in ipairs(render.promptRects or {}) do
-      if ui.mx >= r.x and ui.mx <= r.x + r.w and ui.my >= r.y and ui.my <= r.y + r.h and not ui.prompt.p.options[i].disabled then
-        ui.prompt.sel = i
-      end
-    end
-  end
-end
-
-function love.mousereleased(x, y, button)
-  if not (board and ui.drag and render) then return end
-  local cx, cy = render:toCanvas(x, y)
-  local d = ui.drag
-  ui.drag = nil
-  if math.abs(cx - d.sx) + math.abs(cy - d.sy) < 4 then return end -- a click, not a drag
-  local p = render:boardPick(board, cx, cy)
-  if not p or not p.wall then render.lastFocus = ui.bw; return end
-  if d.kind == "unit" and p.kind == "slot" then
-    local ok, why = board:move(d.unit, p.wall, p.slot, p.field)
-    if why ~= "already there" then sfx(ok and "ui_place" or "ui_refuse") end
-    if ok then selectUnit(d.unit) elseif why ~= "already there" then board:msg("Cannot move there: " .. why .. ".") end
-  elseif d.kind == "fitting" and p.wall ~= d.wall then
-    local ok, why = board:moveFitting(d.wall, p.wall)
-    sfx(ok and "ui_place" or "ui_refuse")
-    if not ok then board:msg(why .. ".") end
-  end
-  render.lastFocus = ui.bw -- after a drag, keep looking where it ended
-end
-
-function love.wheelmoved(dx, dy)
-  if board and not ui.overlay and render then render:scrollBoard(board, -(dy + dx) * 40) end
-end
-
 function love.load(args)
-  for _, a in ipairs(args or {}) do
-    if a == "--bot" then -- play whole campaigns headlessly (tests/bot.lua): lovec . --bot [runs] [strategy]
-      local rest, on = {}, false
-      for _, b in ipairs(args) do if on then rest[#rest + 1] = b end; if b == "--bot" then on = true end end
-      local ok = require("tests.bot")(rest)
-      love.event.quit(ok and 0 or 1)
-      return
+ for _,a in ipairs(args) do if a=="--tune" then qa=true;return require("src.trials").run() end; if a=="--market" then H.onlyMarket=true;qa=true end; if a=="--folk" then H.onlyFolk=true;qa=true end; if a=="--decor" then H.onlyArt=true;qa=true end; if a=="--survey" then qa=true end;if a=="--grid" then qa=true;H.onlyGrid=true end;if a=="--restore" then qa=true;H.onlyRestore=true end end
+ H.qa=qa
+ -- The Great Restoration keeps its own saves. The first time it starts, it copies in a Winter Market campaign if
+ -- there is one (the Winter Market's own save is never changed); src/renew.lua converts it.
+ if not qa and not love.filesystem.getInfo("keep.lua") then
+  local base=love.filesystem.getAppdataDirectory()
+  for _,path in ipairs({base.."/scyld_market_1/keep.lua",base.."/LOVE/scyld_market_1/keep.lua"}) do
+   local f=io.open(path,"rb")
+   if f then local text=f:read("*a");f:close();if text and #text>0 then love.filesystem.write("keep.lua",text);H.carried=true;break end end
+  end
+ end
+ H.new(not qa)
+ if H.carried then H.toast="Your Winter Market campaign carries on here.";H.untilTime=H.time+6 end
+ H.sound=require("src.sound").new(H.g.D.sounds)
+ view=require('src.render').new(H.g);H.render=view;R.load(view);view.sound=H.sound;B.sound=H.sound
+ view.drawPanel=function()end;view.drawText=function()end
+ require("src.houseview")(H)
+ if H.onlyGrid then return require("tools.grid")(H) end
+ if qa then require("src.survey")(H) end
+end
+function love.quit()if not qa then H.save() end end
+function love.resize(w,h) if view then view:resize(w,h) end end
+function H.path(tx,ty)
+ local g=H.g;local w,p=g.world,g.player
+ if not w:inBounds(tx,ty) or not w:isSeen(tx,ty) then return {} end
+ local seen={[w:idx(p.x,p.y)]=false};local q={{p.x,p.y}};local j=1
+ while q[j] do local b=q[j];j=j+1
+  for _,v in ipairs(U.DIRS) do
+   local x,y=b[1]+v[1],b[2]+v[2];local i=w:idx(x,y)
+   if seen[i]==nil and w:inBounds(x,y) then
+    if x==tx and y==ty then
+     local route={{x,y}}
+     while b and (b[1]~=p.x or b[2]~=p.y) do table.insert(route,1,b);b=seen[w:idx(unpack(b))] end
+     return route
     end
-    if a == "--test" then
-      local ok = runTests()
-      love.event.quit(ok and 0 or 1)
-      return
+    if not H.objects[i] and w:isSeen(x,y) and (w:isFree(p,x,y) or w:terrain(x,y).door=="closed") then
+     seen[i]=b;q[#q+1]={x,y}
     end
+   end
   end
-  Game = require("src.game")
-  Render = require("src.render")
-  Sound = require("src.sound")
-  R = require("src.rules")
-  Board = require("src.board")
-  Run = require("src.run")
-  love.keyboard.setKeyRepeat(false)
-  titlePage(nil)
-  game = Game.new({ mode = "dungeon", seed = os.time() })
-  render = Render.new(game)
-  sound = Sound.new(game.D.sounds)
-  render.sound = sound
-  showTitle()
-  local quiet = false -- no splash for the test runs, or when a program plays
-  for _, a in ipairs(args or {}) do
-    if a == "--smoke" then quiet = true end
-    if a == "--playtest" then
-      quiet, Playtest.on, Playtest.pending, ACC_MAX = true, true, true, 1.0
-      love.filesystem.remove(Playtest.IN)
-      io.stdout:setvbuf("no") -- each line out at once, for a program reading it
-      print("@@PT DIR " .. love.filesystem.getSaveDirectory())
-    end
-  end
-  if not quiet then splash = require("src.splash").new() end
-  ui.playIntro = not quiet
-  Music.sound = sound
-  for _, a in ipairs(args or {}) do -- the drawing smoke test (tests/smoke.lua): every screen, a few frames each
-    if a == "--smoke" then
-      require("tests.smoke")(function(name) if name == "game" then return game elseif name == "board" then return board end end)
-    end
-  end
+ end
+ return {}
 end
-
-function love.resize(w, h) if render then render:resize(w, h) end end
-
----------------------------------------------------------------------------
--- Commands: each returns true if it was carried out (or needs no game time).
----------------------------------------------------------------------------
-local function cycleTarget()
-  local p, list = game.player, {}
-  for _, a in ipairs(game.world.actors) do
-    if not a.dead and R.hostile(p, a) and game.world:isVisible(a.x, a.y) then list[#list + 1] = a end
-  end
-  table.sort(list, function(a, b) return U.dist(a.x, a.y, p.x, p.y) < U.dist(b.x, b.y, p.x, p.y) end)
-  if #list == 0 then game.locked_target = nil; return end
-  local idx = 1
-  for i, a in ipairs(list) do if a == game.locked_target then idx = i % #list + 1 end end
-  game.locked_target = list[idx]
+function H.ride(d)
+ local l=H.level
+ if d==1 or d==3 then
+  local v=d-2;local dest=l+v
+  if l==4 and v==1 or l==5 and v==-1 then dest=4.5 elseif l==4.5 then dest=v==1 and 5 or 4 end
+  H.level=math.max(1,math.min(H.maxLift(),dest));H.fx("creak");return
+ end
+ if l==4.5 and d~=4 or l~=4.5 and d~=2 then return end
+ if l==7 and H.r.front>1 then H.toast="That landing is lost.";return end
+ local a=D.lift[l] or {148,100};local w,p=H.g.world,H.g.player
+ for _,v in ipairs({{0,1},{-1,0},{1,0},{0,-1}}) do
+  local x,y=a[1]+v[1],a[2]+v[2]
+  if w:isFree(p,x,y) and not H.objects[w:idx(x,y)] then H.level=nil;H.jump(x,y);return end
+ end
 end
-
-local function execute(cmd)
-  if cmd.kind == "move" then return game:playerMove(cmd.dx, cmd.dy)
-  elseif cmd.kind == "backstep" then return game:backstep(cmd.dx, cmd.dy) or game:playerMove(cmd.dx, cmd.dy)
-  elseif cmd.kind == "wait" then return game:playerWait()
-  elseif cmd.kind == "power" then return game:playerAction(cmd.id, cmd.ctx)
-  elseif cmd.kind == "item" then
-    if not game:useItem(cmd.id) then game:msg("You have no " .. game.D.items[cmd.id].name .. "."); return true end
-    return true
-  end
+function H.step(dx,dy)
+ local g=H.g;local p=g.player;local w=g.world;local x,y=p.x+dx,p.y+dy
+ local o=H.objects[w:idx(x,y)]
+ if o then return H.use(o) end
+ if w:terrainId(x,y)=="door_closed" then H.r.doors=H.r.doors or {};H.r.doors[x..","..y]={x,y};w:setTerrain(x,y,"door_open");w:refresh(p);H.fx("door") end
+ if w:isFree(p,x,y) then g:playerMove(dx,dy) else H.queue={} end
 end
-
--- Run a command now if the player can act; otherwise keep only the newest one.
-local function command(cmd)
-  if game:canAct() then execute(cmd) else buffered = cmd end
+function love.keypressed(k)
+ if B.war then return B.warKey(k) elseif H.r.below then return B.key(k) end
+ H.held=nil;H.queue={}
+ local t=H.dialog;local d=dirs[k]
+ if H.edit then return R.key(k) end
+ if H.ledger then return R.ledgerKey(k) end
+ if t then
+  if k=="return" or k=="space" then H.choose(t.sel)
+  elseif k=="escape" and not H.r.await then H.dialog=nil
+  elseif tonumber(k) then H.choose(tonumber(k))
+  elseif d then t.sel=(t.sel-1+((d==1 or d==4) and -1 or 1))%#t.options+1 end
+ elseif H.map then H.map=nil
+ elseif H.level then if d then H.ride(d) end
+ elseif k=="r" then R.open()
+ elseif k=="l" then R.openLedger()
+ elseif k=="m" then H.map=true
+ elseif k=="space" or k=="t" then H.use({key="wait"})
+ elseif k=="escape" or k=="f1" then H.help()
+ elseif d then H.held=k;H.once=d end
 end
-
----------------------------------------------------------------------------
--- Walking by mouse: click a tile to walk there along the shortest known way (seen tiles only). Click a
--- person, a door or a thing and you walk up to it and bump it once. Any key, a popup or a new enemy in
--- sight stops the walk.
----------------------------------------------------------------------------
-function walkPath(tx, ty)
-  local W, p = game.world, game.player
-  if not W:isSeen(tx, ty) or (tx == p.x and ty == p.y) then return nil end
-  local function passable(x, y)
-    if not W:isSeen(x, y) then return false end
-    local tr = W:terrain(x, y)
-    return W:canEnter(p, x, y) or tr.door == "closed"
-  end
-  local from, q, head = { [W:idx(p.x, p.y)] = false }, { { p.x, p.y } }, 1
-  while head <= #q do
-    local c = q[head]; head = head + 1
-    for _, d in ipairs({ { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }) do
-      local x, y = c[1] + d[1], c[2] + d[2]
-      local i = W:inBounds(x, y) and W:idx(x, y)
-      if i and from[i] == nil then
-        local goal = x == tx and y == ty
-        if goal or (passable(x, y) and not W:actorAt(x, y)) then
-          from[i] = c
-          if goal then
-            local path, n = {}, { x, y }
-            while n and not (n[1] == p.x and n[2] == p.y) do table.insert(path, 1, n); n = from[W:idx(n[1], n[2])] end
-            return path
-          end
-          q[#q + 1] = { x, y }
-        end
-      end
-    end
-  end
+function H.help()
+ H.say("The Great Restoration","Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the plan. Space opens the watch menu and defence report. Esc opens this guide.\n\nWalking costs nothing. R or right-click previews nearby restorations. L opens the ledger of everything you have found. Walking across a restoration is always free. A gold hammer marks a job that takes a watch. Survive six assaults in 30 days.",{{"Continue"},{"Plan",function()H.map=true end},{"Restart",H.restart}})
 end
-
--- Uids of the enemies in sight now (a walk stops when one appears that was not).
-function enemiesInSight()
-  local seen = {}
-  if game.mode.peaceful then return seen end
-  for _, a in ipairs(game.world.actors) do
-    if not a.dead and not a.is_player and a.faction ~= game.player.faction and game.world:isVisible(a.x, a.y) then
-      seen[a.uid] = true
-    end
-  end
-  return seen
+function love.mousepressed(x,y,b)
+ if B.war then return B.warClick(x,y,b) elseif H.r.below then return B.click(x,y,b) end
+ H.queue={};H.held=nil;H.once=nil
+ if H.edit then if b==2 then H.edit=nil elseif not H.click(x,y,b) then R.click(x,y) end;return end
+ if H.ledger then if not H.click(x,y,b) and b==2 then H.ledger=nil end;return end
+ if H.click(x,y,b) or H.dialog or H.level or H.map then return end
+ local x,y=view:toTile(view:toCanvas(x,y))
+ if x then if b==2 then R.open(R.near(x,y)) else H.queue=H.path(x,y) end end
 end
-
--- One step of the walk, when the hero can act.
-local function walkStep()
-  local wk, p = ui.walk, game.player
-  for uid in pairs(enemiesInSight()) do if not wk.enemies[uid] then ui.walk = nil; return end end
-  local n = wk.path[wk.i]
-  local dx, dy = n[1] - p.x, n[2] - p.y
-  if math.abs(dx) + math.abs(dy) ~= 1 then ui.walk = nil; return end
-  local last = wk.i == #wk.path
-  game:playerMove(dx, dy)
-  if p.x == n[1] and p.y == n[2] then
-    wk.i, wk.tries = wk.i + 1, 0
-    if wk.i > #wk.path then ui.walk = nil end
-  elseif last then ui.walk = nil -- bumped what was clicked
-  else
-    wk.tries = (wk.tries or 0) + 1 -- a door opens on the first bump; anything more is in the way
-    if wk.tries > 1 then ui.walk = nil end
-  end
-end
-
-function titleChoose(i, entry)
-  local e = entry or ui.titleMenu[i]
-  if not e then return end
-  if i then ui.titleSel = i end
-  if e.act == "tests" then titlePage("tests"); return end
-  if e.act == "campaign" then titlePage("campaign"); return end
-  if e.act == "prologue" or e.act == "fortress" then ui.nameEntry = { text = "", next = e.act, opened = love.timer.getTime() }; return end
-  if e.act == "back" then titlePage(nil); return end
-  if e.act == "run" then newRun()
-  elseif e.act == "continue" then continueRun()
-  elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
-  elseif e.act == "board" then newBoard()
-  elseif e.act == "quit" then love.event.quit()
-  elseif e.act == "room32" then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()); newGame("room32")
-  else newGame(e.act) end
-end
-
-local function heldDirection()
-  for key, d in pairs(DIRKEYS) do
-    if love.keyboard.isDown(key) then return d end
-  end
-end
-
----------------------------------------------------------------------------
--- The fixed-step loop
----------------------------------------------------------------------------
-function love.quit() saveRun() end
-
--- What you hear on foot, by where you are (items 26/27 of the overnight list): wind on the roof and in the open,
--- a still room's hum in the keep, water dripping in the cellar and the delve. Levels stay low: under the steps.
-local dripIn = 3
-local function placeAmbience(dt)
-  local wind, room, drips = 0, 0, false
-  if game and game.run and not board and ui.overlay ~= "title" then
-    local trip = game.trip
-    if trip and trip.kind == "delve" then room, drips = 0.35, true
-    elseif trip then wind = 0.3
-    elseif game.mode.where and game.player then
-      local where = game.mode.where(game, game.player.x, game.player.y)
-      if where == "The battlements" then wind = 0.55
-      elseif where == "The cellar" then room, drips = 0.3, true
-      elseif where == "The keep" or where:find("^The keep,") then room, wind = 0.25, 0.04
-      else wind = 0.25 end
-    end
-  end
-  -- A mode may set its own (the prologue's inn: the room, the fire, people talking low).
-  local hearth, crowd = 0, 0
-  if game and not board and game.mode.ambience and ui.overlay ~= "title" then
-    local a = game.mode.ambience(game) or {}
-    wind, room, hearth, crowd = a.wind or 0, a.room or 0, a.hearth or 0, a.crowd or 0
-  end
-  sound:ambience("wind", wind); sound:ambience("room", room); sound:ambience("crowd", crowd)
-  sound:ambience("hearth", hearth)
-  if drips then
-    dripIn = dripIn - (dt or 0)
-    if dripIn <= 0 then sound:play("drip", 0, 0.6); dripIn = 1.5 + love.math.random() * 4 end
-  end
-end
-
--- What the playtest bridge (src/playtest.lua) sees and does: main.lua's own handlers, as at the keyboard.
-local playtestCtx
-local function playtestBusy()
-  if splash or intro or ui.fade or ui.hold or ui.walk or buffered then return true end
-  if not game or board then return false end
-  if game.fade or game.prompt then return true end
-  return not ui.overlay and game.state == "play" and not game:canAct()
-end
-local function playtest()
-  playtestCtx = playtestCtx or {
-    busy = playtestBusy,
-    key = function(k) ui.lastTap = nil; love.keypressed(k) end, -- no double taps: each step is its own
-    text = function(t) if ui.nameEntry then ui.nameEntry.opened = 0 end; love.textinput(t) end,
-    -- A key can replace the game (naming the captain starts a new one): the state is read from what is there now.
-    refresh = function(c) c.game, c.board, c.ui, c.splash, c.intro, c.R = game, board, ui, splash, intro, R end,
-  }
-  playtestCtx:refresh()
-  Playtest.update(playtestCtx)
-end
-
+local acc,scan=0,0
 function love.update(dt)
-  Music.update(dt)
-  if Playtest.on then playtest() end
-  if splash then
-    splash:update(dt)
-    if splash.done then
-      splash = nil
-      local Intro = require("src.intro")
-      if ui.playIntro and Intro.available() then intro = Intro.new() end
-    end
-    return
+ if B.war then return B.warUpdate(dt) elseif H.r.below then return B.update(dt) end
+ H.time=H.time+dt;H.fade=math.max(0,(H.fade or 0)-dt)
+ local g=H.g
+ if H.edit or H.map or H.dialog or H.level or H.ledger then return end
+ P.update(dt)
+ scan=scan-dt;if scan<=0 then scan=.3;R.scan() end
+ acc=math.min(.23,acc+dt)
+ local step=1/g.G.tick_rate
+ while acc>=step do
+  acc=acc-step
+  if g:canAct() and not H.dialog and not H.level then
+   local d=H.once or H.held and love.keyboard.isDown(H.held) and dirs[H.held]
+   H.once=nil
+   if d then H.step(unpack(U.DIRS[d]))
+   elseif #H.queue>0 then
+    local a=table.remove(H.queue,1);local dx,dy=a[1]-g.player.x,a[2]-g.player.y
+    if math.abs(dx)+math.abs(dy)==1 then H.step(dx,dy) else H.queue={} end
+   end
   end
-  if intro then
-    intro:update(dt)
-    if intro.done then intro:release(); intro = nil; if render then render.titleIn = 0 end end
-    return
-  end
-  -- The start menu has Title Loop under it; anything else fades it out.
-  if ui.overlay == "title" or ui.overlay == "chronicle" then Music.play("title", 1.5) else Music.stop(1.0) end
-  if not game or not render then return end
-  if ui.hold and board then
-    local h = ui.hold
-    local down = h.key == "mouse" and love.mouse.isDown(1) or (h.key ~= "mouse" and love.keyboard.isDown(h.key))
-    if not down then
-      ui.hold = nil
-      board:msg("The men wait to see if you mean it. (Hold the order.)")
-    else
-      h.t = h.t + dt
-      if h.t >= HOLD_TIME then ui.hold = nil; boardAction(h.action, true) end
-    end
-  end
-  if sound then
-    if not (board and not ui.overlay) then placeAmbience(dt) end -- the war board sets its own
-    sound:update()
-  end
-  -- A fade: out, then the chosen act runs while the screen is dark, then back in.
-  if ui.fade then
-    local f = ui.fade
-    f.t = f.t + dt
-    if f.t >= 0.4 and not f.done then
-      f.done = true
-      f.result = f.act and f.act()
-    end
-    if f.t >= 0.8 then ui.fade = nil; handleResult(f.result) end
-    render:tick()
-    return
-  end
-  if game.fade and not board then -- a fade with no popup (the fortress's stairs)
-    ui.fade = { t = 0, act = game.fade }
-    game.fade = nil
-    return
-  end
-  if run and run.phase == "camp" and not board and run.day ~= savedDay then saveRun() end
-  if game.prompt and not board then
-    local p = game.prompt
-    game.prompt = nil
-    showPrompt(p)
-  end
-  if board and not ui.overlay then
-    acc = math.min(acc + dt, ACC_MAX)
-    while acc >= 1 / game.G.tick_rate do
-      acc = acc - 1 / game.G.tick_rate
-      -- When the fighting reaches a new wall, select it so the view follows.
-      local f = board:frontWall()
-      if f ~= ui.lastFront and not render:boardBusy() then
-        ui.lastFront = f
-        if f then ui.bw, ui.bs, ui.bf = math.min(f, #board.walls), 1, false end
-      end
-      -- Dragging near the edge of the view looks along the pass.
-      if ui.drag and ui.mx and ui.my and ui.my > 40 then
-        if ui.mx < 24 then render:scrollBoard(board, -6) elseif ui.mx > 432 and ui.mx < 456 then render:scrollBoard(board, 6) end
-      end
-      render:tickBoard(board, ui)
-    end
-    return
-  end
-  acc = math.min(acc + dt, ACC_MAX)
-  local step = 1 / game.G.tick_rate
-  while acc >= step do
-    acc = acc - step
-    if not ui.overlay or ui.overlay == "help" then
-      if game:canAct() then
-        if buffered then
-          local cmd = buffered
-          buffered = nil
-          execute(cmd)
-        elseif ui.walk and not ui.aim and not ui.overlay then
-          walkStep()
-        elseif not ui.aim and not ui.overlay then
-          local d = heldDirection() -- hold a direction to keep walking
-          if d and game.player.held_ticks and game.player.held_ticks > 6 then game:playerMove(d[1], d[2], true) end
-        end
-      end
-      game.player.held_ticks = heldDirection() and (game.player.held_ticks or 0) + 1 or 0
-      game:tick()
-    else
-      game.frame = game.frame + 1
-      game:updateVisuals() -- a step under way finishes (the picture only), so no one walks on the spot behind a popup
-    end
-    render:consume(sound)
-    render:tick()
-    if game.state == "dead" and ui.overlay ~= "dead" then ui.overlay = "dead" end
-    if game.state == "won" and ui.overlay ~= "won" then ui.overlay = "won" end
-  end
+  g:tick();view:consume(H.sound);view:tick()
+ end
 end
-
 function love.draw()
-  if splash then splash:draw(); return end
-  if intro then intro:draw(); return end
-  if board and not ui.overlay then
-    render:drawBoard(board, ui)
-    if ui.hold then -- a held order (boardAction): a gold ring fills round the pointer, or the top of the screen
-      local mx, my = love.mouse.getPosition()
-      if ui.hold.key ~= "mouse" then mx, my = love.graphics.getWidth() / 2, love.graphics.getHeight() * 0.12 end
-      local k, r = math.min(1, ui.hold.t / HOLD_TIME), 16
-      love.graphics.setLineWidth(4)
-      love.graphics.setColor(0, 0, 0, 0.6); love.graphics.circle("line", mx, my, r)
-      love.graphics.setColor(0.95, 0.75, 0.38, 1)
-      love.graphics.arc("line", "open", mx, my, r, -math.pi / 2, -math.pi / 2 + k * 2 * math.pi)
-      love.graphics.setLineWidth(1)
-      love.graphics.setColor(1, 1, 1, 1)
-    end
-    return
-  end
-  if render then render:draw(ui) end
-  if ui.fade and render then render:drawFade(ui.fade.t < 0.4 and ui.fade.t / 0.4 or math.max(0, (0.8 - ui.fade.t) / 0.4)) end
-end
-
----------------------------------------------------------------------------
--- Keys
----------------------------------------------------------------------------
--- Naming the captain (the campaign's first screen): letters, a space, a hyphen or an apostrophe; Enter to begin.
-function love.textinput(t)
-  local e = ui.nameEntry
-  if not e or love.timer.getTime() - (e.opened or 0) < 0.1 then return end -- not the key that opened it
-  if t:match("^[%a %-']$") and #e.text < 18 then e.text = e.text .. t end
-end
-local function nameKey(key)
-  local e = ui.nameEntry
-  if key == "backspace" then e.text = e.text:sub(1, -2)
-  elseif key == "escape" then ui.nameEntry = nil
-  elseif key == "return" or key == "kpenter" then
-    local name = e.text:gsub("^%s+", ""):gsub("%s+$", "")
-    if name == "" then name = "Ecgwulf" end
-    name = name:gsub("^%l", string.upper)
-    ui.nameEntry = nil
-    if e.next == "prologue" then startPrologue(name) else newRun(name); skipCard(name) end
-  end
-end
-function love.keypressed(key)
-  if splash then splash:skip(); return end
-  if intro then intro:skip(); return end
-  if ui.nameEntry then nameKey(key); return end
-  ui.lastInput = key
-  ui.walk = nil -- any key stops a walk the mouse started
-  if not game then return end
-  if key == "f2" then render.scanlines = not render.scanlines; return end
-  if key == "f5" and sound then -- sound: on, effects only, off
-    local t = sound:cycleMode()
-    if board then board:msg(t) elseif game then game:msg(t) end
-    return
-  end -- the 16 px art, or the old 8 px look
-  if key == "f3" then
-    render.calm = not render.calm
-    game:msg(render.calm and "Calm mode on: no shake or flashes." or "Calm mode off.")
-    return
-  end
-
-  if ui.fade then return end
-  if ui.overlay == "prompt" then
-    -- A popup: up and down choose, Enter or Space picks, 1-9 pick directly, Esc closes it.
-    local p, n = ui.prompt.p, #ui.prompt.p.options
-    local cards = p.layout == "cards" -- cards stand two to a row: up and down move a row, left and right a card
-    local DIRS = { left = { -1, 0 }, a = { -1, 0 }, right = { 1, 0 }, d = { 1, 0 }, up = { 0, -1 }, w = { 0, -1 },
-      down = { 0, 1 }, s = { 0, 1 } }
-    if p.layout == "wartable" and (tonumber(key) or key == "tab") then
-      -- The war table: 1-5 open a tab; Tab goes to the next one.
-      local want = tonumber(key) or (p.tab % #p.tabs + 1)
-      for i, o in ipairs(p.options) do if o.kind == "tab" and o.tab == want then choose(i); break end end
-    elseif (p.layout == "wartable" or (render and render:isDialogue(p) and n > 1)) and DIRS[key] then
-      -- The war table: the arrows go to the nearest chamber that way on the plan. A conversation's choices, two
-      -- to a row: the nearest plate that way, or the next one in order when there is none.
-      local dir, rects = DIRS[key], render and render.promptRects or {}
-      local from = rects[ui.prompt.sel]
-      if dir and from then
-        local fx, fy = from.x + from.w / 2, from.y + from.h / 2
-        local best, bestD
-        for i, r in ipairs(rects) do
-          local dx, dy = r.x + r.w / 2 - fx, r.y + r.h / 2 - fy
-          local along = dx * dir[1] + dy * dir[2]
-          local across = math.abs(dx * dir[2] - dy * dir[1])
-          if i ~= ui.prompt.sel and not (p.layout ~= "wartable" and (p.options[i] or {}).disabled) and along > 0 and across <= along * 2 then
-            local d = along + across * 2
-            if not bestD or d < bestD then best, bestD = i, d end
-          end
-        end
-        if best then ui.prompt.sel = best
-        elseif p.layout ~= "wartable" then
-          local fwd = dir[1] + dir[2] > 0
-          ui.prompt.sel = firstEnabled(p, fwd and ui.prompt.sel % n + 1 or (ui.prompt.sel - 2) % n + 1, fwd and 1 or -1)
-        end
-      elseif dir then ui.prompt.sel = 1 end
-    elseif cards and (key == "left" or key == "a") then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
-    elseif cards and (key == "right" or key == "d") then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
-    elseif cards and (key == "up" or key == "w") then
-      local to = ui.prompt.sel == n and n - 1 or ui.prompt.sel - 2
-      ui.prompt.sel = firstEnabled(p, to < 1 and n or to, -1)
-    elseif cards and (key == "down" or key == "s") then
-      local to = ui.prompt.sel + 2
-      ui.prompt.sel = firstEnabled(p, to > n and (ui.prompt.sel == n and 1 or n) or to, 1)
-    elseif key == "up" or key == "w" then ui.prompt.sel = firstEnabled(p, (ui.prompt.sel - 2) % n + 1, -1)
-    elseif key == "down" or key == "s" then ui.prompt.sel = firstEnabled(p, ui.prompt.sel % n + 1, 1)
-    elseif (key == "return" or key == "kpenter" or key == "space") and render and render:promptRevealing(ui) then
-      ui.prompt.full = true -- the words still typing out: the first press shows them all
-    elseif key == "return" or key == "kpenter" or key == "space" then choose(ui.prompt.sel)
-    elseif tonumber(key) then choose(tonumber(key))
-    elseif key == "escape" then
-      -- Esc closes a popup that has a choice doing nothing ("Not now", "Stay in the fortress"). A popup whose
-      -- every choice does something (a story's choice, the end of a campaign) has to be answered.
-      for _, o in ipairs(p.options) do
-        if not o.act and not o.fade and not o.disabled then ui.prompt, ui.overlay = nil, nil; break end
-      end
-    end
-    return
-  end
-  if board and board.inRun and not ui.overlay and (board.phase == "won" or board.phase == "lost")
-     and not render:boardBusy() and key == "space" then
-    endSiege()
-    return
-  end
-
-  if board and not ui.overlay then
-    -- War board keys (bible: Defense mode > Controls). Left goes toward the keep, right toward the enemy.
-    local b = board
-    if key == "left" or key == "right" then
-      -- Step along every place on the pass (walkways and killing grounds) toward the keep or the enemy.
-      local places = b:places()
-      local i = 1
-      for k, p in ipairs(places) do if p.wall == ui.bw and p.slot == ui.bs and p.field == ui.bf then i = k end end
-      local p = places[U.clamp(i + (key == "left" and 1 or -1), 1, #places)]
-      ui.bw, ui.bs, ui.bf = p.wall, p.slot, p.field
-    elseif key == "up" or key == "down" then
-      ui.bw = U.clamp(ui.bw + (key == "up" and 1 or -1), 1, #b.walls); clampSlot()
-    elseif key == "return" or key == "kpenter" then
-      local here = b:unitAt(ui.bw, ui.bs, ui.bf)
-      if render:boardBusy() then render:skipBeats()
-      elseif ui.held then
-        if ui.held ~= here then
-          local ok, why = b:move(ui.held, ui.bw, ui.bs, ui.bf)
-          sfx(ok and "ui_place" or "ui_refuse")
-          if not ok then b:msg("Cannot move there: " .. why .. ".") end
-        end
-        ui.held = nil
-      elseif here then ui.held = here; sfx("ui_pick") end
-    elseif key == "f" and not render:boardBusy() then
-      local ok, why = b:cycleFitting(ui.bw)
-      if not ok then b:msg(why .. ".") end
-    elseif key == "o" then boardAction("fitting")
-    elseif key == "m" then boardAction("repair")
-    elseif key == "a" then boardAction("ability")
-    elseif key == "s" then boardAction(b.phase == "deploy" and "second" or "ability2")
-    elseif key == "space" then boardAction("go")
-    elseif (key == "1" or key == "2" or key == "3") and b.phase == "event" then boardAction("choice" .. key)
-    elseif key:match("^%d$") and b.phase == "challenge" then
-      local n = tonumber(key)
-      boardAction("challenge" .. ((n >= 1 and n <= #b:duelists()) and n or 0))
-    elseif (key == "1" or key == "2" or key == "3") and b.phase == "duel" then
-      boardAction("duel_" .. b.D.duels.order[tonumber(key)])
-    elseif key == "r" then if not board.inRun then newBoard() end
-    elseif key == "escape" and board.tabletop then -- leave Hunlaf's game half played, back to the inn
-      board = nil
-      require("modes.prologue").afterTable(game, nil, true)
-    elseif key == "escape" then board, run = nil, nil; showTitle() end
-    return
-  end
-  if ui.overlay == "title" then
-    local n = #ui.titleMenu
-    ui.titleSel = ui.titleSel or 1
-    if key == "up" or key == "w" or key == "kp8" then ui.titleSel = (ui.titleSel - 2) % n + 1
-    elseif key == "down" or key == "s" or key == "kp2" then ui.titleSel = ui.titleSel % n + 1
-    elseif key == "return" or key == "kpenter" or key == "space" then titleChoose(ui.titleSel)
-    elseif key == "escape" or key == "backspace" then if ui.titlePage then titlePage(nil) else love.event.quit() end
-    else
-      for _, e in ipairs(TITLE_MENU) do if e.key == key and (not e.show or e.show()) then titleChoose(nil, e) end end
-    end
-    return
-  end
-  if ui.overlay == "dead" or ui.overlay == "won" then
-    if key == "r" then newGame() elseif key == "escape" then showTitle() end
-    return
-  end
-  if ui.overlay == "chronicle" then
-    if key == "escape" or key == "6" or key == "return" or key == "space" then showTitle() end
-    return
-  end
-  if ui.overlay == "help" then
-    if key == "f1" or key == "escape" then ui.overlay = nil end
-    return
-  end
-  if ui.overlay == "inventory" then
-    if key == "escape" or key == "i" then
-      ui.overlay = nil
-      game:closeInventory()
-      return
-    end
-    local i = string.byte(key) and #key == 1 and string.byte(key) - 96
-    local slot = i and game.player.inventory[i]
-    if slot then
-      local it = game.D.items[slot.id]
-      if it.use then
-        ui.overlay = nil
-        game:closeInventory()
-        command({ kind = "item", id = slot.id })
-      elseif game:equip(slot.id) then
-        game:msg(("You change your gear: {c1}%s{white}."):format(it.name))
-      end
-    end
-    return
-  end
-  if ui.overlay == "character" then
-    local attrs = { "might", "finesse", "endurance", "wits", "presence", "luck" }
-    local n = tonumber(key)
-    if n and attrs[n] then
-      if game:raiseAttribute(attrs[n]) then game:msg(("{c1}%s{white} rises."):format(U.capitalise(attrs[n]))) end
-    elseif key == "escape" or key == "c" then ui.overlay = nil end
-    return
-  end
-
-  -- A mode may take a key for itself (the prologue's opening: any key cuts the dark short).
-  if not board and not ui.overlay and game.mode.on_key and game.mode.on_key(game, key) then return end
-
-  -- Aiming: F or V, then a direction.
-  if ui.aim then
-    local d = DIRKEYS[key]
-    local id = ui.aim
-    ui.aim = nil
-    if d then command({ kind = "power", id = id, ctx = { dir = d, tx = game.player.x + d[1], ty = game.player.y + d[2] } })
-    elseif key == "f" and id == "fire_bolt" and game.locked_target then
-      command({ kind = "power", id = id, ctx = { target = game.locked_target } })
-    end
-    return
-  end
-
-  local d = DIRKEYS[key]
-  if d then
-    game.player.held_ticks = 0
-    -- The deserter's flinch (Game:backstep): the same direction twice, quickly, away from an enemy close behind.
-    local now = love.timer.getTime()
-    local tap = ui.lastTap
-    ui.lastTap = { key = key, t = now }
-    if tap and tap.key == key and now - tap.t < 0.3 and game:canBackstep(d[1], d[2]) then
-      ui.lastTap = nil
-      command({ kind = "backstep", dx = d[1], dy = d[2] })
-      return
-    end
-    command({ kind = "move", dx = d[1], dy = d[2] })
-    return
-  end
-  -- A peaceful mode (the fortress) has no powers, items, sneaking or targets.
-  if game.mode.peaceful and not (key == "f1" or key == "escape" or key == "r") then return end
-  if key == "space" or key == "." or key == "kp5" then command({ kind = "wait" })
-  elseif key == "f" then ui.aim = "fire_bolt"; game:msg("Fire bolt: choose a direction (F again: target).")
-  elseif key == "v" then ui.aim = "shove"; game:msg("Shove: choose a direction.")
-  elseif key == "m" then command({ kind = "power", id = "mend" })
-  elseif key == "q" then command({ kind = "item", id = "healing_draught" })
-  elseif key == "e" then command({ kind = "item", id = "ration" })
-  elseif key == "x" then
-    game.player.sneaking = not game.player.sneaking
-    game:msg(game.player.sneaking and "You move quietly (half speed, quarter noise)." or "You stop sneaking.")
-  elseif key == "t" then game:modeCommand("fall_back")
-  elseif key == "tab" then cycleTarget()
-  elseif key == "i" then ui.overlay = "inventory"
-  elseif key == "c" then ui.overlay = "character"
-  elseif key == "f1" then ui.overlay = "help"
-  elseif key == "r" then if not run then newGame() end
-  elseif key == "escape" then showTitle() end
+ if B.war then return B.warDraw() elseif H.r.below then return B.draw() end
+ L.clear(.035,.04,.063);view:draw({});H.paint()
 end

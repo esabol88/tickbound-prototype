@@ -1,0 +1,250 @@
+-- Hold Until Dawn. One resolver supplies both the preview and the played sequence.
+local W=require("data.bellwar")
+local book=W.book
+local function copy(t)
+ if type(t)~="table" then return t end
+ local v={};for k,x in pairs(t) do v[k]=copy(x) end;return v
+end
+W.copy=copy
+local function unit(t,w,l)
+ return {t=t,w=w,l=l,h=book[t][4],limit=1}
+end
+local function at(s,w,l)
+ for _,u in ipairs(s.heroes) do if u.h>0 and u.w==w and u.l==l then return u end end
+end
+W.at=at
+local function valid(w,l) return W.span[w] and l>=W.span[w][1] and l<=W.span[w][2] end
+W.valid=valid
+local function nearest(s,w,l)
+ for i=0,5 do
+  local a=at(s,w,l-i) or at(s,w,l+i)
+  if a then return a end
+ end
+end
+local function enemy(s,l)
+ for i=0,5 do
+  for _,n in ipairs({l-i,l+i}) do local v=s.foes[n];if v and v.h>0 then return v end end
+ end
+end
+local function free(s,l)
+ for i=0,5 do for _,j in ipairs({l-i,l+i}) do
+  if valid(s.front,j) and not s.foes[j] then return j end
+ end end
+end
+local function align(s)
+ local old=s.foes;s.foes={}
+ for i=1,6 do local u=old[i]
+  if u and u.h>0 then local l=free(s,i)
+   if l then s.foes[l]=u;u.l=l;u.w=s.front end
+  end
+ end
+end
+local function reinforce(s)
+ align(s)
+ local spec,n=unpack((W.nights[s.night] or W.waves)[s.turn])
+ if s.turn>1 and math.floor((s.pattern or 0)/2^((s.turn-2)%3))%2==1 then spec=spec:reverse() end
+ local count=0;for _ in pairs(s.foes) do count=count+1 end
+ for i=1,6 do local t=spec:sub(i,i)
+  local boss=t=="H" or t=="B"
+  if boss then
+   local l=free(s,i) or math.max(W.span[s.front][1],math.min(i,W.span[s.front][2]))
+   if not s.foes[l] then count=count+1 end
+   s.foes[l]=unit(t,s.front,l)
+  end
+ end
+ for i=1,6 do local t=spec:sub(i,i);local l=free(s,i)
+  if t~="." and t~="H" and t~="B" and l and count<n then
+   s.foes[l]=unit(t,s.front,l);count=count+1
+  end
+ end
+end
+W.nights={
+ {{"..ss..",2},{"..tas.",3},{".s.ba.",3}},
+ {{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",4}}
+}
+W.nights[5]=W.nights[2]
+W.nights[2]={{"..as..",2},{".s.t..",3},{"..bs..",3},{".a..s.",3}}
+W.nights[3]={{".s.ta.",3},{"..b.s.",3},{".t..a.",4},{"..srs.",4}}
+W.nights[4]={{"..tss.",3},{".a.ba.",4},{".sb.s.",4},{".t.r..",4},{"..asb.",4}}
+function W.new(r)
+ local s={front=1,turn=1,heroes={},foes={},dead={},stair=r.stair,flood=r.flood,fire=r.firelit,bell=r.knocked,kills=0}
+ for _,v in ipairs(W.form) do
+  local t=v[1]
+  if (t~="m" or r.bram) and (t~="f" or r.sella) then table.insert(s.heroes,unit(unpack(v))) end
+ end
+ s.night=r.night or 6;s.rounds=#(W.nights[s.night] or W.waves)
+ s.front=r.front or 1
+ local initial=s.heroes;s.heroes={}
+ for _,a in ipairs(initial) do
+  if not (r.dead and r.dead[a.t]) then
+   for w=math.min(6,a.w+s.front-1),6 do
+    local lo,hi=unpack(W.span[w])
+    for i=0,5 do
+     local l=lo+(a.l-lo+i)%(hi-lo+1)
+     if not at(s,w,l) then a.l=l;a.w=w;a.limit=s.front;table.insert(s.heroes,a);break end
+    end
+    if s.heroes[#s.heroes]==a then break end
+   end
+   a.h=math.min(a.h,(r.hp and r.hp[a.t] or a.h)+(r.recovery or 0))
+  end
+ end
+ s.pattern=r.pattern or 0;s.mine=r.mine;s.promise=r.promise;s.drill=r.drill;s.drill2=r.drill2;s.guard=r.guard
+ reinforce(s);return s
+end
+function W.power(s,u)
+ local a=book[u.t][3]
+ if s.drill and s.turn<=(s.drill2 and 2 or 1) and s.foes[u.l]~=u then a=a+1 end
+ if u.t=="e" then return a+s.front-1 end
+ if u.t=="r" and u.h<7 then return a*2 end
+ if s.foes[u.l]==u then
+  for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then a=a+3 end end
+ end
+ return a
+end
+local function damage(s,a,b)
+ local n=W.power(s,a)
+
+ if s.guard and s.turn==1 and s.foes[a.l]==a then n=n-1 end
+ if a.t=="o" and b.h<book[b.t][4] then n=n*3 end
+ if a.t=="k" and (b.t=="H" or b.t=="B") then n=n+3 end
+ if a.t=="B" and b.h<book[b.t][4] then n=n+2 end
+ if a.t=="s" and b.t=="g" or a.t=="f" and b.t=="t" then n=math.ceil(n/2) end
+ if s.foes[a.l]==a then
+  for _,l in ipairs({b.l-1,b.l+1}) do local v=at(s,b.w,l);if v and v.t=="c" then n=n-1 end end
+ end
+ return math.max(0,n)
+end
+function W.legal(s,u,w,l)
+ if not u or not valid(w,l) or w<s.front or u.h<=0 then return false end
+ local v=at(s,w,l)
+ local function can(a,b)
+  return not a.moved and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1))
+ end
+ return v~=u and can(u,w) and (not v or can(v,u.w))
+end
+function W.move(s,u,w,l)
+ if not W.legal(s,u,w,l) then return false end
+ local v=at(s,w,l)
+ local function put(a,b,c)
+  if b>a.w then a.limit=b end
+  a.w=b;a.l=c;a.moved=true
+ end
+ if v then put(v,u.w,u.l) end;put(u,w,l);return true
+end
+function W.canCut(s)
+ if not s.mine or s.front>=6 or s.outcome then return false end
+ local count=0
+ for w=s.front+1,6 do count=count+W.span[w][2]-W.span[w][1]+1 end
+ for _,a in ipairs(s.heroes) do if a.h>0 then count=count-1 end end
+ return count>=0
+end
+function W.resolve(input,fast)
+ local s=copy(input);local frames={};local spent={}
+ local function snap(kind,info)
+  if fast then return end
+  frames[#frames+1]={state=copy(s),kind=kind,info=info}
+ end
+ local function advance()
+  while s.front<=6 and not nearest(s,s.front,3) do
+   local w=s.front;s.front=w+1;align(s)
+   if frames[#frames] and frames[#frames].kind=="fall" then
+    frames[#frames].state=copy(s)
+   else snap("fall",w) end
+  end
+  if s.front>6 then s.outcome="Lost" end
+ end
+ local function strike(kind,hits)
+  if #hits==0 then return end
+  local dead,delta={},{} 
+  for _,h in ipairs(hits) do
+   local b=h[1];local before=b.h
+   b.h=math.min(book[b.t][4],math.max(0,b.h-h[2]))
+   if s.promise==b.t and b.h==0 and before>0 then b.h=1;s.promise=nil;s.saved=b.t end
+   local key=b.w.."/"..b.l.."/"..b.t
+   delta[key]=(delta[key] or 0)+b.h-before
+   if b.h==0 and before>0 then
+    if s.foes[b.l]==b then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
+    else table.insert(s.dead,b.t);table.insert(dead,b.t) end
+   end
+  end
+  snap(kind,delta)
+  for _,t in ipairs(dead) do snap("death",t) end
+  if not nearest(s,s.front,3) or not s.outcome then advance() end
+ end
+ if s.cut and W.canCut(s) then
+  local old=s.front
+  s.front=old+1;s.mine=nil;s.cut=nil;s.release=nil;s.foes={}
+  local units=s.heroes;s.heroes={}
+  for _,a in ipairs(units) do
+   if a.h>0 then
+    for w=s.front,6 do
+     local lo,hi=unpack(W.span[w])
+     for j=0,hi-lo do
+      local l=lo+(a.l-lo+j)%(hi-lo+1)
+      if not at(s,w,l) then a.w=w;a.l=l;a.limit=w;a.moved=nil;break end
+     end
+     if not at(s,w,a.l) and a.w==w then break end
+    end
+   end
+   table.insert(s.heroes,a)
+  end
+  snap("fall",old)
+  if s.turn==s.rounds then s.outcome="Dawn" else s.turn=s.turn+1;reinforce(s) end
+  return s,frames
+ end
+ local start=s.front
+ advance()
+ if not s.outcome and s.release then
+  local h={};for l=1,6 do local v=s.foes[l];if v then table.insert(h,{v,3}) end end
+  s.release=nil;s.flood=nil;strike("Flood",h)
+ end
+ if not s.outcome then
+  local h={}
+  for _,u in ipairs(s.heroes) do
+   if u.h>0 and u.t=="f" and u.w<=s.front+1 then
+    local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v)}) end
+   end
+  end
+  for l=1,6 do local v=s.foes[l];local u=at(s,s.front,l)
+   if v and v.h>0 and v.t=="b" and u then table.insert(h,{u,damage(s,v,u)}) end
+  end
+  strike("Volley",h)
+ end
+ while not s.outcome do
+  local w=s.front;local h={}
+  for l=1,6 do local u,v=at(s,w,l),s.foes[l]
+   if u and u.t~="f" and not spent[u] then
+    local target=enemy(s,l)
+    if target then
+     table.insert(h,{target,damage(s,u,target)});spent[u]=true
+     if u.t=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2}) end end end
+    end
+   end
+   if v and v.h>0 and v.t~="b" and u and not spent[v] then table.insert(h,{u,damage(s,v,u)});spent[v]=true end
+  end
+  strike("Clash",h)
+  if s.outcome then break end
+  if w==s.front then
+   local flanks={}
+   for l=1,6 do local v=s.foes[l];local u=nearest(s,w,l)
+    if u and v and v.h>0 and v.t~="b" and not spent[v] then table.insert(flanks,{u,damage(s,v,u)});spent[v]=true end
+   end
+   strike("Flank",flanks)
+  end
+  if w==s.front then break end
+ end
+ if not s.outcome then
+  local h={}
+  for _,u in ipairs(s.heroes) do if u.h>0 then
+   if u.t=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3}) end end
+   if s.fire and u.w>s.front and u.h<book[u.t][4] then table.insert(h,{u,-1}) end
+  end end
+  strike("Recovery",h)
+  if s.turn==s.rounds then s.outcome="Dawn" else
+   s.turn=s.turn+1;for _,u in ipairs(s.heroes) do u.moved=nil end;reinforce(s)
+  end
+ end
+ if start~=s.front then s.mine=nil end
+ return s,frames
+end
+return W

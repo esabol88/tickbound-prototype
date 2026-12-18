@@ -1,0 +1,23 @@
+return {
+walls={"The Outworks","The Gatehouse","The Iron Wall","The High Wall","The King’s Wall","The Last Wall"},
+span={{1,6},{2,6},{2,6},{2,5},{3,5},{3,4}},
+book={
+ g={"Garmund",2,3,18,"Takes half damage from spears.","Tell my wife I stood where I said I would."},
+ o={"Osric",3,2,10,"Triple damage against wounded foes.","I can still hold it. Put the shaft under my arm."},
+ e={"Ealhstan",1,5,9,"Gains 1 attack per lost wall.","I was here when they laid the first stone."},
+ f={"Hrefna",0,4,7,"Shoots first down her lane, even from the wall behind.","There’s one in my sleeve. Give it to the boy with the bow."},
+ c={"Cuthred",6,2,14,"Adjacent allies take 1 less damage per hit.","Close up, lads. Don’t leave a gap for me."},
+ d={"Wenna",7,1,8,"Heals the hero directly ahead for 3 after combat.","The clean needles are in my collar."},
+ k={"Halvar",8,4,14,"Deals 3 extra damage to enemy leaders.","Give the next order. They’re waiting for it."},
+ m={"Beorn",13,4,13,"His axe also hits each lane beside his target for 2.","Leave the gate open. My men are coming."},
+ s={"Spears",4,4,8,"Strikes the nearest defender."},
+ a={"Axes",9,6,4,"Hard hitting, easily killed."},
+ b={"Bows",10,3,5,"Fires first at the hero opposite."},
+ t={"Shields",11,2,10,"Takes half damage from arrows."},
+ r={"Berserkers",12,3,7,"Double attack while wounded."},
+ H={"Sixfingers",5,5,12,"Adjacent troops gain 3 attack."},
+ B={"Black Swerting",14,6,13,"Kill him to end the siege. Deals 2 extra damage to wounded heroes."}
+},
+form={{"g",1,3},{"c",1,4},{"o",1,5},{"e",2,2},{"d",2,3},{"k",2,5},{"f",2,4},{"m",1,2}},
+waves={{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",5},{".t.Bas",5},{".asbtr",6}}
+}
