@@ -103,7 +103,7 @@ function M.muster(GET, launch, dir)
   local Board = require("src.bells.board")
   local drw = love.draw
   local shots = { { "open", 0.25 }, { "reveal", 1.3 }, { "full", 2.4 }, { "hover", 2.6 }, { "move", 2.8 }, { "select", 2.9 }, { "wall3", 2.95 }, { "scroll", 3.0 },
-    { "unpick", 3.2 }, { "wipe", 3.4 }, { "opened", 3.8 } }
+    { "needfront", 3.1 }, { "unpick", 3.2 }, { "wipe", 3.4 }, { "opened", 3.8 } }
   local real = love.timer.getTime
   local warp = 0
   love.timer.getTime = function() return real() + warp end
@@ -139,7 +139,8 @@ function M.muster(GET, launch, dir)
         for key, i in pairs(m.place) do if i == 5 or i == 3 then m.place[key] = nil end end
         m.place["3/4"] = 5; m.place["5/3"] = 3; mx, my = to(600, 600)
       end
-      if name == "unpick" then mx, my = 0, 0; m.anim[2] = { "muster_card_unpick", real() + warp - 0.12 }; for key, i in pairs(m.place) do if i == 2 then m.place[key] = nil end end end
+      if name == "needfront" then local keep = m.place; m.place = {}; m.place["2/3"] = 5; m.need = real() + warp - 0.1; m.wall = 1; m.keep = keep end
+      if name == "unpick" then if m.keep then m.place = m.keep; m.keep = nil end; mx, my = 0, 0; m.anim[2] = { "muster_card_unpick", real() + warp - 0.12 }; for key, i in pairs(m.place) do if i == 2 then m.place[key] = nil end end end
       if name == "wipe" then m.wipeAt = real() + warp - 0.45 end
       if name == "opened" then
         m.wipeAt = real() + warp - 0.7; Board.warUpdate(0.016)

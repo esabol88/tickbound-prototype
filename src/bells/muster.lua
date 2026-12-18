@@ -9,7 +9,7 @@
 --     post. Dragging a hero off the posts, or right-clicking, sends it back to the company.
 --   What comes (right): the enemy captain (veiled, then revealed), the sub-captain, the host by troop type with a
 --     count and a threat mark, and how many arrive each round, nightfall to dawn.
--- Muster closes the gates (the wipe) and the siege opens behind them with the heroes where they were set. A wall
+-- Muster needs at least one hero on the front wall. It closes the gates (the wipe) and the siege opens behind them with the heroes where they were set. A wall
 -- left empty falls when the host reaches it (src/bells/rules.lua advance): that is the player's call.
 local W = require("src.bells.rules")
 local MA = require("art.siege4.muster")
@@ -62,6 +62,8 @@ function M.open(z, w, l) local sp = W.span[w]; return w >= z.s.front and sp and 
 local function chosen(z) local n = 0; for _ in pairs(z.place) do n = n + 1 end; return n end
 local function keyOf(z, i) for k, v in pairs(z.place) do if v == i then return k end end end
 local function onWall(z, w) local n = 0; for k in pairs(z.place) do if tonumber(k:match("^(%d+)")) == w then n = n + 1 end end; return n end
+-- Muster needs at least one hero on the front wall (Erik: or the walls just fall, one after another).
+local function ready(z) return onWall(z, z.s.front) > 0 end
 local function firstFree(z, w)
   local sp = W.span[w]
   if not sp or w < z.s.front then return end
@@ -172,7 +174,10 @@ function M.click(z, bx, by, b)
     z.sel = nil
     return
   end
-  if inside(x, y, BTN.muster) then if chosen(z) > 0 then return M.muster(z, now) end; return end
+  if inside(x, y, BTN.muster) then
+    if ready(z) then return M.muster(z, now) end
+    z.wall = z.s.front; z.need = now; return -- (no one on the front wall: show it, and say so)
+  end
   if inside(x, y, BTN.clear) then z.place = {}; z.sel = nil; z.kit.sfx("ui_pick"); return end
   -- the scroll bar: drag the thumb, or page with the track
   if inside(x, y, { BAR[1] - 6, BAR[2], BAR[3] + 12, BAR[4] }) and maxScroll(z) > 0 then
@@ -223,7 +228,8 @@ local function release(z, x, y, now)
 end
 function M.key(z, k)
   if z.wipeAt then return end
-  if (k == "return" or k == "space") and chosen(z) > 0 then M.muster(z, love.timer.getTime())
+  if k == "return" or k == "space" then
+    if ready(z) then M.muster(z, love.timer.getTime()) else z.wall = z.s.front; z.need = love.timer.getTime() end
   elseif k == "backspace" or k == "c" then z.place = {}; z.sel = nil
   elseif k == "escape" then z.sel = nil
   elseif k == "left" then for w = z.wall - 1, z.s.front, -1 do if W.span[w] then z.wall = w; break end end
@@ -466,7 +472,10 @@ local function walls(z, now, mx, my)
     local here = w == z.wall
     local hot = not lost and inside(mx, my, b)
     white(lost and 0.45 or 1); MA.panel("muster_count", b[1], b[2], b[3], b[4])
-    if here then L.setLineWidth(3); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "ffcf83", 0.95, true); L.setLineWidth(1)
+    if w == z.s.front and onWall(z, w) == 0 then
+      local f = z.need and now - z.need < 0.9 and 0.6 + 0.4 * math.sin((now - z.need) * 20) or 0.55
+      L.setLineWidth(3); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "ff9683", f, true); L.setLineWidth(1)
+    elseif here then L.setLineWidth(3); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "ffcf83", 0.95, true); L.setLineWidth(1)
     elseif hot then L.setLineWidth(2); kit.box(b[1] + 5, b[2] + 6, b[3] - 10, b[4] - 12, "82e4c5", dragging and 0.95 or 0.6, true); L.setLineWidth(1) end
     kit.text(ROMAN[w], b[1] + 6, b[2] + 12, 27, lost and "586277" or here and "ffcf83" or "f7ead4", 64, "center")
     local n = onWall(z, w)
@@ -527,7 +536,11 @@ function M.draw(z)
   white(); MA.draw("muster_header", 0, 0, 0)
   local n = chosen(z)
   kit.text(n .. " / " .. CAP .. " chosen", 578, 14, 30, "ffcf83", 380, "center")
-  kit.text("Choose up to " .. CAP .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
+  if ready(z) then kit.text("Choose up to " .. CAP .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
+  else -- nobody on the front wall yet: the one thing still needed (it flashes when Muster is pressed)
+    local f = z.need and now - z.need < 0.9 and (0.5 + 0.5 * math.sin((now - z.need) * 20)) or 1
+    kit.text("Set one on " .. W.walls[z.s.front], 1207, 20, 22, f > 0.5 and "ff9683" or "ffcf83", 292, "center")
+  end
   -- the company
   white(); MA.panel("muster_report_title", 266, 82, 520, 72)
   kit.text("Your company", 402, 96, 30, "f7ead4", 248, "center")
@@ -549,7 +562,7 @@ function M.draw(z)
   white(); MA.panel("muster_line", 15, 864, 1100, 150)
   walls(z, now, mx, my)
   -- the buttons
-  local ready = n > 0
+  local ready = ready(z)
   local function state(b) if not ready and b == BTN.muster then return 3 end; if inside(mx, my, b) then return love.mouse.isDown(1) and 2 or 1 end; return 0 end
   local sm, sc = state(BTN.muster), state(BTN.clear)
   white(); MA.panel("muster_button_primary", 1143, 869, 354, 72, sm)

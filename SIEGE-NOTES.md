@@ -190,6 +190,9 @@ M.manifest). The screen is src/bells/muster.lua; a new siege opens on it (main.l
   wall's first free post. Placed cards show their wall. The hover line repeats no ability. The 6 and 8 frame loops
   (the captain's embers, the Muster button's sheen, candles, hearth) now fade frame into frame.
 - The main menu is cut to Continue, Campaign, Siege Mode (the Three Bells siege test) and Quit.
+  The other test modes are off the menu but their title keys (1 to 4, 6, 0) still start them, for the smoke test.
+- Muster needs at least one hero on the front wall (Erik): until then the button is greyed, the header says which
+  wall, and pressing Muster shows that wall's posts with its tab flashing.
 - The weapon icons are on the board's cards too (rimmed teal for heroes, red for the host); my drawn bow is retired.
 
 ## Art round 3: the seven watches (2026-12-17)
