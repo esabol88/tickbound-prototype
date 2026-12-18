@@ -183,7 +183,11 @@ function H.paint()
     if o.key=="meal" and r.done.range and r.period==3 then
      local id=({[25]={"e","o","g","d","k"},[43]={"c","f","m"}})[o.x][o.y-98]
      if id and r.dead[id] then
-      color("f8dfa6");L.rectangle("fill",x-4,y-4,8,15);color("ffa246");L.circle("fill",x,y-8,4)
+      -- the light Hanna puts at a fallen hero's place (art round 5, memorial_candle), else a plain candle
+      local ok,K=pcall(require,"art.keep5.keep5")
+      if not (ok and pcall(function() L.setColor(1,1,1);K.draw("memorial_candle",H.time,x-32,y-40,2,2) end)) then
+       color("f8dfa6");L.rectangle("fill",x-4,y-4,8,15);color("ffa246");L.circle("fill",x,y-8,4)
+      end
      else color("deb87c");L.circle("fill",x,y,10);color("7b391f");L.circle("fill",x,y,7) end end
    end
   end
@@ -195,7 +199,15 @@ function H.paint()
   panel(16,14,313,64);text("Day "..r.day.."     /     "..D.hours[r.period],32,21,20,gold)
   text(H.place(p.x,p.y),32,47,17,white,290)
   panel(343,14,472,46);text(H.banner(),348,25,18,r.period==4 and gold or white,462,"center")
-  panel(826,14,438,47);text(r.silver.." silver     ·     "..r.wood.." timber     ·     "..r.stone.." stone",830,26,18,white,430,"center")
+  panel(826,14,438,47)
+  -- the keep's own icons (art round 5, keep_icon 4-6: silver, timber, stone) beside each count
+  local ok,K=pcall(require,"art.keep5.keep5")
+  if ok and pcall(K.spec,"keep_icon") then
+   for i,v in ipairs({{4,r.silver,"silver"},{5,r.wood,"timber"},{6,r.stone,"stone"}}) do
+    local x=842+(i-1)*144;L.setColor(1,1,1);K.draw("keep_icon",v[1],x,22,1,1)
+    text(v[2].." "..v[3],x+36,26,18,white,104)
+   end
+  else text(r.silver.." silver     ·     "..r.wood.." timber     ·     "..r.stone.." stone",830,26,18,white,430,"center") end
   button("Ledger   L",660,657,110,45,function()H.R.openLedger()end)
   button("Restore   R",777,657,145,45,function()H.R.open()end)
   button("Plan   M",929,657,102,45,function()H.map=true end)

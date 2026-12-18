@@ -122,5 +122,16 @@ return function(H,shot,log)
  local all,great,goods=0,0,0
  for _,p in ipairs(P) do all=all+p.cost;if p.great then great=great+p.cost end;goods=goods+p.wood+p.stone end
  log("bill: "..all.." silver for everything ("..great.." in the "..count(function(p)return p.great end).." great works), "..goods.." timber and stone")
+
+ -- 10. Art round 5: the pieces each project has, its ruin until fitted, and the fallen remembered
+ fresh();r=H.r
+ local K=R.pieces
+ assert(K.stove and K.stove.base=="gw_stove" and K.stove.ruin=="gw_stove_ruin" and K.stove.clue=="clue_grate","great work pieces")
+ assert(K.oldPlans.base=="gw_plans" and K.fordBanner.space=="hall_banner_space" and K.capDesk.base=="kind_desk","pieces by project")
+ local n=0;for _ in pairs(K) do n=n+1 end;assert(n==49,"49 projects with pieces, not "..n)
+ r.done.barracks=true;r.done.chapel=true;r.done.range=true;r.done.bench=true;r.dead.g=true;r.dead.d=true;r.dead.f=true;H.refresh()
+ H.jump(16,82);H.toast=nil;shot("memorialBarracks");H.jump(27,82);H.toast=nil;shot("memorialChapel")
+ r.period=3;H.refresh();H.jump(27,101);H.toast=nil;shot("memorialSupper")
+ log("art round 5: 49 projects with their own pieces; ruins, clues, crews; the fallen in the barracks, chapel and hall")
  fresh()
 end

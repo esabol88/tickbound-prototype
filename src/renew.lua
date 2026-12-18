@@ -3,6 +3,11 @@ local L=love.graphics
 local R={projects=P}
 local byCell={}
 local H,atlas,shader
+-- art round 5 (art/keep5): the loader, each project's pieces, and the effects waiting to be seen (loadPieces)
+local K,pieces,fresh=nil,{},{}
+-- An effect plays the first time its project is in sight after it happens: found, or finished.
+local function mark(id,kind) fresh[id]={kind=kind} end
+R.mark=mark
 local swatches={{"Madder","ba4036",.69,.11,.08},{"Woad","538bba",.05,.29,.52},{"Pine","59aa86",.03,.36,.23}}
 local materials={inlay={"Brass","Moonstone","Jade"},strip={"Brass","Moonstone","Jade"},rosette={"Brass","Moonstone","Jade"},flowers={"Winter rose","Blue flax","Snowdrop"},shelf={"Chronicles","Surveys","Herbals"},bed={"Madder","Woad","Teal"},rack={"Swords","Armour","Spears"},coffer={"Oak","Gilt","Iron"},store={"Oak casks","Crates","Barrels"},lamp={"Amber","Ice","Verdigris"},
  trophy={"Crossed blades","Round shield","Kite shield"},painting={"In oils","In tempera","In ink"},desk={"Plain oak","Scribe’s desk","Map table"},
@@ -142,7 +147,7 @@ function R.scan(silent)
    if p.find=="sight" then
     for y=p.y,p.y+p.h-1 do for x=p.x,p.x+p.w-1 do if not ok and w:isSeen(x,y) then ok=true end end end
    elseif p.find=="held" then ok=(r.held or 0)>=p.held end
-   if ok then r.found[p.id]=r.day;new[#new+1]=p end
+   if ok then r.found[p.id]=r.day;new[#new+1]=p;if not silent then mark(p.id,"found") end end
   end
  end
  if #new>0 and not silent then announce(new) end
@@ -163,8 +168,68 @@ end
 R.costText=costText
 function R.clue(o)
  local p=P[o.project];local c=p.clue
- H.r.found[p.id]=H.r.day;H.refresh();H.save();H.fx("pickup")
+ H.r.found[p.id]=H.r.day;mark(p.id,"found");H.refresh();H.save();H.fx("pickup")
  H.say(c[4],c[5].."\n\n"..p.name.."   /   "..costText(p).."\n"..(p.effect or p.note or ""),{{"Look at it now",function()R.open(p) end},{"Later"}})
+end
+-- Art round 5 (art/keep5, its manifest's layout.restorations): a project's own pieces. base is drawn in the
+-- chosen style (base, base_fine, base_grand), ruin until it is fitted, space (an empty banner hook) until a
+-- banner is earned, clue (the great work's glint) under its clue. Projects without pieces keep the atlas art.
+local function loadPieces()
+ local ok,k=pcall(require,"art.keep5.keep5");if not ok then return end
+ local okm,m=pcall(k.configure);if not okm then return end
+ K=k
+ for id,e in pairs(m.layout.restorations) do
+  local t={}
+  for _,a in ipairs(e.assets or {}) do
+   if a:find("ruin") then t.ruin=a
+   elseif a=="clue_read" then t.read=a
+   elseif a:sub(1,5)=="clue_" then t.clue=a
+   elseif a=="hall_banner_space" then t.space=a
+   elseif not a:find("_fine$") and not a:find("_grand$") then t.base=a end
+  end
+  if next(t) then pieces[id]=t end
+ end
+end
+R.pieces=pieces
+local function frame(id) local f=K.spec(id);return f.mode=="once" and 0 or H.time end
+-- A piece over a project: drawn once at its corner, or repeated cell by cell when it is smaller than the project.
+local function piece(id,p,view)
+ local f=K.spec(id);local fw,fh=f.footprint[1],f.footprint[2]
+ for y=p.y,p.y+p.h-1,fh do for x=p.x,p.x+p.w-1,fw do
+  local a,b=view:toScreen(x,y)
+  -- a tall wall piece (a hall banner, 32 x 64) rises one cell above its hook
+  K.draw(id,frame(id),a,b-(f.size[2]-32*fh))
+ end end
+end
+local function inSight(p,w)
+ for y=p.y,p.y+p.h-1 do for x=p.x,p.x+p.w-1 do if w:isVisible(x,y) then return true end end end
+end
+local function seen(p,w)
+ for y=p.y,p.y+p.h-1 do for x=p.x,p.x+p.w-1 do if w:isVisible(x,y) or w:isSeen(x,y) then return true end end end
+end
+local function add(fn) L.setBlendMode("add","alphamultiply");fn();L.setBlendMode("alpha") end
+-- A bunk's blanket in the chosen cloth: the pack keys it with four exact greys, shadow to highlight
+-- (layout.bunkDye), each swapped for the matching shade of the artist's ramp (layout.bunkColours: madder,
+-- woad and pine are ramps 2, 4 and 6). Frame, pillow and trim keep their colours.
+local dyeShader
+local RAMPS={{"460f22","741e2c","ad2930","e45137"},{"111834","223260","384b90","7991d6"},{"0d302e","1a544b","297464","82bda0"}}
+local function hex(c) return {tonumber(c:sub(1,2),16)/255,tonumber(c:sub(3,4),16)/255,tonumber(c:sub(5,6),16)/255} end
+function R.bunkDye(i)
+ if not dyeShader then
+  dyeShader=L.newShader([[
+  extern vec3 ramp[4];
+  const vec4 keys=vec4(86.0,121.0,165.0,204.0)/255.0;
+  vec4 effect(vec4 col,Image tex,vec2 uv,vec2 screen){
+   vec4 c=Texel(tex,uv);
+   if(abs(c.r-c.g)<0.003&&abs(c.g-c.b)<0.003){
+    for(int k=0;k<4;k++){ if(abs(c.r-keys[k])<0.003){ c.rgb=ramp[k]; } }
+   }
+   return c*col;
+  }]])
+ end
+ local r=RAMPS[i] or RAMPS[1]
+ dyeShader:send("ramp",hex(r[1]),hex(r[2]),hex(r[3]),hex(r[4]))
+ L.setShader(dyeShader)
 end
 local function style(p) return H.edit and H.edit.p==p and H.edit.i or H.r.design[p.id] end
 -- Shown on the map and drawn: found or not, a fitted project in a working room on a standing wall.
@@ -173,8 +238,15 @@ function R.draw(view)
  local w=H.g.world
  L.push("all");L.setShader()
  for _,p in ipairs(P) do
-  local i=style(p)
-  if i and shown(p) then
+  local i=style(p);local k=K and pieces[p.id]
+  if k and shown(p) and seen(p,w) and (i and k.base or not i and (k.ruin or k.space)) then
+   L.setColor(1,1,1)
+   if i then
+    local id=k.base..({"","_fine","_grand"})[i];if not pcall(K.spec,id) then id=k.base end
+    if p.kind=="bunk" then R.bunkDye(i) end
+    piece(id,p,view);L.setShader()
+   else piece(k.ruin or k.space,p,view) end
+  elseif i and shown(p) then
    for y=p.y,p.y+p.h-1 do for x=p.x,p.x+p.w-1 do
     if w:isVisible(x,y) or w:isSeen(x,y) then
      local a,b=view:toScreen(x,y)
@@ -189,7 +261,11 @@ function R.draw(view)
  local r=H.r
  -- clues: an old sheet of paper, catching the light
  for _,o in pairs(H.objects) do
-  if o.key=="clue" and w:isVisible(o.x,o.y) then
+  local k=o.key=="clue" and K and pieces[o.project]
+  if k and k.clue and w:isVisible(o.x,o.y) then
+   local a,b=view:toScreen(o.x,o.y)
+   L.setColor(1,1,1);add(function() K.draw("clue_glow",H.time,a+16,b+16) end);K.draw(k.clue,H.time,a,b)
+  elseif o.key=="clue" and w:isVisible(o.x,o.y) then
    local a,b=view:toScreen(o.x,o.y);local t=H.time*2.2+o.x
    L.setColor(1,1,1);art(169,a+5,b+6+math.sin(t)*1.2,.68)
    L.setBlendMode("add");L.setColor(1,.85,.5,.18+.12*math.sin(t*1.7));L.circle("fill",a+16,b+16,10);L.setBlendMode("alpha")
@@ -198,6 +274,46 @@ function R.draw(view)
   end
  end
  L.setColor(1,1,1)
+ if K then
+  for _,p in ipairs(P) do
+   local k=pieces[p.id]
+   -- the clue, read: where it lay, once its great work is found
+   if k and k.read and p.clue and H.r.found[p.id] and R.ready(p) and w:isVisible(p.clue[1],p.clue[2]) then
+    local a,b=view:toScreen(p.clue[1],p.clue[2]);K.draw("clue_read",0,a,b)
+   end
+  end
+  -- the fallen (art round 5): each one's weapon hung on the barracks wall over an empty bunk, and a carved
+  -- stone in the chapel, in company order (memorial_hook's selections follow it)
+  local r=H.r;local n=0
+  local hooks={{11,79},{21,79},{16,79},{18,79},{19,79}}
+  if not r.design.bunkCurtains then for _,c in ipairs({{13,79},{12,79},{14,79}}) do hooks[#hooks+1]=c end end
+  local stones={{26,80},{29,80},{25,81},{30,81},{25,82},{30,82},{26,83},{29,83}}
+  for i,t in ipairs({"g","c","o","e","d","k","f","m"}) do
+   if r.dead[t] then
+    n=n+1
+    local h=r.done.barracks and hooks[n]
+    if h and w:isVisible(h[1],h[2]) then local a,b=view:toScreen(h[1],h[2]);K.draw("memorial_hook",i-1,a,b) end
+    local st=r.done.chapel and stones[n]
+    if st and w:isVisible(st[1],st[2]) then local a,b=view:toScreen(st[1],st[2]);K.draw("memorial_stone",0,a,b) end
+   end
+  end
+  -- crews at work on what is being built: one, and a second with the masons' lodge
+  for j,slot in ipairs({"build","build2"}) do
+   local b=H.r[slot];local p=b and P[b.key]
+   if p and inSight(p,w) then local a,c=view:toScreen(p.x+math.floor((p.w-1)/2),p.y+p.h-1);K.draw(j==1 and "fx_crew" or "fx_crew_2",H.time,a,c) end
+  end
+  -- found and finished: their effects, the first time they are in sight
+  for id,f in pairs(fresh) do
+   local p=P[id]
+   if p and inSight(p,w) then
+    f.t=f.t or H.time
+    local fx=f.kind=="found" and "fx_found" or (p.great and "gw_finish" or "fx_restored")
+    local a,b=view:toScreen(p.x,p.y);a=a+p.w*16;b=b+p.h*16
+    local drawn;add(function() drawn=K.draw(fx,H.time-f.t,a,b) end)
+    if not drawn then fresh[id]=nil end
+   end
+  end
+ end
  H.life.art(w,view,art);H.market.art(w,view,art)
  for _,gift in ipairs({{"king",2,32,99,179},{"king",2,36,99,179},{"folio",1,19,101,171},{"atlas",1,21,99,170},{"herbs",2,16,106,52},{"moon",2,125,98,179},{"home",3,115,102,172},{"choir",1,42,97,169},{"snow",2,169,100,179}}) do
   local k,n,x,y,id=unpack(gift)
@@ -219,6 +335,7 @@ function R.setup(home)
 end
 function R.load(view)
  atlas=L.newImage("art/env32/Furnishings.png");atlas:setFilter("nearest","nearest")
+ loadPieces()
  shader=L.newShader([[
  extern vec3 dye;
  vec4 effect(vec4 col,Image tex,vec2 uv,vec2 screen){
@@ -292,7 +409,7 @@ function R.buy()
   if r.build then r.build2=b else r.build=b end
   H.tick(p.name.." will be ready at dawn on day "..b.day..".")
  else
-  r.design[p.id]=e.i;r.placed[p.id]=r.placed[p.id] or r.day;H.save();R.toast(p.name.."   /   "..s.." silver")
+  r.design[p.id]=e.i;r.placed[p.id]=r.placed[p.id] or r.day;mark(p.id,"done");H.save();R.toast(p.name.."   /   "..s.." silver")
  end
 end
 function R.key(k)
@@ -349,7 +466,7 @@ function R.dawn()
  for _,slot in ipairs({"build","build2"}) do
   local b=r[slot]
   if b and r.day>=b.day then
-   local k=b.key;r.design[k]=b.style;r.placed[k]=r.day;r.found[k]=r.found[k] or r.day;r[slot]=nil
+   local k=b.key;r.design[k]=b.style;r.placed[k]=r.day;r.found[k]=r.found[k] or r.day;r[slot]=nil;mark(k,"done")
    memo=memo.."\nFinished   /   "..P[k].name..(P[k].great and ("\n"..P[k].effect) or "")
   end
  end
