@@ -4,6 +4,30 @@ A LÖVE 11 prototype of the tick-budget loop and poise combat from the **Game Sy
 (Claude Doc: https://claude.ai/artifact/WcdQHzT2HPjg6yyqsTdeMV). Every number comes from `data/`; every rule
 matches a section of the bible. When the two disagree, the bible wins: fix the code.
 
+## One game (18 December 2026)
+
+The siege game and the keep game are now one game. The title menu has:
+
+- **Continue**: the keep, as you left it. The first time, a campaign from the separate Great Restoration or
+  Winter Market build carries on here. Their own saves are never changed.
+- **Campaign**: the prologue (The road to the fortress), or Begin at the fortress. Both lead to the keep: the
+  Winter Market and the Great Restoration (MILESTONE.md, RESTORATION.md, MARKET.md, PEOPLE.md), with its six
+  sieges in thirty days.
+- **Siege Mode**: the Three Bells siege on its own.
+
+How the pieces fit:
+
+- `src/keepgame.lua` runs the keep in this window with its own LÖVE callbacks. Its guide (Esc) has a Title
+  button that saves and comes back. Its save is `keep.lua` in the game's save folder.
+- The keep's sieges open on the Muster and are fought on the Three Bells board. `src/bells/rules.lua` holds the
+  keep's campaign rules beside the Three Bells rules: each siege's own waves, wounds that carry, the fallen, the
+  great works' bonuses (recovery, drill, the braced line), the tunnel and the promise. Those sieges keep the
+  keep's tuning (flood −3, hot walls +1 HP), and the Muster takes its whole company of eight.
+- The earlier fortress campaign (`modes/fortress.lua`) is off the menu and kept for its tests: key 9 starts one,
+  key 8 continues one.
+- The keep's checks run from here: `lovec . --survey` (everything), `--restore`, `--market`, `--folk`,
+  `--decor`. They use their own save folder.
+
 ## Run
 
 - Play: `love .` from this folder (LÖVE 11.4 or 11.5).

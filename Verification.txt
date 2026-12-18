@@ -1,0 +1,162 @@
+TEST
+PASS first journey, paid delivery, saving, price rotation, one trade per visit, automatic meals and fallback to rent
+PASS expiry, insufficient funds and crew exclusion
+PASS freight orders collect only on idle days
+PASS partial room and fall withheld, first clear paid once, salt shares daily wagon, in-transit save
+PASS remote orders, real guard and recovery, three-stall siege dividend
+PASS dyer arrival, payment, construction with reload, colours, full price first purchase, free second style, siege standard
+Total silver needed for original 65 initial designs 691
+Total silver for all 197 restorations 2613
+At night Osric starts at 29,103
+Path around 24,100 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103 29,103
+PASS evening, walk, physical interaction, help, reload, grief, solo progress
+PASS final clue immediately opens both shelf routes before dawn
+hanna at 17,106 in The kitchen
+asta at 21,106 in The kitchen
+garm at 31,69 in The drill yard
+cuth at 33,69 in The drill yard
+archer at 49,98 in The stair tower
+axe at 51,98 in The stair tower
+bram at 52,91 in The forge
+hild at 51,90 in The forge
+wenna at 162,102 in The battlements
+rusk at 165,102 in The battlements
+pell at 81,101 in The cellar
+hal at 84,101 in The cellar
+osric at 19,101 in The library
+old at 17,101 in The library
+Approach to readNorth in 30 steps
+Approach to readSouth in 20 steps
+Approach to outward in 3 steps
+Approach to ointment in 26 steps
+Approach to steel in 35 steps
+Approach to range in 55 steps
+Approach to yard in 10 steps
+Approach to readSouth in 20 steps
+Approach to homeward in 86 steps
+Approach to homeward in 70 steps
+Approach to homeward in 56 steps
+Approach to homeward in 44 steps
+Approach to homeward in 28 steps
+Approach to homeward in 14 steps
+Approach to range in 51 steps
+PASS seven independent projects, real rewards, persistence
+runner + 30 original terrain IDs + walking both ways + keyboard + right click + cancel + reload passed
+multi-night crew and insufficient funds passed
+197 restoration records exercised with fixture funds
+gallery and supper passed
+mouse fitting and reduced change price passed
+197 restorations in 20 regions, 7 new great works
+placement: every new tile on a wall or open ground, clues reachable, nothing blocks a step
+sight: 17 found from the bed, the hall on entering, the library, nothing in a ruin
+clue opens the stove; banners arrive with sieges held
+great works: stove +1, apothecary +2, cistern +1 recovery; bellows brace; ring drills two rounds and is lost with wall five
+lodge: two commissions at once, a third refused; the old plans give directions
+ledger: opens on the region you stand in, keys and clicks, closes
+saves: 96 found kept; a Winter Market save converts quietly
+bill: 2613 silver for everything (535 in the 7 great works), 156 timber and stone
+124,101  17 steps 132 ticks 124,102
+129,96  11 steps 90 ticks 51,97
+34,101  25 steps 193 ticks 34,101
+18,105  24 steps 181 ticks 18,106
+51,105  38 steps 279 ticks 85,99
+82,102  6 steps 55 ticks 83,102
+82,102  1 steps 20 ticks 83,102
+52,82  19 steps 151 ticks 51,82
+34,8  97 steps 692 ticks 34,8
+34,94  88 steps 629 ticks 34,94
+51,96  27 steps 202 ticks 129,97
+126,96  4 steps 41 ticks 171,95
+115,104  9 steps 76 ticks 115,103
+115,104  1 steps 20 ticks 21,103
+18,105  7 steps 62 ticks 18,106
+43,90  41 steps 300 ticks 42,90
+26,99  27 steps 202 ticks 26,98
+25,101  8 steps 69 ticks 26,101
+130,104  24 steps 181 ticks 130,103
+139,101  9 steps 76 ticks 140,101
+140,97  4 steps 41 ticks 18,106
+43,90  41 steps 300 ticks 43,91
+53,90  13 steps 109 ticks 53,89
+54,90  2 steps 27 ticks 54,89
+41,87  17 steps 132 ticks 41,88
+54,10  16 steps 130 ticks 53,10
+126,96  22 steps 167 ticks 171,95
+164,103  15 steps 118 ticks 165,103
+171,94  15 steps 118 ticks 126,97
+129,96  4 steps 41 ticks 51,97
+25,103  36 steps 270 ticks 26,103
+43,90  32 steps 237 ticks 44,90
+16,90  30 steps 228 ticks 17,90
+115,104  9 steps 76 ticks 21,103
+27,81  30 steps 228 ticks 28,81
+30,68  29 steps 216 ticks 31,68
+29,103  49 steps 356 ticks 28,103
+25,101  5 steps 48 ticks 26,101
+Dawn / 0 lost / front 1
+115,104  9 steps 76 ticks 21,103
+15,100  9 steps 76 ticks 16,100
+A cleared with 7 HP
+sella -> A Hrefna
+Day 6 before market 111 / 1 / 2
+43,90  39 steps 286 ticks 42,90
+40,88  4 steps 41 ticks 41,88
+129,96  25 steps 188 ticks 51,97
+42,88  26 steps 195 ticks 43,88
+42,92  5 steps 48 ticks 42,91
+32,91  10 steps 83 ticks 33,91
+43,90  11 steps 90 ticks 42,90
+129,96  25 steps 188 ticks 51,97
+43,90  23 steps 174 ticks 44,90
+Day 9 before commission 127 / 5 / 3
+30,93  17 steps 132 ticks 31,93
+Dawn / 0 lost / front 1
+Dawn / 0 lost / front 1
+Dawn / 0 lost / front 1
+Dawn / 0 lost / front 1
+The captain fell / 1 lost / front 1
+End of winter, no resource overrides. Silver 501, gross stall rent 252, siege dividends 40
+Restoration at the thaw: 190 of 197 found, 0 restored; 2078 silver would finish what was found (0 of it great works)
+HOME The thaw
+124,101  17 steps 132 ticks 124,102
+129,96  11 steps 90 ticks 51,97
+26,85  43 steps 314 ticks 27,85
+shut -> X The west road
+stranger -> X A cartwright
+51,105  52 steps 377 ticks 85,99
+86,104  6 steps 55 ticks 86,103
+S cleared with 6 HP
+pipeM -> S 
+pipeM -> S 
+pipeM -> S The speaking pipe
+toC -> C 
+sluice -> C The spill wheel
+iron -> C Flood chain
+85,98  6 steps 55 ticks 51,106
+34,90  51 steps 370 ticks 35,90
+toG -> G 
+129,96  25 steps 188 ticks 51,97
+34,90  30 steps 223 ticks 35,90
+toG -> G 
+G cleared with 6 HP
+bram -> G Beorn
+47,105  47 steps 347 ticks 47,106
+toL -> L 
+L cleared with 6 HP
+brake -> L The mountain moves
+liftL -> L 
+fire -> F The hot walls
+129,96  25 steps 188 ticks 51,97
+36,9  111 steps 790 ticks 35,9
+Dawn / 0 lost / front 2
+129,96  25 steps 188 ticks 51,97
+34,22  98 steps 699 ticks 34,23
+Dawn / 0 lost / front 1
+Dawn / 1 lost / front 1
+Dawn / 2 lost / front 2
+Lost / 3 lost / front 7
+fresh room key, mouse and save passed
+plan walk and interaction passed
+promise triggered
+all six formations checked
+PASS

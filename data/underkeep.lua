@@ -1,0 +1,43 @@
+-- Coordinates use the fortress convention. The same row describes a door at both ends.
+local rooms={
+ T={"The great hall","Three bells until they reach us. The scouts are waiting at the table.",{},
+ {{2,2,38},{14,2,38},{3,4,37},{4,4,61},{12,4,61},{13,4,37},{2,8,52},{14,8,54},{6,5,37},{10,5,37},{4,8,0},{12,8,0}},
+ {{8,5,"table","War table"},{1,5,"west","Archive"},{15,5,"east","Cistern"},{8,9,"south","Kitchens"}}},
+ X={"The west road","The stone is warm. Scratches run from the inside of the mortar to the light.",{},
+ {{2,3,0},{14,3,0},{4,6,56},{12,7,37},{5,2,54},{6,2,55},{12,2,212},{13,2,212},{3,8,52},{8,3,223}},
+ {{8,9,"back","Keep"},{8,5,"stranger","A wounded woman"},{4,4,"cache","A red cloak"},{12,6,"shut","Iron bolt"}}},
+ K={"The old kitchens","The chimneys go up. The smoke is going down.",{},
+  {{2,2,222},{3,2,223},{4,2,223},{5,2,215},{11,2,214},{12,2,62},{13,2,53},{14,2,54},
+  {3,4,37},{4,4,61},{5,4,37},{11,4,37},{12,4,61},{13,4,37},{3,7,52},{4,7,54},{5,7,56},{11,7,219},{13,7,61},{14,7,55}},
+  {{8,9,"hearth","Keep"},{6,6,"pot","Cooking pot"},{12,7,"axe","Iron maul"},{1,5,"liftK","Hoist"}}},
+ S={"The salt stores","The hounds prick up their ears. One is standing in a trail of salt.",{{"h",9,5},{"h",5,3},{"s",12,3}},
+  {{2,2,52},{3,2,53},{4,2,54},{6,3,55},{7,3,56},{10,3,36},{13,2,55},{14,2,56},{14,3,54},{3,7,54},{4,7,55},{5,7,52},{11,6,55},{12,6,56},{13,6,54},{10,8,53},{11,8,53}},
+  {{8,1,"cellar","West stair"},{2,8,"salt","Sealed crock"},{14,8,"pipeS","Copper pipe"},{7,9,"pipeM","Copper pipe"}}},
+ A={"The sealed archive","The upper shelves have been stripped for kindling.",{{"p",9,6},{"a",5,3}},
+  {{2,2,212},{3,2,212},{4,2,213},{6,2,215},{7,2,213},{10,2,212},{11,2,212},{13,2,215},{14,2,213},{4,5,216},{5,5,37},{7,7,216},{8,7,37},{11,4,216},{11,5,37},{3,8,55},{10,8,36}},
+  {{8,1,"library","Keep"},{3,4,"sella","Hrefna"},{13,7,"ledger","A survey"},{2,7,"spear","Boar spear"}}},
+ C={"The cistern","A brass float rises and falls on the end of a chain.",{},
+  {{2,2,52},{3,2,205},{5,3,0},{11,3,0},{13,7,56},{14,7,52},{3,8,53},{4,8,55},{11,8,17}},
+  {{3,3,"sluice","Spill wheel"},{8,1,"well","Keep"},{14,4,"iron","Flood chain"},{2,7,"dial","Two carved boats"}}},
+ G={"The buried gate","Deserters have penned Beorn in the gatehouse. His axe is on the floor.",{{"b",9,5},{"p",6,4},{"s",12,7}},
+  {{3,2,38},{4,2,38},{6,3,17},{11,3,0},{13,2,36},{4,7,17},{6,8,60},{7,8,60},{10,8,60},{11,8,60},{12,4,17}},
+  {{2,3,"winch","Gate chain"},{3,7,"bram","Beorn"},{13,8,"pipeG","Copper pipe"},{9,1,"pipeN","Copper pipe"},{8,9,"liftG","Hoist"}}},
+ L={"The wheelhouse","The dry stones bear the marks of water up to a man's neck.",{{"a",12,5},{"h",5,7}},
+  {{4,2,38},{5,2,217},{12,2,17},{13,2,17},{14,2,54},{3,8,54},{4,8,36},{13,8,55}},
+  {{8,1,"liftL","Hoist"},{2,3,"brake","Brake"},{14,7,"sign","Carved arrow"}}},
+ F={"The furnace","Someone has been here since the last snow.",{},
+  {{2,3,0},{14,3,0},{2,7,17},{14,7,17},{4,2,205},{12,2,205},{3,8,37},{4,8,61},{11,8,209},{12,8,219}},
+  {{8,9,"liftF","Hoist"},{8,4,"fire","Heating ducts"},{12,6,"wood","Split logs"},{4,6,"sword","A sword"},{3,5,"pipeF","Copper pipe"}}},
+ I={"The blind landing","A little landing between two floors. A coat still hangs on its peg.",{},
+  {{4,4,212},{5,4,213},{6,4,216},{10,4,210},{11,4,215},{12,4,223},{4,7,55},{10,7,37}},
+  {{8,9,"liftI","Hoist"},{5,6,"book","A folded sheet"},{12,6,"key","The bell rope"}}}
+}
+return {rooms=rooms,links={
+ {"K",8,0,"S",8,10},{"S",0,5,"A",16,5},{"S",16,5,"C",0,5},
+ {"C",8,10,"G",8,0},{"G",0,5,"K",16,5,"gate"},{"G",16,5,"L",0,5}},
+ top={chimney={"F",117,98},hearth={"K",18,106},cellar={"S",86,104},library={"A",16,99},well={"C",34,89}},
+ loot={salt={"wood",6},iron={"iron",5},wood={"wood",9}},
+ names={bram="Beorn",sella="Hrefna"},
+ weapons={"Sword","Maul","Spear"},
+ enemy={s="Swordsman",p="Pikeman",h="Hound",b="Brute",a="Bowman"}}
+

@@ -32,9 +32,9 @@ local ROMAN = { "I", "II", "III", "IV", "V", "VI" }
 
 -- The host this siege will bring, read from the waves as src/bells/rules.lua reinforce() fields them: each round
 -- up to its count of troops (left to right), and the captains apart.
-local function host()
+local function host(s)
   local count, per, leaders = {}, {}, {}
-  for r, wave in ipairs(W.waves) do
+  for r, wave in ipairs(W.wavesOf(s)) do
     local spec, cap, n = wave[1], wave[2], 0
     for i = 1, #spec do
       local t = spec:sub(i, i)
@@ -74,7 +74,7 @@ function M.new(s, kit)
   M.pack = MA.manifest()
   local z = { s = s, kit = kit, t0 = love.timer.getTime(), scroll = 0, place = {}, roster = {}, anim = {}, drop = {},
               wall = s.front }
-  z.count, z.per, z.leaders = host()
+  z.count, z.per, z.leaders = host(s)
   -- the roster: the heroes here, in the formation's order, then those the company does not have yet
   local here = {}
   for _, u in ipairs(s.heroes) do here[u.t] = u end
@@ -90,7 +90,7 @@ function M.new(s, kit)
   -- start with the heroes on the posts the campaign gave them, up to the number allowed
   local n = 0
   for i, r in ipairs(z.roster) do
-    if r.u and n < CAP and i <= #W.form then
+    if r.u and n < (z.s.cap or CAP) and i <= #W.form then
       local key = r.u.w .. "/" .. r.u.l
       if not (M.open(z, r.u.w, r.u.l) and not z.place[key]) then key = firstFree(z, s.front) or firstFree(z, s.front + 1) end
       if key then z.place[key] = i; n = n + 1 end
@@ -156,7 +156,7 @@ local function put(z, i, key, now)
   local from = keyOf(z, i)
   if from == key then return true end
   local there = z.place[key]
-  if not from and not there and chosen(z) >= CAP then z.refuse = { i, now }; return false end
+  if not from and not there and chosen(z) >= (z.s.cap or CAP) then z.refuse = { i, now }; return false end
   if from then z.place[from] = there; if there then z.drop[from] = now end
   elseif there then z.anim[there] = { "muster_card_unpick", now } end
   z.place[key] = i; z.drop[key] = now
@@ -453,8 +453,9 @@ local function report(z, now)
   MA.panel("muster_report_title", 980, 72, 520, 72)
   kit.text("What comes", 1116, 86, 30, "f7ead4", 248, "center")
   local a = math.min(1, (age - 0.45) / 0.3)
-  -- the enemy captain: veiled, then the veil tears
-  local rev = age - 1.1
+  -- the enemy captain: veiled, then the veil tears; on a night he does not come (the keep's earlier sieges) the
+  -- veil stays, and the line under it says so
+  local rev = z.leaders.B and age - 1.1 or -1
   -- the red glow behind his frame, breathing (one still frame of the pack's aura; the embers are drawn below)
   add(); L.setColor(1, 1, 1, (0.62 + 0.18 * math.sin(now * 1.7)) * a)
   cellAt("muster_champion_aura", 0, 1118, 266, 0.75, 0.75); alpha(); white()
@@ -471,6 +472,8 @@ local function report(z, now)
   if rev > 0.6 then
     white(math.min(1, (rev - 0.6) / 0.3)); WA.draw("watch_crown", now, 1118, 158, 1)
     kit.text(W.book.B[1], 1034, 358, 22, "f7ead4", 168, "center")
+  elseif not z.leaders.B then
+    kit.text("Not tonight", 1034, 358, 20, "8c93a8", 168, "center")
   end
   -- the sub-captain
   if z.leaders.H then
@@ -583,8 +586,8 @@ function M.draw(z)
   -- the header: how many are chosen (no title: Erik), and what to do
   white(); MA.draw("muster_header", 0, 0, 0)
   local n = chosen(z)
-  kit.text(n .. " / " .. CAP .. " chosen", 578, 14, 30, "ffcf83", 380, "center")
-  if ready(z) then kit.text("Choose up to " .. CAP .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
+  kit.text(n .. " / " .. (z.s.cap or CAP) .. " chosen", 578, 14, 30, "ffcf83", 380, "center")
+  if ready(z) then kit.text("Choose up to " .. (z.s.cap or CAP) .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
   else -- nobody on the front wall yet: the one thing still needed (it flashes when Muster is pressed)
     local f = z.need and now - z.need < 0.9 and (0.5 + 0.5 * math.sin((now - z.need) * 20)) or 1
     kit.text("Set one on " .. W.walls[z.s.front], 1207, 20, 22, f > 0.5 and "ff9683" or "ffcf83", 292, "center")

@@ -1,5 +1,9 @@
 function love.conf(t)
   t.identity = "scyld"
+  -- The keep's checks (src/survey.lua) run in their own save folder, never in the campaign's.
+  for _, a in ipairs(arg or {}) do
+    if a == "--market" or a == "--folk" or a == "--survey" or a == "--decor" or a == "--grid" or a == "--restore" then t.identity = "market_qa" end
+  end
   t.version = "11.4"
   t.console = false
   t.window.title = "Scyld (prototype)"

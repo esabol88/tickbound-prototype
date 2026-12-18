@@ -53,7 +53,7 @@ return function(GET)
     WAIT(3); KEY("return"); WAIT(10)
     for _ = 1, 3 do KEY("a"); WAIT(5); KEY("space"); WAIT(20) end
     LEAVE()
-    step("campaign"); KEY("5"); WAIT(3); KEY("f"); WAIT(3); KEY("return"); WAIT(15); KEY("escape"); WAIT(3)
+    step("campaign"); KEY("9"); WAIT(3); KEY("return"); WAIT(15); KEY("escape"); WAIT(3)
     local g = GET("game")
     local F = require("modes.fortress")
     local function show(name, p) step(name); g.prompt = p; WAIT(8); KEY("escape"); WAIT(3) end

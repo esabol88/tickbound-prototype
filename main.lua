@@ -28,17 +28,25 @@ local walkPath, enemiesInSight, titleChoose -- walking by mouse, the start menu 
 -- Shortcut keys work from either page.
 local SAVE = "campaign.lua" -- the campaign under way, saved each morning (src/run.lua Run:save)
 local TITLE_MENU = {
+  -- (2026-12-18: one game. The campaign is the keep of the Winter Market and the Great Restoration, src/keepgame.lua;
+  -- its sieges are the Three Bells siege, opening on the Muster. The earlier fortress campaign, modes/fortress.lua,
+  -- is off the menu and kept for its tests: key 8 still continues one.)
   { key = "c", name = "Continue", icon = "continue", sub = "Resume your campaign", heading = "Continue",
-    text = { "Wake in the fortress on the morning you last saw, as you left it." }, act = "continue",
-    show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
-  { key = "5", name = "Campaign", icon = "campaign", sub = "Three sieges, and the days between", heading = "The fortress in the pass",
-    text = { "Wake in a ruined keep with a few captains and their companies. Between sieges, walk the fortress, send your captains out for timber, stone, iron and pitch, and rebuild what you can.",
-             "When the host comes, fight it wall by wall on the war board. A wall it takes stays taken." },
+    text = { "Wake in the keep on the day you last saw, as you left it." }, act = "keep",
+    show = function() return require("src.keepgame").hasSave() end },
+  { key = "5", name = "Campaign", icon = "campaign", sub = "Six sieges in thirty days, and the days between", heading = "The keep in the pass",
+    text = { "Wake in a ruined keep. Between sieges, repair it, find and restore what was lost, keep the market and the people, and explore below.",
+             "When the host comes, muster your defenders and hold the walls until dawn. A wall it takes stays taken." },
     act = "campaign" },
+  { page = "hidden", key = "8", name = "Continue the fortress", icon = "continue", sub = "The earlier campaign", heading = "Continue",
+    text = { "The earlier fortress campaign, on the morning you last saw." }, act = "continue",
+    show = function() return love.filesystem.getInfo(SAVE) ~= nil end },
+  { page = "hidden", key = "9", name = "The earlier fortress campaign", icon = "campaign", sub = "Kept for its tests", heading = "The fortress",
+    text = { "The earlier fortress campaign, from its first day." }, act = "fortress" },
   { key = "p", name = "The road to the fortress", page = "campaign", icon = "continue", sub = "The prologue: about half an hour", heading = "The road to the fortress",
     text = { "How a captain who ran from one war came to hold a fortress in the next." }, act = "prologue" },
   { key = "f", name = "Begin at the fortress", page = "campaign", icon = "campaign", sub = "Skip the prologue; you miss nothing you need", heading = "Begin at the fortress",
-    text = { "Wake in the ruined keep on the first day." }, act = "fortress" },
+    text = { "Wake in the ruined keep on the first day. A campaign already under way is replaced." }, act = "keepNew" },
   { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
   -- (Erik, 2026-12-18: the menu cut to the campaign and the siege. The chronicle, the crypt, the arena, the siege on
   -- foot, the war board and the 32px room are off it; their modes are still in the game for the tests.)
@@ -94,7 +102,15 @@ local function titlePage(page)
 end
 -- Back to the start menu: a campaign under way is saved first, so Continue is there.
 local saveRunHook -- saveRun, once it is defined below
-local function showTitle()
+local showTitle
+local startKeep
+-- The keep (src/keepgame.lua) runs in this window with its own callbacks; leaving it comes back here.
+startKeep = function(fresh, args)
+  local Music = require("src.music"); if Music.stop then Music.stop(0.5) end
+  ui.overlay, ui.prompt, ui.nameEntry = nil, nil, nil
+  require("src.keepgame").start(args or (fresh and { "--fresh" } or {}), function() showTitle() end)
+end
+showTitle = function()
   if saveRunHook then saveRunHook() end
   if Render then Render.setZoom(4, true); Render:resize(love.graphics.getDimensions()) end -- restore zoom from room32 or any override
   titlePage(ui.titlePage)
@@ -260,7 +276,8 @@ local function finishPrologue(held)
   if res.gavePennies then text = text .. " Your coat is empty. You still owe Eadwig three nights."
   elseif res.kept then text = text .. " In your coat, Eadwig's nine pennies. You still owe him three nights. You mean to pay." end
   showPrompt({ title = "The high seat", text = text, options = { { label = "Day 1", act = function()
-    if not require("src.playtest").on then ui.card = { t = 0 } end
+    if require("src.playtest").on then ui.card = { t = 0 }; return end
+    startKeep(true)
   end } } })
 end
 
@@ -563,6 +580,12 @@ function love.wheelmoved(dx, dy)
 end
 
 function love.load(args)
+  -- the keep's checks (src/survey.lua) and its tuning run the keep on its own
+  for _, a in ipairs(args or {}) do
+    if a == "--market" or a == "--folk" or a == "--survey" or a == "--decor" or a == "--grid" or a == "--restore" or a == "--tune" then
+      return require("src.keepgame").start(args)
+    end
+  end
   for i, a in ipairs(args or {}) do
     -- --profile <name>: saves, chronicle and settings in their own folder (scyld-<name>), never the player's.
     local prof = a:match("^%-%-profile=(.+)$") or (a == "--profile" and args[i + 1])
@@ -791,6 +814,8 @@ function titleChoose(i, entry)
   if i then ui.titleSel = i end
   if e.act == "tests" then titlePage("tests"); return end
   if e.act == "campaign" then titlePage("campaign"); return end
+  if e.act == "keep" then startKeep(false); return end
+  if e.act == "keepNew" then startKeep(true); return end
   if e.act == "prologue" or e.act == "fortress" then ui.nameEntry = { text = "", next = e.act, opened = love.timer.getTime() }; return end
   if e.act == "back" then titlePage(nil); return end
   if e.act == "run" then newRun()

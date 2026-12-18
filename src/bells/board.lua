@@ -441,6 +441,13 @@ local function forecast(z,s)
  end
  return hp,doom
 end
+-- The watch of the night a round falls in: the siege on its own has seven rounds, one a watch; the keep's shorter
+-- sieges spread theirs over the same night, so the last round is always dawn.
+local function watch(s,t)
+ local n=s.rounds or #W.wavesOf(s)
+ if n>=7 or n<=1 then return math.max(1,math.min(7,t or 1)) end
+ return math.max(1,math.min(7,1+math.floor(((t or 1)-1)*6/(n-1)+.5)))
+end
 local function board(z,s)
  local f=z.frame;local view=f and math.min(6,s.front) or math.min(6,z.view)
  -- a wall falling: its collapse plays where it stood (a row below the new front), then the view eases back a wall
@@ -449,7 +456,7 @@ local function board(z,s)
  if fall then local q=math.max(0,math.min(1,(fall-1.6)/1.0));slide=-(rowY(0)-rowY(1))*(1-q*q*(3-2*q)) end
  local t=love.timer.getTime();local dawn=z.dawn or 0
  local lost=not f and s.outcome=="Lost" and (function() z.outcomeAt=z.outcomeAt or t;return t-z.outcomeAt end)()
- Sc.round=math.max(1,math.min(7,(f and f.state or s).turn or 1))
+ Sc.round=watch(s,(f and f.state or s).turn)
  Sc.ground(CW,CH)
  if view>=5 then -- the keep behind the innermost wall, when it is near; on a loss, its gate giving way
   local topVI=Sc.wallTop(rowY(6-view)+slide);Sc.keep(topVI)
@@ -473,7 +480,7 @@ local function board(z,s)
  end
  Sc.fog(Sc.wallTop(rowY(0)+slide),t,2,CW);Sc.fog(Sc.wallTop(rowY(0)+slide),t,3,CW)
  Sc.snow(t,0,65,CW,CH-65)
- WA.clock((f and f.state or s).turn or 1,t);L.setColor(1,1,1,1);WA.grade(0,65,CW,CH-65) -- the watch's light
+ WA.clock(watch(s,(f and f.state or s).turn),t);L.setColor(1,1,1,1);WA.grade(0,65,CW,CH-65) -- the watch's light
  if f and f.kind=="Flood" then -- the surge, the churn, the drain, behind the host's cards
   local age=B.FLOOD-z.time;L.setColor(1,1,1,1)
   if age<1.2 then A.draw("flood_surge",age,0,512,Sc.K)
@@ -564,7 +571,7 @@ local function board(z,s)
  WA.draw("watch_goal",0,834,4)
  text(W.walls[math.min(6,view)],CW/2-190,13,27,gold,380,"center")
  text("Hold until dawn",838,7,18,gold,332,"center")
- text("7 rounds, or kill the enemy captain",838,31,15,grey,332,"center")
+ text(((z.s.rounds or 7)==7 and "7 rounds, or kill the enemy captain" or z.s.rounds.." rounds"),838,31,15,grey,332,"center")
  return inspected or z.sel
 end
 -- Targeting (INTEGRATION.md 4): for the unit selected or under the pointer, an arrow to each unit it will strike this
@@ -652,7 +659,9 @@ local function card(z,s,u)
  local extra
  if not enemy then
   if not s.stair and not u.moved and (u.limit or 1)>s.front then extra="Cannot return before "..W.walls[u.limit].."."
-  elseif s.fire and u.w>s.front then extra="In reserve: +2 HP a round (hot walls)." end
+  elseif s.fire and u.w>s.front then extra="In reserve: +"..(s.keep and 1 or 2).." HP a round (hot walls)." end
+  if s.promise==u.t then extra=(extra and extra.."\n" or "").."The promise: survives one killing blow." end
+  if s.drill and s.turn<=(s.drill2 and 2 or 1) then extra=(extra and extra.."\n" or "").."Drilled: +1 attack this round." end
  end
  local w=300
  local ab,lh=wrap(b[5],16,w-28);local ex,eh=wrap(extra or "",15,w-28)
@@ -677,10 +686,12 @@ local function corner(z,s,f)
   right("End turn",128,function()play(z)end,true)
   right("Preview",104,function()z.peek=not z.peek end,z.peek)
   right("Undo",84,function()undo(z)end)
-  if s.flood or s.bell then
+  if s.flood or s.bell or W.canCut(s) then
    x=CW-14
-   if s.bell then right("Pipes",96,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z);z.pipesAt=love.timer.getTime() end,nil,y-50) end
-   if s.flood then right(s.release and "Flood primed" or "Flood   −5",140,function()change(z);W.toggleFlood(s);refresh(z)end,s.release,y-50) end
+   -- the tunnel (the keep's campaign): bury this round's wave and give up the wall, everyone falling back alive
+   if W.canCut(s) then right(s.cut and "Cancel the retreat" or "Bury the wave, lose the wall",s.cut and 190 or 250,function()change(z);s.cut=not s.cut;s.release=nil;refresh(z)end,s.cut,y-50) end
+   if s.bell and not s.cut then right("Pipes",96,function()change(z);W.knock(s);B.sfx("pipe_reply");refresh(z);z.pipesAt=love.timer.getTime() end,nil,y-50) end
+   if s.flood and not s.cut then right(s.release and "Flood primed" or "Flood   −"..(s.keep and 3 or 5),140,function()change(z);W.toggleFlood(s);refresh(z)end,s.release,y-50) end
    y=y-50
   end
  end
