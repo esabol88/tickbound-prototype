@@ -723,14 +723,16 @@ function B.warDraw()
  elseif f and f.kind=="fall" then
   -- (the wall comes down in the open; the word of it after, in a band)
   local age=B.FALL-z.time-2.0
-  if age>0 then
+  -- no banner when no one stands on any wall still ahead: the siege is about to be lost, and that says it (Erik)
+  local waiting=false;for _,u in ipairs(s.heroes) do if u.h>0 and u.w>=s.front then waiting=true end end
+  if age>0 and waiting then
    L.setColor(1,1,1,1);WA.draw("watch_breach_drop",age,592,298,.90,.90,0,true)
    local a=math.max(0,math.min(1,(age-.22)*7))
    if a>0 then
     local held=false;for _,u in ipairs(s.heroes) do if u.h>0 and u.w==s.front then held=true end end
     L.setFont(face_of(28));col("fff2d9",a);L.printf(s.front>f.info+1 and "The line breaks" or W.walls[f.info].." has fallen",0,262,CW,"center")
     L.setFont(face_of(17));col("ffe5c8",a)
-    L.printf(s.front>6 and "The gate gives way" or held and "Fall back to "..W.walls[s.front] or "No one holds "..W.walls[s.front],0,301,CW,"center")
+    L.printf(s.front>6 and "The gate gives way" or held and (f.chain and "The host comes on to " or "Fall back to ")..W.walls[s.front] or "No one holds "..W.walls[s.front],0,301,CW,"center")
    end
   end
  else

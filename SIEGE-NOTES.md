@@ -196,7 +196,9 @@ M.manifest). The screen is src/bells/muster.lua; a new siege opens on it (main.l
   drawn in code now (embers rising and swaying on their own clocks; one band of light gliding over the button), the
   aura's glow kept as one breathing frame. The strips are warmed on entry (the first use of one was a 0.1 s hitch).
 - Walls falling one after another (no one holding the next): the resolver gives one fall for the lot; the board plays
-  each wall's fall in turn, the later ones at twice the pace, with "No one holds <wall>" (board.lua cascade).
+  each wall's fall in turn, the later ones at twice the pace (board.lua cascade). Its banner shows only while
+  defenders wait on a wall further in (Erik: before a loss it says nothing the fall does not): "No one holds <wall>",
+  then "The host comes on to <wall>" at the wall they hold.
 - The death's ash fades frame into frame and out as its last frame comes, so it no longer hangs at the end.
 - Muster needs at least one hero on the front wall (Erik): until then the button is greyed, the header says which
   wall, and pressing Muster shows that wall's posts with its tab flashing.
