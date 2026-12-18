@@ -55,7 +55,7 @@ local function load(args)
  if fresh and not qa then H.save() end
  if H.carried then H.toast="Your campaign from the separate build carries on here.";H.untilTime=H.time+6 end
  H.sound=require("src.sound").new(H.g.D.sounds)
- view=require('src.render').new(H.g);H.render=view;R.load(view);view.sound=H.sound;B.sound=H.sound
+ view=require('src.render').new(H.g);H.render=view;R.load(view);H.paintRooms(view);view.sound=H.sound;B.sound=H.sound
  view.drawPanel=function()end;view.drawText=function()end
  require("src.houseview")(H)
  if H.onlyGrid then return require("tools.grid")(H) end
@@ -65,6 +65,20 @@ function love.quit()if not qa then H.save() end end
 function love.resize(w,h) if view then view:resize(w,h) end end
 function love.wheelmoved(dx,dy) if B.war then B.warWheel(dx,dy) end end
 love.mousereleased=nil;love.mousemoved=nil;love.textinput=nil
+-- The painted rooms (art round 5, art/keep5): the citadel, the inner town and the upper floor whole, and the
+-- roof, cistern and drill yard. Not the walls or the beacon: the fortress walls keep their own look. Not the
+-- drying loft: it is laid out as the game runs (src/home.lua), so the painting cannot match it.
+local PAINTED={"citadel","town","upper","roof","cellar","drill"}
+function H.paintRooms(v)
+ local ok,K=pcall(require,"art.keep5.keep5");if not ok then return end
+ local okm,m=pcall(K.configure);if not okm then return end
+ local list={}
+ for _,k in ipairs(PAINTED) do
+  local r=m.layout.rooms[k]
+  if r then list[#list+1]={path="art/keep5/rooms/"..k.."/base.png",x=r.origin[1],y=r.origin[2],w=r.size[1],h=r.size[2],name=k} end
+ end
+ v.paintedRooms=list;v.paintedFor=nil
+end
 function H.path(tx,ty)
  local g=H.g;local w,p=g.world,g.player
  if not w:inBounds(tx,ty) or not w:isSeen(tx,ty) then return {} end

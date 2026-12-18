@@ -132,6 +132,14 @@ return function(H,shot,log)
  r.done.barracks=true;r.done.chapel=true;r.done.range=true;r.done.bench=true;r.dead.g=true;r.dead.d=true;r.dead.f=true;H.refresh()
  H.jump(16,82);H.toast=nil;shot("memorialBarracks");H.jump(27,82);H.toast=nil;shot("memorialChapel")
  r.period=3;H.refresh();H.jump(27,101);H.toast=nil;shot("memorialSupper")
- log("art round 5: 49 projects with their own pieces; ruins, clues, crews; the fallen in the barracks, chapel and hall")
+ -- the painted rooms: a room keeps its ruined tiles until it is repaired, then shows the painting
+ local v=H.render;local W=H.g.world
+ assert(v.paintedRooms and #v.paintedRooms==6,"six painted views")
+ r.done.barracks=nil;H.g.run.rooms.barracks=nil;H.refresh();H.jump(16,86);H.toast=nil;shot("paintBefore")
+ assert(v:paintedCell(34,90) and v:paintedCell(30,100),"the square and the hall are painted")
+ assert(not v:paintedCell(16,82),"an unrepaired barracks keeps its ruin")
+ r.done.barracks=r.day;H.refresh();assert(v:paintedCell(16,82),"repaired, it is painted");shot("paintAfter")
+ assert(not v:paintedCell(30,52) and not v:paintedCell(34,7),"the walls keep their own look")
+ log("art round 5: 49 projects with their own pieces; ruins, clues, crews; the fallen in the barracks, chapel and hall; painted rooms once repaired")
  fresh()
 end

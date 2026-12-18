@@ -54,6 +54,9 @@ function World:setTerrain(x, y, id)
   end
   self.t[i] = id
   self.dirty = true
+  -- what the map first had here, for a painted room (src/render.lua paintedTerrain) to know a cell was changed
+  self.original = self.original or {}
+  if self.original[i] == nil then self.original[i] = old end
 end
 
 function World:blocksSight(x, y)

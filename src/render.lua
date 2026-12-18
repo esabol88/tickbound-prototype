@@ -823,8 +823,84 @@ function Render:bakedTerrain(x, y, tr, px, py, shift, memory)
   end
 end
 
+-- The keep's painted rooms (art round 5, art/keep5/rooms/<view>/base.png: floors, walls and fixed furniture
+-- painted, 32 px cells, top-left at the view's origin tile). src/keepgame.lua lists the views to use in
+-- self.paintedRooms; a cell drawn from one shows the painting, then what changes over it: a door standing open
+-- and the damage of a room not yet repaired. Doors, people, restorations and effects are drawn as ever.
+function Render:paintedCell(x, y)
+  local list = self.paintedRooms
+  if not list then return nil end
+  local W = self.game.world
+  if self.paintedFor ~= W then
+    self.paintedFor, self.paintedAt = W, {}
+    for _, v in ipairs(list) do
+      if not v.img then v.img = love.graphics.newImage(v.path); v.img:setFilter("nearest", "nearest") end
+      for j = 0, v.h - 1 do for i = 0, v.w - 1 do
+        local k = W:idx(v.x + i, v.y + j)
+        if W:inBounds(v.x + i, v.y + j) and not self.paintedAt[k] then self.paintedAt[k] = { v, i, j } end
+      end end
+    end
+  end
+  local c = self.paintedAt[W:idx(x, y)]
+  if not c then return nil end
+  -- a room not yet repaired keeps its ruined look (the tiles, rubble and all) until it is: then it is painted
+  local run = self.game.run
+  for k, rm in pairs(W.def.rooms or {}) do
+    local r = rm.rect
+    if x >= r[1] and x <= r[3] and y >= r[2] and y <= r[4] and run and run.working and not run:working(k) then return nil end
+  end
+  return c
+end
+function Render:paintedTerrain(c, x, y, tr, px, py, shift, memory)
+  local v, i, j = c[1], c[2], c[3]
+  -- a cell the keep has changed since the map was made (a stair, a workbench, a cold brazier): the painting,
+  -- then the piece standing on it; a changed wall or ground is drawn as ever
+  local W = self.game.world
+  local was = W.original and W.original[W:idx(x, y)]
+  local thing
+  if was ~= nil and was ~= tr.id then
+    thing = self.game.D.tiles.terrain[tr.id]
+    if tr.id == "grass" or tr.id == "weeds" then thing = "bed" -- a planted bed on painted stone (the roof garden)
+    elseif not thing or thing.ground or thing.doorway or self:wallStyle(x, y) or tr.door ~= "none" then
+      return self:worldTerrain0(x, y, tr, px, py, shift, memory)
+    end
+  end
+  self.paintedQuad = self.paintedQuad or love.graphics.newQuad(0, 0, 32, 32, 32, 32)
+  self.paintedQuad:setViewport(i * 32, j * 32, 32, 32, v.img:getDimensions())
+  setLit(self.lit, shift, memory, false)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(v.img, self.paintedQuad, px, py, 0, T / 32, T / 32)
+  if thing == "bed" then
+    local u = T / 32 -- one painted pixel
+    love.graphics.setColor(0.13, 0.09, 0.07, 1); love.graphics.rectangle("fill", px + u, py + 3 * u, T - 2 * u, T - 5 * u)
+    love.graphics.setColor(0.27, 0.18, 0.12, 1); love.graphics.rectangle("fill", px + 2 * u, py + 4 * u, T - 4 * u, T - 8 * u)
+    for k = 0, 4 do
+      local sx = px + (4 + k * 6 + cellHash(x, y + k) % 3) * u
+      local h = (6 + (cellHash(x + k, y) % 6)) * u
+      love.graphics.setColor(0.2, 0.42, 0.2, 1); love.graphics.rectangle("fill", sx, py + 22 * u - h, 2 * u, h)
+      love.graphics.setColor(0.45, 0.66, 0.3, 1); love.graphics.rectangle("fill", sx - u, py + 22 * u - h, 4 * u, 2 * u)
+    end
+    love.graphics.setColor(1, 1, 1, 1)
+  elseif thing then
+    local h = (HD32 and thing.hd32) or (HD and thing.hd)
+    local dc = h and h.vary and cellHash(x, y) % h.vary or nil
+    self:drawTile(thing, px, py, shift, memory, false, false, 1, math.floor(self.game.frame / 12), dc)
+  end
+  -- what the painting cannot know: a door standing open, and a room's damage until it is repaired
+  if tr.door == "open" then self:worldTerrain0(x, y, tr, px, py, shift, memory) end
+  local list = HD and self:decorAt(x, y)
+  local run = self.game.run
+  for _, d in ipairs(list or {}) do
+    if d.ruin and not (run and run.working and run:working(d.ruin)) then
+      self:drawTile(d.t, px, py, shift, memory, false, false, 1, 0, d.dc, d.dr)
+    end
+  end
+end
+
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   if self.game.world.def.baked then return self:bakedTerrain(x, y, tr, px, py, shift, memory) end
+  local painted = self.paintedRooms and self:paintedCell(x, y)
+  if painted then return self:paintedTerrain(painted, x, y, tr, px, py, shift, memory) end
   local list = HD and self.game.world:inBounds(x, y) and self:decorAt(x, y)
   local run = self.game.run
   local function dressing(onWalls)
