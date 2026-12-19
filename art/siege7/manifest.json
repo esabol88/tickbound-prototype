@@ -1,0 +1,2130 @@
+{
+  "version": 7,
+  "origin": "Top left. Straight RGBA8. Cell indices start at zero, reading across first.",
+  "layout": {
+    "legend": {
+      "order": [
+        "hrothmund",
+        "sorhwine",
+        "dunnmaw",
+        "ulfkell",
+        "aesc",
+        "wyrdwyn",
+        "cuthwulf"
+      ],
+      "layerOrder": [
+        "portrait",
+        "frame",
+        "shimmer",
+        "gem",
+        "sigil"
+      ],
+      "cardPitch": 192,
+      "railPitch": 96,
+      "tokenPitch": 128,
+      "gemLoop": 8,
+      "shimmerLoop": 12
+    },
+    "heroes": {
+      "hrothmund": {
+        "attack": 7,
+        "health": 26,
+        "posts": 1,
+        "sigil": 0,
+        "portrait": "portrait_hrothmund",
+        "weapon": "weapon_hrothmund",
+        "join": "join_hrothmund",
+        "effect": "unbending"
+      },
+      "sorhwine": {
+        "attack": 6,
+        "health": 18,
+        "posts": 1,
+        "sigil": 1,
+        "portrait": "portrait_sorhwine",
+        "weapon": "weapon_sorhwine",
+        "join": "join_sorhwine",
+        "effect": "execute"
+      },
+      "dunnmaw": {
+        "attack": 8,
+        "health": 40,
+        "posts": 2,
+        "sigil": 2,
+        "portrait": "portrait_dunnmaw",
+        "weapon": "weapon_dunnmaw",
+        "join": "join_dunnmaw",
+        "effect": "maul"
+      },
+      "ulfkell": {
+        "attack": 6,
+        "health": 20,
+        "posts": 1,
+        "sigil": 3,
+        "portrait": "portrait_ulfkell",
+        "weapon": "weapon_ulfkell",
+        "join": "join_ulfkell",
+        "effect": "hesitate"
+      },
+      "aesc": {
+        "attack": 4,
+        "health": 14,
+        "posts": 1,
+        "sigil": 4,
+        "portrait": "portrait_aesc",
+        "weapon": "weapon_aesc",
+        "join": "join_aesc",
+        "effect": "hawk_strike"
+      },
+      "wyrdwyn": {
+        "attack": 3,
+        "health": 12,
+        "posts": 1,
+        "sigil": 5,
+        "portrait": "portrait_wyrdwyn",
+        "weapon": "weapon_wyrdwyn",
+        "join": "join_wyrdwyn",
+        "effect": "bell_ring"
+      },
+      "cuthwulf": {
+        "attack": 2,
+        "health": 22,
+        "posts": 1,
+        "sigil": 6,
+        "portrait": "portrait_cuthwulf",
+        "weapon": "weapon_cuthwulf",
+        "join": "join_cuthwulf",
+        "effect": "swarm"
+      }
+    }
+  },
+  "frames": {
+    "portrait_hrothmund": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "hrothmund",
+      "posts": 1
+    },
+    "portrait_sorhwine": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "sorhwine",
+      "posts": 1
+    },
+    "portrait_dunnmaw": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "dunnmaw",
+      "posts": 2
+    },
+    "portrait_ulfkell": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "ulfkell",
+      "posts": 1
+    },
+    "portrait_aesc": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "aesc",
+      "posts": 1
+    },
+    "portrait_wyrdwyn": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "wyrdwyn",
+      "posts": 1
+    },
+    "portrait_cuthwulf": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "cuthwulf",
+      "posts": 1
+    },
+    "portrait_dunnmaw_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1024,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "posts": 2,
+      "person": "dunnmaw"
+    },
+    "legend_gem": {
+      "pivot": [
+        12,
+        12
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        24,
+        24
+      ],
+      "count": 8,
+      "mode": "loop",
+      "fps": 3
+    },
+    "legend_sigil": {
+      "pivot": [
+        16,
+        16
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 7,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "hrothmund",
+        "sorhwine",
+        "dunnmaw",
+        "ulfkell",
+        "aesc",
+        "wyrdwyn",
+        "cuthwulf"
+      ]
+    },
+    "legend_card": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        184,
+        252
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        156,
+        36
+      ],
+      "weaponBox": [
+        22,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        99,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        131,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        55,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        92,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        152,
+        150
+      ],
+      "sealAt": [
+        161,
+        24
+      ],
+      "sigilAt": [
+        92,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        92,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 1,
+      "postCenters": [
+        92
+      ]
+    },
+    "legend_card_picked": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        184,
+        252
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        156,
+        36
+      ],
+      "weaponBox": [
+        22,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        99,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        131,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        55,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        92,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        152,
+        150
+      ],
+      "sealAt": [
+        161,
+        24
+      ],
+      "sigilAt": [
+        92,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        92,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 1,
+      "postCenters": [
+        92
+      ]
+    },
+    "legend_card_hover": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        184,
+        252
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        156,
+        36
+      ],
+      "weaponBox": [
+        22,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        99,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        131,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        55,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        92,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        152,
+        150
+      ],
+      "sealAt": [
+        161,
+        24
+      ],
+      "sigilAt": [
+        92,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        92,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 1,
+      "postCenters": [
+        92
+      ]
+    },
+    "legend_card_pick": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        184,
+        252
+      ],
+      "count": 8,
+      "mode": "once",
+      "fps": 20,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        156,
+        36
+      ],
+      "weaponBox": [
+        22,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        99,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        131,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        55,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        92,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        152,
+        150
+      ],
+      "sealAt": [
+        161,
+        24
+      ],
+      "sigilAt": [
+        92,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        92,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 1,
+      "postCenters": [
+        92
+      ]
+    },
+    "legend_card_unpick": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        184,
+        252
+      ],
+      "count": 6,
+      "mode": "once",
+      "fps": 20,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        156,
+        36
+      ],
+      "weaponBox": [
+        22,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        99,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        131,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        55,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        92,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        152,
+        150
+      ],
+      "sealAt": [
+        161,
+        24
+      ],
+      "sigilAt": [
+        92,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        92,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 1,
+      "postCenters": [
+        92
+      ]
+    },
+    "legend_shimmer": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        184,
+        252
+      ],
+      "count": 12,
+      "mode": "loop",
+      "fps": 3,
+      "portraitBox": [
+        16,
+        14,
+        152,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        158,
+        30
+      ]
+    },
+    "legend_rail": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        10,
+        10,
+        76,
+        76
+      ],
+      "gemAt": [
+        48,
+        9
+      ],
+      "sigilAt": [
+        48,
+        86
+      ],
+      "gemSize": 18,
+      "sigilSize": 18,
+      "posts": 1,
+      "postCenters": [
+        48
+      ]
+    },
+    "legend_token": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        128,
+        128
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        16,
+        96,
+        96
+      ],
+      "gemAt": [
+        64,
+        12
+      ],
+      "sigilAt": [
+        64,
+        114
+      ],
+      "gemSize": 24,
+      "sigilSize": 24,
+      "posts": 1,
+      "postCenters": [
+        64
+      ]
+    },
+    "legend_ring": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        256,
+        256
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        23,
+        23,
+        210,
+        210
+      ],
+      "gemAt": [
+        128,
+        15
+      ],
+      "sigilAt": [
+        128,
+        239
+      ],
+      "gemSize": 24,
+      "sigilSize": 30,
+      "posts": 1,
+      "maskRadius": 105
+    },
+    "legend_card_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        376,
+        252
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        348,
+        36
+      ],
+      "weaponBox": [
+        118,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        195,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        227,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        151,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        188,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        344,
+        150
+      ],
+      "sealAt": [
+        353,
+        24
+      ],
+      "sigilAt": [
+        188,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        188,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 2,
+      "postCenters": [
+        92,
+        284
+      ]
+    },
+    "legend_card_wide_picked": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        376,
+        252
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        348,
+        36
+      ],
+      "weaponBox": [
+        118,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        195,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        227,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        151,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        188,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        344,
+        150
+      ],
+      "sealAt": [
+        353,
+        24
+      ],
+      "sigilAt": [
+        188,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        188,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 2,
+      "postCenters": [
+        92,
+        284
+      ]
+    },
+    "legend_card_wide_hover": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        376,
+        252
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        348,
+        36
+      ],
+      "weaponBox": [
+        118,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        195,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        227,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        151,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        188,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        344,
+        150
+      ],
+      "sealAt": [
+        353,
+        24
+      ],
+      "sigilAt": [
+        188,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        188,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 2,
+      "postCenters": [
+        92,
+        284
+      ]
+    },
+    "legend_card_wide_pick": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        376,
+        252
+      ],
+      "count": 8,
+      "mode": "once",
+      "fps": 20,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        348,
+        36
+      ],
+      "weaponBox": [
+        118,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        195,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        227,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        151,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        188,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        344,
+        150
+      ],
+      "sealAt": [
+        353,
+        24
+      ],
+      "sigilAt": [
+        188,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        188,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 2,
+      "postCenters": [
+        92,
+        284
+      ]
+    },
+    "legend_card_wide_unpick": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        376,
+        252
+      ],
+      "count": 6,
+      "mode": "once",
+      "fps": 20,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ],
+      "statBox": [
+        14,
+        206,
+        348,
+        36
+      ],
+      "weaponBox": [
+        118,
+        208,
+        32,
+        32
+      ],
+      "heartBox": [
+        195,
+        208,
+        32,
+        32
+      ],
+      "healthBox": [
+        227,
+        207,
+        36,
+        34
+      ],
+      "attackBox": [
+        151,
+        207,
+        30,
+        34
+      ],
+      "badgeAt": [
+        188,
+        90
+      ],
+      "roleAt": [
+        31,
+        29
+      ],
+      "matchAt": [
+        344,
+        150
+      ],
+      "sealAt": [
+        353,
+        24
+      ],
+      "sigilAt": [
+        188,
+        238
+      ],
+      "sigilSize": 20,
+      "gemAt": [
+        188,
+        12
+      ],
+      "gemSize": 24,
+      "posts": 2,
+      "postCenters": [
+        92,
+        284
+      ]
+    },
+    "legend_shimmer_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        376,
+        252
+      ],
+      "count": 12,
+      "mode": "loop",
+      "fps": 3,
+      "portraitBox": [
+        16,
+        14,
+        344,
+        152
+      ],
+      "textBox": [
+        13,
+        172,
+        350,
+        30
+      ]
+    },
+    "legend_rail_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        192,
+        96
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        10,
+        10,
+        172,
+        76
+      ],
+      "gemAt": [
+        96,
+        9
+      ],
+      "sigilAt": [
+        96,
+        86
+      ],
+      "gemSize": 18,
+      "sigilSize": 18,
+      "posts": 2,
+      "postCenters": [
+        48,
+        144
+      ]
+    },
+    "legend_token_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        256,
+        128
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        16,
+        16,
+        224,
+        96
+      ],
+      "gemAt": [
+        128,
+        12
+      ],
+      "sigilAt": [
+        128,
+        114
+      ],
+      "gemSize": 24,
+      "sigilSize": 24,
+      "posts": 2,
+      "postCenters": [
+        64,
+        192
+      ]
+    },
+    "hawk_fly": {
+      "pivot": [
+        24,
+        24
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 12,
+      "facing": "right"
+    },
+    "hawk_strike": {
+      "pivot": [
+        24,
+        24
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 5,
+      "mode": "once",
+      "fps": 15,
+      "strikeAt": [
+        31,
+        35
+      ]
+    },
+    "hawk_perch": {
+      "pivot": [
+        16,
+        30
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "loop",
+      "fps": 2
+    },
+    "bell_ring": {
+      "pivot": [
+        48,
+        48
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 8,
+      "mode": "once",
+      "fps": 13,
+      "lanes": 3
+    },
+    "swarm": {
+      "pivot": [
+        48,
+        32
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        64
+      ],
+      "count": 8,
+      "mode": "loop",
+      "fps": 12,
+      "lanes": 3
+    },
+    "swarm_sleep": {
+      "pivot": [
+        48,
+        32
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        64
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "execute": {
+      "pivot": [
+        64,
+        64
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        128,
+        128
+      ],
+      "count": 6,
+      "mode": "once",
+      "fps": 17
+    },
+    "unbending": {
+      "pivot": [
+        64,
+        64
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        128,
+        128
+      ],
+      "count": 8,
+      "mode": "once",
+      "fps": 15
+    },
+    "maul": {
+      "pivot": [
+        96,
+        48
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        192,
+        96
+      ],
+      "count": 6,
+      "mode": "once",
+      "fps": 16,
+      "lanes": 2
+    },
+    "hesitate": {
+      "pivot": [
+        32,
+        32
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        64,
+        64
+      ],
+      "count": 4,
+      "mode": "once",
+      "fps": 9
+    },
+    "weapon_hrothmund": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "hrothmund"
+    },
+    "weapon_sorhwine": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "sorhwine"
+    },
+    "weapon_dunnmaw": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "dunnmaw"
+    },
+    "weapon_ulfkell": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "ulfkell"
+    },
+    "weapon_aesc": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "aesc"
+    },
+    "weapon_wyrdwyn": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "wyrdwyn"
+    },
+    "weapon_cuthwulf": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "choices": [
+        "ally",
+        "enemy"
+      ],
+      "person": "cuthwulf"
+    },
+    "role_legend": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "join_hrothmund": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "hrothmund",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_sorhwine": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "sorhwine",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_dunnmaw": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "dunnmaw",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_ulfkell": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "ulfkell",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_aesc": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "aesc",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_wyrdwyn": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "wyrdwyn",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    },
+    "join_cuthwulf": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "cuthwulf",
+      "captionBox": [
+        92,
+        710,
+        1352,
+        260
+      ]
+    }
+  },
+  "files": {
+    "portrait_hrothmund": {
+      "path": "portraits/portrait_hrothmund.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_sorhwine": {
+      "path": "portraits/portrait_sorhwine.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_dunnmaw": {
+      "path": "portraits/portrait_dunnmaw.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_ulfkell": {
+      "path": "portraits/portrait_ulfkell.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_aesc": {
+      "path": "portraits/portrait_aesc.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_wyrdwyn": {
+      "path": "portraits/portrait_wyrdwyn.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_cuthwulf": {
+      "path": "portraits/portrait_cuthwulf.png",
+      "width": 512,
+      "height": 512
+    },
+    "portrait_dunnmaw_wide": {
+      "path": "portraits/portrait_dunnmaw_wide.png",
+      "width": 1024,
+      "height": 512
+    },
+    "legend_gem": {
+      "path": "border/legend_gem.png",
+      "width": 192,
+      "height": 24
+    },
+    "legend_sigil": {
+      "path": "border/legend_sigil.png",
+      "width": 224,
+      "height": 32
+    },
+    "legend_card": {
+      "path": "border/legend_card.png",
+      "width": 184,
+      "height": 252
+    },
+    "legend_card_picked": {
+      "path": "border/legend_card_picked.png",
+      "width": 184,
+      "height": 252
+    },
+    "legend_card_hover": {
+      "path": "border/legend_card_hover.png",
+      "width": 736,
+      "height": 252
+    },
+    "legend_card_pick": {
+      "path": "border/legend_card_pick.png",
+      "width": 1472,
+      "height": 252
+    },
+    "legend_card_unpick": {
+      "path": "border/legend_card_unpick.png",
+      "width": 1104,
+      "height": 252
+    },
+    "legend_shimmer": {
+      "path": "border/legend_shimmer.png",
+      "width": 2208,
+      "height": 252
+    },
+    "legend_rail": {
+      "path": "border/legend_rail.png",
+      "width": 96,
+      "height": 96
+    },
+    "legend_token": {
+      "path": "border/legend_token.png",
+      "width": 128,
+      "height": 128
+    },
+    "legend_ring": {
+      "path": "border/legend_ring.png",
+      "width": 256,
+      "height": 256
+    },
+    "legend_card_wide": {
+      "path": "border/legend_card_wide.png",
+      "width": 376,
+      "height": 252
+    },
+    "legend_card_wide_picked": {
+      "path": "border/legend_card_wide_picked.png",
+      "width": 376,
+      "height": 252
+    },
+    "legend_card_wide_hover": {
+      "path": "border/legend_card_wide_hover.png",
+      "width": 1504,
+      "height": 252
+    },
+    "legend_card_wide_pick": {
+      "path": "border/legend_card_wide_pick.png",
+      "width": 3008,
+      "height": 252
+    },
+    "legend_card_wide_unpick": {
+      "path": "border/legend_card_wide_unpick.png",
+      "width": 2256,
+      "height": 252
+    },
+    "legend_shimmer_wide": {
+      "path": "border/legend_shimmer_wide.png",
+      "width": 4512,
+      "height": 252
+    },
+    "legend_rail_wide": {
+      "path": "border/legend_rail_wide.png",
+      "width": 192,
+      "height": 96
+    },
+    "legend_token_wide": {
+      "path": "border/legend_token_wide.png",
+      "width": 256,
+      "height": 128
+    },
+    "hawk_fly": {
+      "path": "board/hawk_fly.png",
+      "width": 288,
+      "height": 48
+    },
+    "hawk_strike": {
+      "path": "board/hawk_strike.png",
+      "width": 240,
+      "height": 48
+    },
+    "hawk_perch": {
+      "path": "board/hawk_perch.png",
+      "width": 64,
+      "height": 32
+    },
+    "bell_ring": {
+      "path": "board/bell_ring.png",
+      "width": 768,
+      "height": 96
+    },
+    "swarm": {
+      "path": "board/swarm.png",
+      "width": 768,
+      "height": 64
+    },
+    "swarm_sleep": {
+      "path": "board/swarm_sleep.png",
+      "width": 96,
+      "height": 64
+    },
+    "execute": {
+      "path": "board/execute.png",
+      "width": 768,
+      "height": 128
+    },
+    "unbending": {
+      "path": "board/unbending.png",
+      "width": 1024,
+      "height": 128
+    },
+    "maul": {
+      "path": "board/maul.png",
+      "width": 1152,
+      "height": 96
+    },
+    "hesitate": {
+      "path": "board/hesitate.png",
+      "width": 256,
+      "height": 64
+    },
+    "weapon_hrothmund": {
+      "path": "icons/weapon_hrothmund.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_sorhwine": {
+      "path": "icons/weapon_sorhwine.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_dunnmaw": {
+      "path": "icons/weapon_dunnmaw.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_ulfkell": {
+      "path": "icons/weapon_ulfkell.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_aesc": {
+      "path": "icons/weapon_aesc.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_wyrdwyn": {
+      "path": "icons/weapon_wyrdwyn.png",
+      "width": 64,
+      "height": 32
+    },
+    "weapon_cuthwulf": {
+      "path": "icons/weapon_cuthwulf.png",
+      "width": 64,
+      "height": 32
+    },
+    "role_legend": {
+      "path": "icons/role_legend.png",
+      "width": 32,
+      "height": 32
+    },
+    "join_hrothmund": {
+      "path": "join/join_hrothmund.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_sorhwine": {
+      "path": "join/join_sorhwine.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_dunnmaw": {
+      "path": "join/join_dunnmaw.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_ulfkell": {
+      "path": "join/join_ulfkell.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_aesc": {
+      "path": "join/join_aesc.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_wyrdwyn": {
+      "path": "join/join_wyrdwyn.png",
+      "width": 1536,
+      "height": 1024
+    },
+    "join_cuthwulf": {
+      "path": "join/join_cuthwulf.png",
+      "width": 1536,
+      "height": 1024
+    }
+  },
+  "size": [
+    1536,
+    1024
+  ]
+}

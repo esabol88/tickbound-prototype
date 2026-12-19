@@ -1,0 +1,1598 @@
+{
+  "version": 7,
+  "origin": "Top left. Straight RGBA8. Cell indices start at zero, reading across first.",
+  "layout": {
+    "people": {
+      "order": [
+        "hrothmund",
+        "sorhwine",
+        "dunnmaw",
+        "ulfkell",
+        "aesc",
+        "wyrdwyn",
+        "cuthwulf"
+      ],
+      "columns": [
+        "idle",
+        "stepA",
+        "stepB",
+        "crouch"
+      ],
+      "rows": [
+        "front",
+        "right",
+        "back",
+        "special"
+      ],
+      "special": [
+        "cheer",
+        "hurt",
+        "kneel",
+        "fallen"
+      ],
+      "jogDirection": "right",
+      "tasks": {
+        "hrothmund": [
+          "alehouse cup",
+          "whetting Hælgrim"
+        ],
+        "sorhwine": [
+          "reading",
+          "gate watch"
+        ],
+        "dunnmaw": [
+          "asleep",
+          "eating at the grate"
+        ],
+        "ulfkell": [
+          "warming hands",
+          "watching the pass"
+        ],
+        "aesc": [
+          "launching Scrifa",
+          "feeding Scrifa"
+        ],
+        "wyrdwyn": [
+          "ringing the bell",
+          "at the cistern"
+        ],
+        "cuthwulf": [
+          "tending the hive",
+          "offering honey"
+        ]
+      }
+    },
+    "chains": {
+      "hrothmund": [
+        "clue_axehead",
+        "clue_axe_reforged"
+      ],
+      "sorhwine": [
+        "clue_ledger_dead",
+        "clue_cell_raider"
+      ],
+      "dunnmaw": [
+        "clue_grate",
+        "clue_grate_bowl"
+      ],
+      "ulfkell": [
+        "clue_redcloak",
+        "clue_bone_token",
+        "clue_ford_fire"
+      ],
+      "aesc": [
+        "clue_jess",
+        "clue_eyrie"
+      ],
+      "wyrdwyn": [
+        "clue_bell_cracked",
+        "clue_bell_hung"
+      ],
+      "cuthwulf": [
+        "clue_hive",
+        "clue_honeycomb"
+      ]
+    },
+    "walk": {
+      "rows": [
+        "front",
+        "right",
+        "back"
+      ],
+      "stride": 16,
+      "phaseCount": 8,
+      "mirror": "right",
+      "reference": "feet"
+    }
+  },
+  "frames": {
+    "hrothmund_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "hrothmund",
+      "posts": 1
+    },
+    "sorhwine_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "sorhwine",
+      "posts": 1
+    },
+    "dunnmaw_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "dunnmaw",
+      "posts": 2
+    },
+    "ulfkell_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "ulfkell",
+      "posts": 1
+    },
+    "aesc_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "aesc",
+      "posts": 1
+    },
+    "wyrdwyn_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "wyrdwyn",
+      "posts": 1
+    },
+    "cuthwulf_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        512,
+        512
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "opaque": true,
+      "person": "cuthwulf",
+      "posts": 1
+    },
+    "hrothmund_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "hrothmund",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "hrothmund_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "hrothmund",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "hrothmund_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "hrothmund",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "alehouse cup",
+        "whetting Hælgrim"
+      ]
+    },
+    "hrothmund_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "hrothmund",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "sorhwine_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "sorhwine",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "sorhwine_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "sorhwine",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "sorhwine_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "sorhwine",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "reading",
+        "gate watch"
+      ]
+    },
+    "sorhwine_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "sorhwine",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "dunnmaw_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "dunnmaw",
+      "key": "#00ff00",
+      "footprint": [
+        2,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "dunnmaw_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "dunnmaw",
+      "key": "#00ff00",
+      "footprint": [
+        2,
+        1
+      ],
+      "opacity": 1
+    },
+    "dunnmaw_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "dunnmaw",
+      "key": "#00ff00",
+      "footprint": [
+        2,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "asleep",
+        "eating at the grate"
+      ]
+    },
+    "dunnmaw_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "dunnmaw",
+      "key": "#00ff00",
+      "footprint": [
+        2,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "ulfkell_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "ulfkell",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "ulfkell_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "ulfkell",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "ulfkell_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "ulfkell",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "warming hands",
+        "watching the pass"
+      ]
+    },
+    "ulfkell_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "ulfkell",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "aesc_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "aesc",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "aesc_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "aesc",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "aesc_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "aesc",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "launching Scrifa",
+        "feeding Scrifa"
+      ]
+    },
+    "aesc_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "aesc",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "wyrdwyn_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "wyrdwyn",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 0.7,
+      "columns": 4,
+      "rows": 4
+    },
+    "wyrdwyn_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "wyrdwyn",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 0.7
+    },
+    "wyrdwyn_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "wyrdwyn",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 0.7,
+      "poses": [
+        "ringing the bell",
+        "at the cistern"
+      ]
+    },
+    "wyrdwyn_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "wyrdwyn",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 0.7,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "cuthwulf_sheet": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 16,
+      "mode": "select",
+      "fps": 0,
+      "resident": "cuthwulf",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "columns": 4,
+      "rows": 4
+    },
+    "cuthwulf_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 7,
+      "resident": "cuthwulf",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "cuthwulf_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "resident": "cuthwulf",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "poses": [
+        "tending the hive",
+        "offering honey"
+      ]
+    },
+    "cuthwulf_walk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 24,
+      "mode": "select",
+      "fps": 0,
+      "resident": "cuthwulf",
+      "key": "#00ff00",
+      "footprint": [
+        1,
+        1
+      ],
+      "opacity": 1,
+      "directions": [
+        "front",
+        "right",
+        "back"
+      ],
+      "phaseCount": 8,
+      "stride": 16,
+      "columns": 8,
+      "rows": 3
+    },
+    "clue_axehead": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "hrothmund",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_axe_reforged": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "hrothmund",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_ledger_dead": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "sorhwine",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_cell_raider": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "person": "sorhwine",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": [],
+      "choices": [
+        "chained",
+        "looking up"
+      ]
+    },
+    "clue_grate": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        64
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "dunnmaw",
+      "footprint": [
+        2,
+        2
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_grate_bowl": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "person": "dunnmaw",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": [],
+      "choices": [
+        "meat",
+        "empty"
+      ]
+    },
+    "clue_redcloak": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "ulfkell",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_bone_token": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "ulfkell",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_ford_fire": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "loop",
+      "fps": 6,
+      "person": "ulfkell",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_jess": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "aesc",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_eyrie": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        64,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "aesc",
+      "footprint": [
+        2,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_bell_cracked": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "wyrdwyn",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_bell_hung": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        64
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "wyrdwyn",
+      "footprint": [
+        1,
+        2
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_hive": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "loop",
+      "fps": 4,
+      "person": "cuthwulf",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "clue_honeycomb": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "person": "cuthwulf",
+      "footprint": [
+        1,
+        1
+      ],
+      "wall": false,
+      "floor": true,
+      "styles": 1,
+      "restorationIds": []
+    },
+    "legend_glint": {
+      "pivot": [
+        8,
+        8
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        16,
+        16
+      ],
+      "count": 6,
+      "mode": "once",
+      "fps": 12
+    }
+  },
+  "files": {
+    "hrothmund_portrait": {
+      "path": "people/hrothmund/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "sorhwine_portrait": {
+      "path": "people/sorhwine/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "dunnmaw_portrait": {
+      "path": "people/dunnmaw/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "ulfkell_portrait": {
+      "path": "people/ulfkell/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "aesc_portrait": {
+      "path": "people/aesc/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "wyrdwyn_portrait": {
+      "path": "people/wyrdwyn/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "cuthwulf_portrait": {
+      "path": "people/cuthwulf/portrait.png",
+      "width": 512,
+      "height": 512
+    },
+    "hrothmund_sheet": {
+      "path": "people/hrothmund/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "hrothmund_jog": {
+      "path": "people/hrothmund/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "hrothmund_work": {
+      "path": "people/hrothmund/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "hrothmund_walk": {
+      "path": "people/hrothmund/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "sorhwine_sheet": {
+      "path": "people/sorhwine/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "sorhwine_jog": {
+      "path": "people/sorhwine/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "sorhwine_work": {
+      "path": "people/sorhwine/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "sorhwine_walk": {
+      "path": "people/sorhwine/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "dunnmaw_sheet": {
+      "path": "people/dunnmaw/sheet.png",
+      "width": 256,
+      "height": 128
+    },
+    "dunnmaw_jog": {
+      "path": "people/dunnmaw/jog.png",
+      "width": 256,
+      "height": 32
+    },
+    "dunnmaw_work": {
+      "path": "people/dunnmaw/work.png",
+      "width": 128,
+      "height": 32
+    },
+    "dunnmaw_walk": {
+      "path": "people/dunnmaw/walk.png",
+      "width": 512,
+      "height": 96
+    },
+    "ulfkell_sheet": {
+      "path": "people/ulfkell/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "ulfkell_jog": {
+      "path": "people/ulfkell/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "ulfkell_work": {
+      "path": "people/ulfkell/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "ulfkell_walk": {
+      "path": "people/ulfkell/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "aesc_sheet": {
+      "path": "people/aesc/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "aesc_jog": {
+      "path": "people/aesc/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "aesc_work": {
+      "path": "people/aesc/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "aesc_walk": {
+      "path": "people/aesc/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "wyrdwyn_sheet": {
+      "path": "people/wyrdwyn/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "wyrdwyn_jog": {
+      "path": "people/wyrdwyn/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "wyrdwyn_work": {
+      "path": "people/wyrdwyn/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "wyrdwyn_walk": {
+      "path": "people/wyrdwyn/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "cuthwulf_sheet": {
+      "path": "people/cuthwulf/sheet.png",
+      "width": 128,
+      "height": 128
+    },
+    "cuthwulf_jog": {
+      "path": "people/cuthwulf/jog.png",
+      "width": 128,
+      "height": 32
+    },
+    "cuthwulf_work": {
+      "path": "people/cuthwulf/work.png",
+      "width": 64,
+      "height": 32
+    },
+    "cuthwulf_walk": {
+      "path": "people/cuthwulf/walk.png",
+      "width": 256,
+      "height": 96
+    },
+    "clue_axehead": {
+      "path": "clues/clue_axehead.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_axe_reforged": {
+      "path": "clues/clue_axe_reforged.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_ledger_dead": {
+      "path": "clues/clue_ledger_dead.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_cell_raider": {
+      "path": "clues/clue_cell_raider.png",
+      "width": 64,
+      "height": 32
+    },
+    "clue_grate": {
+      "path": "clues/clue_grate.png",
+      "width": 64,
+      "height": 64
+    },
+    "clue_grate_bowl": {
+      "path": "clues/clue_grate_bowl.png",
+      "width": 64,
+      "height": 32
+    },
+    "clue_redcloak": {
+      "path": "clues/clue_redcloak.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_bone_token": {
+      "path": "clues/clue_bone_token.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_ford_fire": {
+      "path": "clues/clue_ford_fire.png",
+      "width": 64,
+      "height": 32
+    },
+    "clue_jess": {
+      "path": "clues/clue_jess.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_eyrie": {
+      "path": "clues/clue_eyrie.png",
+      "width": 64,
+      "height": 32
+    },
+    "clue_bell_cracked": {
+      "path": "clues/clue_bell_cracked.png",
+      "width": 32,
+      "height": 32
+    },
+    "clue_bell_hung": {
+      "path": "clues/clue_bell_hung.png",
+      "width": 32,
+      "height": 64
+    },
+    "clue_hive": {
+      "path": "clues/clue_hive.png",
+      "width": 64,
+      "height": 32
+    },
+    "clue_honeycomb": {
+      "path": "clues/clue_honeycomb.png",
+      "width": 32,
+      "height": 32
+    },
+    "legend_glint": {
+      "path": "fx/legend_glint.png",
+      "width": 96,
+      "height": 16
+    }
+  },
+  "tile": 32
+}

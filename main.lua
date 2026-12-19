@@ -1078,7 +1078,11 @@ function love.keypressed(key)
   if bellsOn() then
     -- the board's own test: 1 for the prototype's roster again, 2 for every unlock (as in the supplied demo)
     if BellsHost.test and (key == "1" or key == "2") then standaloneBells(key == "2", true); return end
-    if BellsHost.test and key == "3" then BellsHost.winter = (BellsHost.winter or 1) % 4 + 1; return end -- (the winter's stage, for testing)
+    if BellsHost.test and key == "3" then -- (the winter's stage, for testing: the snow, and the rules that turn on it)
+      BellsHost.winter = (BellsHost.winter or 1) % 4 + 1
+      local z = BellsHost.war; if z and z.s then z.s.winter = BellsHost.winter end
+      return
+    end
     Bells.warKey(key)
     return
   end

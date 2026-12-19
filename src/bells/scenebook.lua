@@ -263,6 +263,16 @@ local function champion(sc, D)
     D.box(x - 6, py - 6, d + 12, d + 12, "150c1a", a)
     local dead = u.after <= 0 and t > 1.3
     portrait(t2, x, py, d, flip, dead and 0.45 * a or a)
+    local S7 = D.S7; local id = S7 and book[t2] and book[t2].unsung
+    if id then -- an Unsung: the legend border round the portrait (art/siege7 legend_token, scaled to it)
+      local k = d / 96
+      L.push(); L.translate(x - 16 * k, py - 16 * k); L.scale(k, k); L.setColor(1, 1, 1, a)
+      local f = S7.spec("legend_token")
+      S7.draw("legend_token", 0, 0, 0)
+      S7.draw("legend_gem", love.timer.getTime(), f.gemAt[1], f.gemAt[2], (f.gemSize or 24) / 24)
+      S7.draw("legend_sigil", book[t2].sigil, f.sigilAt[1], f.sigilAt[2], (f.sigilSize or 32) / 32)
+      L.pop()
+    end
     if t >= 0.78 and t < 0.95 and u.after < u.before then D.box(x, py, d, d, "e45137", 0.45 * a) end
     D.box(x, py, d, d, colour, a, true)
     local nm, k = book[t2][1], 26 -- (shrunk to one line: Father Cynewald, Brother Eormund)

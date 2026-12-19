@@ -19,20 +19,23 @@ local function copy(t)
 end
 W.copy=copy
 local function unit(t,w,l)
- return {t=t,w=w,l=l,h=book[t][4],limit=1}
+ return {t=t,w=w,l=l,h=book[t][4],limit=1,wide=book[t].posts==2 or nil}
 end
+-- (a wide hero, Dunnmaw, fills its post and the one to its right)
 local function at(s,w,l)
- for _,u in ipairs(s.heroes) do if u.h>0 and u.w==w and u.l==l then return u end end
+ for _,u in ipairs(s.heroes) do if u.h>0 and u.w==w and (u.l==l or (u.wide and u.l+1==l)) then return u end end
 end
 W.at=at
 local function valid(w,l) return W.span[w] and l>=W.span[w][1] and l<=W.span[w][2] end
 W.valid=valid
-local function nearest(s,w,l)
+-- solid: someone who holds a post (Wyrdwyn does not: the host passes her by, and she cannot hold a wall alone)
+local function nearest(s,w,l,solid)
  for i=0,5 do
-  local a=at(s,w,l-i) or at(s,w,l+i)
-  if a then return a end
+  for _,j in ipairs({l-i,l+i}) do local a=at(s,w,j);if a and not (solid and kind(a)=="ghost") then return a end end
  end
 end
+-- How deep the winter is, 1 to 4 (the board's snow, art/siege6): Siege Mode can set it; else by the night.
+function W.winterOf(s) return s.winter or ({1,2,2,3,4,4})[s.night or 0] or 1 end
 local function enemy(s,l)
  for i=0,5 do
   for _,n in ipairs({l-i,l+i}) do local v=s.foes[n];if v and v.h>0 then return v end end
@@ -116,6 +119,7 @@ function W.new(r)
  if not r.night and not r.form and not r.noReserve and W.recruits then -- Siege Mode: the test roster waits in reserve
   s.reserve={}
   for _,v in ipairs(W.recruits) do s.reserve[#s.reserve+1]=unit(v[1],1,1) end
+  for _,v in ipairs(W.unsung or {}) do s.reserve[#s.reserve+1]=unit(v[1],1,1) end
  end
  s.pattern=r.pattern or 0;s.mine=r.mine;s.promise=r.promise;s.drill=r.drill;s.drill2=r.drill2;s.guard=r.guard
  s.rounds=#W.wavesOf(s)
@@ -146,6 +150,11 @@ function W.power(s,u)
    for _,v in ipairs(s.heroes) do if v.h>0 and v.w==s.front+1 and kind(v)=="song" then a=a+1;break end end
   end
   if s.runner==s.turn and u.w==s.front then a=a+2 end -- (Snell: the word carried when a wall falls)
+  -- the Unsung's own (data/bells_unsung.lua)
+  if k=="unbending" then a=a+math.min(4,u.kills or 0) end
+  if k=="headsman" then local n=#s.dead;for _ in pairs(s.fallen or {}) do n=n+1 end;a=a+math.min(4,n) end
+  for _,i in ipairs({u.l-1,u.l+1}) do local x=at(s,u.w,i);if x and x~=u and kind(x)=="kinslayer" and not x.trusted then a=a-1 end end
+  a=math.max(0,a)
   if k=="gambler" and s.turn%2==1 then a=0 end -- (Goldwine: six in even rounds, nothing in odd)
  end
  if s.foes[u.l]==u then
@@ -169,6 +178,16 @@ local function damage(s,a,b)
  if s.guard and s.turn==1 and s.foes[a.l]==a then n=n-1 end
  -- the recruits' own (data/bells_recruits.lua)
  local ka,kb=kind(a),kind(b)
+ -- the Unsung's own (data/bells_unsung.lua)
+ if kb=="ghost" and s.foes[a.l]==a and not (a.t=="b" or a.t=="H" or a.t=="B") then return 0 end -- (Wyrdwyn)
+ if ka=="kinslayer" and (b.t=="H" or b.t=="B") then n=n+3 end -- (Ulfkell)
+ if s.foes[a.l]==a then
+  for _,x in ipairs(s.heroes) do if x.h>0 and math.abs(x.l-a.l)<=1 then
+   if kind(x)=="ghost" then n=n-2 end -- (Wyrdwyn's bell)
+   if kind(x)=="swarm" and x.w<=s.front+1 and W.winterOf(s)<4 then n=n-2 end -- (Cuthwulf's bees)
+  end end
+  if kb=="beast" then n=n-1 end -- (Dunnmaw's hide)
+ end
  if ka=="hunter" and b.t=="b" then n=n*2 end
  if ka=="boarspear" and (b.t=="a" or b.t=="r") then n=n*2 end
  if ka=="opportunist" and b.hurt==s.turn then n=n+3 end
@@ -182,12 +201,17 @@ local function damage(s,a,b)
  end
  return math.max(0,n)
 end
+-- Hrothmund, drawing the blows of the foes in his lane and the two beside it on his wall
+local function guard(s,w,l)
+ for _,x in ipairs(s.heroes) do if x.h>0 and x.w==w and kind(x)=="unbending" and math.abs(x.l-l)<=1 then return x end end
+end
 function W.legal(s,u,w,l)
  if not u or not valid(w,l) or w<s.front or u.h<=0 then return false end
  local v=at(s,w,l)
  local function can(a,b)
   local k=kind(a)
-  if k=="rooted" then return false end -- (Old Rusk will not move)
+  if k=="rooted" or k=="beast" then return false end -- (Old Rusk will not move; Dunnmaw cannot be ordered)
+  if k=="unbending" and b>a.w then return false end -- (Hrothmund never steps back)
   return not a.moved and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1) or (k=="lift" and b>=s.front))
  end
  return v~=u and can(u,w) and (not v or can(v,u.w))
@@ -218,8 +242,16 @@ function W.resolve(input,fast)
   frames[#frames+1]={state=copy(s),kind=kind,info=info,hits=hits}
  end
  local function advance()
-  while s.front<=6 and not nearest(s,s.front,3) do
-   local w=s.front;s.front=w+1;align(s)
+  while s.front<=6 and not nearest(s,s.front,3,true) do
+   local w=s.front
+   for _,g in ipairs(s.heroes) do if g.h>0 and g.w==w then -- (Wyrdwyn, alone on a wall that falls, goes back)
+    local put
+    for w2=w+1,6 do local lo,hi=unpack(W.span[w2])
+     for i=0,hi-lo do local l=lo+(g.l-lo+i)%(hi-lo+1);if not at(s,w2,l) then g.w=w2;g.l=l;put=true;break end end
+     if put then break end
+    end
+   end end
+   s.front=w+1;align(s)
    if frames[#frames] and frames[#frames].kind=="fall" then
     frames[#frames].state=copy(s)
    else snap("fall",w) end
@@ -231,11 +263,13 @@ function W.resolve(input,fast)
   local dead,delta,who={},{},{}
   local follow,mend={},{} -- (blows and mending that a blow sets off: a riposte, a last blow, a mourner's care)
   for _,h in ipairs(hits) do
-   local b=h[1];local before=b.h;local n=h[2]
+   local b=h[1];local before=b.h;local n=h[2];local fx=h[4]
    local isFoe=s.foes[b.l]==b
    local foeHit=h[3] and s.foes[h[3].l]==h[3]
    if n>0 and foeHit and kind(b)=="dodge" and b.dodged~=s.turn then n=0;b.dodged=s.turn end -- (Wynflaed)
+   if n<0 and (kind(b)=="headsman" or kind(b)=="ghost") then n=0 end -- (nothing heals Sorhwine or Wyrdwyn)
    b.h=math.min(book[b.t][4],math.max(0,b.h-n))
+   if not isFoe and b.h==0 and before>0 and kind(b)=="unbending" and not b.unbent then b.h=1;b.unbent=true;fx="unbending" end
    if s.promise==b.t and b.h==0 and before>0 then b.h=1;s.promise=nil;s.saved=b.t end
    if not isFoe and b.h==0 and before>0 and not s.oath then -- (Lord Aldhun's oath, while he lives)
     for _,v in ipairs(s.heroes) do if v.h>0 and kind(v)=="oath" then b.h=1;s.oath=true;break end end
@@ -248,9 +282,11 @@ function W.resolve(input,fast)
    local key=b.w.."/"..b.l.."/"..b.t
    delta[key]=(delta[key] or 0)+b.h-before
    -- (display only: who struck whom, for the board's targeting arrows; changes nothing above)
-   local a=h[3];who[#who+1]={from=a and a.w.."/"..a.l.."/"..a.t,to=key,n=b.h-before,lethal=b.h==0 and before>0,kind=what}
+   local a=h[3];who[#who+1]={from=a and a.w.."/"..a.l.."/"..a.t,to=key,n=b.h-before,lethal=b.h==0 and before>0,kind=what,fx=fx}
    if b.h==0 and before>0 then
     if isFoe then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
+     if a and kind(a)=="unbending" then a.kills=(a.kills or 0)+1 end
+     if a and kind(a)=="kinslayer" and (b.t=="H" or b.t=="B") then a.trusted=true end
     else
      table.insert(s.dead,b.t);table.insert(dead,b.t)
      if b.w==s.front then -- (Asta: from the wall behind into the fallen's post, once a round)
@@ -285,7 +321,7 @@ function W.resolve(input,fast)
      local lo,hi=unpack(W.span[w]);local put
      for j=0,hi-lo do
       local l=lo+(a.l-lo+j)%(hi-lo+1)
-      if not at(s,w,l) then a.w=w;a.l=l;a.limit=w;a.moved=nil;put=true;break end
+      if not at(s,w,l) and (not a.wide or (valid(w,l+1) and not at(s,w,l+1))) then a.w=w;a.l=l;a.limit=w;a.moved=nil;put=true;break end
      end
      if put then break end
     end
@@ -298,7 +334,7 @@ function W.resolve(input,fast)
  end
  local function silenced(v) -- (Leofrun: the foe in her lane holds off in the first round)
   if s.turn~=1 then return false end
-  local x=at(s,s.front,v.l);return x and kind(x)=="silver"
+  local x=at(s,s.front,v.l);return x and (kind(x)=="silver" or kind(x)=="kinslayer")
  end
  local start=s.front
  advance()
@@ -320,9 +356,22 @@ function W.resolve(input,fast)
   local h={};for l=1,6 do local v=s.foes[l];if v then table.insert(h,{v,s.keep and 3 or 5}) end end
   s.release=nil;s.flood=nil;strike("Flood",h)
  end
+ if not s.outcome and s.turn<(s.rounds or #W.wavesOf(s)) then -- (Æsc's hawk, from behind the front wall, never in the last round)
+  for _,u in ipairs(s.heroes) do if u.h>0 and kind(u)=="hawk" and u.w>s.front then
+   for _=1,2 do
+    local low;for l=1,6 do local v=s.foes[l];if v and v.h>0 and (not low or v.h<low.h) then low=v end end
+    if not low or s.outcome then break end
+    strike("Volley",{{low,4,u,"hawk"}})
+    if low.h>0 then break end
+   end
+  end end
+ end
  if not s.outcome then
   local h={}
   for _,u in ipairs(s.heroes) do
+   if u.h>0 and kind(u)=="swarm" and u.w<=s.front+1 and W.winterOf(s)<4 then -- (Cuthwulf's bees)
+    for i=u.l-1,u.l+1 do local v=s.foes[i];if v and v.h>0 then table.insert(h,{v,1,u,"swarm"}) end end
+   end
    if u.h>0 and kind(u)=="f" and u.w<=s.front+1 then
     local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v),u}) end
    end
@@ -342,6 +391,10 @@ function W.resolve(input,fast)
   local h={}
   for l=1,6 do local u=at(s,s.front,l)
    if u and kind(u)=="firststrike" and not spent[u] then local v=enemy(s,l);if v then table.insert(h,{v,damage(s,u,v),u});spent[u]=true end end
+   if u and kind(u)=="headsman" and not spent[u] then -- (Sorhwine: the wounded foe in his lane, executed)
+    local v=s.foes[u.l]
+    if v and v.h>0 and v.h<=book[v.t][4]/((v.t=="H" or v.t=="B") and 3 or 2) then table.insert(h,{v,v.h,u,"execute"});spent[u]=true end
+   end
   end
   strike("Clash",h)
  end
@@ -350,22 +403,31 @@ function W.resolve(input,fast)
   local w=s.front;local h={}
   for l=1,6 do local u,v=at(s,w,l),s.foes[l]
    if v and silenced(v) then spent[v]=true end
-   if u and kind(u)~="f" and kind(u)~="vow" and not spent[u] then
+   if u and u.wide and not spent[u] then -- (Dunnmaw: both foes opposite, or the nearest)
+    local any
+    for _,j in ipairs({u.l,u.l+1}) do local x=s.foes[j];if x and x.h>0 then table.insert(h,{x,damage(s,u,x),u,"maul"});any=true end end
+    if not any then local x=enemy(s,l);if x then table.insert(h,{x,damage(s,u,x),u,"maul"}) end end
+    spent[u]=true
+   end
+   if u and not u.wide and kind(u)~="f" and kind(u)~="vow" and kind(u)~="swarm" and not spent[u] then
     local target=enemy(s,l)
     if target then
      table.insert(h,{target,damage(s,u,target),u});spent[u]=true
      if kind(u)=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2,u}) end end end
     end
    end
-   if v and v.h>0 and v.t~="b" and u and not spent[v] then table.insert(h,{u,damage(s,v,u),v});spent[v]=true end
+   if v and v.h>0 and v.t~="b" and u and not spent[v] then
+    local tg=guard(s,w,l) or u
+    if kind(tg)~="ghost" then table.insert(h,{tg,damage(s,v,tg),v});spent[v]=true end -- (Wyrdwyn: passed by; it flanks)
+   end
   end
   strike("Clash",h)
   if s.outcome then break end
   if w==s.front then
    local flanks={}
    local wall -- (Heorstan draws every flank on his wall)
-   for _,x in ipairs(s.heroes) do if x.h>0 and x.w==w and kind(x)=="bulwark" then wall=x end end
-   for l=1,6 do local v=s.foes[l];local u=wall or nearest(s,w,l)
+   for _,x in ipairs(s.heroes) do if x.h>0 and x.w==w and (kind(x)=="bulwark" or kind(x)=="beast") then wall=x end end
+   for l=1,6 do local v=s.foes[l];local u=guard(s,w,l) or wall or nearest(s,w,l,true)
     local held=false -- (Bram: no flank from the lanes beside him)
     for _,i in ipairs({l-1,l+1}) do local x=at(s,w,i);if x and kind(x)=="barricade" then held=true end end
     if u and v and v.h>0 and v.t~="b" and not spent[v] and not held then table.insert(flanks,{u,damage(s,v,u),v});spent[v]=true end
@@ -381,6 +443,9 @@ function W.resolve(input,fast)
    if s.fire and u.w>s.front and u.h<book[u.t][4] then table.insert(h,{u,s.keep and -1 or -2}) end
    if kind(u)=="kitchen" then -- (Hanna)
     for _,v in ipairs(s.heroes) do if v.h>0 and v.w>s.front and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
+   end
+   if kind(u)=="swarm" then -- (Cuthwulf: his wall and the walls behind)
+    for _,v in ipairs(s.heroes) do if v.h>0 and v.w>=u.w and v.h<book[v.t][4] then table.insert(h,{v,-2,u}) end end
    end
    if kind(u)=="blessing" then -- (Father Cynewald: the hero with the least health)
     local low;for _,v in ipairs(s.heroes) do if v.h>0 and v.h<book[v.t][4] and (not low or v.h<low.h) then low=v end end

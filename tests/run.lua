@@ -2888,12 +2888,67 @@ test("bells: a wall that falls in the fighting spends the host's round; the defe
   truthy(ns.foes[5].h < BW.book.s[4]) -- Garmund struck them as they came
 end)
 
+test("unsung: Hrothmund draws the blows beside him, will not fall once, never steps back", function()
+  local s = rS({ rH("u_hrothmund", 1, 3), rH("o", 1, 4) }, { bellsFoe("a", 4) })
+  local o, ns = heroAfter("o", s); eq(o.h, BW.book.o[4]) -- the axe beside struck Hrothmund, not Osric
+  local hr = heroAfter("u_hrothmund", rS({ rH("u_hrothmund", 1, 3, 1) }, { bellsFoe("a", 3) }))
+  eq(hr.h, 1); truthy(hr.unbent)
+  local u = rH("u_hrothmund", 2, 3); s = rS({ u }, {}); falsy(BW.legal(s, u, 3, 3)); truthy(BW.legal(s, u, 1, 3))
+  u.kills = 9; eq(BW.power(s, u), 7 + 4)
+end)
+
+test("unsung: Sorhwine executes the wounded foe in his lane; nothing heals him", function()
+  local f = bellsFoe("t", 3, 5); local _, ns = foeAfter(rS({ rH("u_sorhwine", 1, 3) }, { f }), 3)
+  falsy(ns.foes[3] and ns.foes[3].h > 0)
+  local u, ns2 = heroAfter("u_sorhwine", rS({ rH("u_sorhwine", 2, 3, 5), rH("u_cuthwulf", 2, 4), rH("g", 1, 3) }, {}))
+  eq(u.h, 5)
+  local s = rS({ rH("u_sorhwine", 1, 3) }, {}); s.dead = { "o", "e" }; eq(BW.power(s, s.heroes[1]), 8)
+end)
+
+test("unsung: Dunnmaw fills two posts, strikes both foes, draws the flanks, will not move", function()
+  local d = rH("u_dunnmaw", 1, 3); d.wide = true
+  local s = rS({ d }, { bellsFoe("t", 3), bellsFoe("t", 4) })
+  truthy(BW.at(s, 1, 4) == d); falsy(BW.legal(s, d, 1, 5))
+  local ns = BW.resolve(s)
+  truthy(ns.foes[3].h < BW.book.t[4]); truthy(ns.foes[4].h < BW.book.t[4])
+  local d2 = rH("u_dunnmaw", 1, 4); d2.wide = true
+  local o, ns3 = heroAfter("o", rS({ rH("o", 1, 2), d2 }, { bellsFoe("s", 6) }))
+  eq(o.h, BW.book.o[4]) -- the spears at the far end flanked Dunnmaw
+end)
+
+test("unsung: Ulfkell's kin hold back in round one; his neighbours trust him once a leader falls", function()
+  local u, ns = heroAfter("u_ulfkell", rS({ rH("u_ulfkell", 1, 3) }, { bellsFoe("a", 3) }))
+  eq(u.h, BW.book.u_ulfkell[4])
+  local o = rH("o", 1, 4); local uk = rH("u_ulfkell", 1, 3); local s = rS({ uk, o }, {})
+  eq(BW.power(s, o), BW.book.o[3] - 1); uk.trusted = true; eq(BW.power(s, o), BW.book.o[3])
+end)
+
+test("unsung: Æsc's hawk takes the weakest foe from behind the wall, never in the last round", function()
+  local function kills(turn, w) return BW.resolve(rS({ rH("u_aesc", w, 3), rH("g", 1, 1) }, { bellsFoe("t", 6, 3), bellsFoe("t", 5) }, turn)).kills end
+  eq(kills(1, 2), 1); eq(kills(7, 2), 0); eq(kills(1, 1), 0)
+end)
+
+test("unsung: Wyrdwyn, hurt only by arrows and leaders, passed by, ringing her bell", function()
+  local w, ns = heroAfter("u_wyrdwyn", rS({ rH("u_wyrdwyn", 1, 3), rH("g", 1, 5) }, { bellsFoe("a", 3) }))
+  eq(w.h, BW.book.u_wyrdwyn[4])
+  local g = heroAfter("g", rS({ rH("u_wyrdwyn", 1, 3), rH("g", 1, 5) }, { bellsFoe("r", 3) }))
+  truthy(g.h < BW.book.g[4]) -- the axes passed her by and flanked Garmund
+  local w2, ns2 = heroAfter("u_wyrdwyn", rS({ rH("u_wyrdwyn", 1, 3), rH("g", 2, 5) }, { bellsFoe("a", 4) }))
+  eq(ns2.front, 2); eq(w2.w, 2) -- she cannot hold a wall alone: it falls, and she goes back with the line
+end)
+
+test("unsung: Cuthwulf's bees sting and blunt, his honey mends, the deep cold puts them to sleep", function()
+  local function sting(winter) local s = rS({ rH("u_cuthwulf", 2, 3), rH("g", 1, 1) }, { bellsFoe("t", 3) }); s.winter = winter; return foeAfter(s, 3) end
+  eq(sting(1), sting(4) - 1) -- (Garmund strikes it either way)
+  local e = heroAfter("e", rS({ rH("u_cuthwulf", 2, 3), rH("e", 3, 3, 3), rH("g", 1, 1) }, {})); eq(e.h, 5)
+end)
+
 test("recruits: forty heroes, Siege Mode's reserve, a cap of 25", function()
   local n = 0; for _, v in ipairs(BW.form) do n = n + 1 end
   eq(n + #BW.recruits, 40); eq(BW.cap, 25)
   local kinds = {}
   for _, v in ipairs(BW.recruits) do falsy(kinds[v[7]]); kinds[v[7]] = true end -- every ability its own
-  eq(#BW.new({}).reserve, 32); falsy(BW.new({ night = 1, dead = {}, hp = {} }).reserve)
+  eq(#BW.new({}).reserve, 39); falsy(BW.new({ night = 1, dead = {}, hp = {} }).reserve) -- 32 recruits, 7 Unsung
   -- the Muster's cap shrinks with the walls: 25 posts, 19 behind the Outworks, 2 on the Last Wall alone
   local Mu = require("src.bells.muster")
   eq(Mu.capOf({ s = { front = 1 } }), 25); eq(Mu.capOf({ s = { front = 2 } }), 19); eq(Mu.capOf({ s = { front = 6 } }), 2)

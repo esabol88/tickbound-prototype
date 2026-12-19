@@ -17,6 +17,21 @@ local A=require("src.bells.siege_art") -- the second art pack (art/siege2: its I
 local WA=require("art.siege3.watch") -- the third: the seven watches, the lettering, the numbers (art/siege3)
 local MA=require("art.siege4.muster") -- the fourth: the Muster (src/bells/muster.lua) and the weapon icons
 local Mu -- (src/bells/muster.lua, required on first use: it needs the board's helpers)
+local okS7,S7=pcall(require,"art.siege7.siege7") -- the Unsung's legend border (art round 7)
+if not okS7 then S7=nil end
+local smooth7={}
+-- An Unsung's token: border, portrait, gem and sigil at three quarters, 96 across (Dunnmaw 192); false if none.
+local function legendToken(t,fx,fy,alpha)
+ local id=S7 and W.book[t] and W.book[t].unsung;if not id then return false end
+ local wd=W.book[t].posts==2
+ local p="portrait_"..id..(wd and "_wide" or "")
+ if not smooth7[p] then local im=S7.cell(p,0);im:setFilter("linear","linear");smooth7[p]=true end
+ local G=love.graphics -- (this sits above the board's own L)
+ G.push();G.translate(fx,fy);G.scale(.75,.75);G.setColor(1,1,1,alpha or 1)
+ S7.legend(id,"token",0,0,love.timer.getTime(),nil,nil,wd)
+ G.pop();return true
+end
+B.S7=S7
 local L=love.graphics
 local gold="ffcf83";local white="f7ead4";local mint="82e4c5";local red="ff9683";local grey="bdc7d7";local dark="101421"
 local img,fonts,buttons={},{},{}
@@ -53,8 +68,7 @@ local S6=F6.pack
 -- picks its own (B.winter, the 3 key).
 function B.winterOf(s)
  if B.winter then return B.winter end
- if s.night then return ({1,2,2,3,4,4})[s.night] or 4 end
- return 1
+ return W.winterOf(s) -- (the rules' own: Cuthwulf's bees sleep in the deepest cold)
 end
 local function face(t,x,y,d,lookRight,alpha)
  local n=W.book[t][2];col("ffffff",alpha)
@@ -70,7 +84,7 @@ local function face(t,x,y,d,lookRight,alpha)
   if flip then L.draw(im,x+d,y,0,-kx,ky) else L.draw(im,x,y,0,kx,ky) end
  end
 end
-local D={box=box,text=text,col=col,face_of=function(n) return face_of(n) end} -- for the set pieces (src/bells/scenebook.lua)
+local D={box=box,text=text,col=col,face_of=function(n) return face_of(n) end,S7=S7} -- for the set pieces (src/bells/scenebook.lua)
 local function coords(x,y)return (x-ox)/sc,(y-oy)/sc end
 local function hot(x,y,w,h)local u,v=coords(love.mouse.getPosition());return u>=x and u<x+w and v>=y and v<y+h end
 -- The sword, heart and skull: the Outworks pack's 32 px masters (art/outworks/icons), drawn size across at (x, y).
@@ -303,6 +317,37 @@ local function captain(fx,fy)
 end
 -- The flood's crest reaches a lane this long after the surge begins (left to right).
 local function crest(x) return .12*math.floor((x/Sc.K+90)/200) end
+-- The Unsung's effects (art/siege7 board): a blow of theirs where it lands (the hawk's stoop, the headsman's
+-- stroke, Dunnmaw's maul, Hrothmund refusing to fall), and what hangs over the host while they stand (the hawk on
+-- Æsc's shoulder, the swarm or the sleeping bees, the bell's ring, the host's kin holding back from Ulfkell).
+local FX={hawk="hawk_strike",execute="execute",maul="maul",unbending="unbending",swarm="swarm"}
+local ADD={unbending=true,bell_ring=true}
+local function fx7(id,age,x,y,a)
+ if ADD[id] then L.setBlendMode("add","alphamultiply") end
+ L.setColor(1,1,1,a or 1);S7.draw(id,age,x,y)
+ L.setBlendMode("alpha","alphamultiply");L.setColor(1,1,1,1)
+end
+function B.unsungFx(z,s,u,x,y,isEnemy,f,tt)
+ local now=love.timer.getTime()
+ if f and type(f.hits)=="table" and tt then -- a blow being shown: its effect on whoever it lands on
+  local key=u.w.."/"..u.l.."/"..u.t
+  for _,h in ipairs(f.hits) do if h.fx and h.to==key and FX[h.fx] then fx7(FX[h.fx],.75-tt,x,y-11) end end
+ end
+ if f then return end -- (the lasting signs only while orders are given)
+ local k=W.kind(u)
+ if not isEnemy then
+  if k=="hawk" and u.h>0 then fx7("hawk_perch",now,x+36,y-52) end
+  if k=="swarm" and u.h>0 and W.winterOf(s)>=4 then fx7("swarm_sleep",0,x,y-30,.9) end
+  return
+ end
+ if u.h<=0 then return end
+ for _,h in ipairs(s.heroes) do if h.h>0 and math.abs(h.l-u.l)<=1 then
+  local hk=W.kind(h)
+  if hk=="swarm" and h.w<=s.front+1 and W.winterOf(s)<4 then fx7("swarm",now+u.l*.3,x,y-30,.8) end
+  if hk=="ghost" then fx7("bell_ring",(now+h.l*.7)%2.4,x,y-11,.55) end
+  if hk=="kinslayer" and s.turn==1 and h.w==s.front and h.l==u.l then fx7("hesitate",(now%1.6),x,y-70) end
+ end end
+end
 local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local f=z.frame
  -- the frame's clock for this card: .75 down to 0 as for any blow; in a flood, from the crest reaching its lane
@@ -345,8 +390,14 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  if a then y=y-3-2*math.sin(love.timer.getTime()*3.4) end
  local fx,fy=x-48,y-58 -- the frame, 96 x 120 (the pack's 128 x 160 at three quarters)
  local dead=u.h==0
+ local legendary=not isEnemy and S7 and W.book[u.t].unsung
+ if legendary then
+  greyscale(dead);legendToken(u.t,(u.wide and x-96 or fx),fy-4);greyscale(false)
+  if u.wide then fx=x-48 end
+ else
  box(fx+4,fy+4,88,86,isEnemy and "531f26" or "153f46")
  greyscale(dead);face(u.t,fx+5,fy+4,86);greyscale(false)
+ end
  -- the blow's art between the portrait and its frame (INTEGRATION.md 2, 7, 9)
  if f and diff and diff~=0 then
   local age=.75-tt;local cx,cy=x,y-11
@@ -362,7 +413,8 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  end
  if f and f.kind=="Flood" and diff and diff<0 then L.setColor(1,1,1,1);A.draw("splash_"..(u.l%3+1),(B.FLOOD-z.time)-crest(x),x,EY+16,.83) end
  local fr=Sc.image(isEnemy and "ui/frame_enemy.png" or "ui/frame_ally.png")
- if fr then L.setColor(1,1,1,1);L.draw(fr,fx,fy,0,.75,.75) else box(fx,fy,96,120,isEnemy and red or mint,1,true) end
+ if legendary then box(fx+2,fy+90,92,28,"0b1431",.9);L.setLineWidth(1.5);box(fx+2,fy+90,92,28,"b4c2d9",.8,true);L.setLineWidth(1) -- (the stats' plate under a legend)
+ elseif fr then L.setColor(1,1,1,1);L.draw(fr,fx,fy,0,.75,.75) else box(fx,fy,96,120,isEnemy and red or mint,1,true) end
  if u.t=="B" then captain(fx,fy) end
  if a then L.setLineWidth(3);box(fx+1,fy+1,94,88,gold,1,true);L.setLineWidth(1) end
  -- attack and health as the pack's sword and heart (no name plate: the card names them)
@@ -371,9 +423,11 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local bw=W.book[u.t].weapon
  local im,q=MA.cell(isEnemy and "muster_weapon_enemy" or "muster_weapon_ally",wp.weapons.byUnit[u.t] or (type(bw)=="number" and bw) or wp.weapons.fallback)
  if type(bw)=="string" and F6.pack then local ok,i2,q2=pcall(F6.pack.cell,"weapon_"..bw,isEnemy and 1 or 0);if ok then im,q=i2,q2 end end
+ if legendary then im,q=S7.cell("weapon_"..W.book[u.t].unsung,0) end
  L.setColor(1,1,1,1);L.draw(im,q,fx+3,fy+92,0,24/32,24/32)
  text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
  icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+73,fy+93,17,white,24,"center")
+ if S7 then B.unsungFx(z,s,u,x,y,isEnemy,f,tt) end
  if diff and diff~=0 then
   local c=diff<0 and red or mint
   if f then -- the blow: a flash on the portrait, the number popping and floating up
@@ -535,7 +589,7 @@ local function board(z,s)
   local w=view+d;local y=rowY(d)+slide
   if w<=6 then
    for l=1,6 do if W.valid(w,l) then
-    local x=xt(l);local u=W.at(s,w,l);if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
+    local x=xt(l);local u=W.at(s,w,l);if u and u.wide then if u.l==l then x=(xt(l)+xt(l+1))/2 else u=nil end end;if not u and f and type(f.info)=="table" then for _,a in ipairs(s.heroes) do if a.w==w and a.l==l and f.info[w.."/"..l.."/"..a.t] then u=a end end end;local over=hot(x-65,y-72,130,144)
     -- a post shows only while a hero is being placed, and only where they can go (Erik: let the art breathe)
     local ready=z.sel and W.legal(s,z.sel,w,l)
     if ready then -- a faint blue open square (Erik preferred it to the pack's standards, banners.png)

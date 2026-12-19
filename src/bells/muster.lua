@@ -59,6 +59,27 @@ end
 
 local function weapon(t) local w = M.pack.weapons; local b = W.book[t]; return w.byUnit[t] or (b and type(b.weapon) == "number" and b.weapon) or w.fallback end
 local F6 = require("src.bells.faces6")
+-- The Unsung's legend border (art round 7, art/siege7): on their cards and posts; drawn as before without it.
+local okS7, S7 = pcall(require, "art.siege7.siege7")
+if not okS7 then S7 = nil end
+local smoothed = {}
+local function legend(t, where, x, y, now, state, age, wideArt)
+  local id = W.book[t] and W.book[t].unsung
+  if not (S7 and id) then return false end
+  local p = "portrait_" .. id .. (wideArt and "_wide" or "")
+  if not smoothed[p] then local im = S7.cell(p, 0); im:setFilter("linear", "linear"); smoothed[p] = true end
+  S7.legend(id, where, x, y, now, state, age, wideArt)
+  return true
+end
+local function legendIcon(t, what, x, y, k)
+  local id = W.book[t] and W.book[t].unsung
+  if not (S7 and id) then return false end
+  local im, q = S7.cell(what == "role" and "role_legend" or "weapon_" .. id, 0)
+  L.draw(im, q, x, y, 0, k or 1, k or 1)
+  return true
+end
+-- Dunnmaw fills two posts: both keys hold his roster index; he counts as two.
+local function wideAt(z, i) local r = z.roster[i]; return r and r.t and W.book[r.t].posts == 2 end
 
 -- Posts: a standing wall's lanes that are on the wall (W.span), keyed "wall/lane" as the board keys them.
 function M.open(z, w, l) local sp = W.span[w]; return w >= z.s.front and sp and l >= sp[1] and l <= sp[2] end
@@ -70,7 +91,14 @@ local function capOf(z)
   return math.min(z.s.cap or CAP, n)
 end
 M.capOf = capOf
-local function keyOf(z, i) for k, v in pairs(z.place) do if v == i then return k end end end
+-- (the leftmost, for a hero across two posts)
+local function keyOf(z, i)
+  local best, bl
+  for k, v in pairs(z.place) do
+    if v == i then local l = tonumber(k:match("/(%d+)$")); if not bl or l < bl then best, bl = k, l end end
+  end
+  return best
+end
 local function onWall(z, w) local n = 0; for k in pairs(z.place) do if tonumber(k:match("^(%d+)")) == w then n = n + 1 end end; return n end
 -- Muster needs at least one hero on the front wall (Erik: or the walls just fall, one after another).
 local function ready(z) return onWall(z, z.s.front) > 0 end
@@ -80,6 +108,7 @@ local function firstFree(z, w)
   for l = sp[1], sp[2] do if not z.place[w .. "/" .. l] then return w .. "/" .. l end end
 end
 
+local RX, RY, SX, SY, COLS, VIS = 131, 179, 202, 283, 4, 2
 function M.new(s, kit)
   M.pack = MA.manifest()
   local z = { s = s, kit = kit, t0 = love.timer.getTime(), scroll = 0, place = {}, roster = {}, anim = {}, drop = {},
@@ -97,6 +126,15 @@ function M.new(s, kit)
   for t, u in pairs(here) do z.roster[#z.roster + 1] = { t = t, u = u } end
   for _, u in ipairs(s.reserve or {}) do z.roster[#z.roster + 1] = { t = u.t, u = u } end -- (Siege Mode's test roster)
   for _, r in ipairs(z.roster) do r.match, r.why = matchup(r.t, z.count, z.leaders) end
+  -- a wide card (Dunnmaw) takes two places in the grid, never split across a row's end
+  local grid = {}
+  for i, r in ipairs(z.roster) do
+    if W.book[r.t].posts == 2 then
+      if #grid % COLS == COLS - 1 then grid[#grid + 1] = { blank = true } end
+      grid[#grid + 1] = r; grid[#grid + 1] = { blank = true, span = #grid }
+    else grid[#grid + 1] = r end
+  end
+  z.roster = grid
   if kit.extra then for i = 1, kit.extra do local r = z.roster[(i - 1) % 8 + 1]; z.roster[#z.roster + 1] = { t = r.t, u = r.u and W.copy({ r.u })[1], reason = r.reason, match = r.match, why = r.why } end end
   -- start with the heroes on the posts the campaign gave them, up to the number allowed
   local n = 0
@@ -116,7 +154,6 @@ function M.new(s, kit)
 end
 
 -- Layout, on the 1536 origin.
-local RX, RY, SX, SY, COLS, VIS = 131, 179, 202, 283, 4, 2
 local CLIP = { 112, 168, 820, 556 }
 local BAR = { 940, 179, 18, 535 }
 local TAB = { x = 24, y = 790, w = 150, h = 64, gap = 2 } -- the six walls' tabs, above the rail
@@ -149,7 +186,8 @@ local function hit(z, x, y)
   if inside(x, y, CLIP) then
     for i = 1, #z.roster do
       local cx, cy = cardXY(z, i)
-      if inside(x, y, { cx, cy, 184, 252 }) then return "card", i end
+      local r = z.roster[i]
+      if (not r.blank or r.span) and inside(x, y, { cx, cy, 184, 252 }) then return "card", r.span or i end
     end
     return "company"
   end
@@ -158,15 +196,36 @@ end
 -- Moves -------------------------------------------------------------------------------------------------------
 local function sendBack(z, i, now)
   local key = keyOf(z, i)
-  if key then z.place[key] = nil; z.anim[i] = { "muster_card_unpick", now }; z.kit.sfx("ui_pick") end
+  if key then
+    for k, v in pairs(z.place) do if v == i then z.place[k] = nil end end
+    z.anim[i] = { "muster_card_unpick", now }; z.kit.sfx("ui_pick")
+  end
+end
+-- A hero across two posts onto the posts at key and beside it (the right, else the left; else any two free side
+-- by side on that wall). Both must be free, or his own. He swaps with no one.
+local function putWide(z, i, key, now)
+  local w, l = key:match("(%d+)/(%d+)"); w, l = tonumber(w), tonumber(l)
+  local function ok(a) return M.open(z, w, a) and M.open(z, w, a + 1) and (not z.place[w .. "/" .. a] or z.place[w .. "/" .. a] == i)
+    and (not z.place[w .. "/" .. (a + 1)] or z.place[w .. "/" .. (a + 1)] == i) end
+  local a = ok(l) and l or ok(l - 1) and l - 1
+  if not a then for b = 1, 5 do if ok(b) then a = b; break end end end
+  local from = keyOf(z, i)
+  if not a or (not from and chosen(z) + 2 > capOf(z)) then z.refuse = { i, now }; return false end
+  for k, v in pairs(z.place) do if v == i then z.place[k] = nil end end
+  z.place[w .. "/" .. a] = i; z.place[w .. "/" .. (a + 1)] = i; z.drop[w .. "/" .. a] = now
+  if not from then z.anim[i] = { "muster_card_pick", now } end
+  z.kit.sfx("ui_place")
+  return true
 end
 -- Put hero i on post key: a hero already there swaps to i's old post, or goes back to the company if i had none.
 local function put(z, i, key, now)
   local r = z.roster[i]
   if not r.u or not key then z.refuse = { i, now }; return false end
+  if wideAt(z, i) then return putWide(z, i, key, now) end
   local from = keyOf(z, i)
   if from == key then return true end
   local there = z.place[key]
+  if there and wideAt(z, there) then z.refuse = { i, now }; return false end -- (no one swaps with Dunnmaw)
   if not from and not there and chosen(z) >= capOf(z) then z.refuse = { i, now }; return false end
   if from then z.place[from] = there; if there then z.drop[from] = now end
   elseif there then z.anim[there] = { "muster_card_unpick", now } end
@@ -286,12 +345,15 @@ function M.muster(z, now)
   z.wipeAt = now; z.sel = nil; z.press = nil; z.kit.sfx("drum")
 end
 function M.commit(z)
-  local heroes = {}
+  local heroes, seen = {}, {}
   for key, i in pairs(z.place) do
-    local w, l = key:match("(%d+)/(%d+)")
-    local u = W.copy({ z.roster[i].u })[1]
-    u.w, u.l = tonumber(w), tonumber(l); u.moved = nil
-    heroes[#heroes + 1] = u
+    if not seen[i] then
+      seen[i] = true
+      local w, l = keyOf(z, i):match("(%d+)/(%d+)")
+      local u = W.copy({ z.roster[i].u })[1]
+      u.w, u.l = tonumber(w), tonumber(l); u.moved = nil
+      heroes[#heroes + 1] = u
+    end
   end
   table.sort(heroes, function(a, b) return a.w * 10 + a.l < b.w * 10 + b.l end)
   z.s.heroes = heroes; z.s.muster = nil; z.s.mustered = true
@@ -390,6 +452,7 @@ end
 
 local function card(z, i, x, y, now, over)
   local kit, r = z.kit, z.roster[i]
+  if r.blank then return end -- (the second half of a wide card's place, or a gap before one)
   local key = keyOf(z, i)
   local an = z.anim[i]
   local lifted = z.press and z.press.dragging and z.press.i == i
@@ -402,11 +465,24 @@ local function card(z, i, x, y, now, over)
     local im, q = S5.cell("muster_reason", 4); L.draw(im, q, x + 92 - 14, y + 224 - 14)
     return
   end
-  portrait(z, r.t, x + 16, y + 14, 152, r.reason and 0.55 or lifted and 0.4 or 1, r.reason)
-  white(lifted and 0.5 or 1)
+  local wideCard = W.book[r.t].posts == 2
+  local cw = wideCard and 376 or 184
+  local dx = (cw - 184) / 2
   local full = W.book[r.t][4]
   local hurt = S5 and r.u and r.u.h < full
   local shake = z.refuse and z.refuse[1] == i and now - z.refuse[2] < 0.3 and math.sin((now - z.refuse[2]) * 60) * 5 or 0
+  local un = S7 and W.book[r.t].unsung and not r.reason
+  if un then -- the Unsung: their own border, in its own states (art/siege7)
+    x = x + shake
+    local state, age
+    if an and now - an[2] < 0.4 then state = an[1] == "muster_card_pick" and "pick" or "unpick"; age = now - an[2]
+    elseif key then state = "picked"
+    elseif over or z.sel == i then state = "hover" end
+    L.setColor(1, 1, 1, lifted and 0.5 or 1)
+    legend(r.t, "card", x, y, now, state, age, wideCard)
+  else
+  portrait(z, r.t, x + 16, y + 14, 152, r.reason and 0.55 or lifted and 0.4 or 1, r.reason)
+  white(lifted and 0.5 or 1)
   x = x + shake
   if r.reason then MA.draw("muster_card_locked", 0, x, y)
   elseif an and now - an[2] < 0.4 then MA.draw(an[1], now - an[2], x, y, 1, 1, 0, true)
@@ -414,16 +490,18 @@ local function card(z, i, x, y, now, over)
   elseif over or z.sel == i then smooth("muster_card_hover", now, x, y)
   elseif hurt then S5.draw("muster_wounded", 0, x, y)
   else MA.draw("muster_card", 0, x, y) end
-  if hurt and not r.reason then -- the wounded's bar: what is left of their health
+  end
+  if hurt and not r.reason and not un then -- the wounded's bar: what is left of their health
     local b = S5.spec("muster_wounded").barBox
     kit.box(x + b[1], y + b[2], b[3] * math.max(0, r.u.h) / full, b[4], "e45137", 1)
   end
-  if z.sel == i then L.setLineWidth(5); kit.box(x + 4, y + 4, 176, 244, "ffcf83", 0.7 + 0.3 * math.sin(now * 7), true); L.setLineWidth(1) end
+  if z.sel == i then L.setLineWidth(5); kit.box(x + 4, y + 4, cw - 8, 244, "ffcf83", 0.7 + 0.3 * math.sin(now * 7), true); L.setLineWidth(1) end
   white()
   -- the badges: role (top left), how it stands against this host (bottom right of the portrait), or why not
   local role = ROLE[r.t] or W.book[r.t].role
-  if role then local im, q = MA.cell("muster_role", role); L.draw(im, q, x + 31 - 16, y + 29 - 16) end
-  if r.match and not r.reason then local im, q = MA.cell("muster_match", r.match); L.draw(im, q, x + 152 - 12, y + 150 - 12) end
+  if un then legendIcon(r.t, "role", x + 31 - 16, y + 29 - 16)
+  elseif role then local im, q = MA.cell("muster_role", role); L.draw(im, q, x + 31 - 16, y + 29 - 16) end
+  if r.match and not r.reason then local im, q = MA.cell("muster_match", r.match); L.draw(im, q, x + cw - 32 - 12, y + 150 - 12) end
   if r.reason then local im, q = MA.cell("muster_reason", r.reason); L.draw(im, q, x + 92 - 21, y + 90 - 21, 0, 1.5, 1.5) end
   -- which wall it stands on, over the portrait's foot
   if key then
@@ -433,9 +511,10 @@ local function card(z, i, x, y, now, over)
   end
   -- name, the unit's own weapon with its attack, the heart with its health
   local dim = r.reason and "8c93a8" or nil
-  name(kit, W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", 158, "center")
+  name(kit, W.book[r.t].short or W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", cw - 26, "center")
   white(r.reason and 0.45 or 1)
-  if not F6.weapon(r.t, false, x + 22, y + 208, 1) then local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); L.draw(im, q, x + 22, y + 208) end
+  x = x + dx -- (a wide card's stats, centred)
+  if not (un and legendIcon(r.t, "weapon", x + 22, y + 208)) and not F6.weapon(r.t, false, x + 22, y + 208, 1) then local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); L.draw(im, q, x + 22, y + 208) end
   local atk = r.u and W.power(z.s, r.u) or W.book[r.t][3]
   kit.text(tostring(atk), x + 55, y + 210, 23, dim or "f7ead4", 30, "center")
   kit.icon("heart", x + 99, y + 208, 32, r.reason and 0.45 or 1)
@@ -454,11 +533,11 @@ local function tip(z, i, x, y)
   local f = kit.face_of(21)
   local h = 64
   for _, v in ipairs(lines) do local _, wr = f:getWrap(v[1], w - 36); h = h + #wr * (f:getHeight() + 2) + 6 end
-  local px = x + 184 + 10
+  local px = x + (b.posts == 2 and 376 or 184) + 10
   if px + w > 930 then px = x - w - 10 end
   local py = math.max(CLIP[2], math.min(y + 20, CLIP[2] + CLIP[4] - h))
   white(); A.panel("hover_panel", px, py, w, h)
-  kit.text(b[1], px + 18, py + 12, 27, "ffcf83", w - 36)
+  name(kit, b[1], px + 18, py + 12, 27, "ffcf83", w - 36)
   local yy = py + 50
   for _, v in ipairs(lines) do
     kit.text(v[1], px + 18, yy, 21, v[2], w - 36)
@@ -580,6 +659,16 @@ local function walls(z, now, mx, my)
     local lifted = i and dragging and z.press.i == i
     white()
     if not M.open(z, z.wall, l) then MA.draw("muster_slot_locked", 0, x, y)
+    elseif i and S7 and W.book[z.roster[i].t].unsung then -- an Unsung on its post (Dunnmaw across two: drawn from the left)
+      local t = z.roster[i].t
+      local wd = W.book[t].posts == 2
+      if keyOf(z, i) == key then
+        MA.draw("muster_slot_filled", 0, x, y)
+        L.setColor(1, 1, 1, lifted and 0.35 or 1)
+        local lx = wd and x + 104 - 96 or x
+        legend(t, "rail", lx, y, now, nil, nil, wd)
+        white(); legendIcon(t, "weapon", lx + (wd and 96 or 48) - 12, y + 84, 24 / 32)
+      end
     elseif i then
       local d = z.drop[key] and now - z.drop[key]
       local dropping = d and d < 8 / 22
@@ -634,7 +723,8 @@ function M.draw(z)
   for i = 1, #z.roster do
     local x, y = cardXY(z, i)
     if y + 252 > CLIP[2] and y < CLIP[2] + CLIP[4] then
-      local h = not z.wipeAt and not (z.press and z.press.dragging) and inside(mx, my, CLIP) and inside(mx, my, { x, y, 184, 252 })
+      local cw = z.roster[i].t and W.book[z.roster[i].t].posts == 2 and 376 or 184
+      local h = not z.roster[i].blank and not z.wipeAt and not (z.press and z.press.dragging) and inside(mx, my, CLIP) and inside(mx, my, { x, y, cw, 252 })
       if h then over = { i, x, y } end
       card(z, i, x, y, now, h)
     end

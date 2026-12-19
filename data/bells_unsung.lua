@@ -1,0 +1,26 @@
+-- The Unsung (art request 7, art/siege7 and art/keep7): seven secret heroes, one hidden in each run of the
+-- campaign behind a chain of clues in the keep; all seven on Siege Mode's roster. Each entry: key, name,
+-- attack, health, ability, last words, kind (src/bells/rules.lua), art id, posts, the name on their card.
+return {
+  { "u_hrothmund", "Hrothmund Greyaxe", 7, 26,
+    "Foes in his lane and the two beside strike him, not his neighbours. Each foe he kills: +1 attack this siege, up to +4. Once a siege, he will not fall: he stands at 1. Never steps back to a wall behind him.",
+    "Seventy winters. Stand me up facing them.", "unbending", "hrothmund", 1, "Hrothmund" },
+  { "u_sorhwine", "Sorhwine the Unhooded", 6, 18,
+    "Before the clash, he executes the foe in his lane if it is at half health or less (a leader at a third). +1 attack for each hero dead this winter, up to +4. Nothing heals him.",
+    "I remember all of you. That was the work.", "headsman", "sorhwine", 1, "Sorhwine" },
+  { "u_dunnmaw", "Dunnmaw", 8, 40,
+    "Fills two posts. Strikes both foes opposite. Every flank on its wall strikes it. Takes 1 less from every blow. Cannot be ordered: never moves after the Muster.",
+    "It lies down across both posts, the way it slept in the dark, and does not get up.", "beast", "dunnmaw", 2, "Dunnmaw" },
+  { "u_ulfkell", "Ulfkell Half-Hand", 6, 20,
+    "3 extra damage to Sixfingers and Black Swerting. In the first round, the foe opposite him holds back. Heroes beside him get 1 less attack until he kills a leader.",
+    "Tell my brother. No. Let him hear it from you.", "kinslayer", "ulfkell", 1, "Ulfkell" },
+  { "u_aesc", "Æsc the Hawkmother", 4, 14,
+    "Before the volley, her hawk strikes the weakest foe anywhere for 4, and once more if that kills. The hawk flies only while she stands behind the front wall, and never in the last round.",
+    "Let her go. She'll find her own way home. She always has.", "hawk", "aesc", 1, "Æsc" },
+  { "u_wyrdwyn", "Wyrdwyn", 3, 12,
+    "Only arrows and leaders can hurt her. Her bell takes 2 attack from the foes in her lane and the two beside. She does not hold a post: foes pass her by. Nothing heals her.",
+    "It's all right. I know the way down.", "ghost", "wyrdwyn", 1, "Wyrdwyn" },
+  { "u_cuthwulf", "Brother Cuthwulf", 2, 22,
+    "Never strikes. From the front wall or the one behind, his swarm stings the foes in his lane and the two beside for 1, and takes 2 from their attack. After combat, every hero on his wall and behind it recovers 2. In the deepest cold the bees sleep.",
+    "Leave the hives open. They'll go where they're needed.", "swarm", "cuthwulf", 1, "Cuthwulf" },
+}

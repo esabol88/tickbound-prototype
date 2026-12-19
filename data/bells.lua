@@ -29,4 +29,13 @@ for _, v in ipairs(require("data.bells_recruits")) do
   D.book[v[1]] = { v[2], 0, v[3], v[4], v[5], v[6], kind = v[7], portrait = v[8][1], sheet = v[8][2], weapon = v[9], role = v[10] }
   D.recruits[#D.recruits + 1] = v
 end
+-- The Unsung (data/bells_unsung.lua, art/siege7): in the book, and listed for Siege Mode's Muster.
+D.unsung = {}
+for _, v in ipairs(require("data.bells_unsung")) do
+  local id = v[8]
+  D.book[v[1]] = { v[2], 0, v[3], v[4], v[5], v[6], kind = v[7], unsung = id, posts = v[9], sigil = #D.unsung, short = v[10], -- (sigil: art/siege7 legend_sigil, in this order)
+    portrait = "art/siege7/portraits/portrait_" .. id .. ".png",
+    sheet = v[9] == 1 and ("art/keep7/people/" .. id .. "/sheet.png") or nil }
+  D.unsung[#D.unsung + 1] = v
+end
 return D
