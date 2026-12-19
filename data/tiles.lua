@@ -313,13 +313,18 @@ TL.decor.alcove_up = { "env_stairs", 2, 0, size = 32, w = 2, h = 2 }
 -- get one each, and the rest are the fortress's residents (modes/fortress.lua). TL.roster32 lists them in order.
 TL.roster32 = {}
 TL.rosterById = {}
+-- Art round 8 (art/people8): these figures' sheets carry a side-on jog strip, as the keep's residents' do
+-- (tools/composepeople8.py writes art/people8/sheets/<id>.png).
+local JOG8 = {}
+for id in ("05 08 09 10 11 12 14 16 17 18 21 23 25 26 27 28 30 31 32 36 38 43 49 55 65 67"):gmatch("%d+") do JOG8[id] = true end
 for _, e in ipairs(require("data.roster")) do
   local key = "roster" .. e.id
-  sheets[key] = e.sprite
-  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", note = e.name, portrait = e.portrait }
+  local jog = JOG8[e.id] or nil
+  sheets[key] = jog and ("art/people8/sheets/" .. e.id .. ".png") or e.sprite
+  local t = { key, 0, 0, hero = true, size = 32, layout = "roster", note = e.name, portrait = e.portrait, jog = jog }
   TL.rosterById[e.id] = e
   TL.roster32[#TL.roster32 + 1] = t
-  TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", hd32 = t }
+  TL.people["resident" .. e.id] = { key, 0, 0, hero = true, size = 32, layout = "roster", jog = jog, hd32 = t }
 end
 -- The keep's fourteen residents in their own figures (art round 5, pack B: tools/importkeep5.py): the roster's
 -- layout, six columns wide, with each one's jog strip side on. src/home.lua dresses a resident in keep5_<id>.
