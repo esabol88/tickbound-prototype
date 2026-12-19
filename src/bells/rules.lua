@@ -65,11 +65,13 @@ local function reinforce(s)
    local l=free(s,i) or math.max(W.span[s.front][1],math.min(i,W.span[s.front][2]))
    if not s.foes[l] then count=count+1 end
    s.foes[l]=unit(t,s.front,l)
+   if s.toll then s.foes[l].h=s.foes[l].h-4 end -- (the keep's bell tolls for them: src/halls.lua)
   end
  end
  for i=1,6 do local t=spec:sub(i,i);local l=free(s,i)
   if t~="." and t~="H" and t~="B" and l and count<n then
    s.foes[l]=unit(t,s.front,l);count=count+1
+   if t=="b" and s.archerbane then s.foes[l].h=math.max(1,s.foes[l].h-3) end -- (the keep's firing step)
   end
  end
 end
@@ -108,6 +110,20 @@ function W.new(r)
     if put then table.insert(s.heroes,a) end
    end
   end
+  -- recruits who joined during the winter (src/halls.lua join): on free posts from the second wall back
+  for _,t in ipairs(r.joined or {}) do
+   if book[t] and not (r.dead and r.dead[t]) then
+    local a=unit(t,1,1);local put
+    for w=math.max(s.front,math.min(6,s.front+1)),6 do
+     local lo,hi=unpack(W.span[w])
+     for l=lo,hi do if not put and not at(s,w,l) and (not a.wide or (l<hi and not at(s,w,l+1))) then a.w=w;a.l=l;a.limit=s.front;put=true end end
+     if put then break end
+    end
+    if not put then for w=6,s.front,-1 do local lo,hi=unpack(W.span[w]);for l=lo,hi do if not put and not at(s,w,l) and not a.wide then a.w=w;a.l=l;a.limit=s.front;put=true end end end end
+    a.h=math.min(a.h,(r.hp and r.hp[t] or a.h)+(r.recovery or 0))
+    if put then table.insert(s.heroes,a) end
+   end
+  end
  else
   for _,v in ipairs(r.form or W.form) do
    local t=v[1]
@@ -122,8 +138,16 @@ function W.new(r)
   for _,v in ipairs(W.unsung or {}) do s.reserve[#s.reserve+1]=unit(v[1],1,1) end
  end
  s.pattern=r.pattern or 0;s.mine=r.mine;s.promise=r.promise;s.drill=r.drill;s.drill2=r.drill2;s.guard=r.guard
+ s.drill3=r.drill3;s.surgeon=r.surgeon;s.toll=r.toll;s.archerbane=r.archerbane
  s.rounds=#W.wavesOf(s)
- reinforce(s);return s
+ reinforce(s)
+ -- the keep's hawks and far beacons (src/halls.lua): the first wave is smaller by one company each, never empty
+ for _=1,(r.hawks or 0) do
+  local n,weak=0,nil
+  for l,f in pairs(s.foes) do n=n+1;if f.t~="H" and f.t~="B" and (not weak or f.h<s.foes[weak].h) then weak=l end end
+  if n>1 and weak then s.foes[weak]=nil end
+ end
+ return s
 end
 W.align=align
 W.reinforce=reinforce
@@ -139,7 +163,7 @@ function W.power(s,u)
  local a=book[u.t][3]
  if kind(u)=="e" then return a+s.front-1 end
  if u.t=="r" and u.h<7 then return a*2 end
- if s.drill and s.turn<=(s.drill2 and 2 or 1) and s.foes[u.l]~=u then a=a+1 end
+ if s.drill and s.turn<=(s.drill3 and 3 or s.drill2 and 2 or 1) and s.foes[u.l]~=u then a=a+1 end
  if s.foes[u.l]~=u then -- the recruits' own (data/bells_recruits.lua)
   local k=kind(u)
   if k=="toil" then a=a+math.min(3,u.stay or 0) end
@@ -271,6 +295,7 @@ function W.resolve(input,fast)
    b.h=math.min(book[b.t][4],math.max(0,b.h-n))
    if not isFoe and b.h==0 and before>0 and kind(b)=="unbending" and not b.unbent then b.h=1;b.unbent=true;fx="unbending" end
    if s.promise==b.t and b.h==0 and before>0 then b.h=1;s.promise=nil;s.saved=b.t end
+   if not isFoe and b.h==0 and before>0 and s.surgeon then b.h=1;s.surgeon=nil;s.mended=b.t end -- (the keep's surgeon: src/halls.lua)
    if not isFoe and b.h==0 and before>0 and not s.oath then -- (Lord Aldhun's oath, while he lives)
     for _,v in ipairs(s.heroes) do if v.h>0 and kind(v)=="oath" then b.h=1;s.oath=true;break end end
    end

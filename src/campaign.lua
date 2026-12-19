@@ -54,14 +54,36 @@ function H.banner()
  if r.finished then return r.finished.."     /     "..(7-r.front).." walls standing" end
  return (H.tonight() and "Siege tonight" or "Siege day "..D.dates[#r.history+1]).."     /     "..(7-r.front).." walls     /     "..(r.wagon and "Wagon at chapel" or "Space   Orders")
 end
-local function recovery()
- return 1+(r.done.barracks and 2 or 0)+(r.done.infirmary and 3 or 0)+(r.fed and (r.done.bench and 4 or 2) or 0)+H.R.recovery()
+-- Healing between sieges (data/halls.lua heal): 2, +1 for supper, +1 for each healing hall at tier II, at most 6.
+local function recovery() return H.halls.recovery() end
+H.recovery=recovery
+-- The halls' care before a siege (src/halls.lua): the captain's table, Hanna's hot meal, the bathhouse.
+local function tended()
+ local hp={};for k,v in pairs(r.hp) do hp[k]=v end
+ local Hl=H.halls
+ for _,v in ipairs(W.form) do local t=v[1];local max=W.book[t][4];local h=hp[t]
+  if h and not r.dead[t] then
+   if Hl.has("meal")>0 and h<=3 then h=math.max(h,math.ceil(max/2)) end
+   if Hl.has("bathe")>0 and h<max/2 then h=h+2 end
+   hp[t]=math.min(max,h)
+  end
+ end
+ if Hl.has("topup")>0 then
+  local low,lt
+  for _,v in ipairs(W.form) do local t=v[1];local h=hp[t];if h and not r.dead[t] and h<W.book[t][4] and (not low or h/W.book[t][4]<low) then low=h/W.book[t][4];lt=t end end
+  if lt then hp[lt]=nil end
+ end
+ return hp
 end
 function H.forces()
- return {pattern=r.pattern,mine=r.mine,promise=r.promise,dead=r.dead,hp=r.hp,front=r.front,night=#r.history+1,recovery=recovery(),sella=u.sella,bram=u.bram,
- stair=r.done.stair,firelit=u.firelit,knocked=u.knocked or r.done.chapel,drill=r.done.drill_yard and r.front<=5,
- drill2=H.R.has("ring") and r.done.drill_yard and r.front<=5 or nil,
- guard=r.braced or r.done.watchtower and r.front==1 or H.R.has("bellows"),flood=u.flood}
+ local Hl=H.halls
+ return {pattern=r.pattern,mine=r.mine,promise=r.promise,dead=r.dead,hp=tended(),front=r.front,night=#r.history+1,recovery=recovery(),sella=u.sella,bram=u.bram,
+ stair=r.done.stair or Hl.has("stair")>0,firelit=u.firelit or Hl.has("firelit")>0,knocked=u.knocked or r.done.chapel,
+ drill=(r.done.drill_yard and r.front<=5) or Hl.has("drillAlways")>0,
+ drill2=H.R.has("ring") and r.done.drill_yard and r.front<=5 or nil,drill3=Hl.has("drill3")>0 or nil,
+ guard=r.braced or r.done.watchtower and r.front==1 or H.R.has("bellows"),flood=u.flood or Hl.has("flood")>0,
+ surgeon=Hl.has("surgeon")>0 or nil,toll=Hl.has("toll")>0 or nil,hawks=Hl.has("hawks"),archerbane=Hl.has("archerbane")>0 or nil,
+ joined=H.joined and H.joined() or nil}
 end
 local function musterList()
  local a={}
@@ -141,10 +163,27 @@ end
 function H.muster(note)
  r.guest=nil;r.await=note..wagon();H.save();H.brief()
 end
+-- What the war room's scouts and maps, and the mews' hawks, tell the brief (src/halls.lua).
+local NAMES={s="spears",a="axes",t="shields",b="bows",r="berserkers",H="Sixfingers",B="Black Swerting"}
+local function scouted(n)
+ local Hl=H.halls;local waves=W.nights[n];if not waves then return "" end
+ local upto=Hl.has("waves")>0 and #waves or Hl.has("wave1")>0 and 1 or 0
+ local lines={}
+ for i=1,upto do local spec,count=unpack(waves[i]);local seen={}
+  for c in spec:gmatch("[^.]") do seen[#seen+1]=NAMES[c] or c end
+  local side=""
+  if Hl.has("pattern")>0 and i>1 then side=math.floor((r.pattern or 0)/2^((i-2)%3))%2==1 and "   ·   from the east" or "   ·   from the west" end
+  lines[#lines+1]="Wave "..i..": "..count.." of "..table.concat(seen,", ")..side
+ end
+ if upto==0 and Hl.has("pattern")>0 then
+  for i=2,math.min(4,#waves) do lines[#lines+1]="Wave "..i..(math.floor((r.pattern or 0)/2^((i-2)%3))%2==1 and " comes from the east" or " comes from the west") end
+ end
+ return #lines>0 and ("\n"..table.concat(lines,"\n").."\n") or ""
+end
 function H.brief()
  local n=#r.history+1
  local card=({"ford","ice","bows","red","six","swerting"})[n]
- say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n\n"..(n==6 and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
+ say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n"..scouted(n).."\n"..(n==6 and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
   r.await=nil;local s=W.new(H.forces());s.muster=not H.noMuster or nil;B.launch(s);H.save()
  end}})
  if card then H.dialog.picture="card_"..card end -- the siege's painted card (art/siege5)
@@ -167,8 +206,9 @@ function B.after(s)
  local result="Siege "..s.night.."    /    "..s.kills.." companies broken    ·    "..(s.front-old)..(s.front-old==1 and " wall lost    ·    " or " walls lost    ·    ")..#s.dead.." dead"
  table.insert(r.history,result)
  if s.outcome~="Lost" then r.held=(r.held or 0)+1 end
- if s.outcome~="Lost" then r.silver=r.silver+20;result=result.."\nThe watch brings 20 silver."..H.market.siege() end
+ if s.outcome~="Lost" then local more=H.halls.siegeSilver();r.silver=r.silver+20+more;result=result.."\nThe watch brings "..(20+more).." silver."..H.market.siege() end
  if s.saved then result=result.."\n"..W.book[s.saved][1].." kept the promise." end
+ if s.mended then result=result.."\nThe surgeon kept "..W.book[s.mended][1].." alive." end
  if s.outcome=="Lost" or s.night==6 then
   r.finished=s.outcome=="Lost" and "The keep fell" or "The thaw";r.day=r.day+1;r.period=1;g.run.day=r.day;g.run.watch=0
   H.jump(111,99);H.refresh();H.save();H.roll()
@@ -183,7 +223,7 @@ function B.after(s)
    rows[#rows+1]={1,lost==0 and "No wall lost" or lost..(lost==1 and " wall lost" or " walls lost")}
    local names={};for _,t in ipairs(s.dead) do names[#names+1]=W.book[t][1] end
    rows[#rows+1]={2,#names==0 and "Every name answered" or table.concat(names,", ")..(#names==1 and " fell" or " fell")}
-   if s.outcome~="Lost" then rows[#rows+1]={3,"The watch brings 20 silver"} end
+   if s.outcome~="Lost" then rows[#rows+1]={3,"The watch brings "..(20+H.halls.siegeSilver()).." silver"} end
    if s.saved then rows[#rows+1]={4,W.book[s.saved][1].." kept the promise"} end
    local banner=s.outcome~="Lost" and ({"ford","ice","bows","red","six"})[r.held or 0]
    if banner then rows[#rows+1]={5,"A banner for the hall"} end

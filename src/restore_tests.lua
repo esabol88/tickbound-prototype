@@ -77,9 +77,14 @@ return function(H,shot,log)
  r.silver=5000;r.wood=200;r.stone=200
  r.design.apothecary=1;assert(not R.has("apothecary"),"apothecary needs the infirmary");r.done.infirmary=1;r.design.apothecary=nil
  local base=H.forces().recovery;assert(not H.forces().guard and not H.forces().drill2)
+ -- (healing halls, data/halls.lua: +1 each at tier II, over the hall's first tier; at most 6)
+ r.done.barracks=1;r.fed=nil;base=H.forces().recovery
  r.design.stove=1;assert(H.forces().recovery==base+1)
- r.design.apothecary=1;assert(H.forces().recovery==base+3)
- r.design.cistern=1;assert(H.forces().recovery==base+4)
+ r.design.apothecary=1;assert(H.forces().recovery==base+2)
+ r.design.cistern=1;assert(H.forces().recovery==base+2,"the cistern needs the cellar cleared")
+ r.halls.cellar=1;assert(H.forces().recovery==base+3)
+ r.halls.kitchen=2;r.done.range=1;r.halls.bathhouse=2;r.fed=true;assert(H.forces().recovery==6,"healing stops at 6")
+ r.halls.kitchen=nil;r.halls.bathhouse=nil;r.fed=nil
  r.design.bellows=1;assert(not H.forces().guard,"bellows need the forge");r.done.forge=1;assert(H.forces().guard and not r.braced)
  r.done.drill_yard=1;r.design.ring=1;local f=H.forces();assert(f.drill and f.drill2)
  local W=require("src.bellwar");local s=W.new(f);local u=s.heroes[1];s.turn=2

@@ -9,10 +9,12 @@ return function(H)
  end
  local function run()
   if H.onlyRestore then require("src.restore_tests")(H,shot,log);log("PASS");return end
+  if H.onlyHalls then require("src.halls_tests")(H,shot,log);log("PASS");return end
   require("src.market_tests")(H,shot,log);if H.onlyMarket then log("PASS");return end
   require("src.life_tests")(H,shot,log);if H.onlyFolk then log("PASS");return end
   require("src.renew_tests")(H,shot,log);if H.onlyArt then log("PASS");return end
   require("src.restore_tests")(H,shot,log)
+  require("src.halls_tests")(H,shot,log)
   shot("intro");H.choose(1);shot("room");H.map=true;shot("map");H.map=nil
   local g=H.g;local w=g.world;local p=g.player
   local function go(x,y)

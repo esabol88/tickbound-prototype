@@ -582,7 +582,7 @@ end
 function love.load(args)
   -- the keep's checks (src/survey.lua) and its tuning run the keep on its own
   for _, a in ipairs(args or {}) do
-    if a == "--market" or a == "--folk" or a == "--survey" or a == "--decor" or a == "--grid" or a == "--restore" or a == "--tune" then
+    if a == "--market" or a == "--folk" or a == "--survey" or a == "--decor" or a == "--grid" or a == "--restore" or a == "--halls" or a == "--tune" then
       return require("src.keepgame").start(args)
     end
   end

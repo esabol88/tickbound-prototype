@@ -79,7 +79,7 @@ function H.refresh()
  for _,t in ipairs({{48,97,"rack","weapon_rack"},{41,102,"pillar","pillar"},{24,104,"lamp","brazier"},{43,106,"arms","weapon_rack"}}) do
   obj(t[1],t[2],t[3],r[t[3]] and "Repaired" or "Set right",r[t[3]] and t[4] or nil)
  end
- H.decorate(obj,set);H.life.decorate(obj,set);H.life.begin();H.market.decorate(obj);H.R.decorate(obj)
+ H.decorate(obj,set);H.life.decorate(obj,set);H.life.begin();H.market.decorate(obj);H.R.decorate(obj);H.halls.decorate(obj,set)
  for _,t in ipairs(D.people) do if H.present(t[1]) then
   local key=t[1];local pos=t[r.period+3]
   -- working: by day, at their trade, a resident plays their two work poses while they stand (art round 5)
@@ -124,7 +124,7 @@ function H.new(load)
  r=run.house or {day=1,period=1,done={},wood=5,stone=3,meals=0,visits={}}
  H.r=r;run.house=r;r.chart=r.chart or {}
  g=Game.new{mode="fortress",run=run};H.g=g;p=g.player;w=g.world
- H.init();H.R.init(r);H.life.init();H.market.init()
+ H.init();H.R.init(r);H.life.init();H.market.init();H.halls.init()
  H.queue={};H.dialog=nil;H.level=r.level;H.map=false;H.once=nil;H.held=nil;H.toast=nil
  for i in pairs(r.chart) do w.seen[i]=true end
  jump(r.x or 111,r.y or 99);H.refresh()
@@ -143,7 +143,7 @@ local function tick(note,sleep)
   r.day=r.day+1;r.period=1;jump(111,99);fx("wake")
   if r.pending then r.done[r.pending]=r.day;note=note.."\nBram finished the "..D.jobs[r.pending][3]:lower()..".";r.pending=nil end
   if r.done.workshop then r.wood=r.wood+1;note=note.."\nBram stacked a beam for you." end
-  H.life.dawn();note=note..H.R.dawn()..H.market.dawn()
+  H.life.dawn();note=note..H.R.dawn()..H.market.dawn()..H.halls.dawn()
  else r.period=r.period+1;H.advance=true end
  note=H.changed(note)
  g.run.day=r.day;g.run.watch=r.period-1;H.refresh();H.save()
@@ -152,7 +152,7 @@ end
 H.tick=tick
 local function work(k,delegate)
  local t=D.jobs[k]
- if r.done[k] then return say(t[3],D.perks[k] or t[7]) end
+ if r.done[k] then local h=H.halls.ofJob(k);if h and not delegate then return H.halls.open(h.id) end;return say(t[3],D.perks[k] or t[7]) end
  if r.pending==k then return say(t[3],"Bram’s tools are here. He’ll be done by morning.") end
  if r.finished then return H.roll() end
  local enough=r.wood>=t[4] and r.stone>=t[5]
@@ -165,6 +165,7 @@ local function work(k,delegate)
  table.insert(opts,{"Leave it"})
  say(t[3],t[6]..(D.perks[k] and "\n"..D.perks[k] or "").."\n\n"..t[4].." timber     "..t[5].." stone"..(enough and "" or "\nTake a load from the cart east of the well."),opts)
 end
+H.work=work
 local function dinner()
  if not r.done.range then return say("Empty bowls","Hanna needs a working fire. The kitchen is southwest of the hall.") end
  if r.period~=3 then return say("Long table","Supper at dusk. The captain’s place is on the west side.") end
@@ -176,6 +177,7 @@ function H.use(o)
  H.queue={};H.held=nil
  local k=o.key;fx("ui_pick")
  if k=="clue" and not r.await then return H.R.clue(o) end
+ if k=="hall" and o.hall then return H.halls.open(o.hall) end
  if H.handle(o) then return end
  if o.to then fx("door");return jump(unpack(o.to)) end
  if k=="lift" and r.done.lift or k=="loft" then H.level=o.level or 4.5;fx("creak");return end
@@ -184,6 +186,7 @@ function H.use(o)
  if k=="bench" and r.done.bench or k=="meal" then return dinner() end
  if k=="garden" and r.done.garden and r.day>r.done.garden then return say("Rosemary","The old man was up before you. He put a sprig of it on every pillow.") end
  if D.jobs[k] then return work(k) end
+ if k=="well" then return say("The square","Barracks and sickroom to the west. Workshop and forge to the east. The road north passes through all six walls.") end
  if k=="dry" then if r.loft then return say("The drying loft","A neat pile of shavings.") end;r.loft=true;r.wood=r.wood+4;H.refresh();return say("The drying loft","Under the folded sheets, four beams of perfectly dry oak. A chute runs down to the kitchen.") end
  if k=="hatch" then return jump(18,106) end
  if k=="bed" or k=="wait" then
@@ -200,7 +203,6 @@ function H.use(o)
   if r.finished then return say("First snow","The road has closed.") end
   return say("The supply cart","One period to unload a wagon. The war table can send a crew for a smaller load while you work.",{{"4 timber",function()r.wood=r.wood+4;tick("The beams are in the shed.")end},{"3 stone",function()r.stone=r.stone+3;tick("You unload the ashlar.")end},{"Earn 12 silver",function()r.silver=r.silver+12;tick("You drive a load to the pass. Twelve silver for the return journey.")end},{"Later"}})
  end
- if k=="well" then return say("The square","Barracks and sickroom to the west. Workshop and forge to the east. The road north passes through all six walls.") end
  if k=="bram" and r.done.workshop and not r.finished then
   if r.pending then return say("Bram","I’ll have the "..D.jobs[r.pending][3].." ready by morning.") end
   local opts={}

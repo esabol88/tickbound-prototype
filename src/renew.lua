@@ -120,7 +120,7 @@ function R.recovery() return (R.has("stove") and 1 or 0)+(R.has("apothecary") an
 -- Crews: one, or two with the masons' lodge. The dyer's and the shops' work takes a crew too (src/market.lua).
 function R.busy()
  local r=H.r;local list={}
- for _,b in pairs({r.build or false,r.build2 or false,r.market and r.market.build or false}) do if b then list[#list+1]=b end end
+ for _,b in pairs({r.build or false,r.build2 or false,r.market and r.market.build or false,r.hbuild or false}) do if b then list[#list+1]=b end end
  if #list>=(R.has("lodge") and 2 or 1) then table.sort(list,function(a,b)return a.day<b.day end);return list[1] end
 end
 local function regionOf(p) return P.regions[p.region] end

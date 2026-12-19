@@ -1,0 +1,85 @@
+-- The halls (data/halls.lua, src/halls.lua): tiers from old repairs and great works, hearts to bump, the hall
+-- panel, commissions and crews, effects on the siege, lost halls, standing and ranks, saves.
+-- Run with lovec . --halls, or as part of lovec . --survey.
+return function(H, shot, log)
+  local Hl = H.halls; local D = Hl.D
+  local function fresh() H.new(false); H.choose(1); H.toast = nil end
+  local function sleep() H.dialog = nil; H.use({ key = "bed" }); H.choose(1); H.dialog = nil end
+
+  -- 1. Twenty halls, three tiers each, every heart findable.
+  fresh()
+  local r = H.r; local w = H.g.world
+  assert(#D == 20, #D .. " halls")
+  for _, h in ipairs(D) do
+    assert(#h.tiers == 3, h.id)
+    assert(h.heart or h.job, h.id .. " has no heart")
+    if h.heart then assert(Hl.spots[h.id], h.id .. ": no free tile for its heart") end
+  end
+  assert(Hl.standing() == 0 and Hl.rank() == 1, "a fresh keep is a ruin: " .. Hl.standing())
+  log("Twenty halls, each with a heart")
+
+  -- 2. Bump a heart: the hall panel.
+  local sp = Hl.spots.library
+  local o = H.objects[w:idx(sp[1], sp[2])]
+  assert(o and o.key == "hall" and o.hall == "library")
+  H.use(o); assert(H.dialog and H.dialog.hall == "library"); shot("hallPanel")
+  assert(H.dialog.body:find("A ruin") and H.dialog.body:find("25 silver"), H.dialog.body)
+
+  -- 3. Commission tier I: silver, a crew, finished at dawn.
+  r.silver = 100
+  H.choose(1)
+  assert(r.silver == 75 and r.hbuild and r.hbuild.hall == "library", "commissioned")
+  H.dialog = nil
+  assert(Hl.problem("warroom"):find("crew is busy"), "one crew")
+  local day = r.hbuild.day
+  while r.day < day do sleep() end
+  assert(Hl.tier("library") == 1 and not r.hbuild, "finished at dawn")
+  log("A heart opens the hall; tier I commissioned and finished at dawn")
+
+  -- 4. Tiers that are old repairs and great works.
+  assert(Hl.tier("kitchen") == 0); r.done.range = r.day; assert(Hl.tier("kitchen") == 1)
+  H.refresh(); H.use(H.objects[w:idx(18, 105)]); assert(H.dialog and H.dialog.hall == "kitchen", "the range opens the kitchen")
+  H.dialog = nil
+  r.done.infirmary = r.day; r.silver = 500
+  local cost = Hl.price(D.infirmary, 2)
+  assert(cost == 70 + 6 * 4 + 8 * 1, "a great work's timber and stone folded into silver: " .. cost)
+  assert(Hl.commission("infirmary")); H.dialog = nil
+  assert(r.build and r.build.key == "apothecary", "the apothecary goes to the restoration crew")
+  while r.build do sleep() end
+  assert(Hl.tier("infirmary") == 2)
+  log("Repairs and great works count as tiers; a great work's tier goes to the crew")
+
+  -- 5. Effects reach the siege.
+  r.fed = nil
+  local f = H.forces(); assert(f.recovery == 3, "2, +1 for the apothecary: " .. f.recovery)
+  r.halls.chapel = 2; r.done.chapel = 1; r.halls.mews = 3; r.halls.battlements = 3
+  f = H.forces(); assert(f.toll and f.hawks == 1 and f.archerbane and f.firelit, "toll, hawks, firing step, fire")
+  local s = require("src.bells.rules").new(f)
+  local n = 0; for _ in pairs(s.foes) do n = n + 1 end
+  local plain = require("src.bells.rules").new({ night = f.night, front = 1, dead = {}, hp = {} })
+  local m = 0; for _ in pairs(plain.foes) do m = m + 1 end
+  assert(n == m - 1, "the hawks take a company from the first wave: " .. n .. " vs " .. m)
+  r.halls.hall = 2; assert(Hl.siegeSilver() == 5)
+  log("Healing, the toll, the hawks, the firing step and the hall's silver reach the siege")
+
+  -- 6. A hall behind a fallen wall gives nothing.
+  r.done.drill_yard = 1; assert(Hl.has("drill") == 1)
+  r.front = 6; assert(Hl.lost("drill") and Hl.has("drill") == 0 and Hl.problem("drill"):find("Lost"))
+  r.front = 1
+  log("Lost halls give nothing")
+
+  -- 7. Standing and ranks.
+  for _, h in ipairs(D) do if not h.tiers[1].job then r.halls[h.id] = math.max(r.halls[h.id] or 0, 1) end end
+  r.halls.hall = 3; r.halls.square = 3
+  local before = r.rankSeen
+  local note = Hl.dawn()
+  assert(Hl.standing() >= 12 and Hl.rank() >= 2 and note:find("Holdfast"), Hl.standing() .. " " .. note)
+  assert(r.rankSeen > before)
+  log("Standing " .. Hl.standing() .. " makes the keep a " .. select(2, Hl.rank()))
+
+  -- 8. Saves keep the halls.
+  H.save(); local kept = r.halls.mews
+  H.new(true); assert(H.r.halls.mews == kept and H.halls.tier("library") == 1, "saved halls")
+  log("Halls are saved")
+  H.new(false) -- (the survey's winter route starts from a fresh keep)
+end

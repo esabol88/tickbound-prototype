@@ -31,6 +31,7 @@ local D=H.D
 local R=require("src.renew");R.setup(H)
 local P=require("src.life")(H)
 local M=require("src.market")(H)
+require("src.halls")(H)
 local U=require("src.util")
 local L=love.graphics
 local qa,view
@@ -41,8 +42,11 @@ function love.errorhandler(e)
  local s=debug.traceback(tostring(e));print(s);love.filesystem.append("report.txt",s.."\n");return function()return 1 end
 end
 local function load(args)
- for _,a in ipairs(args) do if a=="--tune" then qa=true;return require("src.trials").run() end; if a=="--market" then H.onlyMarket=true;qa=true end; if a=="--folk" then H.onlyFolk=true;qa=true end; if a=="--decor" then H.onlyArt=true;qa=true end; if a=="--survey" then qa=true end;if a=="--grid" then qa=true;H.onlyGrid=true end;if a=="--restore" then qa=true;H.onlyRestore=true end end
+ for _,a in ipairs(args) do if a=="--tune" then qa=true;return require("src.trials").run() end; if a=="--market" then H.onlyMarket=true;qa=true end; if a=="--folk" then H.onlyFolk=true;qa=true end; if a=="--decor" then H.onlyArt=true;qa=true end; if a=="--survey" then qa=true end;if a=="--grid" then qa=true;H.onlyGrid=true end;if a=="--restore" then qa=true;H.onlyRestore=true end;if a=="--halls" then qa=true;H.onlyHalls=true end end
  H.qa=qa
+ -- A keep check saves and starts fresh campaigns: it must never run in the player's save folder (conf.lua lists
+ -- the check flags that switch to market_qa; a flag missing there once overwrote a campaign).
+ if qa and love.filesystem.getIdentity()~="market_qa" then error("keep checks run only in market_qa: add the flag to conf.lua") end
  -- A new campaign (--fresh: Begin at the fortress, or the prologue's end) replaces the keep's save. Otherwise the
  -- first time, a campaign from the separate Great Restoration or Winter Market build carries on here (src/renew.lua
  -- converts a Winter Market one); those builds' own saves are never changed.
