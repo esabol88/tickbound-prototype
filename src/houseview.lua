@@ -198,6 +198,7 @@ local function dialog(t)
  buttons={};rect(0,0,1280,720,"030613",.62)
  if not f[20] then f[20]=L.newFont("art/fonts/AtkinsonHyperlegible-Bold.ttf",20) end
  if t.market then return market(t) end
+ if t.hall and H.hallPanel then return H.hallPanel(t,text,rect,button) end -- (art round 8, src/hallpanel.lua)
  if t.actor then return conversation(t) end
  if S5 and t.picture then return pictured(t) end
  if S5 and t.dawn then return dawn(t) end

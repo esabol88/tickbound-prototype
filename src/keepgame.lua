@@ -34,6 +34,7 @@ local M=require("src.market")(H)
 require("src.halls")(H)
 require("src.joining")(H)
 require("src.keepmap")(H)
+require("src.hallpanel")(H)
 require("src.silver").fold(H)
 local U=require("src.util")
 local L=love.graphics
