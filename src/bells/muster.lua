@@ -595,11 +595,7 @@ local function walls(z, now, mx, my)
       elseif z.sel and not i then L.setLineWidth(2); kit.box(x + 3, y + 3, 90, 106, "82e4c5", 0.35 + 0.25 * math.sin(now * 5), true); L.setLineWidth(1)
       elseif hot and i then L.setLineWidth(2); kit.box(x + 3, y + 3, 90, 106, "82e4c5", 0.5, true); L.setLineWidth(1) end
     end
-    -- the host's first troops, over the front wall's posts
-    local foe = z.wall == z.s.front and z.s.foes[l]
-    if foe and TROOP[foe.t] then
-      local im, q = MA.cell("muster_troop", TROOP[foe.t]); white(0.95); L.draw(im, q, x + 48 - 14, y - 28, 0, 28 / 56, 28 / 56)
-    end
+    -- (the host's first troops over the front wall's posts are gone: Erik, 2026-12-18)
   end
   -- (the wall's name at the rail's left end is gone: Erik, 2026-12-18, "not necessary and it's ugly")
 end
