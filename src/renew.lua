@@ -245,6 +245,7 @@ local function shown(p) return R.ready(p) end
 function R.draw(view)
  local w=H.g.world
  L.push("all");L.setShader()
+ if H.halls8 then H.halls8(view) end -- the halls by tier, under their decorations (src/halls8.lua)
  for _,p in ipairs(P) do
   local i=style(p);local k=K and pieces[p.id]
   if k and shown(p) and seen(p,w) and (i and k.base or not i and (k.ruin or k.space)) then

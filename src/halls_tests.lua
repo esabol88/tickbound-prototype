@@ -114,6 +114,20 @@ return function(H, shot, log)
   note = Hl.dawn(); assert(note:find("Seat of the North"), note); shot("rankUp"); local dd = H.dialog; H.dialog = nil; H.toast = "The keep is a Seat of the North now."; H.untilTime = H.time + 5; shot("hud"); H.dialog = dd
   log("Standing " .. Hl.standing() .. " makes the keep a " .. select(2, Hl.rank()))
 
+  -- 7a. The halls drawn by tier in the keep (art round 8, src/halls8.lua).
+  do
+    local keepT = r.halls; r.halls = {}
+    for _, h in ipairs(Hl.D) do r.halls[h.id] = 0 end
+    H.dialog = nil; H.refresh(); H.jump(19, 108); shot("kitchen0")
+    for _, h in ipairs(Hl.D) do r.halls[h.id] = 3 end
+    H.refresh(); H.jump(19, 108); shot("kitchen3")
+    H.jump(34, 99); shot("hall3")
+    r.halls.library = 1; r.silver = 999; H.refresh()
+    local sp = Hl.spots.library; assert(sp, "the library has a heart"); H.jump(sp[1] + 2, sp[2] + 3); shot("heart")
+    r.halls = keepT; H.refresh()
+  end
+  log("The halls draw by tier")
+
   -- 7b. The new sieges' cards (art round 8).
   for n, card in pairs({ [6] = "wolf", [7] = "stair", [8] = "return", [9] = "brokenice" }) do
     local hist = r.history; r.history = {}; for i = 1, n - 1 do r.history[i] = "held" end
