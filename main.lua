@@ -51,7 +51,7 @@ local TITLE_MENU = {
   -- (Erik, 2026-12-18: the menu cut to the campaign and the siege. The chronicle, the crypt, the arena, the siege on
   -- foot, the war board and the 32px room are off it; their modes are still in the game for the tests.)
   { key = "7", name = "Siege Mode", icon = "tests", sub = "The siege on its own", heading = "Hold until dawn",
-    text = { "Seven rounds, six walls, the enemy captain at the head of his host. It opens on the Muster: choose your defenders and set them on the walls. Press 1 on the board to start again, 2 for every unlock." },
+    text = { "Seven rounds, six walls, the enemy captain at the head of his host. It opens on the Muster: choose your defenders and set them on the walls. Press 1 on the board to start again, 2 for every unlock, 3 to deepen the winter." },
     act = "bells" },
   -- (off the menu, kept for the tests: their keys still start them from the title)
   { page = "hidden", key = "6", name = "The Chronicle", icon = "chronicle", sub = "Every fortress held or lost", heading = "The chronicle",
@@ -634,7 +634,7 @@ function love.load(args)
   local quiet = false -- no splash for the test runs, or when a program plays
   local playtestOn, routeFile, startChapter, transcriptFile = false, nil, nil, nil
   for i, a in ipairs(args or {}) do
-    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" or a == "--bells-arrows" or a == "--bells-closeup" or a == "--bells-fall" or a == "--bells-muster" then quiet = true end
+    if a == "--smoke" or a == "--boardshots" or a == "--bellsplay" or a == "--bells-verify" or a == "--bells-arrows" or a == "--bells-closeup" or a == "--bells-fall" or a == "--bells-muster" or a == "--bells-winter" then quiet = true end
     if a == "--playtest" then playtestOn = true end
     -- --playtest-dir <folder> (or --playtest-dir=<folder>): the bridge's files go there, not in the save folder.
     local d = a:match("^%-%-playtest%-dir=(.+)$") or (a == "--playtest-dir" and args[i + 1])
@@ -672,6 +672,11 @@ function love.load(args)
     if a == "--bells-closeup" and args[i + 1] then -- the board, then a close-up held at three moments (tests/bellsplay.lua)
       local get = { host = function() return BellsHost end }
       require("tests.bellsplay").closeup(function(name) return get[name] and get[name]() end,
+        function(s) launchBells(s, true) end, args[i + 1])
+    end
+    if a == "--bells-winter" and args[i + 1] then -- the board at the winter's four stages (tests/bellsplay.lua)
+      local get = { host = function() return BellsHost end }
+      require("tests.bellsplay").winter(function(name) return get[name] and get[name]() end,
         function(s) launchBells(s, true) end, args[i + 1])
     end
     if a == "--bells-muster" and args[i + 1] then -- the Muster, photographed (tests/bellsplay.lua)
@@ -1073,6 +1078,7 @@ function love.keypressed(key)
   if bellsOn() then
     -- the board's own test: 1 for the prototype's roster again, 2 for every unlock (as in the supplied demo)
     if BellsHost.test and (key == "1" or key == "2") then standaloneBells(key == "2", true); return end
+    if BellsHost.test and key == "3" then BellsHost.winter = (BellsHost.winter or 1) % 4 + 1; return end -- (the winter's stage, for testing)
     Bells.warKey(key)
     return
   end

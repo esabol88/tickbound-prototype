@@ -57,6 +57,32 @@ function M.arrows(GET, launch, dir)
   end
 end
 
+-- The board at the winter's four stages (art round 6), with Black Swerting and the companies in their own faces.
+-- lovec . --profile bells --bells-winter <folder>
+function M.winter(GET, launch, dir)
+  local W = require("src.bells.rules")
+  local drw, upd = love.draw, love.update
+  local s = W.new({})
+  local function foe(t, l) return { t = t, w = 1, l = l, h = W.book[t][4], limit = 1 } end
+  s.foes = { [1] = foe("r", 1), [2] = foe("s", 2), [3] = foe("B", 3), [4] = foe("a", 4), [5] = foe("t", 5), [6] = foe("b", 6) }
+  launch(s)
+  local n, k = 0, 1
+  love.update = function() upd(1 / 60) end
+  love.draw = function()
+    n = n + 1
+    GET("host").winter = k
+    drw()
+    if n % 40 == 0 then
+      local name = "winter-" .. k
+      love.graphics.captureScreenshot(function(img)
+        local f = io.open(dir .. "/" .. name .. ".png", "wb"); if f then f:write(img:encode("png"):getString()); f:close() end
+      end)
+      k = k + 1
+      if k > 4 then GET("host").winter = nil; print("winter: 4 shots"); love.event.quit(0) end
+    end
+  end
+end
+
 -- The board's orders, then a company close-up held at three moments: running in, the blows, the aftermath.
 -- lovec . --profile bells --bells-closeup <folder>
 function M.closeup(GET, launch, dir)

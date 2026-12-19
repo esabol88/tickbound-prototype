@@ -1,0 +1,4288 @@
+{
+ "size": [
+  1536,
+  1024
+ ],
+ "version": 6,
+ "origin": "Top left, in unscaled source pixels. Straight RGBA. Cells are zero-based and read across first.",
+ "layout": {
+  "campaign": [
+   {
+    "siege": 1,
+    "id": "ford",
+    "name": "The ford",
+    "stage": 1,
+    "pack": "siege5",
+    "card": "card_ford",
+    "dawn": "dawn_banner_ford",
+    "hall": "hall_banner_ford",
+    "hallPack": "keep5"
+   },
+   {
+    "siege": 2,
+    "id": "ice",
+    "name": "On the ice",
+    "stage": 1,
+    "pack": "siege5",
+    "card": "card_ice",
+    "dawn": "dawn_banner_ice",
+    "hall": "hall_banner_ice",
+    "hallPack": "keep5"
+   },
+   {
+    "siege": 3,
+    "id": "bows",
+    "name": "The long bows",
+    "stage": 2,
+    "pack": "siege5",
+    "card": "card_bows",
+    "dawn": "dawn_banner_bows",
+    "hall": "hall_banner_bows",
+    "hallPack": "keep5"
+   },
+   {
+    "siege": 4,
+    "id": "red",
+    "name": "Red morning",
+    "stage": 2,
+    "pack": "siege5",
+    "card": "card_red",
+    "dawn": "dawn_banner_red",
+    "hall": "hall_banner_red",
+    "hallPack": "keep5"
+   },
+   {
+    "siege": 5,
+    "id": "six",
+    "name": "Sixfingers",
+    "stage": 2,
+    "pack": "siege5",
+    "card": "card_six",
+    "dawn": "dawn_banner_six",
+    "hall": "hall_banner_six",
+    "hallPack": "keep5"
+   },
+   {
+    "siege": 6,
+    "id": "hounds",
+    "name": "The hounds",
+    "stage": 3,
+    "pack": "siege6",
+    "card": "card_hounds",
+    "dawn": "dawn_banner_hounds",
+    "hall": "hall_banner_hounds",
+    "hallPack": "siege6"
+   },
+   {
+    "siege": 7,
+    "id": "dark",
+    "name": "The long dark",
+    "stage": 3,
+    "pack": "siege6",
+    "card": "card_dark",
+    "dawn": "dawn_banner_dark",
+    "hall": "hall_banner_dark",
+    "hallPack": "siege6"
+   },
+   {
+    "siege": 8,
+    "id": "rams",
+    "name": "The rams",
+    "stage": 3,
+    "pack": "siege6",
+    "card": "card_rams",
+    "dawn": "dawn_banner_rams",
+    "hall": "hall_banner_rams",
+    "hallPack": "siege6"
+   },
+   {
+    "siege": 9,
+    "id": "bones",
+    "name": "The bone fires",
+    "stage": 4,
+    "pack": "siege6",
+    "card": "card_bones",
+    "dawn": "dawn_banner_bones",
+    "hall": "hall_banner_bones",
+    "hallPack": "siege6"
+   },
+   {
+    "siege": 10,
+    "id": "swerting",
+    "name": "Black Swerting",
+    "stage": 4,
+    "pack": "siege5",
+    "card": "card_swerting"
+   }
+  ],
+  "units": {
+   "thralls": {
+    "name": "Thralls",
+    "portrait": "portrait_thralls",
+    "icon": "unit_thralls",
+    "crowd": "crowd_thralls"
+   },
+   "slingers": {
+    "name": "Slingers",
+    "portrait": "portrait_slingers",
+    "icon": "unit_slingers",
+    "crowd": "crowd_slingers"
+   },
+   "javelins": {
+    "name": "Javelins",
+    "portrait": "portrait_javelins",
+    "icon": "unit_javelins",
+    "crowd": "crowd_javelins"
+   },
+   "hounds": {
+    "name": "Hounds",
+    "portrait": "portrait_hounds",
+    "icon": "unit_hounds",
+    "crowd": "crowd_hounds"
+   },
+   "ladder_crew": {
+    "name": "Ladder crew",
+    "portrait": "portrait_ladder_crew",
+    "icon": "unit_ladder_crew",
+    "crowd": "crowd_ladder_crew"
+   },
+   "ram_crew": {
+    "name": "Ram crew",
+    "portrait": "portrait_ram_crew",
+    "icon": "unit_ram_crew",
+    "crowd": "crowd_ram_crew"
+   },
+   "pikes": {
+    "name": "Pikes",
+    "portrait": "portrait_pikes",
+    "icon": "unit_pikes",
+    "crowd": "crowd_pikes"
+   },
+   "raiders": {
+    "name": "Raiders",
+    "portrait": "portrait_raiders",
+    "icon": "unit_raiders",
+    "crowd": "crowd_raiders"
+   },
+   "torchbearers": {
+    "name": "Torchbearers",
+    "portrait": "portrait_torchbearers",
+    "icon": "unit_torchbearers",
+    "crowd": "crowd_torchbearers"
+   },
+   "drummers": {
+    "name": "Drummers",
+    "portrait": "portrait_drummers",
+    "icon": "unit_drummers",
+    "crowd": "crowd_drummers"
+   },
+   "bone_callers": {
+    "name": "Bone-callers",
+    "portrait": "portrait_bone_callers",
+    "icon": "unit_bone_callers",
+    "crowd": "crowd_bone_callers"
+   },
+   "sappers": {
+    "name": "Sappers",
+    "portrait": "portrait_sappers",
+    "icon": "unit_sappers",
+    "crowd": "crowd_sappers"
+   },
+   "riders": {
+    "name": "Riders",
+    "portrait": "portrait_riders",
+    "icon": "unit_riders",
+    "crowd": "crowd_riders"
+   },
+   "iron_coats": {
+    "name": "Iron-coats",
+    "portrait": "portrait_iron_coats",
+    "icon": "unit_iron_coats",
+    "crowd": "crowd_iron_coats"
+   },
+   "spear_maidens": {
+    "name": "Spear-maidens",
+    "portrait": "portrait_spear_maidens",
+    "icon": "unit_spear_maidens",
+    "crowd": "crowd_spear_maidens"
+   },
+   "netters": {
+    "name": "Netters",
+    "portrait": "portrait_netters",
+    "icon": "unit_netters",
+    "crowd": "crowd_netters"
+   },
+   "bear_handlers": {
+    "name": "Bear handlers",
+    "portrait": "portrait_bear_handlers",
+    "icon": "unit_bear_handlers",
+    "crowd": "crowd_bear_handlers"
+   },
+   "banner_bearers": {
+    "name": "Banner-bearers",
+    "portrait": "portrait_banner_bearers",
+    "icon": "unit_banner_bearers",
+    "crowd": "crowd_banner_bearers"
+   },
+   "mantlets": {
+    "name": "Mantlets",
+    "portrait": "portrait_mantlets",
+    "icon": "unit_mantlets",
+    "crowd": "crowd_mantlets"
+   },
+   "ice_climbers": {
+    "name": "Ice-climbers",
+    "portrait": "portrait_ice_climbers",
+    "icon": "unit_ice_climbers",
+    "crowd": "crowd_ice_climbers"
+   },
+   "spears": {
+    "name": "Spears",
+    "portrait": "portrait_spears",
+    "existing": true
+   },
+   "axes": {
+    "name": "Axes",
+    "portrait": "portrait_axes",
+    "existing": true
+   },
+   "bows": {
+    "name": "Bows",
+    "portrait": "portrait_bows",
+    "existing": true
+   },
+   "shields": {
+    "name": "Shields",
+    "portrait": "portrait_shields",
+    "existing": true
+   },
+   "berserkers": {
+    "name": "Berserkers",
+    "portrait": "portrait_berserkers",
+    "existing": true
+   }
+  },
+  "unitOrder": [
+   "thralls",
+   "slingers",
+   "javelins",
+   "hounds",
+   "ladder_crew",
+   "ram_crew",
+   "pikes",
+   "raiders",
+   "torchbearers",
+   "drummers",
+   "bone_callers",
+   "sappers",
+   "riders",
+   "iron_coats",
+   "spear_maidens",
+   "netters",
+   "bear_handlers",
+   "banner_bearers",
+   "mantlets",
+   "ice_climbers",
+   "spears",
+   "axes",
+   "bows",
+   "shields",
+   "berserkers"
+  ],
+  "heroes": {
+   "10": {
+    "name": "Eris Vale",
+    "file": "art/roster/portraits/10.png",
+    "sheet": "art/roster/10.png"
+   },
+   "11": {
+    "name": "Barden Flint",
+    "file": "art/roster/portraits/11.png",
+    "sheet": "art/roster/11.png"
+   },
+   "12": {
+    "name": "Gray Venn",
+    "file": "art/roster/portraits/12.png",
+    "sheet": "art/roster/12.png"
+   },
+   "14": {
+    "name": "Alden Lark",
+    "file": "art/roster/portraits/14.png",
+    "sheet": "art/roster/14.png"
+   },
+   "16": {
+    "name": "Tavin Moss",
+    "file": "art/roster/portraits/16.png",
+    "sheet": "art/roster/16.png"
+   },
+   "17": {
+    "name": "Hollis Rye",
+    "file": "art/roster/portraits/17.png",
+    "sheet": "art/roster/17.png"
+   },
+   "18": {
+    "name": "Jory Millstone",
+    "file": "art/roster/portraits/18.png",
+    "sheet": "art/roster/18.png"
+   },
+   "21": {
+    "name": "Lio Ash",
+    "file": "art/roster/portraits/21.png",
+    "sheet": "art/roster/21.png"
+   },
+   "23": {
+    "name": "Sethren Fold",
+    "file": "art/roster/portraits/23.png",
+    "sheet": "art/roster/23.png"
+   },
+   "25": {
+    "name": "Kit Wicker",
+    "file": "art/roster/portraits/25.png",
+    "sheet": "art/roster/25.png"
+   },
+   "26": {
+    "name": "Ivory Lark",
+    "file": "art/roster/portraits/26.png",
+    "sheet": "art/roster/26.png"
+   },
+   "27": {
+    "name": "Father Hearth",
+    "file": "art/roster/portraits/27.png",
+    "sheet": "art/roster/27.png"
+   },
+   "28": {
+    "name": "Brother Cairn",
+    "file": "art/roster/portraits/28.png",
+    "sheet": "art/roster/28.png"
+   },
+   "30": {
+    "name": "Brother Rime",
+    "file": "art/roster/portraits/30.png",
+    "sheet": "art/roster/30.png"
+   },
+   "31": {
+    "name": "Cinder Jack",
+    "file": "art/roster/portraits/31.png",
+    "sheet": "art/roster/31.png"
+   },
+   "32": {
+    "name": "Mara Yarrow",
+    "file": "art/roster/portraits/32.png",
+    "sheet": "art/roster/32.png"
+   },
+   "36": {
+    "name": "Pip Gilt",
+    "file": "art/roster/portraits/36.png",
+    "sheet": "art/roster/36.png"
+   },
+   "38": {
+    "name": "Finch Velvet",
+    "file": "art/roster/portraits/38.png",
+    "sheet": "art/roster/38.png"
+   },
+   "43": {
+    "name": "Hesta Chalk",
+    "file": "art/roster/portraits/43.png",
+    "sheet": "art/roster/43.png"
+   },
+   "49": {
+    "name": "Nera Bright",
+    "file": "art/roster/portraits/49.png",
+    "sheet": "art/roster/49.png"
+   },
+   "55": {
+    "name": "Tomas Taproom",
+    "file": "art/roster/portraits/55.png",
+    "sheet": "art/roster/55.png"
+   },
+   "65": {
+    "name": "Taro Flintlock",
+    "file": "art/roster/portraits/65.png",
+    "sheet": "art/roster/65.png"
+   },
+   "67": {
+    "name": "Mira Hearthsong",
+    "file": "art/roster/portraits/67.png",
+    "sheet": "art/roster/67.png"
+   },
+   "garm": {
+    "name": "Garmund",
+    "file": "art/bells/faces.png",
+    "cell": 2,
+    "columns": 3,
+    "cellSize": [
+     512,
+     512
+    ],
+    "inset": 3
+   },
+   "cuth": {
+    "name": "Cuthred",
+    "file": "art/bells/06.png"
+   },
+   "osric": {
+    "name": "Osric",
+    "file": "art/bells/faces.png",
+    "cell": 3,
+    "columns": 3,
+    "cellSize": [
+     512,
+     512
+    ],
+    "inset": 3
+   },
+   "old": {
+    "name": "Ealhstan",
+    "file": "art/bells/faces.png",
+    "cell": 1,
+    "columns": 3,
+    "cellSize": [
+     512,
+     512
+    ],
+    "inset": 3
+   },
+   "wenna": {
+    "name": "Wenna",
+    "file": "art/bells/42.png"
+   },
+   "hal": {
+    "name": "Halvar",
+    "file": "art/bells/07.png"
+   },
+   "archer": {
+    "name": "Hrefna",
+    "file": "art/bells/faces.png",
+    "cell": 0,
+    "columns": 3,
+    "cellSize": [
+     512,
+     512
+    ],
+    "inset": 3
+   },
+   "axe": {
+    "name": "Beorn",
+    "file": "art/bells/71.png"
+   },
+   "bram": {
+    "name": "Bram",
+    "file": "art/keep5/people/bram/portrait.png"
+   },
+   "hild": {
+    "name": "Hild",
+    "file": "art/keep5/people/hild/portrait.png"
+   },
+   "hanna": {
+    "name": "Hanna",
+    "file": "art/keep5/people/hanna/portrait.png"
+   },
+   "asta": {
+    "name": "Asta",
+    "file": "art/keep5/people/asta/portrait.png"
+   },
+   "rusk": {
+    "name": "Old Rusk",
+    "file": "art/keep5/people/rusk/portrait.png"
+   },
+   "pell": {
+    "name": "Pell",
+    "file": "art/keep5/people/pell/portrait.png"
+   },
+   "05": {
+    "name": "Lord Harlowe",
+    "file": "art/roster/portraits/05.png",
+    "sheet": "art/roster/05.png"
+   },
+   "08": {
+    "name": "Iven Slate",
+    "file": "art/roster/portraits/08.png",
+    "sheet": "art/roster/08.png"
+   },
+   "09": {
+    "name": "Toll Fenwick",
+    "file": "art/roster/portraits/09.png",
+    "sheet": "art/roster/09.png"
+   }
+  },
+  "enemyHeroes": {
+   "24": {
+    "name": "Omber Brand",
+    "file": "art/roster/portraits/24.png",
+    "crowd": "hero_24"
+   },
+   "52": {
+    "name": "Corren Jet",
+    "file": "art/roster/portraits/52.png",
+    "crowd": "hero_52"
+   },
+   "53": {
+    "name": "Vey Hemlock",
+    "file": "art/roster/portraits/53.png",
+    "crowd": "hero_53"
+   },
+   "56": {
+    "name": "Ashcord",
+    "file": "art/roster/portraits/56.png",
+    "crowd": "hero_56"
+   },
+   "57": {
+    "name": "Marshal Ironhide",
+    "file": "art/roster/portraits/57.png",
+    "crowd": "hero_57"
+   },
+   "58": {
+    "name": "Saran Russet",
+    "file": "art/roster/portraits/58.png",
+    "crowd": "hero_58"
+   },
+   "59": {
+    "name": "Orun Longbraid",
+    "file": "art/roster/portraits/59.png",
+    "crowd": "hero_59"
+   },
+   "60": {
+    "name": "Regent Onyx",
+    "file": "art/roster/portraits/60.png",
+    "crowd": "hero_60"
+   },
+   "62": {
+    "name": "Elder Sablefur",
+    "file": "art/roster/portraits/62.png",
+    "crowd": "hero_62"
+   },
+   "63": {
+    "name": "Korr Hide",
+    "file": "art/roster/portraits/63.png",
+    "crowd": "hero_63"
+   },
+   "73": {
+    "name": "The Sun Regent",
+    "file": "art/roster/portraits/73.png",
+    "crowd": "hero_73"
+   },
+   "75": {
+    "name": "The Sand Witness",
+    "file": "art/roster/portraits/75.png",
+    "crowd": "hero_75"
+   },
+   "76": {
+    "name": "The Last Guest",
+    "file": "art/roster/portraits/76.png",
+    "crowd": "hero_76"
+   },
+   "six": {
+    "name": "Sixfingers",
+    "file": "art/bells/faces.png",
+    "cell": 5,
+    "columns": 3,
+    "cellSize": [
+     512,
+     512
+    ],
+    "inset": 3
+   },
+   "swerting": {
+    "name": "Black Swerting",
+    "portrait": "portrait_swerting",
+    "leader": "leader_swerting"
+   }
+  },
+  "enemyOrder": [
+   "57",
+   "59",
+   "60",
+   "62",
+   "63",
+   "56",
+   "52",
+   "53",
+   "58",
+   "24",
+   "73",
+   "75",
+   "76",
+   "six",
+   "swerting"
+  ],
+  "crowd": {
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    9
+   ],
+   "directions": [
+    "front",
+    "right",
+    "back",
+    "left"
+   ],
+   "walkRows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "runRows": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "standRow": 8,
+   "anchor": [
+    16,
+    32
+   ],
+   "footY": 30,
+   "key": "#00ff00"
+  },
+  "cards": {
+   "textBox": [
+    64,
+    731,
+    852,
+    225
+   ],
+   "overlayPack": "siege5",
+   "frame": "card_frame",
+   "riders": "card_riders",
+   "ridersAt": [
+    1070,
+    788
+   ]
+  },
+  "snow": {
+   "stageForSiege": [
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4
+   ],
+   "wallSize": [
+    1536,
+    320
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "wallOrder": [
+    "drift",
+    "melt"
+   ],
+   "depths": [
+    "far",
+    "mid",
+    "near"
+   ],
+   "windStages": [
+    3,
+    4
+   ],
+   "icons": "stage_icons",
+   "hostCellSize": [
+    32,
+    32
+   ]
+  },
+  "ui": {
+   "shelter": [
+    0,
+    1,
+    2
+   ],
+   "weapons": [
+    "sling",
+    "javelin",
+    "net",
+    "torch",
+    "drum",
+    "hammer",
+    "staff",
+    "horn"
+   ],
+   "rims": [
+    "ally",
+    "enemy"
+   ],
+   "undo": "undo_spent"
+  }
+ },
+ "frames": {
+  "portrait_thralls": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "thralls",
+   "opaque": true
+  },
+  "portrait_slingers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "slingers",
+   "opaque": true
+  },
+  "portrait_javelins": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "javelins",
+   "opaque": true
+  },
+  "portrait_hounds": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "hounds",
+   "opaque": true
+  },
+  "portrait_ladder_crew": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "ladder_crew",
+   "opaque": true
+  },
+  "portrait_ram_crew": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "ram_crew",
+   "opaque": true
+  },
+  "portrait_pikes": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "pikes",
+   "opaque": true
+  },
+  "portrait_raiders": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "raiders",
+   "opaque": true
+  },
+  "portrait_torchbearers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "torchbearers",
+   "opaque": true
+  },
+  "portrait_drummers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "drummers",
+   "opaque": true
+  },
+  "portrait_bone_callers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "bone_callers",
+   "opaque": true
+  },
+  "portrait_sappers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "sappers",
+   "opaque": true
+  },
+  "portrait_riders": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "riders",
+   "opaque": true
+  },
+  "portrait_iron_coats": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "iron_coats",
+   "opaque": true
+  },
+  "portrait_spear_maidens": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "spear_maidens",
+   "opaque": true
+  },
+  "portrait_netters": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "netters",
+   "opaque": true
+  },
+  "portrait_bear_handlers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "bear_handlers",
+   "opaque": true
+  },
+  "portrait_banner_bearers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "banner_bearers",
+   "opaque": true
+  },
+  "portrait_mantlets": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "mantlets",
+   "opaque": true
+  },
+  "portrait_ice_climbers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "ice_climbers",
+   "opaque": true
+  },
+  "portrait_spears": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "spears",
+   "opaque": true
+  },
+  "portrait_axes": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "axes",
+   "opaque": true
+  },
+  "portrait_bows": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "bows",
+   "opaque": true
+  },
+  "portrait_shields": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "shields",
+   "opaque": true
+  },
+  "portrait_berserkers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "unit": "berserkers",
+   "opaque": true
+  },
+  "portrait_swerting": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    512,
+    512
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "opaque": true
+  },
+  "leader_swerting": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    150,
+    176
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "opaque": true
+  },
+  "crowd_thralls": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "thralls",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_slingers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "slingers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_javelins": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "javelins",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_hounds": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "hounds",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_ladder_crew": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "ladder_crew",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_ram_crew": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "ram_crew",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_pikes": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "pikes",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_raiders": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "raiders",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_torchbearers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "torchbearers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_drummers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "drummers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_bone_callers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "bone_callers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_sappers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "sappers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_riders": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "riders",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_iron_coats": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "iron_coats",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_spear_maidens": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "spear_maidens",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_netters": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "netters",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_bear_handlers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "bear_handlers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_banner_bearers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "banner_bearers",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_mantlets": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "mantlets",
+   "columns": 4,
+   "rows": 9
+  },
+  "crowd_ice_climbers": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "ice_climbers",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_57": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "57",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_59": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "59",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_60": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "60",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_62": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "62",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_63": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "63",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_56": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "56",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_52": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "52",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_53": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "53",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_58": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "58",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_24": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "24",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_73": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "73",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_75": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "75",
+   "columns": 4,
+   "rows": 9
+  },
+  "hero_76": {
+   "pivot": [
+    16,
+    32
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 36,
+   "mode": "select",
+   "fps": 0,
+   "key": "#00ff00",
+   "person": "76",
+   "columns": 4,
+   "rows": 9
+  },
+  "unit_thralls": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "thralls"
+  },
+  "unit_slingers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "slingers"
+  },
+  "unit_javelins": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "javelins"
+  },
+  "unit_hounds": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "hounds"
+  },
+  "unit_ladder_crew": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "ladder_crew"
+  },
+  "unit_ram_crew": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "ram_crew"
+  },
+  "unit_pikes": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "pikes"
+  },
+  "unit_raiders": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "raiders"
+  },
+  "unit_torchbearers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "torchbearers"
+  },
+  "unit_drummers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "drummers"
+  },
+  "unit_bone_callers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "bone_callers"
+  },
+  "unit_sappers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "sappers"
+  },
+  "unit_riders": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "riders"
+  },
+  "unit_iron_coats": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "iron_coats"
+  },
+  "unit_spear_maidens": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "spear_maidens"
+  },
+  "unit_netters": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "netters"
+  },
+  "unit_bear_handlers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "bear_handlers"
+  },
+  "unit_banner_bearers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "banner_bearers"
+  },
+  "unit_mantlets": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "mantlets"
+  },
+  "unit_ice_climbers": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "side": "enemy",
+   "unit": "ice_climbers"
+  },
+  "weapon_sling": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_javelin": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_net": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_torch": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_drum": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_hammer": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_staff": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "weapon_horn": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    32
+   ],
+   "count": 2,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "ally",
+    "enemy"
+   ]
+  },
+  "undo_spent": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    104,
+    64
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0
+  },
+  "shelter": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    24,
+    24
+   ],
+   "count": 3,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    0,
+    1,
+    2
+   ]
+  },
+  "stage_icons": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    48,
+    48
+   ],
+   "count": 4,
+   "mode": "select",
+   "fps": 0,
+   "choices": [
+    "First snow",
+    "Deep winter",
+    "The long dark",
+    "The last cold"
+   ]
+  },
+  "card_hounds": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "textBox": [
+    64,
+    731,
+    852,
+    225
+   ],
+   "opaque": true,
+   "siege": 6
+  },
+  "dawn_banner_hounds": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": true,
+   "size": [
+    240,
+    320
+   ],
+   "count": 16,
+   "mode": "once",
+   "fps": 18,
+   "restorationId": "houndsBanner"
+  },
+  "hall_banner_hounds": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "houndsBanner"
+  },
+  "hall_banner_hounds_sway": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 6,
+   "mode": "loop",
+   "fps": 5,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "houndsBanner"
+  },
+  "card_dark": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "textBox": [
+    64,
+    731,
+    852,
+    225
+   ],
+   "opaque": true,
+   "siege": 7
+  },
+  "dawn_banner_dark": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": true,
+   "size": [
+    240,
+    320
+   ],
+   "count": 16,
+   "mode": "once",
+   "fps": 18,
+   "restorationId": "darkBanner"
+  },
+  "hall_banner_dark": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "darkBanner"
+  },
+  "hall_banner_dark_sway": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 6,
+   "mode": "loop",
+   "fps": 5,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "darkBanner"
+  },
+  "card_rams": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "textBox": [
+    64,
+    731,
+    852,
+    225
+   ],
+   "opaque": true,
+   "siege": 8
+  },
+  "dawn_banner_rams": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": true,
+   "size": [
+    240,
+    320
+   ],
+   "count": 16,
+   "mode": "once",
+   "fps": 18,
+   "restorationId": "ramsBanner"
+  },
+  "hall_banner_rams": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "ramsBanner"
+  },
+  "hall_banner_rams_sway": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 6,
+   "mode": "loop",
+   "fps": 5,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "ramsBanner"
+  },
+  "card_bones": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "textBox": [
+    64,
+    731,
+    852,
+    225
+   ],
+   "opaque": true,
+   "siege": 9
+  },
+  "dawn_banner_bones": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": true,
+   "size": [
+    240,
+    320
+   ],
+   "count": 16,
+   "mode": "once",
+   "fps": 18,
+   "restorationId": "bonesBanner"
+  },
+  "hall_banner_bones": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "bonesBanner"
+  },
+  "hall_banner_bones_sway": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    32,
+    64
+   ],
+   "count": 6,
+   "mode": "loop",
+   "fps": 5,
+   "wall": true,
+   "footprint": [
+    1,
+    2
+   ],
+   "restorationId": "bonesBanner"
+  },
+  "drift_1_wall1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 1
+  },
+  "drift_2_wall1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 1
+  },
+  "drift_3_wall1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 1
+  },
+  "drift_4_wall1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 1
+  },
+  "drift_1_wall2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 2
+  },
+  "drift_2_wall2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 2
+  },
+  "drift_3_wall2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 2
+  },
+  "drift_4_wall2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 2
+  },
+  "drift_1_wall3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 3
+  },
+  "drift_2_wall3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 3
+  },
+  "drift_3_wall3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 3
+  },
+  "drift_4_wall3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 3
+  },
+  "drift_1_wall4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 4
+  },
+  "drift_2_wall4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 4
+  },
+  "drift_3_wall4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 4
+  },
+  "drift_4_wall4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 4
+  },
+  "drift_1_wall5": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 5
+  },
+  "drift_2_wall5": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 5
+  },
+  "drift_3_wall5": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 5
+  },
+  "drift_4_wall5": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 5
+  },
+  "drift_1_wall6": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "wall": 6
+  },
+  "drift_2_wall6": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "wall": 6
+  },
+  "drift_3_wall6": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "wall": 6
+  },
+  "drift_4_wall6": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "wall": 6
+  },
+  "melt": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    320
+   ],
+   "count": 8,
+   "mode": "loop",
+   "fps": 12,
+   "stage": 4,
+   "ending": true
+  },
+  "frost_1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1
+  },
+  "fall_1_far": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 10,
+   "stage": 1,
+   "depth": "far",
+   "scale": 2
+  },
+  "fall_1_mid": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 12,
+   "stage": 1,
+   "depth": "mid",
+   "scale": 2
+  },
+  "fall_1_near": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 1,
+   "depth": "near",
+   "scale": 2
+  },
+  "frost_2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2
+  },
+  "fall_2_far": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 10,
+   "stage": 2,
+   "depth": "far",
+   "scale": 2
+  },
+  "fall_2_mid": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 12,
+   "stage": 2,
+   "depth": "mid",
+   "scale": 2
+  },
+  "fall_2_near": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 2,
+   "depth": "near",
+   "scale": 2
+  },
+  "frost_3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3
+  },
+  "fall_3_far": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 10,
+   "stage": 3,
+   "depth": "far",
+   "scale": 2
+  },
+  "fall_3_mid": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 12,
+   "stage": 3,
+   "depth": "mid",
+   "scale": 2
+  },
+  "fall_3_near": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 3,
+   "depth": "near",
+   "scale": 2
+  },
+  "wind_3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 8,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 3,
+   "depth": "wind",
+   "scale": 2
+  },
+  "frost_4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    1536,
+    1024
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4
+  },
+  "fall_4_far": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 10,
+   "stage": 4,
+   "depth": "far",
+   "scale": 2
+  },
+  "fall_4_mid": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 12,
+   "stage": 4,
+   "depth": "mid",
+   "scale": 2
+  },
+  "fall_4_near": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 12,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 4,
+   "depth": "near",
+   "scale": 2
+  },
+  "wind_4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    768,
+    512
+   ],
+   "count": 8,
+   "mode": "loop",
+   "fps": 16,
+   "stage": 4,
+   "depth": "wind",
+   "scale": 2
+  },
+  "host_1": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    128,
+    288
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 1,
+   "cellSize": [
+    32,
+    32
+   ],
+   "cellGrid": [
+    4,
+    9
+   ]
+  },
+  "host_2": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    128,
+    288
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 2,
+   "cellSize": [
+    32,
+    32
+   ],
+   "cellGrid": [
+    4,
+    9
+   ]
+  },
+  "host_3": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    128,
+    288
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 3,
+   "cellSize": [
+    32,
+    32
+   ],
+   "cellGrid": [
+    4,
+    9
+   ]
+  },
+  "host_4": {
+   "pivot": [
+    0,
+    0
+   ],
+   "blend": "alpha",
+   "holdLast": false,
+   "size": [
+    128,
+    288
+   ],
+   "count": 1,
+   "mode": "static",
+   "fps": 0,
+   "stage": 4,
+   "cellSize": [
+    32,
+    32
+   ],
+   "cellGrid": [
+    4,
+    9
+   ]
+  }
+ },
+ "files": {
+  "portrait_thralls": {
+   "path": "units/thralls/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_slingers": {
+   "path": "units/slingers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_javelins": {
+   "path": "units/javelins/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_hounds": {
+   "path": "units/hounds/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_ladder_crew": {
+   "path": "units/ladder_crew/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_ram_crew": {
+   "path": "units/ram_crew/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_pikes": {
+   "path": "units/pikes/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_raiders": {
+   "path": "units/raiders/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_torchbearers": {
+   "path": "units/torchbearers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_drummers": {
+   "path": "units/drummers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_bone_callers": {
+   "path": "units/bone_callers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_sappers": {
+   "path": "units/sappers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_riders": {
+   "path": "units/riders/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_iron_coats": {
+   "path": "units/iron_coats/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_spear_maidens": {
+   "path": "units/spear_maidens/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_netters": {
+   "path": "units/netters/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_bear_handlers": {
+   "path": "units/bear_handlers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_banner_bearers": {
+   "path": "units/banner_bearers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_mantlets": {
+   "path": "units/mantlets/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_ice_climbers": {
+   "path": "units/ice_climbers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_spears": {
+   "path": "units/spears/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_axes": {
+   "path": "units/axes/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_bows": {
+   "path": "units/bows/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_shields": {
+   "path": "units/shields/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_berserkers": {
+   "path": "units/berserkers/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "portrait_swerting": {
+   "path": "leaders/swerting/portrait.png",
+   "width": 512,
+   "height": 512
+  },
+  "leader_swerting": {
+   "path": "leaders/swerting/leader.png",
+   "width": 150,
+   "height": 176
+  },
+  "crowd_thralls": {
+   "path": "units/thralls/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_slingers": {
+   "path": "units/slingers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_javelins": {
+   "path": "units/javelins/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_hounds": {
+   "path": "units/hounds/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_ladder_crew": {
+   "path": "units/ladder_crew/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_ram_crew": {
+   "path": "units/ram_crew/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_pikes": {
+   "path": "units/pikes/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_raiders": {
+   "path": "units/raiders/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_torchbearers": {
+   "path": "units/torchbearers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_drummers": {
+   "path": "units/drummers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_bone_callers": {
+   "path": "units/bone_callers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_sappers": {
+   "path": "units/sappers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_riders": {
+   "path": "units/riders/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_iron_coats": {
+   "path": "units/iron_coats/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_spear_maidens": {
+   "path": "units/spear_maidens/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_netters": {
+   "path": "units/netters/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_bear_handlers": {
+   "path": "units/bear_handlers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_banner_bearers": {
+   "path": "units/banner_bearers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_mantlets": {
+   "path": "units/mantlets/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "crowd_ice_climbers": {
+   "path": "units/ice_climbers/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_57": {
+   "path": "heroes/57/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_59": {
+   "path": "heroes/59/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_60": {
+   "path": "heroes/60/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_62": {
+   "path": "heroes/62/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_63": {
+   "path": "heroes/63/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_56": {
+   "path": "heroes/56/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_52": {
+   "path": "heroes/52/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_53": {
+   "path": "heroes/53/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_58": {
+   "path": "heroes/58/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_24": {
+   "path": "heroes/24/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_73": {
+   "path": "heroes/73/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_75": {
+   "path": "heroes/75/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "hero_76": {
+   "path": "heroes/76/crowd.png",
+   "width": 128,
+   "height": 288
+  },
+  "unit_thralls": {
+   "path": "icons/unit_thralls.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_slingers": {
+   "path": "icons/unit_slingers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_javelins": {
+   "path": "icons/unit_javelins.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_hounds": {
+   "path": "icons/unit_hounds.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_ladder_crew": {
+   "path": "icons/unit_ladder_crew.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_ram_crew": {
+   "path": "icons/unit_ram_crew.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_pikes": {
+   "path": "icons/unit_pikes.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_raiders": {
+   "path": "icons/unit_raiders.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_torchbearers": {
+   "path": "icons/unit_torchbearers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_drummers": {
+   "path": "icons/unit_drummers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_bone_callers": {
+   "path": "icons/unit_bone_callers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_sappers": {
+   "path": "icons/unit_sappers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_riders": {
+   "path": "icons/unit_riders.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_iron_coats": {
+   "path": "icons/unit_iron_coats.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_spear_maidens": {
+   "path": "icons/unit_spear_maidens.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_netters": {
+   "path": "icons/unit_netters.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_bear_handlers": {
+   "path": "icons/unit_bear_handlers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_banner_bearers": {
+   "path": "icons/unit_banner_bearers.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_mantlets": {
+   "path": "icons/unit_mantlets.png",
+   "width": 32,
+   "height": 32
+  },
+  "unit_ice_climbers": {
+   "path": "icons/unit_ice_climbers.png",
+   "width": 32,
+   "height": 32
+  },
+  "weapon_sling": {
+   "path": "icons/weapon_sling.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_javelin": {
+   "path": "icons/weapon_javelin.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_net": {
+   "path": "icons/weapon_net.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_torch": {
+   "path": "icons/weapon_torch.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_drum": {
+   "path": "icons/weapon_drum.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_hammer": {
+   "path": "icons/weapon_hammer.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_staff": {
+   "path": "icons/weapon_staff.png",
+   "width": 64,
+   "height": 32
+  },
+  "weapon_horn": {
+   "path": "icons/weapon_horn.png",
+   "width": 64,
+   "height": 32
+  },
+  "undo_spent": {
+   "path": "ui/undo_spent.png",
+   "width": 104,
+   "height": 64
+  },
+  "shelter": {
+   "path": "ui/shelter.png",
+   "width": 72,
+   "height": 24
+  },
+  "stage_icons": {
+   "path": "snow/stage_icons.png",
+   "width": 192,
+   "height": 48
+  },
+  "card_hounds": {
+   "path": "cards/card_hounds.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "dawn_banner_hounds": {
+   "path": "dawn/dawn_banner_hounds.png",
+   "width": 3840,
+   "height": 320
+  },
+  "hall_banner_hounds": {
+   "path": "keep/hall_banner_hounds.png",
+   "width": 32,
+   "height": 64
+  },
+  "hall_banner_hounds_sway": {
+   "path": "keep/hall_banner_hounds_sway.png",
+   "width": 192,
+   "height": 64
+  },
+  "card_dark": {
+   "path": "cards/card_dark.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "dawn_banner_dark": {
+   "path": "dawn/dawn_banner_dark.png",
+   "width": 3840,
+   "height": 320
+  },
+  "hall_banner_dark": {
+   "path": "keep/hall_banner_dark.png",
+   "width": 32,
+   "height": 64
+  },
+  "hall_banner_dark_sway": {
+   "path": "keep/hall_banner_dark_sway.png",
+   "width": 192,
+   "height": 64
+  },
+  "card_rams": {
+   "path": "cards/card_rams.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "dawn_banner_rams": {
+   "path": "dawn/dawn_banner_rams.png",
+   "width": 3840,
+   "height": 320
+  },
+  "hall_banner_rams": {
+   "path": "keep/hall_banner_rams.png",
+   "width": 32,
+   "height": 64
+  },
+  "hall_banner_rams_sway": {
+   "path": "keep/hall_banner_rams_sway.png",
+   "width": 192,
+   "height": 64
+  },
+  "card_bones": {
+   "path": "cards/card_bones.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "dawn_banner_bones": {
+   "path": "dawn/dawn_banner_bones.png",
+   "width": 3840,
+   "height": 320
+  },
+  "hall_banner_bones": {
+   "path": "keep/hall_banner_bones.png",
+   "width": 32,
+   "height": 64
+  },
+  "hall_banner_bones_sway": {
+   "path": "keep/hall_banner_bones_sway.png",
+   "width": 192,
+   "height": 64
+  },
+  "drift_1_wall1": {
+   "path": "snow/drift_1_wall1.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall1": {
+   "path": "snow/drift_2_wall1.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall1": {
+   "path": "snow/drift_3_wall1.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall1": {
+   "path": "snow/drift_4_wall1.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_1_wall2": {
+   "path": "snow/drift_1_wall2.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall2": {
+   "path": "snow/drift_2_wall2.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall2": {
+   "path": "snow/drift_3_wall2.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall2": {
+   "path": "snow/drift_4_wall2.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_1_wall3": {
+   "path": "snow/drift_1_wall3.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall3": {
+   "path": "snow/drift_2_wall3.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall3": {
+   "path": "snow/drift_3_wall3.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall3": {
+   "path": "snow/drift_4_wall3.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_1_wall4": {
+   "path": "snow/drift_1_wall4.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall4": {
+   "path": "snow/drift_2_wall4.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall4": {
+   "path": "snow/drift_3_wall4.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall4": {
+   "path": "snow/drift_4_wall4.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_1_wall5": {
+   "path": "snow/drift_1_wall5.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall5": {
+   "path": "snow/drift_2_wall5.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall5": {
+   "path": "snow/drift_3_wall5.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall5": {
+   "path": "snow/drift_4_wall5.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_1_wall6": {
+   "path": "snow/drift_1_wall6.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_2_wall6": {
+   "path": "snow/drift_2_wall6.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_3_wall6": {
+   "path": "snow/drift_3_wall6.png",
+   "width": 1536,
+   "height": 320
+  },
+  "drift_4_wall6": {
+   "path": "snow/drift_4_wall6.png",
+   "width": 1536,
+   "height": 320
+  },
+  "melt": {
+   "path": "snow/melt.png",
+   "width": 12288,
+   "height": 320
+  },
+  "frost_1": {
+   "path": "snow/frost_1.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "fall_1_far": {
+   "path": "snow/fall_1_far.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_1_mid": {
+   "path": "snow/fall_1_mid.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_1_near": {
+   "path": "snow/fall_1_near.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "frost_2": {
+   "path": "snow/frost_2.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "fall_2_far": {
+   "path": "snow/fall_2_far.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_2_mid": {
+   "path": "snow/fall_2_mid.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_2_near": {
+   "path": "snow/fall_2_near.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "frost_3": {
+   "path": "snow/frost_3.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "fall_3_far": {
+   "path": "snow/fall_3_far.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_3_mid": {
+   "path": "snow/fall_3_mid.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_3_near": {
+   "path": "snow/fall_3_near.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "wind_3": {
+   "path": "snow/wind_3.png",
+   "width": 12288,
+   "height": 1024
+  },
+  "frost_4": {
+   "path": "snow/frost_4.png",
+   "width": 1536,
+   "height": 1024
+  },
+  "fall_4_far": {
+   "path": "snow/fall_4_far.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_4_mid": {
+   "path": "snow/fall_4_mid.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "fall_4_near": {
+   "path": "snow/fall_4_near.png",
+   "width": 18432,
+   "height": 1024
+  },
+  "wind_4": {
+   "path": "snow/wind_4.png",
+   "width": 12288,
+   "height": 1024
+  },
+  "host_1": {
+   "path": "snow/host_1.png",
+   "width": 128,
+   "height": 288
+  },
+  "host_2": {
+   "path": "snow/host_2.png",
+   "width": 128,
+   "height": 288
+  },
+  "host_3": {
+   "path": "snow/host_3.png",
+   "width": 128,
+   "height": 288
+  },
+  "host_4": {
+   "path": "snow/host_4.png",
+   "width": 128,
+   "height": 288
+  }
+ }
+}

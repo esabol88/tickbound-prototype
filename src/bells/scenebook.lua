@@ -102,8 +102,10 @@ local function ease(t) t = math.max(0, math.min(1, t)); return 1 - (1 - t) * (1 
 
 -- The board's portrait for t, d pixels square, at (x, y); flip: mirrored. (src/bells/board.lua face, turnable)
 local NUMS = { "06", "42", "07", "35", "13", "70", "39", "71", "72" }
+local F6 = require("src.bells.faces6")
 local function portrait(t, x, y, d, flip, alpha)
   local n = book[t][2]
+  if F6.draw(t, x, y, d, flip, alpha) then return end
   L.setColor(1, 1, 1, alpha or 1)
   if n <= 5 then
     local im = image("art/bells/faces.png", true)

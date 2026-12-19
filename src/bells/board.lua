@@ -47,9 +47,19 @@ end
 -- A portrait, d across at (x, y). lookRight: true or false turns it to look that way (the painted portraits look
 -- one way or the other: src/bells/scenebook.lua LOOKS_RIGHT); nil draws it as painted, as the board does. Only the
 -- champions' clash turns them to face each other (Erik, 2026-12-17: it matters only hero against champion).
+local F6=require("src.bells.faces6") -- art round 6: the companies' own faces, Black Swerting's
+local S6=F6.pack
+-- The winter's stage for a siege (art round 6): the keep's six sieges across the winter, 1 2 2 3 4 4; Siege Mode
+-- picks its own (B.winter, the 3 key).
+function B.winterOf(s)
+ if B.winter then return B.winter end
+ if s.night then return ({1,2,2,3,4,4})[s.night] or 4 end
+ return 1
+end
 local function face(t,x,y,d,lookRight,alpha)
  local n=W.book[t][2];col("ffffff",alpha)
  local flip=lookRight~=nil and ((SB.LOOKS_RIGHT[t] or false)~=lookRight)
+ if F6.draw(t,x,y,d,flip,alpha) then return end
  if n<=5 then
   local im=pic("faces");local q=L.newQuad(n%3*512+3,math.floor(n/3)*512+3,506,506,im:getDimensions())
   local k=d/506
@@ -463,6 +473,16 @@ local function board(z,s)
  local lost=not f and s.outcome=="Lost" and (function() z.outcomeAt=z.outcomeAt or t;return t-z.outcomeAt end)()
  Sc.round=watch(s,(f and f.state or s).turn)
  Sc.ground(CW,CH)
+ -- the winter deepening (art round 6, art/siege6): four stages by siege, on their own layers over the walls
+ local st=S6 and B.winterOf(s)
+ if st and z.winter~=st then z.winter=st;S6.useStage(st) end
+ local function sky(layer)
+  if not st or (layer=="wind" and st<3) then return end
+  local id=(layer=="frost" or layer=="wind") and layer.."_"..st or "fall_"..st.."_"..layer
+  local sp=S6.spec(id);local k=Sc.K*(sp.scale or 1)
+  L.setColor(1,1,1,1);S6.draw(id,t,0,CH-1024*Sc.K,k)
+ end
+ sky("far")
  if view>=5 then -- the keep behind the innermost wall, when it is near; on a loss, its gate giving way
   local topVI=Sc.wallTop(rowY(6-view)+slide);Sc.keep(topVI)
   -- (on a loss, only once the wall before it is down: Erik, the gate went first)
@@ -473,7 +493,9 @@ local function board(z,s)
   -- on a loss the wall the heroes held comes down (the same crumble as a fall), before the gate gives way
   local state=d==0 and lost and "ruin" or nil
   if last and d==0 then state=fall<2 and {collapse=fall/2} or "ruin" end
-  if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn,state) end
+  if w<=6 then Sc.wall(Sc.wallTop(rowY(d)+slide),d==1 and "rear" or "front",t,w,dawn,state)
+   if st and not state then L.setColor(1,1,1,1);S6.drift(st,w,0,Sc.wallTop(rowY(d)+slide),Sc.K) end -- (no snow over a ruin)
+  end
   if d==1 then Sc.fog(Sc.wallTop(rowY(0)+slide),t,1,CW) end
  end
  if fall and not last then Sc.wall(Sc.wallTop(rowY(-1)+slide),"front",t,f.info,dawn,fall<2 and {collapse=fall/2} or "ruin") end
@@ -482,10 +504,11 @@ local function board(z,s)
   if z.enter and next(z.enter) then lift=6 end
   if fall then lift=lift+14*math.sin(math.min(1,fall/2.6)*math.pi) end
   local age=z.rally and t-z.rally
+  sky("mid")
   Sc.horde(Sc.wallTop(rowY(0)),t,lift,CW,age and age>=0 and age<2.6 and age or nil)
  end
  Sc.fog(Sc.wallTop(rowY(0)+slide),t,2,CW);Sc.fog(Sc.wallTop(rowY(0)+slide),t,3,CW)
- Sc.snow(t,0,65,CW,CH-65)
+ if st then sky("wind");sky("near");sky("frost") else Sc.snow(t,0,65,CW,CH-65) end
  WA.clock(watch(s,(f and f.state or s).turn),t);L.setColor(1,1,1,1);WA.grade(0,65,CW,CH-65) -- the watch's light
  if f and f.kind=="Flood" then -- the surge, the churn, the drain, behind the host's cards
   local age=B.FLOOD-z.time;L.setColor(1,1,1,1)
@@ -576,6 +599,10 @@ local function board(z,s)
  local tim,tq=WA.cell("watch_track",(WA.round or 1)-1);L.draw(tim,tq,18,12,0,.94,1)
  WA.draw("watch_goal",0,834,4)
  text(W.walls[math.min(6,view)],CW/2-190,13,27,gold,380,"center")
+ if S6 and W.armour then -- the wall's shelter beside its name (art round 6): 0, 1 or 2 from every blow
+  local nw=face_of(27):getWidth(W.walls[math.min(6,view)])
+  L.setColor(1,1,1,1);S6.draw("shelter",W.armour[math.min(6,view)] or 0,CW/2+nw/2+10,16,1.25)
+ end
  text("Hold until dawn",838,7,18,gold,332,"center")
  text(((z.s.rounds or 7)==7 and "7 rounds, or kill the enemy captain" or z.s.rounds.." rounds"),838,31,15,grey,332,"center")
  return inspected or z.sel
@@ -686,14 +713,16 @@ end
 -- was refused.
 local function corner(z,s,f)
  local word
- if not f and not s.outcome then word=z.notice or (z.sel and z.sel.moved and "Already moved. Undo to change orders.") end
+ if not f and not s.outcome then word=z.notice or (z.sel and z.sel.moved and "Already moved this round.") end
  local y=CH-56
  if not f and not s.outcome then
   local x=CW-14
   local function right(label,w,fn,on,yy) x=x-w;button(label,x,yy or y,w,42,fn,on);x=x-8 end
   right("End turn",128,function()play(z)end,true)
   right("Preview",104,function()z.peek=not z.peek end,z.peek)
-  right("Undo",84,function()undo(z)end)
+  if S6 and #z.undo==0 then -- nothing to take back this round (art round 6's spent plate)
+   x=x-84;L.setColor(1,1,1,1);S6.draw("undo_spent",0,x,y,84/104,42/64);text("Undo",x,y+10,18,"8c93a8",84,"center");x=x-8
+  else right("Undo",84,function()undo(z)end) end
   if s.flood or s.bell or W.canCut(s) then
    x=CW-14
    -- the tunnel (the keep's campaign): bury this round's wave and give up the wall, everyone falling back alive
