@@ -33,6 +33,7 @@ local P=require("src.life")(H)
 local M=require("src.market")(H)
 require("src.halls")(H)
 require("src.joining")(H)
+require("src.keepmap")(H)
 require("src.silver").fold(H)
 local U=require("src.util")
 local L=love.graphics
@@ -134,6 +135,7 @@ function love.keypressed(k)
  local t=H.dialog;local d=dirs[k]
  if H.edit then return R.key(k) end
  if H.ledger then return R.ledgerKey(k) end
+ if H.keepmap and not t then return H.keepmapView.key(k) end
  if t then
   if k=="return" or k=="space" then H.choose(t.sel)
   elseif k=="escape" and not H.r.await then H.dialog=nil
@@ -144,18 +146,20 @@ function love.keypressed(k)
  elseif k=="r" then R.open()
  elseif k=="l" then R.openLedger()
  elseif k=="m" then H.map=true
+ elseif k=="k" then H.keepmapView.open()
  elseif k=="space" or k=="t" then H.use({key="wait"})
  elseif k=="escape" or k=="f1" then H.help()
  elseif d then H.held=k;H.once=d end
 end
 function H.help()
- H.say("The Great Restoration","Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the plan. Space opens the watch menu and defence report. Esc opens this guide.\n\nWalking costs nothing. R or right-click previews nearby restorations. L opens the ledger of everything you have found. Walking across a restoration is always free. A gold hammer marks a job that takes a watch. Survive six assaults in 30 days.",{{"Continue"},{"Plan",function()H.map=true end},{"Title",function()H.dialog=nil;K.leave()end},{"Restart",H.restart}})
+ H.say("The Great Restoration","Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the plan. K opens the keep map: every hall, its tier and its next step. Space opens the watch menu and defence report. Esc opens this guide.\n\nWalking costs nothing. R or right-click previews nearby restorations. L opens the ledger of everything you have found. Walking across a restoration is always free. A gold hammer marks a job that takes a watch. Survive six assaults in 30 days.",{{"Continue"},{"Plan",function()H.map=true end},{"Title",function()H.dialog=nil;K.leave()end},{"Restart",H.restart}})
 end
 function love.mousepressed(x,y,b)
  if B.war then return B.warClick(x,y,b) elseif H.r.below then return B.click(x,y,b) end
  H.queue={};H.held=nil;H.once=nil
  if H.edit then if b==2 then H.edit=nil elseif not H.click(x,y,b) then R.click(x,y) end;return end
  if H.ledger then if not H.click(x,y,b) and b==2 then H.ledger=nil end;return end
+ if H.keepmap and not H.dialog then if not H.click(x,y,b) and b==2 then H.keepmap=nil end;return end
  if H.click(x,y,b) or H.dialog or H.level or H.map then return end
  local x,y=view:toTile(view:toCanvas(x,y))
  if x then if b==2 then R.open(R.near(x,y)) else H.queue=H.path(x,y) end end
@@ -165,7 +169,7 @@ function love.update(dt)
  if B.war then return B.warUpdate(dt) elseif H.r.below then return B.update(dt) end
  H.time=H.time+dt;H.fade=math.max(0,(H.fade or 0)-dt)
  local g=H.g
- if H.edit or H.map or H.dialog or H.level or H.ledger then return end
+ if H.edit or H.map or H.dialog or H.level or H.ledger or H.keepmap then return end
  P.update(dt)
  scan=scan-dt;if scan<=0 then scan=.3;R.scan() end
  acc=math.min(.23,acc+dt)

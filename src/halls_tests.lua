@@ -43,6 +43,23 @@ return function(H, shot, log)
   assert(Hl.tier("library") == 1 and not r.hbuild, "finished at dawn")
   log("A heart opens the hall; tier I commissioned and finished at dawn")
 
+  -- 3b. The keep map (K): every hall in its box; arrows, Enter, a click, close.
+  local KM = H.keepmapView
+  for _, h in ipairs(D) do assert(KM.BOX[h.id], "no box for " .. h.id) end
+  assert(#KM.ORDER == #D)
+  love.keypressed("k"); assert(H.keepmap and H.keepmap.sel == KM.ORDER[1])
+  love.keypressed("right"); assert(H.keepmap.sel == KM.ORDER[2]); love.keypressed("left"); love.keypressed("left")
+  assert(H.keepmap.sel == KM.ORDER[#KM.ORDER])
+  H.keepmap.sel = "library"; shot("keepMap") -- (the frame draws the map and lays out its click areas)
+  local x, y, bw, bh = (KM.BOX.warroom[1]) * 2 / 3, (72 + KM.BOX.warroom[2]) * 2 / 3, 10, 10
+  local v = H.render; love.mousepressed(v.ox + (x + bw) * v.scale / 2, v.oy + (y + bh) * v.scale / 2, 1)
+  assert(H.keepmap and H.keepmap.sel == "warroom", "a click selects a hall: " .. tostring(H.keepmap and H.keepmap.sel))
+  r.silver = 100; local before = r.silver
+  love.keypressed("return"); assert(not H.keepmap and r.hbuild and r.hbuild.hall == "warroom" and r.silver == before - 20, "commissioned from the map")
+  H.dialog = nil; while r.hbuild do sleep() end
+  love.keypressed("k"); love.keypressed("escape"); assert(not H.keepmap)
+  log("The keep map: boxes, arrows, a click, commission, close")
+
   -- 4. Tiers that are old repairs and great works.
   assert(Hl.tier("kitchen") == 0); r.done.range = r.day; assert(Hl.tier("kitchen") == 1)
   H.refresh(); H.use(H.objects[w:idx(18, 105)]); assert(H.dialog and H.dialog.hall == "kitchen", "the range opens the kitchen")

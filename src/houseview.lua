@@ -217,6 +217,7 @@ function H.paint()
  elseif H.map then plan()
  elseif H.edit then H.R.panel(panel,text,rect,button)
  elseif H.ledger then H.R.ledger(panel,text,rect,button)
+ elseif H.keepmap and not H.dialog then H.keepmapView.draw(panel,text,rect,button)
  else
   local sun=({"f7d799","ffc67b","ed7934","243877"})[r.period]
   rect(0,0,1280,720,sun,({.025,.04,.11,.24})[r.period])
