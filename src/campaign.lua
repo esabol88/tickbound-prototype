@@ -92,6 +92,10 @@ local function musterList()
   local t=v[1];local b=W.book[t]
   if living(t) then table.insert(a,b[1].." "..math.min(b[4],(r.hp[t] or b[4])+recovery()).."/"..b[4]) end
  end
+ -- recruits who joined during the winter (src/joining.lua)
+ for _,t in ipairs(r.joined or {}) do local b=W.book[t]
+  if b and not r.dead[t] then table.insert(a,b[1].." "..math.min(b[4],(r.hp[t] or b[4])+recovery()).."/"..b[4]) end
+ end
  return table.concat(a,"   ·   ")
 end
 local function perks()

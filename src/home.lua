@@ -79,7 +79,7 @@ function H.refresh()
  for _,t in ipairs({{48,97,"rack","weapon_rack"},{41,102,"pillar","pillar"},{24,104,"lamp","brazier"},{43,106,"arms","weapon_rack"}}) do
   obj(t[1],t[2],t[3],r[t[3]] and "Repaired" or "Set right",r[t[3]] and t[4] or nil)
  end
- H.decorate(obj,set);H.life.decorate(obj,set);H.life.begin();H.market.decorate(obj);H.R.decorate(obj);H.halls.decorate(obj,set)
+ H.decorate(obj,set);H.life.decorate(obj,set);H.life.begin();H.market.decorate(obj);H.R.decorate(obj);H.halls.decorate(obj,set);H.joining.decorate(obj)
  for _,t in ipairs(D.people) do if H.present(t[1]) then
   local key=t[1];local pos=t[r.period+3]
   -- working: by day, at their trade, a resident plays their two work poses while they stand (art round 5)
@@ -124,7 +124,7 @@ function H.new(load)
  r=run.house or {day=1,period=1,done={},wood=5,stone=3,meals=0,visits={}}
  H.r=r;run.house=r;r.chart=r.chart or {}
  g=Game.new{mode="fortress",run=run};H.g=g;p=g.player;w=g.world
- H.init();H.R.init(r);H.life.init();H.market.init();H.halls.init()
+ H.init();H.R.init(r);H.life.init();H.market.init();H.halls.init();H.joining.init()
  H.queue={};H.dialog=nil;H.level=r.level;H.map=false;H.once=nil;H.held=nil;H.toast=nil
  for i in pairs(r.chart) do w.seen[i]=true end
  jump(r.x or 111,r.y or 99);H.refresh()
@@ -143,7 +143,7 @@ local function tick(note,sleep)
   r.day=r.day+1;r.period=1;jump(111,99);fx("wake")
   if r.pending then r.done[r.pending]=r.day;note=note.."\nBram finished the "..D.jobs[r.pending][3]:lower()..".";r.pending=nil end
   if r.done.workshop then r.silver=r.silver+6;note=note.."\nBram sold a beam to the masons: 6 silver." end
-  H.life.dawn();note=note..H.R.dawn()..H.market.dawn()..H.halls.dawn()
+  H.life.dawn();note=note..H.R.dawn()..H.market.dawn()..H.halls.dawn()..H.joining.dawn()
  else r.period=r.period+1;H.advance=true end
  note=H.changed(note)
  g.run.day=r.day;g.run.watch=r.period-1;H.refresh();H.save()
@@ -179,6 +179,7 @@ function H.use(o)
  local k=o.key;fx("ui_pick")
  if k=="clue" and not r.await then return H.R.clue(o) end
  if k=="hall" and o.hall then return H.halls.open(o.hall) end
+ if k=="joiner" and o.recruit then return H.joining.open(o.recruit) end
  if H.handle(o) then return end
  if o.to then fx("door");return jump(unpack(o.to)) end
  if k=="lift" and r.done.lift or k=="loft" then H.level=o.level or 4.5;fx("creak");return end
