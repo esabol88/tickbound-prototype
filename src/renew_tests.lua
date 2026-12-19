@@ -11,7 +11,7 @@ return function(H,shot,log)
   local p=H.g.player;assert(not H.edit and not H.dialog and p.x==x and p.y==y,"path "..p.x..","..p.y.." to "..x..","..y)
  end
  local function start()
-  H.new(false);H.choose(1);H.jump(34,101)
+  H.new(false);H.choose(1);for _,h in ipairs(H.halls.D) do H.r.halls[h.id]=1 end;H.jump(34,101) -- (decorations wait for tier I)
  end
  start();shot("before");walk(34,106);shot("walk")
  local v=H.g.world;local state={}
@@ -62,9 +62,9 @@ return function(H,shot,log)
  H.jump(34,102);H.r.period=3;H.r.done.bench=1;H.r.done.range=1;H.refresh();local cash=H.r.silver
  H.use({key="meal",x=25,y=101});H.choose(1);assert(H.r.silver==cash+8);H.choose(1);shot("music")
  log("gallery and supper passed")
- H.new(false);H.choose(1);H.jump(114,101);shot("newroom");love.keypressed("r");shot("roomPreview")
+ H.new(false);H.choose(1);H.r.halls.quarters=1;H.jump(114,101);shot("newroom");love.keypressed("r");shot("roomPreview")
  local v=H.render;local function tap(x,y)love.mousepressed(v.ox+x*v.scale/2,v.oy+y*v.scale/2,1) end
  tap(1110,602);assert(H.edit.i==3);shot("pine");tap(1050,661);assert(not H.edit and H.r.design.home==3 and H.r.silver==36)
- love.keypressed("r");love.keypressed("right");love.keypressed("return");assert(H.r.design.home==1 and H.r.silver==33 and H.r.period==1);log("mouse fitting and reduced change price passed")
+ love.keypressed("r");love.keypressed("right");love.keypressed("return");assert(H.r.design.home==1 and H.r.silver==36 and H.r.period==1);log("mouse fitting and free restyling passed")
  H.new(false)
 end

@@ -5,7 +5,8 @@ return function(H,shot,log)
  local function key(k) love.keypressed(k) end
  local function tap(x,y,b) local v=H.render;love.mousepressed(v.ox+x*v.scale/2,v.oy+y*v.scale/2,b or 1) end
  local function count(f) local n=0;for _,p in ipairs(P) do if f(p) then n=n+1 end end;return n end
- local function fresh() H.new(false);H.choose(1);H.toast=nil end
+ -- (decorations wait for their hall's tier I: these checks stand every hall at tier I, src/halls_tests.lua checks the gate)
+ local function fresh() H.new(false);H.choose(1);H.toast=nil;for _,h in ipairs(H.halls.D) do H.r.halls[h.id]=math.max(H.r.halls[h.id] or 0,1) end;R.scan(true) end
  local function allDone() for _,k in ipairs(D.order) do H.r.done[k]=H.r.done[k] or 1 end;H.r.lit=true;H.refresh() end
 
  -- 1. The list: about two hundred projects in twenty regions, the 65 originals untouched.
@@ -78,7 +79,7 @@ return function(H,shot,log)
  r.design.apothecary=1;assert(not R.has("apothecary"),"apothecary needs the infirmary");r.done.infirmary=1;r.design.apothecary=nil
  local base=H.forces().recovery;assert(not H.forces().guard and not H.forces().drill2)
  -- (healing halls, data/halls.lua: +1 each at tier II, over the hall's first tier; at most 6)
- r.done.barracks=1;r.fed=nil;base=H.forces().recovery
+ r.halls={};r.done.barracks=1;r.fed=nil;base=H.forces().recovery
  r.design.stove=1;assert(H.forces().recovery==base+1)
  r.design.apothecary=1;assert(H.forces().recovery==base+2)
  r.design.cistern=1;assert(H.forces().recovery==base+2,"the cistern needs the cellar cleared")
@@ -99,7 +100,7 @@ return function(H,shot,log)
  r.design.lodge=1
  R.open(P.oldPlans);R.buy();assert(r.build2 and r.build2.key=="oldPlans","second crew");H.dialog=nil
  shot("twoCrews")
- H.jump(34,91);R.open(P.northPaving);R.buy();assert(H.edit and H.edit.message:find("Crew busy"),"two crews busy");H.edit=nil
+ r.halls.square=1;H.jump(34,91);R.open(P.northPaving);R.buy();assert(H.edit and H.edit.message:find("Crew busy"),"two crews busy");H.edit=nil
  H.tick("Test",true);H.choose(1);assert(r.design.sixWalls and r.design.oldPlans and not r.build and not r.build2)
  -- the old plans say where to look
  assert(R.has("oldPlans") and R.hint(P.cellarLampN):find("^On the"),R.hint(P.cellarLampN))
@@ -120,7 +121,7 @@ return function(H,shot,log)
  -- 8. Saves: what was found stays found; a save from the Winter Market finds what it had seen.
  R.scan();for k in pairs(r.design) do r.found[k]=r.found[k] or r.day end;local n=count(function(p)return r.found[p.id] end)
  H.save();H.new(true);r=H.r;assert(count(function(p)return r.found[p.id] end)==n and r.held==2)
- r.found=nil;r.design.king=2;H.save();H.new(true);r=H.r;assert(r.found and r.found.king and r.found.home,"old save")
+ r.found=nil;r.design.king=2;r.halls.quarters=1;H.save();H.new(true);r=H.r;assert(r.found and r.found.king and r.found.home,"old save")
  log("saves: "..n.." found kept; a Winter Market save converts quietly")
 
  -- 9. The bill: what late winter can be spent on.

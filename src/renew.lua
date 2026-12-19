@@ -114,6 +114,14 @@ local function needMet(p) return not p.need or H.r.done[p.need] end
 function R.lost(p) return p.zone and (H.r.front or 1)>p.zone end
 function R.ready(p) return needMet(p) and not R.lost(p) end
 function R.found(p) return H.r.found[p.id] end
+-- Small purchases are the cosmetic layer (Desktop/SCYLD-Keep-Design-Draft.md): a region's decorations appear once
+-- its hall stands at tier I. Great works are hall tiers themselves; anything already fitted stays offered.
+local HALL={entrance="hall",cellarStair="cellar",loft="quarters",roof="garden",walls="battlements",warRoom="warroom",workshop="joinery"}
+function R.hallOf(p) local g=p.region;return HALL[g] or (H.halls and H.halls.D[g] and g) end
+function R.offered(p)
+ if p.great or H.r.design[p.id] or not H.halls then return true end
+ local h=R.hallOf(p);return not h or H.halls.tier(h)>=1
+end
 -- A restoration that is fitted, standing and in a working room.
 function R.has(id) local p=P[id];return p and H.r.design[id] and R.ready(p) and true or false end
 function R.recovery() return (R.has("stove") and 1 or 0)+(R.has("apothecary") and 2 or 0)+(R.has("cistern") and 1 or 0) end
@@ -142,7 +150,7 @@ end
 function R.scan(silent)
  local r=H.r;local w=H.g.world;local new={}
  for _,p in ipairs(P) do
-  if not r.found[p.id] and R.ready(p) then
+  if not r.found[p.id] and R.ready(p) and R.offered(p) then
    local ok=false
    if p.find=="sight" then
     for y=p.y,p.y+p.h-1 do for x=p.x,p.x+p.w-1 do if not ok and w:isSeen(x,y) then ok=true end end end
@@ -376,15 +384,15 @@ function R.open(p)
  R.scan()
  local list={};local a=math.huge;local near
  for _,v in ipairs(P) do local point,d
-  if H.r.found[v.id] and R.ready(v) then point,d=anchor(v) end
+  if H.r.found[v.id] and R.ready(v) and R.offered(v) then point,d=anchor(v) end
   if point then list[#list+1]=v;if d<a then near=v;a=d end end
  end
- if not near then R.toast("Nothing here to restore yet. The ledger (L) lists what you have found.");return end
+ if not near then R.toast("Nothing here to fit out yet. A hall at tier I opens its decorations.");return end
  H.queue={};H.once=nil;H.held=nil;H.edit={list=list}
  selectProject(p and H.r.found[p.id] and R.ready(p) and anchor(p) and p or near)
 end
 local function price(p)
- if H.r.design[p.id] then return H.r.market.cloth and 0 or math.ceil(p.cost/3),0,0,0 end
+ if H.r.design[p.id] then return 0,0,0,0 end -- (restyling is free: only the first fitting costs)
  return p.cost,p.wood,p.stone,p.nights
 end
 local function check(p)
@@ -437,7 +445,7 @@ function R.panel(panel,text,rect,button)
     rect(x1*2+1,y1*2+1,v.w*64-2,v.h*64-2,c,1,true)
    end
    if b<y-14 or b>y+190 then
-    if v~=p then button(r.design[v.id] and "*" or "+",u-15,b-15,30,30,function()selectProject(v) end,false) end
+    if v~=p and r.design[v.id] then button("*",u-15,b-15,30,30,function()selectProject(v) end,false) end -- (no "+" markers: decorations wait to be noticed)
    end
   end
  end

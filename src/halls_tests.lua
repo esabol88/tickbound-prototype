@@ -25,6 +25,13 @@ return function(H, shot, log)
   H.use(o); assert(H.dialog and H.dialog.hall == "library"); shot("hallPanel")
   assert(H.dialog.body:find("A ruin") and H.dialog.body:find("25 silver"), H.dialog.body)
 
+  -- 2b. Decorations (the small purchases) wait for their hall's tier I; restyling is free.
+  local R = H.R; local king = R.projects.king
+  assert(R.hallOf(king) == "hall" and not R.offered(king), "a ruined hall offers no decorations")
+  r.halls.hall = 1; assert(R.offered(king)); r.halls.hall = nil
+  assert(R.hallOf(R.projects.hearth) and not R.projects.hearth.great and R.projects.hearth.wood == 0, "small purchases carry no materials")
+  log("Decorations wait for their hall's tier I")
+
   -- 3. Commission tier I: silver, a crew, finished at dawn.
   r.silver = 100
   H.choose(1)
