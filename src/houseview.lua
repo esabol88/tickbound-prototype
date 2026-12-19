@@ -201,7 +201,8 @@ local function dialog(t)
  buttons={};rect(0,0,1280,720,"030613",.62)
  if not f[20] then f[20]=L.newFont("art/fonts/AtkinsonHyperlegible-Bold.ttf",20) end
  if t.market then return market(t) end
- if t.hall and H.hallPanel then return H.hallPanel(t,text,rect,button) end -- (art round 8, src/hallpanel.lua)
+ if t.hall and H.hallPanel then return H.hallPanel(t,text,rect,button) end
+ if t.joiner and H.joinCard then return H.joinCard(t,text,rect,button) end -- (art round 8, src/moments8.lua) -- (art round 8, src/hallpanel.lua)
  if t.actor then return conversation(t) end
  if S5 and t.picture then return pictured(t) end
  if S5 and t.dawn then return dawn(t) end
@@ -291,6 +292,7 @@ function H.paint()
   if H.fade>0 then rect(0,0,1280,720,dark,H.fade*1.8) end
  end
  if H.dialog then dialog(H.dialog) end
+ if H.rankMoment and H.rankDraw then H.rankDraw(text) end -- the rank banner (src/moments8.lua)
  L.pop()
 end
 function H.click(x,y,b)

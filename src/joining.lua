@@ -167,13 +167,19 @@ return function(H)
     local b
     for _, e in ipairs(book) do if e[1] == id then b = e end end
     local body = "“" .. J.STRANGERS[v.line] .. "”\n\n" .. b[2] .. "   ·   " .. b[3] .. " attack   ·   " .. b[4] .. " health\n" .. b[5]
+    -- the joining card (art round 8, src/moments8.lua) shows the same words
+    local card = { name = b[2], line = "“" .. J.STRANGERS[v.line] .. "”", portrait = b[8] and b[8][1], seal = 1,
+      body = b[3] .. " attack   ·   " .. b[4] .. " health\n" .. b[5] }
     if J.free() <= 0 then
-      return H.say(b[2], body .. "\n\nEvery bunk is taken. The barracks decide how many can join.", { { "Later" } })
+      H.say(b[2], body .. "\n\nEvery bunk is taken. The barracks decide how many can join.", { { "Later" } })
+      card.bunk = "Every bunk is taken. The barracks decide how many can join."; H.dialog.joiner = card
+      return
     end
     H.say(b[2], body, { { "Give them a bunk", function()
       join(v); H.refresh(); H.save()
       H.say(b[2], b[2] .. " joins the keep, and will stand on the walls at the next siege.")
     end }, { "Later" } })
+    card.free = true; card.bunk = "A bunk is ready in the barracks."; H.dialog.joiner = card
   end
   function J.list() return r().joined end
   H.joined = J.list

@@ -111,7 +111,7 @@ return function(H, shot, log)
   r.hbuild = { hall = "x", tier = 1, day = 99 }; r.build = { key = "y", day = 99 }; r.build2 = nil
   assert(not H.R.busy(), "the lodge and the Stronghold's masons: three crews"); r.build2 = { key = "z", day = 99 }; assert(H.R.busy())
   r.hbuild = nil; r.build = nil; r.build2 = nil
-  note = Hl.dawn(); assert(note:find("Seat of the North"), note); shot("rankUp"); local dd = H.dialog; H.dialog = nil; H.toast = "The keep is a Seat of the North now."; H.untilTime = H.time + 5; shot("hud"); H.dialog = dd
+  note = Hl.dawn(); assert(note:find("Seat of the North"), note); assert(H.rankMoment and H.rankMoment.k == 4); H.rankMoment.t0 = H.time - 2; shot("rankUp"); H.rankMoment = nil; local dd = H.dialog; H.dialog = nil; H.toast = "The keep is a Seat of the North now."; H.untilTime = H.time + 5; shot("hud"); H.dialog = dd
   log("Standing " .. Hl.standing() .. " makes the keep a " .. select(2, Hl.rank()))
 
   -- 7a. The halls drawn by tier in the keep (art round 8, src/halls8.lua).

@@ -211,6 +211,7 @@ return function(H)
     if k > before then
       local rk = D.ranks[k]
       note = note .. "\n\nThe keep is a " .. name .. " now   /   standing " .. Hl.standing() .. "\n" .. rk.scene .. "\n" .. rk.benefit
+      H.rankMoment = { k = k, name = name } -- (the banner, src/moments8.lua)
     end
     s.rankSeen = math.max(before, k)
     return note
