@@ -2793,6 +2793,105 @@ test("bells: the captain's fall ends the siege, even when the last defender fall
   eq(ns.outcome, "The captain fell"); eq(ns.front, 1); eq(#ns.dead, 1)
 end)
 
+-- The test roster's 32 abilities (data/bells_recruits.lua), each against the same hero with no ability.
+local function rH(t, w, l, h) return { t = t, w = w, l = l, h = h or BW.book[t][4], limit = 1 } end
+local function rS(heroes, foes, turn)
+  local s = BW.new({ noReserve = true })
+  s.heroes = heroes; s.foes = {}; for _, f in ipairs(foes) do s.foes[f.l] = f end
+  s.turn = turn or 1; s.front = 1; s.rounds = 7
+  return s
+end
+local function plain(t, fn) local k = BW.book[t].kind; BW.book[t].kind = "plain"; local a = fn(); BW.book[t].kind = k; return a end
+local function heroAfter(t, s, key) local ns = BW.resolve(s); for _, u in ipairs(ns.heroes) do if u.t == (key or t) then return u, ns end end end
+local function foeAfter(s, l) local ns = BW.resolve(s); return ns.foes[l] and ns.foes[l].h or 0, ns end
+
+test("recruits: Bram, Hanna, Hild, Asta, Old Rusk, Pell", function()
+  local function bram() return heroAfter("x_bram", rS({ rH("x_bram", 1, 3) }, { bellsFoe("s", 4) })).h end
+  truthy(bram() > plain("x_bram", bram))
+  local s = rS({ rH("x_hanna", 2, 3), rH("o", 2, 4, 5), rH("g", 1, 3) }, {})
+  truthy(heroAfter("o", s).h > plain("x_hanna", function() return heroAfter("o", rS({ rH("x_hanna", 2, 3), rH("o", 2, 4, 5), rH("g", 1, 3) }, {})).h end))
+  local function hild() return heroAfter("x_hild", rS({ rH("x_hild", 1, 3) }, { bellsFoe("a", 3) })).h end
+  truthy(hild() > plain("x_hild", hild))
+  local a = rH("x_asta", 1, 3); s = rS({ a }, {})
+  truthy(BW.move(s, a, 1, 4)); truthy(BW.move(s, a, 1, 5)); falsy(BW.legal(s, a, 1, 6))
+  local r = rH("x_rusk", 1, 3); s = rS({ r }, {}); falsy(BW.legal(s, r, 1, 4))
+  local function rusk() return heroAfter("x_rusk", rS({ rH("x_rusk", 1, 3) }, { bellsFoe("a", 3) })).h end
+  truthy(rusk() > plain("x_rusk", rusk))
+  local pl = rH("x_pell", 1, 3); s = rS({ pl, rH("g", 1, 4) }, {}); truthy(BW.legal(s, pl, 3, 3))
+  falsy(plain("x_pell", function() return BW.legal(s, pl, 3, 3) end))
+end)
+
+test("recruits: Harlowe, Iven, Toll, Eris, Barden, Gray, Alden, Tavin", function()
+  local o = heroAfter("o", rS({ rH("x_05", 2, 3), rH("o", 1, 3, 1) }, { bellsFoe("a", 3) }))
+  eq(o and o.h, 1)
+  local function iven() return foeAfter(rS({ rH("x_08", 1, 3) }, { bellsFoe("t", 3) }), 3) end
+  truthy(iven() < plain("x_08", iven))
+  local t = rH("x_09", 1, 3); local s = rS({ t }, {}); local base = BW.power(s, t)
+  t.stay = 2; eq(BW.power(s, t), base + 2); t.stay = 9; eq(BW.power(s, t), base + 3)
+  local function eris() return foeAfter(rS({ rH("x_10", 1, 3) }, { bellsFoe("b", 3) }), 3) end
+  truthy(eris() < plain("x_10", eris))
+  local function barden() return heroAfter("o", rS({ rH("o", 1, 2), rH("x_11", 1, 6) }, { bellsFoe("s", 3) })).h end
+  truthy(barden() > plain("x_11", barden))
+  local function gray() return heroAfter("x_12", rS({ rH("x_12", 1, 3, 7) }, { bellsFoe("a", 3) })).h end
+  truthy(gray() > plain("x_12", gray))
+  local al = heroAfter("x_14", rS({ rH("x_14", 1, 3), rH("o", 1, 4, 1) }, { bellsFoe("a", 4) }))
+  eq(al.bonus, 2)
+  local function tavin() return heroAfter("x_16", rS({ rH("x_16", 1, 3) }, { bellsFoe("a", 3, 3) })).h end
+  truthy(tavin() > plain("x_16", tavin))
+end)
+
+test("recruits: Hollis, Jory, Lio, Sethren, Kit, Ivory, Father Hearth, Brother Cairn", function()
+  local function hollis() return heroAfter("x_17", rS({ rH("x_17", 1, 3) }, { bellsFoe("b", 3) })).h end
+  truthy(hollis() > plain("x_17", hollis))
+  local j = rH("x_18", 1, 3); local s = rS({ j }, {}); local base = BW.power(s, j); j.h = j.h - 6; eq(BW.power(s, j), base + 2)
+  local function lio() local f = bellsFoe("t", 3); f.hurt = 1; return foeAfter(rS({ rH("x_21", 1, 3) }, { f }), 3) end
+  truthy(lio() < plain("x_21", lio))
+  local function seth() return heroAfter("e", rS({ rH("x_23", 2, 3), rH("e", 2, 4, 3), rH("o", 1, 3, 1) }, { bellsFoe("a", 3) })).h end
+  truthy(seth() > plain("x_23", seth))
+  local function kit() local ns = BW.resolve(rS({ rH("x_25", 1, 3) }, { bellsFoe("t", 2), bellsFoe("t", 4) })); return (ns.foes[2] and ns.foes[2].h or 0) + (ns.foes[4] and ns.foes[4].h or 0) end
+  truthy(kit() < plain("x_25", kit))
+  local function ivory() return heroAfter("x_26", rS({ rH("x_26", 1, 3) }, { bellsFoe("a", 3) })).h end
+  truthy(ivory() > plain("x_26", ivory))
+  local function hearth() return heroAfter("e", rS({ rH("x_27", 2, 3), rH("e", 2, 4, 2), rH("o", 1, 3) }, {})).h end
+  truthy(hearth() > plain("x_27", hearth))
+  local fh = foeAfter(rS({ rH("x_28", 1, 3) }, { bellsFoe("t", 3) }), 3); eq(fh, BW.book.t[4])
+  local function cairn() return heroAfter("x_28", rS({ rH("x_28", 1, 3) }, { bellsFoe("a", 3) })).h end
+  truthy(cairn() > plain("x_28", cairn))
+end)
+
+test("recruits: Brother Rime, Cinder Jack, Mara, Pip, Finch, Hesta, Nera, Tomas, Taro, Mira", function()
+  local function rime() return heroAfter("x_30", rS({ rH("x_30", 1, 3) }, { bellsFoe("B", 3) })).h end
+  truthy(rime() > plain("x_30", rime))
+  local _, ns = foeAfter(rS({ rH("x_31", 1, 3) }, { bellsFoe("t", 3) }), 3); eq(ns.foes[3].burn, 2)
+  local function mara() return foeAfter(rS({ rH("x_32", 3, 3), rH("g", 1, 1) }, { bellsFoe("t", 3, 5) }), 3) end
+  truthy(mara() < plain("x_32", mara))
+  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1); eq(BW.power(s, p), 0); s.turn = 2; eq(BW.power(s, p), 2 * BW.book.x_36[3])
+  local o = rH("o", 1, 3); o.moved = true; s = rS({ o, rH("x_38", 1, 4) }, {}); truthy(BW.legal(s, o, 1, 2))
+  falsy(plain("x_38", function() return BW.legal(s, o, 1, 2) end))
+  local function hesta() return foeAfter(rS({ rH("x_43", 1, 3) }, { bellsFoe("r", 3) }), 3) end
+  truthy(hesta() < plain("x_43", hesta))
+  local function nera() return heroAfter("x_49", rS({ rH("x_49", 1, 3) }, { bellsFoe("a", 3) })).h end
+  truthy(nera() > plain("x_49", nera))
+  local function tomas() return foeAfter(rS({ rH("x_55", 1, 3, 1), rH("g", 1, 5) }, { bellsFoe("t", 3) }), 3) end
+  truthy(tomas() < plain("x_55", tomas))
+  local tr = rH("x_65", 1, 3); s = rS({ tr }, {}); eq(BW.power(s, tr), BW.book.x_65[3] + 3)
+  local function taro() return heroAfter("x_65", rS({ rH("x_65", 1, 3) }, { bellsFoe("t", 3) })).h end
+  truthy(taro() < plain("x_65", taro))
+  o = rH("o", 1, 3); s = rS({ o, rH("x_67", 2, 3) }, {}); eq(BW.power(s, o), BW.book.o[3] + 1)
+end)
+
+test("recruits: forty heroes, Siege Mode's reserve, a cap of 25", function()
+  local n = 0; for _, v in ipairs(BW.form) do n = n + 1 end
+  eq(n + #BW.recruits, 40); eq(BW.cap, 25)
+  local kinds = {}
+  for _, v in ipairs(BW.recruits) do falsy(kinds[v[7]]); kinds[v[7]] = true end -- every ability its own
+  eq(#BW.new({}).reserve, 32); falsy(BW.new({ night = 1, dead = {}, hp = {} }).reserve)
+  -- the Muster's cap shrinks with the walls: 25 posts, 19 behind the Outworks, 2 on the Last Wall alone
+  local Mu = require("src.bells.muster")
+  eq(Mu.capOf({ s = { front = 1 } }), 25); eq(Mu.capOf({ s = { front = 2 } }), 19); eq(Mu.capOf({ s = { front = 6 } }), 2)
+  eq(Mu.capOf({ s = { front = 1, cap = 8 } }), 8)
+end)
+
 test("bells: moves and swaps, each hero once a round, posts only on the wall's span", function()
   local s = BW.new({})
   local g, c, o = BW.at(s, 1, 3), BW.at(s, 1, 4), BW.at(s, 1, 5)

@@ -9,6 +9,10 @@
 -- the siege on its own plays as supplied.
 local W=require("data.bells")
 local book=W.book
+-- A hero's ability, by kind (data/bells.lua): the company's own letter, or a recruit's borrowed one, or one of
+-- the recruits' own: "tough", "rally", "plain". The host's units are their own letters.
+local function kind(u) local b=book[u.t];return b and b.kind or u.t end
+W.kind=kind
 local function copy(t)
  if type(t)~="table" then return t end
  local v={};for k,x in pairs(t) do v[k]=copy(x) end;return v
@@ -109,6 +113,10 @@ function W.new(r)
    end
   end
  end
+ if not r.night and not r.form and not r.noReserve and W.recruits then -- Siege Mode: the test roster waits in reserve
+  s.reserve={}
+  for _,v in ipairs(W.recruits) do s.reserve[#s.reserve+1]=unit(v[1],1,1) end
+ end
  s.pattern=r.pattern or 0;s.mine=r.mine;s.promise=r.promise;s.drill=r.drill;s.drill2=r.drill2;s.guard=r.guard
  s.rounds=#W.wavesOf(s)
  reinforce(s);return s
@@ -125,9 +133,20 @@ function W.knock(s)
 end
 function W.power(s,u)
  local a=book[u.t][3]
- if u.t=="e" then return a+s.front-1 end
+ if kind(u)=="e" then return a+s.front-1 end
  if u.t=="r" and u.h<7 then return a*2 end
  if s.drill and s.turn<=(s.drill2 and 2 or 1) and s.foes[u.l]~=u then a=a+1 end
+ if s.foes[u.l]~=u then -- the recruits' own (data/bells_recruits.lua)
+  local k=kind(u)
+  if k=="toil" then a=a+math.min(3,u.stay or 0) end
+  if k=="vengeance" then a=a+(u.bonus or 0) end
+  if k=="grit" then a=a+math.floor((book[u.t][4]-u.h)/3) end
+  if k=="reckless" then a=a+3 end
+  if u.w==s.front then -- a song from the wall behind
+   for _,v in ipairs(s.heroes) do if v.h>0 and v.w==s.front+1 and kind(v)=="song" then a=a+1;break end end
+  end
+  if k=="gambler" then a=s.turn%2==0 and a*2 or 0 end
+ end
  if s.foes[u.l]==u then
   for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then a=a+3 end end
  end
@@ -139,21 +158,44 @@ W.armour={0,0,1,1,2,2}
 local function damage(s,a,b)
  local n=W.power(s,a)
  if s.foes[a.l]==a then n=n-(W.armour[b.w] or 0) end
- if a.t=="o" and b.h<book[b.t][4] then n=n*3 end
- if a.t=="k" and (b.t=="H" or b.t=="B") then n=n+3 end
+ if kind(a)=="o" and b.h<book[b.t][4] then n=n*3 end
+ if kind(a)=="k" and (b.t=="H" or b.t=="B") then n=n+3 end
  if a.t=="B" and b.h<book[b.t][4] then n=n+2 end
- if a.t=="s" and b.t=="g" or a.t=="f" and b.t=="t" then n=math.ceil(n/2) end
+ if a.t=="s" and kind(b)=="g" or kind(a)=="f" and b.t=="t" then n=math.ceil(n/2) end
  if s.foes[a.l]==a then
-  for _,l in ipairs({b.l-1,b.l+1}) do local v=at(s,b.w,l);if v and v.t=="c" then n=n-1 end end
+  for _,l in ipairs({b.l-1,b.l+1}) do local v=at(s,b.w,l);if v and kind(v)=="c" then n=n-1 end end
  end
  if s.guard and s.turn==1 and s.foes[a.l]==a then n=n-1 end
+ -- the recruits' own (data/bells_recruits.lua)
+ local ka,kb=kind(a),kind(b)
+ if ka=="hunter" and b.t=="b" then n=n*2 end
+ if ka=="boarspear" and (b.t=="a" or b.t=="r") then n=n*2 end
+ if ka=="opportunist" and b.hurt==s.turn then n=n+3 end
+ if s.foes[a.l]==a then
+  local hd=at(s,s.front,a.l);if hd and kind(hd)=="stagger" then n=math.ceil(n/2) end
+  if kb=="helm" and a.t=="b" then n=0 end
+  if kb=="unshaken" then
+   for _,i in ipairs({a.l-1,a.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then n=n-3 end end
+   if a.t=="H" or a.t=="B" then n=math.ceil(n/2) end
+  end
+  if kb=="rooted" then n=n-2 end
+  if kb=="vow" then n=math.ceil(n/2) end
+  if kb=="reckless" then n=n+2 end
+ end
  return math.max(0,n)
+end
+-- a hero of this kind beside u on its wall
+local function beside(s,u,k)
+ for _,i in ipairs({u.l-1,u.l+1}) do local v=at(s,u.w,i);if v and kind(v)==k then return v end end
 end
 function W.legal(s,u,w,l)
  if not u or not valid(w,l) or w<s.front or u.h<=0 then return false end
  local v=at(s,w,l)
  local function can(a,b)
-  return not a.moved and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1))
+  local k=kind(a)
+  if k=="rooted" then return false end -- (Old Rusk will not move)
+  local free=not a.moved or (k=="swift" and (a.moves or 0)<2) or (not a.again and beside(s,a,"runner"))
+  return free and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1) or (k=="lift" and b>=s.front))
  end
  return v~=u and can(u,w) and (not v or can(v,u.w))
 end
@@ -162,6 +204,7 @@ function W.move(s,u,w,l)
  local v=at(s,w,l)
  local function put(a,b,c)
   if b>a.w then a.limit=b end
+  if a.moved then a.again=true end;a.moves=(a.moves or 0)+1
   a.w=b;a.l=c;a.moved=true
  end
  if v then put(v,u.w,u.l) end;put(u,w,l);return true
@@ -191,24 +234,47 @@ function W.resolve(input,fast)
   end
   if s.front>6 then s.outcome="Lost" end
  end
- local function strike(kind,hits)
+ local function strike(what,hits)
   if #hits==0 then return end
   local dead,delta,who={},{},{}
+  local follow,mend={},{} -- (blows and mending that a blow sets off: a riposte, a last blow, a mourner's care)
   for _,h in ipairs(hits) do
-   local b=h[1];local before=b.h
-   b.h=math.min(book[b.t][4],math.max(0,b.h-h[2]))
+   local b=h[1];local before=b.h;local n=h[2]
+   local isFoe=s.foes[b.l]==b
+   local foeHit=h[3] and s.foes[h[3].l]==h[3]
+   if n>0 and foeHit and kind(b)=="dodge" and b.dodged~=s.turn then n=0;b.dodged=s.turn end -- (Ivory Lark)
+   b.h=math.min(book[b.t][4],math.max(0,b.h-n))
    if s.promise==b.t and b.h==0 and before>0 then b.h=1;s.promise=nil;s.saved=b.t end
+   if not isFoe and b.h==0 and before>0 and not s.oath then -- (Lord Harlowe's oath, while he lives)
+    for _,v in ipairs(s.heroes) do if v.h>0 and kind(v)=="oath" then b.h=1;s.oath=true;break end end
+   end
+   if isFoe and n>0 and b.h>0 then b.hurt=s.turn;if h[3] and kind(h[3])=="firebrand" then b.burn=2 end end
+   if not isFoe and b.h>0 and kind(b)=="secondwind" and not b.wind and b.h<book[b.t][4]/2 then
+    b.h=math.min(book[b.t][4],b.h+4);b.wind=true
+   end
+   if not isFoe and n>0 and b.h>0 and foeHit and kind(b)=="riposte" then follow[#follow+1]={h[3],2,b} end
    local key=b.w.."/"..b.l.."/"..b.t
    delta[key]=(delta[key] or 0)+b.h-before
    -- (display only: who struck whom, for the board's targeting arrows; changes nothing above)
-   local a=h[3];who[#who+1]={from=a and a.w.."/"..a.l.."/"..a.t,to=key,n=b.h-before,lethal=b.h==0 and before>0,kind=kind}
+   local a=h[3];who[#who+1]={from=a and a.w.."/"..a.l.."/"..a.t,to=key,n=b.h-before,lethal=b.h==0 and before>0,kind=what}
    if b.h==0 and before>0 then
-    if s.foes[b.l]==b then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
-    else table.insert(s.dead,b.t);table.insert(dead,b.t) end
+    if isFoe then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
+    else
+     table.insert(s.dead,b.t);table.insert(dead,b.t)
+     if kind(b)=="lastblow" then local v=s.foes[b.l];if v and v.h>0 then follow[#follow+1]={v,6,b} end end
+     for _,v in ipairs(s.heroes) do if v.h>0 then
+      if kind(v)=="vengeance" and v.w==b.w and math.abs(v.l-b.l)==1 then v.bonus=(v.bonus or 0)+2 end
+      if kind(v)=="mourner" then
+       for _,x in ipairs(s.heroes) do if x.h>0 and x.w==v.w and x.h<book[x.t][4] then mend[#mend+1]={x,-2,v} end end
+      end
+     end end
+    end
    end
   end
-  snap(kind,delta,who)
+  snap(what,delta,who)
   for _,t in ipairs(dead) do snap("death",t) end
+  if not s.outcome and #follow>0 then strike("Clash",follow) end
+  if not s.outcome and #mend>0 then strike("Recovery",mend) end
   -- (the captain's fall ends the siege there and then: the host breaks, even if no defender is left standing)
   if not s.outcome then advance() end
  end
@@ -233,8 +299,17 @@ function W.resolve(input,fast)
   if s.turn==s.rounds then s.outcome="Dawn" else s.turn=s.turn+1;reinforce(s) end
   return s,frames
  end
+ local function silenced(v) -- (Nera Bright: the foe in her lane holds off in the first round)
+  if s.turn~=1 then return false end
+  local x=at(s,s.front,v.l);return x and kind(x)=="silver"
+ end
  local start=s.front
  advance()
+ if not s.outcome then -- (Cinder Jack's fire, from the round before)
+  local h={}
+  for l=1,6 do local v=s.foes[l];if v and v.h>0 and v.burn then table.insert(h,{v,v.burn});v.burn=nil end end
+  strike("Fire",h)
+ end
  if not s.outcome and s.release then
   local h={};for l=1,6 do local v=s.foes[l];if v then table.insert(h,{v,s.keep and 3 or 5}) end end
   s.release=nil;s.flood=nil;strike("Flood",h)
@@ -242,23 +317,37 @@ function W.resolve(input,fast)
  if not s.outcome then
   local h={}
   for _,u in ipairs(s.heroes) do
-   if u.h>0 and u.t=="f" and u.w<=s.front+1 then
+   if u.h>0 and kind(u)=="f" and u.w<=s.front+1 then
     local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v),u}) end
+   end
+   if u.h>0 and kind(u)=="longshot" then -- (Mara Yarrow: from any wall, at a wounded foe)
+    local v=s.foes[u.l];if v and v.h>0 and v.h<book[v.t][4] then table.insert(h,{v,damage(s,u,v),u}) end
+   end
+   if u.h>0 and kind(u)=="stones" and u.w==s.front then -- (Kit Wicker)
+    for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.h>0 then table.insert(h,{v,1,u}) end end
    end
   end
   for l=1,6 do local v=s.foes[l];local u=at(s,s.front,l)
-   if v and v.h>0 and v.t=="b" and u then table.insert(h,{u,damage(s,v,u),v}) end
+   if v and v.h>0 and v.t=="b" and u and not silenced(v) then table.insert(h,{u,damage(s,v,u),v}) end
   end
   strike("Volley",h)
+ end
+ if not s.outcome then -- first strikes (Tavin Moss): a foe killed here never strikes
+  local h={}
+  for l=1,6 do local u=at(s,s.front,l)
+   if u and kind(u)=="firststrike" and not spent[u] then local v=enemy(s,l);if v then table.insert(h,{v,damage(s,u,v),u});spent[u]=true end end
+  end
+  strike("Clash",h)
  end
  while not s.outcome do
   local w=s.front;local h={}
   for l=1,6 do local u,v=at(s,w,l),s.foes[l]
-   if u and u.t~="f" and not spent[u] then
+   if v and silenced(v) then spent[v]=true end
+   if u and kind(u)~="f" and kind(u)~="vow" and not spent[u] then
     local target=enemy(s,l)
     if target then
      table.insert(h,{target,damage(s,u,target),u});spent[u]=true
-     if u.t=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2,u}) end end end
+     if kind(u)=="m" then for _,i in ipairs({target.l-1,target.l+1}) do if s.foes[i] then table.insert(h,{s.foes[i],2,u}) end end end
     end
    end
    if v and v.h>0 and v.t~="b" and u and not spent[v] then table.insert(h,{u,damage(s,v,u),v});spent[v]=true end
@@ -267,8 +356,12 @@ function W.resolve(input,fast)
   if s.outcome then break end
   if w==s.front then
    local flanks={}
-   for l=1,6 do local v=s.foes[l];local u=nearest(s,w,l)
-    if u and v and v.h>0 and v.t~="b" and not spent[v] then table.insert(flanks,{u,damage(s,v,u),v});spent[v]=true end
+   local wall -- (Barden Flint draws every flank on his wall)
+   for _,x in ipairs(s.heroes) do if x.h>0 and x.w==w and kind(x)=="bulwark" then wall=x end end
+   for l=1,6 do local v=s.foes[l];local u=wall or nearest(s,w,l)
+    local held=false -- (Bram: no flank from the lanes beside him)
+    for _,i in ipairs({l-1,l+1}) do local x=at(s,w,i);if x and kind(x)=="barricade" then held=true end end
+    if u and v and v.h>0 and v.t~="b" and not spent[v] and not held then table.insert(flanks,{u,damage(s,v,u),v});spent[v]=true end
    end
    strike("Flank",flanks)
   end
@@ -277,12 +370,21 @@ function W.resolve(input,fast)
  if not s.outcome then
   local h={}
   for _,u in ipairs(s.heroes) do if u.h>0 then
-   if u.t=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3,u}) end end
+   if kind(u)=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3,u}) end end
    if s.fire and u.w>s.front and u.h<book[u.t][4] then table.insert(h,{u,s.keep and -1 or -2}) end
+   if kind(u)=="kitchen" then -- (Hanna)
+    for _,v in ipairs(s.heroes) do if v.h>0 and v.w>s.front and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
+   end
+   if kind(u)=="blessing" then -- (Father Hearth: the hero with the least health)
+    local low;for _,v in ipairs(s.heroes) do if v.h>0 and v.h<book[v.t][4] and (not low or v.h<low.h) then low=v end end
+    if low then table.insert(h,{low,-3,u}) end
+   end
   end end
   strike("Recovery",h)
   if s.turn==#W.wavesOf(s) then s.outcome="Dawn" else
-   s.turn=s.turn+1;for _,u in ipairs(s.heroes) do u.moved=nil end;reinforce(s)
+   s.turn=s.turn+1
+   for _,u in ipairs(s.heroes) do u.stay=u.moved and 0 or (u.stay or 0)+1;u.moved=nil;u.moves=nil;u.again=nil end
+   reinforce(s)
   end
  end
  if start~=s.front then s.mine=nil end

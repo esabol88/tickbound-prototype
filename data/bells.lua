@@ -1,5 +1,5 @@
-return {
-cap=6, -- the Muster: how many defenders a siege takes (src/bells/muster.lua)
+local D = {
+cap=25, -- the Muster: how many defenders a siege takes, every post on the six walls (src/bells/muster.lua)
 walls={"The Outworks","The Gatehouse","The Iron Wall","The High Wall","The King’s Wall","The Last Wall"},
 span={{1,6},{2,6},{2,6},{2,5},{3,5},{3,4}},
 book={
@@ -22,3 +22,11 @@ book={
 form={{"g",1,3},{"c",1,4},{"o",1,5},{"e",2,2},{"d",2,3},{"k",2,5},{"f",2,4},{"m",1,2}},
 waves={{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",4},{".t.Bas",5},{".asbtr",6}}
 }
+
+-- The test roster (data/bells_recruits.lua): into the book, and listed for Siege Mode's Muster.
+D.recruits = {}
+for _, v in ipairs(require("data.bells_recruits")) do
+  D.book[v[1]] = { v[2], 0, v[3], v[4], v[5], v[6], kind = v[7], portrait = v[8][1], sheet = v[8][2], weapon = v[9], role = v[10] }
+  D.recruits[#D.recruits + 1] = v
+end
+return D

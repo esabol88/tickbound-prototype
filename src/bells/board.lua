@@ -368,7 +368,9 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  -- attack and health as the pack's sword and heart (no name plate: the card names them)
  -- the unit's own weapon (art/siege4 muster_weapon: axes for axemen, spears for spearmen), rimmed teal or red
  local wp=MA.spec("muster_weapon") and MA.manifest()
- local im,q=MA.cell(isEnemy and "muster_weapon_enemy" or "muster_weapon_ally",wp.weapons.byUnit[u.t] or wp.weapons.fallback)
+ local bw=W.book[u.t].weapon
+ local im,q=MA.cell(isEnemy and "muster_weapon_enemy" or "muster_weapon_ally",wp.weapons.byUnit[u.t] or (type(bw)=="number" and bw) or wp.weapons.fallback)
+ if type(bw)=="string" and F6.pack then local ok,i2,q2=pcall(F6.pack.cell,"weapon_"..bw,isEnemy and 1 or 0);if ok then im,q=i2,q2 end end
  L.setColor(1,1,1,1);L.draw(im,q,fx+3,fy+92,0,24/32,24/32)
  text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
  icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+73,fy+93,17,white,24,"center")

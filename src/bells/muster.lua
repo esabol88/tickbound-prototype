@@ -57,11 +57,19 @@ local function matchup(t, count, leaders)
   if t == "f" and count.t then return 2, "The Shields coming take half damage from her arrows." end
 end
 
-local function weapon(t) local w = M.pack.weapons; return w.byUnit[t] or w.fallback end
+local function weapon(t) local w = M.pack.weapons; local b = W.book[t]; return w.byUnit[t] or (b and type(b.weapon) == "number" and b.weapon) or w.fallback end
+local F6 = require("src.bells.faces6")
 
 -- Posts: a standing wall's lanes that are on the wall (W.span), keyed "wall/lane" as the board keys them.
 function M.open(z, w, l) local sp = W.span[w]; return w >= z.s.front and sp and l >= sp[1] and l <= sp[2] end
 local function chosen(z) local n = 0; for _ in pairs(z.place) do n = n + 1 end; return n end
+-- How many can be chosen: the cap (25, every post), but never more than the posts on the walls still standing.
+local function capOf(z)
+  local n = 0
+  for w = z.s.front, 6 do local sp = W.span[w]; n = n + sp[2] - sp[1] + 1 end
+  return math.min(z.s.cap or CAP, n)
+end
+M.capOf = capOf
 local function keyOf(z, i) for k, v in pairs(z.place) do if v == i then return k end end end
 local function onWall(z, w) local n = 0; for k in pairs(z.place) do if tonumber(k:match("^(%d+)")) == w then n = n + 1 end end; return n end
 -- Muster needs at least one hero on the front wall (Erik: or the walls just fall, one after another).
@@ -87,12 +95,13 @@ function M.new(s, kit)
     here[t] = nil
   end
   for t, u in pairs(here) do z.roster[#z.roster + 1] = { t = t, u = u } end
+  for _, u in ipairs(s.reserve or {}) do z.roster[#z.roster + 1] = { t = u.t, u = u } end -- (Siege Mode's test roster)
   for _, r in ipairs(z.roster) do r.match, r.why = matchup(r.t, z.count, z.leaders) end
   if kit.extra then for i = 1, kit.extra do local r = z.roster[(i - 1) % 8 + 1]; z.roster[#z.roster + 1] = { t = r.t, u = r.u and W.copy({ r.u })[1], reason = r.reason, match = r.match, why = r.why } end end
   -- start with the heroes on the posts the campaign gave them, up to the number allowed
   local n = 0
   for i, r in ipairs(z.roster) do
-    if r.u and n < (z.s.cap or CAP) and i <= #W.form then
+    if r.u and n < capOf(z) and i <= #W.form then
       local key = r.u.w .. "/" .. r.u.l
       if not (M.open(z, r.u.w, r.u.l) and not z.place[key]) then key = firstFree(z, s.front) or firstFree(z, s.front + 1) end
       if key then z.place[key] = i; n = n + 1 end
@@ -158,7 +167,7 @@ local function put(z, i, key, now)
   local from = keyOf(z, i)
   if from == key then return true end
   local there = z.place[key]
-  if not from and not there and chosen(z) >= (z.s.cap or CAP) then z.refuse = { i, now }; return false end
+  if not from and not there and chosen(z) >= capOf(z) then z.refuse = { i, now }; return false end
   if from then z.place[from] = there; if there then z.drop[from] = now end
   elseif there then z.anim[there] = { "muster_card_unpick", now } end
   z.place[key] = i; z.drop[key] = now
@@ -404,7 +413,8 @@ local function card(z, i, x, y, now, over)
   if z.sel == i then L.setLineWidth(5); kit.box(x + 4, y + 4, 176, 244, "ffcf83", 0.7 + 0.3 * math.sin(now * 7), true); L.setLineWidth(1) end
   white()
   -- the badges: role (top left), how it stands against this host (bottom right of the portrait), or why not
-  if ROLE[r.t] then local im, q = MA.cell("muster_role", ROLE[r.t]); L.draw(im, q, x + 31 - 16, y + 29 - 16) end
+  local role = ROLE[r.t] or W.book[r.t].role
+  if role then local im, q = MA.cell("muster_role", role); L.draw(im, q, x + 31 - 16, y + 29 - 16) end
   if r.match and not r.reason then local im, q = MA.cell("muster_match", r.match); L.draw(im, q, x + 152 - 12, y + 150 - 12) end
   if r.reason then local im, q = MA.cell("muster_reason", r.reason); L.draw(im, q, x + 92 - 21, y + 90 - 21, 0, 1.5, 1.5) end
   -- which wall it stands on, over the portrait's foot
@@ -416,7 +426,8 @@ local function card(z, i, x, y, now, over)
   -- name, the unit's own weapon with its attack, the heart with its health
   local dim = r.reason and "8c93a8" or nil
   kit.text(W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", 158, "center")
-  local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); white(r.reason and 0.45 or 1); L.draw(im, q, x + 22, y + 208)
+  white(r.reason and 0.45 or 1)
+  if not F6.weapon(r.t, false, x + 22, y + 208, 1) then local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); L.draw(im, q, x + 22, y + 208) end
   local atk = r.u and W.power(z.s, r.u) or W.book[r.t][3]
   kit.text(tostring(atk), x + 55, y + 210, 23, dim or "f7ead4", 30, "center")
   kit.icon("heart", x + 99, y + 208, 32, r.reason and 0.45 or 1)
@@ -568,7 +579,7 @@ local function walls(z, now, mx, my)
       portrait(z, z.roster[i].t, x + 10, y + 10 + off[2], 76, lifted and 0.35 or 1)
       white()
       if dropping then MA.draw("muster_slot_drop", d, x, y) else MA.draw("muster_slot_filled", 0, x, y) end
-      local im, q = MA.cell("muster_weapon_ally", weapon(z.roster[i].t)); L.draw(im, q, x + 48 - 12, y + 84, 0, 24 / 32, 24 / 32)
+      if not F6.weapon(z.roster[i].t, false, x + 48 - 12, y + 84, 24 / 32) then local im, q = MA.cell("muster_weapon_ally", weapon(z.roster[i].t)); L.draw(im, q, x + 48 - 12, y + 84, 0, 24 / 32, 24 / 32) end
     else MA.draw("muster_slot_empty", 0, x, y) end
     if M.open(z, z.wall, l) and not z.wipeAt then
       local hot = inside(mx, my, { x, y, 96, 112 })
@@ -582,9 +593,7 @@ local function walls(z, now, mx, my)
       local im, q = MA.cell("muster_troop", TROOP[foe.t]); white(0.95); L.draw(im, q, x + 48 - 14, y - 28, 0, 28 / 56, 28 / 56)
     end
   end
-  -- the shown wall's name, at the rail's left end
-  kit.text(W.walls[z.wall], 34, 912, 22, "ffcf83", 200, "center")
-  kit.text(z.wall == z.s.front and "faces the host" or z.wall == 6 and "before the keep" or "behind", 34, 944, 18, "bdc7d7", 200, "center")
+  -- (the wall's name at the rail's left end is gone: Erik, 2026-12-18, "not necessary and it's ugly")
 end
 
 function M.draw(z)
@@ -605,8 +614,8 @@ function M.draw(z)
   -- the header: how many are chosen (no title: Erik), and what to do
   white(); MA.draw("muster_header", 0, 0, 0)
   local n = chosen(z)
-  kit.text(n .. " / " .. (z.s.cap or CAP) .. " chosen", 578, 14, 30, "ffcf83", 380, "center")
-  if ready(z) then kit.text("Choose up to " .. (z.s.cap or CAP) .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
+  kit.text(n .. " / " .. capOf(z) .. " chosen", 578, 14, 30, "ffcf83", 380, "center")
+  if ready(z) then kit.text("Choose up to " .. capOf(z) .. " defenders", 1207, 20, 22, "f7ead4", 292, "center")
   else -- nobody on the front wall yet: the one thing still needed (it flashes when Muster is pressed)
     local f = z.need and now - z.need < 0.9 and (0.5 + 0.5 * math.sin((now - z.need) * 20)) or 1
     kit.text("Set one on " .. W.walls[z.s.front], 1207, 20, 22, f > 0.5 and "ff9683" or "ffcf83", 292, "center")

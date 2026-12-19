@@ -52,8 +52,8 @@ local FOES = {
 local function figure(who, x, y, z, right, pose, i, rot, dim, alpha, tilt)
   local path, col, row
   local run = pose == "run"
-  if who.people then
-    path = "art/people32/" .. who.people .. ".png"
+  if who.people or who.sheet then
+    path = who.sheet or ("art/people32/" .. who.people .. ".png")
     col, row = run and ((i or 0) % 2 == 0 and 1 or 2) or 0, 1 -- the roster layout: row 1 faces right; strides 1, 2
   else
     path = "art/crowd/" .. who.crowd .. ".png"
@@ -61,7 +61,7 @@ local function figure(who, x, y, z, right, pose, i, rot, dim, alpha, tilt)
   end
   local im = image(path)
   if not im then return end
-  local flip = who.people and not right
+  local flip = (who.people or who.sheet) and not right
   local v = dim or 1
   L.setColor(0.04, 0.03, 0.1, 0.5 * (alpha or 1))
   L.ellipse("fill", x, y, 11 * z, 2.5 * z)
@@ -86,7 +86,10 @@ local function troop(name, action, age, x, y, z, right, alpha, hold)
   end
 end
 
-local function heroFigure(t) return PEOPLE[t] and { people = PEOPLE[t], named = true } or { crowd = HERO_CROWD[t] or "Spear-Watch", named = true } end
+local function heroFigure(t)
+  if book[t] and book[t].sheet then return { sheet = book[t].sheet, named = true } end -- (a recruit's own figure)
+  return PEOPLE[t] and { people = PEOPLE[t], named = true } or { crowd = HERO_CROWD[t] or "Spear-Watch", named = true }
+end
 
 -- The picture filling (x, y, w, h) and cropped to it (no spill past the board onto the panel).
 local function cover(im, x, y, w, h, a)
