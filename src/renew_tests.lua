@@ -13,7 +13,7 @@ return function(H,shot,log)
  local function start()
   H.new(false);H.choose(1);for _,h in ipairs(H.halls.D) do H.r.halls[h.id]=1 end;H.jump(34,101) -- (decorations wait for tier I)
  end
- start();shot("before");walk(34,106);shot("walk")
+ start();shot("before");walk(34,105) -- (106 sits under the HUD buttons of art round 8);shot("walk")
  local v=H.g.world;local state={}
  for j=100,109 do for i=33,35 do state[v:idx(i,j)]=v:terrainId(i,j) end end
  local silver=H.r.silver;local route=#H.path(34,101)

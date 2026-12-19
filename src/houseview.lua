@@ -258,6 +258,14 @@ function H.paint()
    local c=math.min(1050,math.max(10,x*2-75))
    panel(c,math.max(65,y*2-40),215,33);text(target.label,c,math.max(65,y*2-40)+5,17,gold,215,"center")
   end
+  if H.hud8 then -- (art round 8, src/hud8.lua)
+   local hint
+   if H.toast and (H.untilTime or 0)>H.time then hint={H.toast}
+   elseif H.market.hint() then hint={H.market.hint()}
+   elseif r.build then hint={H.R.projects[r.build.key].name.."  /  ready day "..r.build.day..(r.build2 and ("     "..H.R.projects[r.build2.key].name.."  /  ready day "..r.build2.day) or "")}
+   elseif r.pending then hint={"Bram    /    "..D.jobs[r.pending][3].." by dawn",gold} end
+   H.hud8(text,button,hint)
+  else
   panel(16,14,313,64);text("Day "..r.day.."     /     "..D.hours[r.period],32,21,20,gold)
   text(H.place(p.x,p.y),32,47,17,white,290)
   panel(343,14,472,46);text(H.banner(),348,25,18,r.period==4 and gold or white,462,"center")
@@ -279,6 +287,7 @@ function H.paint()
   elseif H.market.hint() then text(H.market.hint(),25,666,18,mint,620)
   elseif r.build then text(H.R.projects[r.build.key].name.."     /     Ready day "..r.build.day..(r.build2 and ("\n"..H.R.projects[r.build2.key].name.."     /     Ready day "..r.build2.day) or ""),25,r.build2 and 655 or 666,18,mint,620)
   elseif r.pending then text("Bram    /    "..D.jobs[r.pending][3].." by dawn",27,667,18,gold) end
+  end
   if H.fade>0 then rect(0,0,1280,720,dark,H.fade*1.8) end
  end
  if H.dialog then dialog(H.dialog) end
