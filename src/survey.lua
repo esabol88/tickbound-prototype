@@ -4,7 +4,7 @@ return function(H)
  love.filesystem.write("report.txt","TEST\n")
  local function shot(s) -- (a screen that opens with an animation is shown opened: art/siege5's card, ledger, banner)
   H.fade=0;local t=love.timer.getTime()-3
-  if H.dialog then H.dialog.opened=t end;if H.ledger then H.ledger.opened=t end
+  if H.dialog then H.dialog.opened=t end;if H.ledger then H.ledger.opened=t end;if H.keepmap then H.keepmap.opened=t end
   coroutine.yield(s)
  end
  local function run()

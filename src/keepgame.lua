@@ -145,14 +145,14 @@ function love.keypressed(k)
  elseif H.level then if d then H.ride(d) end
  elseif k=="r" then R.open()
  elseif k=="l" then R.openLedger()
- elseif k=="m" then H.map=true
- elseif k=="k" then H.keepmapView.open()
+ elseif k=="m" or k=="k" then H.keepmapView.open() -- (the keep map, art round 8)
+ elseif k=="p" then H.map=true
  elseif k=="space" or k=="t" then H.use({key="wait"})
  elseif k=="escape" or k=="f1" then H.help()
  elseif d then H.held=k;H.once=d end
 end
 function H.help()
- H.say("The Great Restoration","Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the plan. K opens the keep map: every hall, its tier and its next step. Space opens the watch menu and defence report. Esc opens this guide.\n\nWalking costs nothing. R or right-click previews nearby restorations. L opens the ledger of everything you have found. Walking across a restoration is always free. A gold hammer marks a job that takes a watch. Survive six assaults in 30 days.",{{"Continue"},{"Plan",function()H.map=true end},{"Title",function()H.dialog=nil;K.leave()end},{"Restart",H.restart}})
+ H.say("The Great Restoration","Walk with WASD, arrows or clicks. Walk into people and objects to interact. M opens the keep map: every hall, its tier and its next step. P opens the floor plan. Space opens the watch menu and defence report. Esc opens this guide.\n\nWalking costs nothing. R or right-click previews nearby restorations. L opens the ledger of everything you have found. Walking across a restoration is always free. A gold hammer marks a job that takes a watch. Survive ten sieges in 48 days.",{{"Continue"},{"Plan",function()H.map=true end},{"Title",function()H.dialog=nil;K.leave()end},{"Restart",H.restart}})
 end
 function love.mousepressed(x,y,b)
  if B.war then return B.warClick(x,y,b) elseif H.r.below then return B.click(x,y,b) end
