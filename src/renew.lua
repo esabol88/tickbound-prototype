@@ -395,7 +395,7 @@ local function check(p)
  if R.lost(p) then return "Lost with the wall" end
  if d>0 and R.busy() then return "Crew busy until day "..R.busy().day end
  if d>0 and r.day+d>30 then return "Too late in winter" end
- if r.silver<s or r.wood<w or r.stone<t then return "Short of materials" end
+ if r.silver<s or r.wood<w or r.stone<t then return "Short of silver" end
 end
 function R.buy()
  local e=H.edit;local p=e.p;local r=H.r
@@ -448,7 +448,7 @@ function R.panel(panel,text,rect,button)
  text(cost.."   /   "..(d>0 and "1 watch + "..d.." nights" or "Instant"),39,y+54,18,mint,540)
  text(p.great and not r.design[p.id] and ("Great work.   "..p.effect) or p.note or "Decorative work. Change the finish later for a third of the price.",39,y+85,17,p.great and gold or grey,518)
  text("Up / down   Browse      Left / right   Style      Esc   Cancel",39,y+143,16,grey,536)
- text("Preview     /     "..r.silver.." silver     "..r.wood.." timber     "..r.stone.." stone",595,y+16,19,grey,637)
+ text("Preview     /     "..r.silver.." silver",595,y+16,19,grey,637)
  for i=1,3 do local x=595+(i-1)*213
   button((materials[p.kind] or {})[i] or swatches[i][1],x,y+51,204,44,function()e.i=i;e.message=nil end,e.i==i)
   rect(x+11,y+66,12,12,swatches[i][2]);if r.design[p.id]==i then rect(x+40,y+91,126,2,mint) end
@@ -471,7 +471,7 @@ function R.dawn()
   end
  end
  if not r.build and r.build2 then r.build=r.build2;r.build2=nil end
- if r.design.hearth then r.wood=r.wood+1 end
+ if r.design.hearth then r.silver=r.silver+6 end
  local income=6+(r.design.sky and 4 or 0)
  r.silver=r.silver+income
  return memo.."\nThe steward left "..income.." silver."

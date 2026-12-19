@@ -137,7 +137,7 @@ local function market(t)
  local start=y+111+extra
  for i,o in ipairs(t.options) do button(o[1],x+31,start+(i-1)*51,w-62,43,function()H.choose(i)end,t.sel==i) end
  local r=H.r
- text(r.silver.." silver     ·     "..r.wood.." timber     ·     "..r.stone.." stone",x+30,y+h-34,17,grey,w-60,"left")
+ text(r.silver.." silver",x+30,y+h-34,17,grey,w-60,"left")
  text("Day "..r.day.."    /    "..D.hours[r.period],x+30,y+h-34,17,grey,w-60,"right")
 end
 -- Art round 5 (art/siege5, Pack A's screens; not its wall art): a siege's painted card behind its brief, the
@@ -260,11 +260,11 @@ function H.paint()
   -- the keep's own icons (art round 5, keep_icon 4-6: silver, timber, stone) beside each count
   local ok,K=pcall(require,"art.keep5.keep5")
   if ok and pcall(K.spec,"keep_icon") then
-   for i,v in ipairs({{4,r.silver,"silver"},{5,r.wood,"timber"},{6,r.stone,"stone"}}) do
+   for i,v in ipairs({{4,r.silver,"silver"}}) do
     local x=842+(i-1)*144;L.setColor(1,1,1);K.draw("keep_icon",v[1],x,22,1,1)
     text(v[2].." "..v[3],x+36,26,18,white,104)
    end
-  else text(r.silver.." silver     ·     "..r.wood.." timber     ·     "..r.stone.." stone",830,26,18,white,430,"center") end
+  else text(r.silver.." silver",830,26,18,white,430,"center") end
   button("Ledger   L",660,657,110,45,function()H.R.openLedger()end)
   button("Restore   R",777,657,145,45,function()H.R.open()end)
   button("Plan   M",929,657,102,45,function()H.map=true end)

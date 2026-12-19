@@ -59,7 +59,7 @@ return function(H)
       if fast then nights = math.max(1, nights - 1) end
       return p.cost + WOOD * p.wood + STONE * p.stone, nights
     end
-    if t.job then local j = H.D.jobs[t.job]; return (H.jobPrice and H.jobPrice(t.job)) or (WOOD * j[4] + STONE * j[5]), 0 end
+    if t.job then return H.D.jobs[t.job].price or 0, 0 end
     local nights = t.nights or 1
     if fast then nights = math.max(1, nights - 1) end
     return t.cost, nights
@@ -77,6 +77,7 @@ return function(H)
     local t = h.tiers[n]
     if t.job then
       if t.job == "extension" and not s.done.forge then return "The forge must be working first." end
+      if s.silver < (H.D.jobs[t.job].price or 0) then return "Short of silver: " .. H.D.jobs[t.job].price .. " needed, " .. s.silver .. " in hand." end
       return nil
     end
     local cost, nights = Hl.price(h, n)

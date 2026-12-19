@@ -6,6 +6,7 @@
 #   fuzz.lua    1,500 random sieges, checking the rules never break (posts, health, spans, endings)
 #   ten.lua     the draft ten-siege winter, seven rounds each (not yet in the game)
 import os, sys, time
+sys.path.insert(0, os.environ.get("LUPA_PATH", ""))
 from lupa import luajit21 as L
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
 os.chdir(root)

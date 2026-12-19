@@ -106,7 +106,7 @@ local function dispatch()
   r.wagon=kind;r.sent=r.day;H.refresh();H.save()
   say("The west road","The wagon will bring "..(kind=="salt" and "silver for salt" or kind).." at the next watch. Behind the chapel, a wheel passes over hollow stone.")
  end
- say("Send the wagon","The crew can fetch supplies while you work. Follow them to the chapel before time advances if you want to go along.",{{r.smith and "Four timber" or "Three timber",function()send("timber")end},{r.smith and "Three stone" or "Two stone",function()send("stone")end},{"Cancel"}})
+ say("Send the wagon","The crew can fetch supplies while you work. Follow them to the chapel before time advances if you want to go along.",{{r.smith and "Timber for the masons   /   24 silver" or "Timber for the masons   /   18 silver",function()send("timber")end},{r.smith and "Stone for the masons   /   24 silver" or "Stone for the masons   /   16 silver",function()send("stone")end},{"Cancel"}})
  H.market.dispatch(H.dialog.options,send)
 end
 function H.report()
@@ -138,8 +138,9 @@ local function wagon()
  if not r.wagon then return "" end
  local a=r.wagon
  if a=="salt" then local n=H.market.paySalt();if r.design.atlas then n=n+5;r.silver=r.silver+5 end;r.wagon=nil;return "\nSalt trade   +"..n.." silver." end
- if a=="timber" then r.wood=r.wood+(r.smith and 4 or 3) else r.stone=r.stone+(r.smith and 3 or 2) end
- if r.design.atlas then r.silver=r.silver+5 end;r.wagon=nil;return "\nThe wagon brought "..a..(r.design.atlas and " and 5 silver." or ".")
+ local n=a=="timber" and (r.smith and 24 or 18) or (r.smith and 24 or 16)
+ r.silver=r.silver+n
+ if r.design.atlas then r.silver=r.silver+5;n=n+5 end;r.wagon=nil;return "\nThe wagon brought "..a.." for the masons   +"..n.." silver."
 end
 function H.changed(note)
  if r.period~=3 then r.guest=nil end
@@ -267,8 +268,8 @@ function H.handle(o)
  if k=="hild" and r.done.forge and not r.finished then
   if H.R.has("bellows") and not r.braced then say("Hild","The great bellows keep the wedges coming. The line is braced before every siege, and it costs you nothing.")
   elseif r.braced or r.done.watchtower and r.front==1 then say("Hild","We have cover for their first blows. The workbench east of my forge holds the second lift drum.")
-  elseif r.stone<1 then say("Hild","A stone from the cart would buy us cover for the opening round.")
-  else say("Hild","Spend one stone and one watch. The men take one less damage per hit in the first round of the coming siege.",{{"Brace the line",function()r.braced=true;r.stone=r.stone-1;H.tick("Hild sets her wedges.")end},{"Later"}}) end
+  elseif r.silver<8 then say("Hild","Eight silver for wedges would buy us cover for the opening round.")
+  else say("Hild","Spend eight silver and one watch. The men take one less damage per hit in the first round of the coming siege.",{{"Brace the line   /   8 silver",function()r.braced=true;r.silver=r.silver-8;H.tick("Hild sets her wedges.")end},{"Later"}}) end
   return true
  end
  if (k=="garden" or k=="rusk") and r.herbs and not r.finished then
@@ -332,8 +333,8 @@ function B.use(o)
  end
  if k=="salt" or k=="wood" then
   if u.took[k] then return B.message("Only dust.") end
-  return prize("Stores",k=="salt" and "Three sacks buy four stone." or "Five dry beams.",function()
-   u.took[k]=true;if k=="salt" then r.stone=r.stone+4 else r.wood=r.wood+5 end
+  return prize("Stores",k=="salt" and "Three sacks of salt: 32 silver at the cart." or "Five dry beams: 30 silver from the masons.",function()
+   u.took[k]=true;r.silver=r.silver+(k=="salt" and 32 or 30)
   end)
  end
  if k=="fire" then

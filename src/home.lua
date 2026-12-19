@@ -142,7 +142,7 @@ local function tick(note,sleep)
  if r.period==4 or sleep then
   r.day=r.day+1;r.period=1;jump(111,99);fx("wake")
   if r.pending then r.done[r.pending]=r.day;note=note.."\nBram finished the "..D.jobs[r.pending][3]:lower()..".";r.pending=nil end
-  if r.done.workshop then r.wood=r.wood+1;note=note.."\nBram stacked a beam for you." end
+  if r.done.workshop then r.silver=r.silver+6;note=note.."\nBram sold a beam to the masons: 6 silver." end
   H.life.dawn();note=note..H.R.dawn()..H.market.dawn()..H.halls.dawn()
  else r.period=r.period+1;H.advance=true end
  note=H.changed(note)
@@ -155,15 +155,16 @@ local function work(k,delegate)
  if r.done[k] then local h=H.halls.ofJob(k);if h and not delegate then return H.halls.open(h.id) end;return say(t[3],D.perks[k] or t[7]) end
  if r.pending==k then return say(t[3],"Bram’s tools are here. He’ll be done by morning.") end
  if r.finished then return H.roll() end
- local enough=r.wood>=t[4] and r.stone>=t[5]
+ local price=t.price or 0
+ local enough=r.silver>=price
  local opts={}
  if enough then opts[1]={delegate and "Assign until dawn" or "Work one period",function()
-  r.wood=r.wood-t[4];r.stone=r.stone-t[5];fx("wood")
+  r.silver=r.silver-price;fx("wood")
   if delegate then r.pending=k;H.refresh();H.save();say("Bram","Leave it with me. You’ll see it in the morning.")
   else r.done[k]=r.day;tick(t[7]) end
  end} end
  table.insert(opts,{"Leave it"})
- say(t[3],t[6]..(D.perks[k] and "\n"..D.perks[k] or "").."\n\n"..t[4].." timber     "..t[5].." stone"..(enough and "" or "\nTake a load from the cart east of the well."),opts)
+ say(t[3],t[6]..(D.perks[k] and "\n"..D.perks[k] or "").."\n\n"..price.." silver for the materials"..(enough and "" or "\nThe cart east of the well pays for work."),opts)
 end
 H.work=work
 local function dinner()
@@ -187,7 +188,7 @@ function H.use(o)
  if k=="garden" and r.done.garden and r.day>r.done.garden then return say("Rosemary","The old man was up before you. He put a sprig of it on every pillow.") end
  if D.jobs[k] then return work(k) end
  if k=="well" then return say("The square","Barracks and sickroom to the west. Workshop and forge to the east. The road north passes through all six walls.") end
- if k=="dry" then if r.loft then return say("The drying loft","A neat pile of shavings.") end;r.loft=true;r.wood=r.wood+4;H.refresh();return say("The drying loft","Under the folded sheets, four beams of perfectly dry oak. A chute runs down to the kitchen.") end
+ if k=="dry" then if r.loft then return say("The drying loft","A neat pile of shavings.") end;r.loft=true;r.silver=r.silver+24;H.refresh();return say("The drying loft","Under the folded sheets, four beams of perfectly dry oak. The masons pay 24 silver for them. A chute runs down to the kitchen.") end
  if k=="hatch" then return jump(18,106) end
  if k=="bed" or k=="wait" then
   if r.finished then return H.restart() end
@@ -201,7 +202,7 @@ function H.use(o)
  if k=="book" then return say("The household register",H.total().." improvements made. "..r.meals.." evenings at table.\n\nIn the margin someone has written, ‘No more washing sent by lift. Use the chute.’") end
  if k=="yard" then
   if r.finished then return say("First snow","The road has closed.") end
-  return say("The supply cart","One period to unload a wagon. The war table can send a crew for a smaller load while you work.",{{"4 timber",function()r.wood=r.wood+4;tick("The beams are in the shed.")end},{"3 stone",function()r.stone=r.stone+3;tick("You unload the ashlar.")end},{"Earn 12 silver",function()r.silver=r.silver+12;tick("You drive a load to the pass. Twelve silver for the return journey.")end},{"Later"}})
+  return say("The supply cart","One period to unload a wagon. The war table can send a crew for a smaller load while you work.",{{"Haul timber   /   12 silver",function()r.silver=r.silver+12;tick("The beams are in the masons' shed. Twelve silver.")end},{"Haul stone   /   12 silver",function()r.silver=r.silver+12;tick("You unload the ashlar for the masons. Twelve silver.")end},{"Drive to the pass   /   12 silver",function()r.silver=r.silver+12;tick("You drive a load to the pass. Twelve silver for the return journey.")end},{"Later"}})
  end
  if k=="bram" and r.done.workshop and not r.finished then
   if r.pending then return say("Bram","I’ll have the "..D.jobs[r.pending][3].." ready by morning.") end

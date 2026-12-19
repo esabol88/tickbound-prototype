@@ -90,7 +90,7 @@ return function(H,shot,log)
  u.hp=1;use("ointment");assert(u.hp==6);use("ointment");assert(u.hp==6)
  use("steel");local arm=u.arm;H.choose(1);assert(u.arm~=arm)
  use("chest");H.choose(1);assert(H.level==2);H.level=nil
- use("yard");local wood=r.wood;H.choose(#H.dialog.options-1);H.choose(1);assert(r.wood==wood-2)
+ use("yard");local silver=r.silver;H.choose(#H.dialog.options-1);H.choose(1);assert(r.silver==silver+6,"the balance sells offcuts")
  r.period=4;H.refresh();reachable("range",34,91);use("range");H.choose(1);assert(r.fed)
  r.dead.e=true;H.refresh();use("book");assert(H.dialog.body:find("Ealhstan"));shot("register")
  H.save();H.new(true);assert(H.r.life.found.bread and H.r.life.found.steel)

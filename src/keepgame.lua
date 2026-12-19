@@ -32,6 +32,7 @@ local R=require("src.renew");R.setup(H)
 local P=require("src.life")(H)
 local M=require("src.market")(H)
 require("src.halls")(H)
+require("src.silver").fold(H)
 local U=require("src.util")
 local L=love.graphics
 local qa,view

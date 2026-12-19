@@ -184,11 +184,10 @@ end
 function P.cart(d)
  if not complete("casting") or r.finished or l.trade==r.day then return end
  table.insert(d.options,#d.options,{"Use the balance",function()
-  local function swap(from,to)
-   if r[from]<2 then return H.say("Short weight","You need two "..from..".") end
-   l.trade=r.day;l.found.casting=true;r[from]=r[from]-2;r[to]=r[to]+2;H.save();H.say("Even weight","Two "..to.." in your hands. No time lost.")
+  local function sell()
+   l.trade=r.day;l.found.casting=true;r.silver=r.silver+6;H.save();H.say("Even weight","Bram and Hild's offcuts weigh true. The carter pays 6 silver. No time lost.")
   end
-  H.say("The new balance","One exchange a day. Timber and stone trade at equal weight.",{{"2 timber for 2 stone",function()swap("wood","stone") end},{"2 stone for 2 timber",function()swap("stone","wood") end},{"Cancel"}})
+  H.say("The new balance","One sale a day. Bram's and Hild's offcuts, weighed true.",{{"Sell the offcuts   /   6 silver",sell},{"Cancel"}})
  end})
 end
 local dirs=require("src.util").DIRS

@@ -64,7 +64,7 @@ local function visit()
   r[k]=r[k]-n
   if k=="silver" then r[t.gives]=r[t.gives]+t.qty else credit("sales",t.sell) end
   m.deal=round();m.delivery=nil;H.fx("wood");H.save()
-  show(s.."\n\nYou have "..r.silver.." silver, "..r.wood.." timber and "..r.stone.." stone.",{{"Leave"}})
+  show(s.."\n\nYou have "..r.silver.." silver.",{{"Leave"}})
  end
  if m.delivery then
   return show("Take "..t.load.." to "..locate(t)..".\n\nHand it over before dawn on day "..(limit+1)..". You can return the load here for free.",{{"Keep carrying"},{"Give it back",function()m.delivery=nil;H.save();visit()end}})
@@ -74,8 +74,6 @@ local function visit()
    show("Carry "..t.load.." to "..locate(t)..".\n\nThey move with the watch. Hand it over by the end of day "..limit.." for "..t.pay.." silver. No penalty for missing it.",{
     {"Take the load",function()m.delivery=round();H.save();alert(M.hint())end},{"Back",visit}})
   end},
-  {"Sell "..t.takes.." "..D.labels[t.buys].."    /    Receive "..t.sell.." silver",function()settle(t.buys,t.takes,"The merchant counts out "..t.sell.." silver.")end},
-  {"Buy "..t.qty.." "..D.labels[t.gives].."    /    Pay "..t.buy.." silver",function()settle("silver",t.buy,"The merchant helps you load the cart.")end},
   {"Leave"}
  })
 end
@@ -95,7 +93,7 @@ local function block(s)
  local b=H.R.busy()
  if b then return "The crew is busy until day "..b.day.."." end
  if r.day+s.nights>30 then return "The thaw will come before the work is done." end
- if r.silver<s.price or r.wood<s.wood or r.stone<s.stone then return "Short of supplies. The cart east of the well pays for work." end
+ if r.silver<s.price or r.wood<s.wood or r.stone<s.stone then return "Short of silver. The cart east of the well pays for work." end
 end
 local function dye()
  local function panel(body,opts,where)
@@ -120,7 +118,7 @@ local function dye()
   m.build={id="cloth",day=r.day+dyer.nights};r.silver=r.silver-dyer.price;r.wood=r.wood-dyer.wood;r.stone=r.stone-dyer.stone
   H.fx("wood");H.tick("A bolt of undyed wool unrolls all the way down the steps. The crew starts tonight.")
  end}) end
- panel("“Give me a place to work. By the third morning they’ll know whose walls these are.”\n\nFly your colours in the keep and in battle. Refit owned decorations for free.\n"..dyer.price.." silver   ·   "..dyer.wood.." timber   ·   "..dyer.stone.." stone   /   "..dyer.nights.." nights"..(issue and "\n"..issue or ""),opts,"A permanent place in the keep")
+ panel("“Give me a place to work. By the third morning they’ll know whose walls these are.”\n\nFly your colours in the keep and in battle. Refit owned decorations for free.\n"..dyer.price.." silver   /   "..dyer.nights.." nights"..(issue and "\n"..issue or ""),opts,"A permanent place in the keep")
 end
 local function shop(s,remote)
  if s.id=="cloth" then return dye() end
@@ -141,7 +139,7 @@ local function shop(s,remote)
  end
  if m.build and m.build.id==s.id then return show("The old counter has already gone into the fire. The new one will be in place on day "..m.build.day..".",{{"Leave"}},"Under construction") end
  local issue=block(s)
- local cost=s.price.." silver   ·   "..s.wood.." timber"..(s.stone>0 and "   ·   "..s.stone.." stone" or "")
+ local cost=s.price.." silver"
  local income=rate(s)
  local body="“"..s.line.."”\n\nEarn "..income.." silver each dawn or "..s.order:lower()..".\n"..cost.."    /    "..s.nights..(s.nights==1 and " night" or " nights")
  local opt={{"Leave"}}
@@ -190,8 +188,7 @@ function M.dawn()
    if not need then total=total+rate(s)
    elseif s.id=="bread" then r.fed=true;table.insert(changes,"Hanna fed the watch.")
    elseif s.id=="iron" then r.braced=true;table.insert(changes,"Hild braced the line.")
-   elseif r.wood<=r.stone then r.wood=r.wood+2;table.insert(changes,"Asta brought 2 timber.")
-   else r.stone=r.stone+1;table.insert(changes,"Asta brought 1 stone.") end
+   else r.silver=r.silver+10;table.insert(changes,"Asta's wagon earned 10 silver.") end
   end
  end
  if invited() and not m.invited then m.invited=true;table.insert(changes,"A dyer waits southwest of the well.") end

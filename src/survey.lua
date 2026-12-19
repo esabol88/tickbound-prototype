@@ -17,6 +17,7 @@ return function(H)
   require("src.halls_tests")(H,shot,log)
   shot("intro");H.choose(1);shot("room");H.map=true;shot("map");H.map=nil
   local g=H.g;local w=g.world;local p=g.player
+  H.r.silver=H.r.silver+300 -- (silver only: the route was scripted for the old timber and stone; the economy is tuned separately)
   local function go(x,y)
    for i=1,w.w*w.h do w.seen[i]=true end
    local path=H.path(x,y)
@@ -70,7 +71,7 @@ return function(H)
    shot("end"..i);reload();B.warKey("space");shot("dawn"..i);if H.dialog and H.dialog.dawn then choose(1) end;choose(1)
   end
   local function sleep() H.use({key="wait"});choose(H.r.period==4 and 1 or 2,1) end
-  sleep();go(115,104);choose(1,1);go(115,104);go(18,105);choose(1)
+  sleep();go(115,104);choose(1,1);go(115,104);go(18,105);assert(H.dialog.hall=="kitchen");choose(#H.dialog.options) -- (a finished repair opens its hall: leave)
   go(43,90);choose(2,1);local function person(id) for _,o in pairs(H.objects) do if o.key==id then go(o.x,o.y);return end end;error("missing "..id.." period "..H.r.period) end;person("bram");choose(1,1,1);assert(H.r.pending=="barracks")
   shot("feast");go(25,101);choose(1,1);shot("dinner");sleep();assert(H.r.done.barracks and H.r.day==3 and H.r.meals==1)
   H.save();H.new(true);g=H.g;w=g.world;p=g.player;assert(H.r.done.barracks and H.r.day==3)
