@@ -4,7 +4,8 @@
 #   pairs.lua   pairs of heroes together, against what the two add apart (synergy)
 #   recov.lua   whole ten-siege winters at each level of recovery between sieges
 #   fuzz.lua    1,500 random sieges, checking the rules never break (posts, health, spans, endings)
-#   ten.lua     the draft ten-siege winter, seven rounds each (not yet in the game)
+#   economy.lua the keep's silver over a winter (income, buying order, crews, bunks, ranks), then the siege
+#   ten.lua     the first draft of the ten-siege winter (the game plays src/bells/rules.lua W.nights)
 import os, sys, time
 sys.path.insert(0, os.environ.get("LUPA_PATH", ""))
 from lupa import luajit21 as L
