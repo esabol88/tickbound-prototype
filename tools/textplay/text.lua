@@ -106,7 +106,7 @@ end
 local function header()
   local r = H.r; local p = H.g.player
   local out = {}
-  out[#out + 1] = ("Day %d of 30, %s. %s (x %d, y %d)."):format(r.day, D.hours[r.period], H.place(p.x, p.y), p.x, p.y)
+  out[#out + 1] = ("Day %d of %d, %s. %s (x %d, y %d)."):format(r.day, H.lastDay(), D.hours[r.period], H.place(p.x, p.y), p.x, p.y)
   out[#out + 1] = ("%d silver, %d timber, %d stone. %s."):format(r.silver, r.wood, r.stone, (H.banner():gsub("%s+/%s+", ". "):gsub("Space%s+Orders", "Type wait for the watch menu")))
   if r.build then
     local b = H.R.projects[r.build.key]

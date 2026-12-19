@@ -44,7 +44,7 @@ check("== Below the keep ==" in out and "Turncoat" in out, "below the keep shows
 for c in ["s 3", "e 2", "n", "n", "w", "w", "w 5"]: out = g(c)
 check("raised an error" not in out, "below the keep: moving and fighting")
 out = g("1"); out = g("look")
-check(out.startswith("Day 1 of 30, Afternoon"), "climbing home passes a watch")
+check(out.startswith("Day 1 of 48, Afternoon"), "climbing home passes a watch")
 
 # 3. the lift
 g = Game(fresh=True); g("1")
