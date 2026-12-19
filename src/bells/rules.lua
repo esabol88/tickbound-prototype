@@ -131,6 +131,14 @@ function W.knock(s)
  for l=lo,hi do local v=old[l];if v then v.l=l==hi and lo or l+1;s.foes[v.l]=v end end
  s.bell=nil
 end
+-- What a hero's attack is in an even round, for one whose attack turns on it (Goldwine: nothing in odd
+-- rounds, double in even ones); nil for everyone else.
+function W.potential(s,u)
+ if kind(u)~="gambler" or s.foes[u.l]==u then return nil end
+ local t=s.turn;s.turn=2 -- (any even round)
+ local a=W.power(s,u);s.turn=t
+ return a
+end
 function W.power(s,u)
  local a=book[u.t][3]
  if kind(u)=="e" then return a+s.front-1 end
@@ -305,6 +313,11 @@ function W.resolve(input,fast)
  end
  local start=s.front
  advance()
+ -- A wall that falls in the fighting spends the host's round: coming up to the next wall is their turn, and
+ -- they strike no one there until the next round (Erik, 2026-12-18). The defenders there still strike.
+ -- (A wall left empty by the orders, before any fighting, is walked up to as before: held below.)
+ local held=s.front
+ local function spentHost() if s.front>held then for l=1,6 do local v=s.foes[l];if v then spent[v]=true end end end end
  if not s.outcome then -- (Brynwulf's fire, from the round before)
   local h={}
   for l=1,6 do local v=s.foes[l];if v and v.h>0 and v.burn then table.insert(h,{v,v.burn});v.burn=nil end end
@@ -340,6 +353,7 @@ function W.resolve(input,fast)
   strike("Clash",h)
  end
  while not s.outcome do
+  spentHost()
   local w=s.front;local h={}
   for l=1,6 do local u,v=at(s,w,l),s.foes[l]
    if v and silenced(v) then spent[v]=true end

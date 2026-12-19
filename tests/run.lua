@@ -2880,6 +2880,20 @@ test("recruits: Brother Eormund, Brynwulf, Eadgyth, Goldwine, Snell, Eoforhild, 
   o = rH("o", 1, 3); s = rS({ o, rH("x_67", 2, 3) }, {}); eq(BW.power(s, o), BW.book.o[3] + 1)
 end)
 
+test("bells: a wall that falls in the fighting spends the host's round; the defenders behind still strike", function()
+  local s = rS({ rH("o", 1, 3, 1), rH("g", 2, 5) }, { bellsFoe("a", 3), bellsFoe("s", 5) })
+  local g, ns = heroAfter("g", s)
+  eq(ns.front, 2)
+  eq(g.h, BW.book.g[4]) -- the spears came up to the Gatehouse and struck no one
+  truthy(ns.foes[5].h < BW.book.s[4]) -- Garmund struck them as they came
+end)
+
+test("recruits: Goldwine shows what he hits for in an even round", function()
+  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1)
+  eq(BW.power(s, p), 0); eq(BW.potential(s, p), 2 * BW.book.x_36[3]); eq(s.turn, 1)
+  falsy(BW.potential(s, rH("o", 1, 4)))
+end)
+
 test("recruits: forty heroes, Siege Mode's reserve, a cap of 25", function()
   local n = 0; for _, v in ipairs(BW.form) do n = n + 1 end
   eq(n + #BW.recruits, 40); eq(BW.cap, 25)
