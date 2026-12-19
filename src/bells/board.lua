@@ -70,7 +70,7 @@ local function face(t,x,y,d,lookRight,alpha)
   if flip then L.draw(im,x+d,y,0,-kx,ky) else L.draw(im,x,y,0,kx,ky) end
  end
 end
-local D={box=box,text=text,col=col} -- for the set pieces (src/bells/scenebook.lua)
+local D={box=box,text=text,col=col,face_of=function(n) return face_of(n) end} -- for the set pieces (src/bells/scenebook.lua)
 local function coords(x,y)return (x-ox)/sc,(y-oy)/sc end
 local function hot(x,y,w,h)local u,v=coords(love.mouse.getPosition());return u>=x and u<x+w and v>=y and v<y+h end
 -- The sword, heart and skull: the Outworks pack's 32 px masters (art/outworks/icons), drawn size across at (x, y).

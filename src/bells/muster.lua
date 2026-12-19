@@ -316,7 +316,8 @@ local function smooth(id, t, x, y, sx, sy, a)
   local i = math.floor(p) % f.count
   local k = p - math.floor(p)
   local r, g, b = L.getColor()
-  L.setColor(r, g, b, (a or 1) * (1 - k)); cellAt(id, i, x, y, sx, sy)
+  -- the frame solid, the next faded in over it: fading both let the wall show through mid-blend (a flicker)
+  L.setColor(r, g, b, a or 1); cellAt(id, i, x, y, sx, sy)
   L.setColor(r, g, b, (a or 1) * k); cellAt(id, (i + 1) % f.count, x, y, sx, sy)
   L.setColor(r, g, b, a or 1)
 end
@@ -325,7 +326,7 @@ local function smoothPanel(id, t, x, y, w, h, a)
   local p = t * f.fps
   local i = math.floor(p) % f.count
   local k = p - math.floor(p)
-  white((a or 1) * (1 - k)); MA.panel(id, x, y, w, h, i)
+  white(a or 1); MA.panel(id, x, y, w, h, i)
   white((a or 1) * k); MA.panel(id, x, y, w, h, (i + 1) % f.count)
 end
 
@@ -380,6 +381,13 @@ local function portrait(z, t, x, y, d, a, grey)
   L.pop()
 end
 
+-- A name on one line: shrunk a size at a time until it fits (Father Cynewald, Brother Eormund), kept centred.
+local function name(kit, t, x, y, n, c, w, align)
+  local k = n
+  while k > 14 and kit.face_of(k):getWidth(t) > w - 6 do k = k - 1 end
+  kit.text(t, x, y + (kit.face_of(n):getHeight() - kit.face_of(k):getHeight()) / 2, k, c, w, align)
+end
+
 local function card(z, i, x, y, now, over)
   local kit, r = z.kit, z.roster[i]
   local key = keyOf(z, i)
@@ -390,7 +398,7 @@ local function card(z, i, x, y, now, over)
     white(); S5.draw("muster_card_fallen", 0, x, y)
     L.setBlendMode("add", "alphamultiply"); white(0.8); S5.draw("muster_card_fallen_candle_glow", now, x + 92, y + 114)
     L.setBlendMode("alpha"); white(); S5.draw("muster_card_fallen_candle", now, x + 92, y + 128)
-    kit.text(W.book[r.t][1], x + 13, y + 175, 23, "8c93a8", 158, "center")
+    name(kit, W.book[r.t][1], x + 13, y + 175, 23, "8c93a8", 158, "center")
     local im, q = S5.cell("muster_reason", 4); L.draw(im, q, x + 92 - 14, y + 224 - 14)
     return
   end
@@ -425,7 +433,7 @@ local function card(z, i, x, y, now, over)
   end
   -- name, the unit's own weapon with its attack, the heart with its health
   local dim = r.reason and "8c93a8" or nil
-  kit.text(W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", 158, "center")
+  name(kit, W.book[r.t][1], x + 13, y + 175, 23, dim or "f7ead4", 158, "center")
   white(r.reason and 0.45 or 1)
   if not F6.weapon(r.t, false, x + 22, y + 208, 1) then local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); L.draw(im, q, x + 22, y + 208) end
   local atk = r.u and W.power(z.s, r.u) or W.book[r.t][3]
@@ -521,7 +529,7 @@ local function report(z, now)
       local y = 414 + i * 47; i = i + 1
       white(a); MA.panel("muster_troop_row", 1000, y, 480, 44)
       local im, q = MA.cell("muster_troop", TROOP[t]); L.draw(im, q, 1000 + 14, y + 1, 0, 42 / 56, 42 / 56)
-      kit.text(W.book[t][1], 1086, y + 9, 22, "f7ead4", 158)
+      name(kit, W.book[t][1], 1086, y + 9, 22, "f7ead4", 158)
       kit.text("× " .. n, 1248, y + 9, 22, "ffcf83", 100, "center")
       local score = n * W.book[t][3]
       local threat = score >= 20 and 3 or score >= 12 and 2 or 1

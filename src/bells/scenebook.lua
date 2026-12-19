@@ -265,7 +265,9 @@ local function champion(sc, D)
     portrait(t2, x, py, d, flip, dead and 0.45 * a or a)
     if t >= 0.78 and t < 0.95 and u.after < u.before then D.box(x, py, d, d, "e45137", 0.45 * a) end
     D.box(x, py, d, d, colour, a, true)
-    D.text(book[t2][1], x, py + d + 16, 26, colour, d, "center")
+    local nm, k = book[t2][1], 26 -- (shrunk to one line: Father Cynewald, Brother Eormund)
+    while k > 16 and D.face_of and D.face_of(k):getWidth(nm) > d do k = k - 1 end
+    D.text(nm, x, py + d + 16 + (26 - k) / 2, k, colour, d, "center")
     if t >= 0.8 and u.after < u.before then WA.number(u.after - u.before, colour == "ff9683", true, x + d / 2, py + d + 84, t - 0.8, a) end
   end
   L.setColor(1, 1, 1, a); A.draw("clash_speed", t - 0.7, BW / 2, py + d / 2, 1.3)
