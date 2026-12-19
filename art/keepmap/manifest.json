@@ -1,0 +1,2867 @@
+{
+  "version": 8,
+  "origin": "Top left. Straight RGBA8. Indices start at zero. Row major.",
+  "size": [
+    1920,
+    1080
+  ],
+  "artPixel": 3,
+  "layout": {
+    "halls": {
+      "gatehouse": [
+        21,
+        399,
+        120,
+        321
+      ],
+      "beacon": [
+        150,
+        249,
+        90,
+        111
+      ],
+      "battlements": [
+        330,
+        300,
+        141,
+        300
+      ],
+      "drill": [
+        471,
+        480,
+        108,
+        120
+      ],
+      "square": [
+        639,
+        501,
+        201,
+        99
+      ],
+      "barracks": [
+        639,
+        381,
+        120,
+        120
+      ],
+      "infirmary": [
+        759,
+        381,
+        120,
+        120
+      ],
+      "chapel": [
+        879,
+        240,
+        102,
+        261
+      ],
+      "joinery": [
+        840,
+        501,
+        81,
+        99
+      ],
+      "forge": [
+        921,
+        501,
+        78,
+        99
+      ],
+      "bathhouse": [
+        639,
+        600,
+        201,
+        111
+      ],
+      "cellar": [
+        999,
+        600,
+        300,
+        201
+      ],
+      "hall": [
+        999,
+        471,
+        240,
+        129
+      ],
+      "kitchen": [
+        1239,
+        471,
+        120,
+        129
+      ],
+      "library": [
+        999,
+        351,
+        141,
+        120
+      ],
+      "warroom": [
+        1140,
+        351,
+        141,
+        120
+      ],
+      "quarters": [
+        1281,
+        351,
+        78,
+        120
+      ],
+      "tower": [
+        1359,
+        231,
+        72,
+        570
+      ],
+      "garden": [
+        999,
+        261,
+        141,
+        90
+      ],
+      "mews": [
+        1140,
+        249,
+        141,
+        102
+      ]
+    },
+    "walls": [
+      [
+        39,
+        360,
+        60,
+        240
+      ],
+      [
+        141,
+        360,
+        60,
+        240
+      ],
+      [
+        240,
+        360,
+        60,
+        240
+      ],
+      [
+        339,
+        360,
+        60,
+        240
+      ],
+      [
+        441,
+        360,
+        60,
+        240
+      ],
+      [
+        540,
+        360,
+        60,
+        240
+      ]
+    ],
+    "smoke": [
+      [
+        675,
+        240
+      ],
+      [
+        1050,
+        135
+      ],
+      [
+        1281,
+        111
+      ],
+      [
+        864,
+        369
+      ]
+    ],
+    "topbar": [
+      0,
+      0,
+      1920,
+      72
+    ],
+    "painting": [
+      0,
+      72,
+      1440,
+      936
+    ],
+    "side": [
+      1440,
+      72,
+      480,
+      936
+    ],
+    "legend": [
+      0,
+      1008,
+      1920,
+      72
+    ],
+    "host": [
+      0,
+      300,
+      360,
+      300
+    ],
+    "wallOverlays": {
+      "smoke": [
+        -15,
+        42
+      ],
+      "front": [
+        -15,
+        -60
+      ]
+    },
+    "order": [
+      "map_base",
+      "map_dawn",
+      "halls",
+      "lost",
+      "fallen",
+      "wall_smoke",
+      "wall_front",
+      "rank",
+      "smoke",
+      "host",
+      "pointers",
+      "map_open"
+    ],
+    "rank": [
+      "none",
+      "rank2",
+      "rank3",
+      "rank4"
+    ],
+    "additive": [
+      "map_glint"
+    ]
+  },
+  "frames": {
+    "map_base": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "hall_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        129
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        999,
+        471
+      ]
+    },
+    "hall_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        129
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        471
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "hall_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        129
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        471
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "kitchen_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        129
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        1239,
+        471
+      ]
+    },
+    "kitchen_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        129
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1239,
+        471
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "kitchen_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        129
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1239,
+        471
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "infirmary_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        759,
+        381
+      ]
+    },
+    "infirmary_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        759,
+        381
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "infirmary_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        759,
+        381
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "library_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        999,
+        351
+      ]
+    },
+    "library_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "library_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "cellar_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        300,
+        201
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        999,
+        600
+      ]
+    },
+    "cellar_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        300,
+        201
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        600
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "cellar_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        300,
+        201
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        600
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "tower_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        570
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        1359,
+        231
+      ]
+    },
+    "tower_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        570
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1359,
+        231
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "tower_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        570
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1359,
+        231
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "warroom_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        1140,
+        351
+      ]
+    },
+    "warroom_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1140,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "warroom_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1140,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "quarters_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        1281,
+        351
+      ]
+    },
+    "quarters_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1281,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "quarters_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1281,
+        351
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "barracks_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        639,
+        381
+      ]
+    },
+    "barracks_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        381
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "barracks_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        381
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "bathhouse_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        111
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        639,
+        600
+      ]
+    },
+    "bathhouse_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        111
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        600
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "bathhouse_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        111
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        600
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "chapel_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        102,
+        261
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        879,
+        240
+      ]
+    },
+    "chapel_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        102,
+        261
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        879,
+        240
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "chapel_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        102,
+        261
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        879,
+        240
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "forge_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        99
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        921,
+        501
+      ]
+    },
+    "forge_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        921,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "forge_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        78,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        921,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "joinery_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        81,
+        99
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        840,
+        501
+      ]
+    },
+    "joinery_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        81,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        840,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "joinery_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        81,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        840,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "square_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        99
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        639,
+        501
+      ]
+    },
+    "square_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "square_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        201,
+        99
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        639,
+        501
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "garden_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        90
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        999,
+        261
+      ]
+    },
+    "garden_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        90
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        261
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "garden_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        90
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        999,
+        261
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "mews_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        102
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        1140,
+        249
+      ]
+    },
+    "mews_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        102
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1140,
+        249
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "mews_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        102
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        1140,
+        249
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "drill_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        108,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        471,
+        480
+      ]
+    },
+    "drill_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        108,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        471,
+        480
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "drill_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        108,
+        120
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        471,
+        480
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "drill_lost": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        108,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        471,
+        480
+      ]
+    },
+    "battlements_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        300
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        330,
+        300
+      ]
+    },
+    "battlements_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        330,
+        300
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "battlements_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        330,
+        300
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "battlements_lost": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        141,
+        300
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        330,
+        300
+      ]
+    },
+    "gatehouse_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        321
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        21,
+        399
+      ]
+    },
+    "gatehouse_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        321
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        21,
+        399
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "gatehouse_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        321
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        21,
+        399
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "gatehouse_lost": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        321
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        21,
+        399
+      ]
+    },
+    "beacon_t1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        111
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        150,
+        249
+      ]
+    },
+    "beacon_t2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        111
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        150,
+        249
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "beacon_t3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        111
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "at": [
+        150,
+        249
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "beacon_lost": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        111
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        150,
+        249
+      ]
+    },
+    "wall1_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        39,
+        360
+      ]
+    },
+    "wall2_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        141,
+        360
+      ]
+    },
+    "wall3_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        240,
+        360
+      ]
+    },
+    "wall4_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        339,
+        360
+      ]
+    },
+    "wall5_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        441,
+        360
+      ]
+    },
+    "wall6_fallen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        540,
+        360
+      ]
+    },
+    "wall_smoke": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        180
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 6,
+      "offset": [
+        -15,
+        42
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "wall_front": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        90,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 8,
+      "offset": [
+        -15,
+        -60
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "smoke": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        60,
+        120
+      ],
+      "count": 8,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 8,
+      "rows": 1
+    },
+    "rank2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        0,
+        0
+      ]
+    },
+    "rank3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        0,
+        0
+      ]
+    },
+    "rank4": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "at": [
+        0,
+        0
+      ]
+    },
+    "host_1": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 8,
+      "at": [
+        0,
+        300
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "host_2": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 8,
+      "at": [
+        0,
+        300
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "host_3": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        300
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 8,
+      "at": [
+        0,
+        300
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "map_hover": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "slices": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "nineSlice": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "map_selected": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        15,
+        15,
+        15,
+        15
+      ],
+      "nineSlice": [
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    "map_build": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 9,
+      "badgeOffset": [
+        48,
+        0
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "map_keeper": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "present",
+        "absent",
+        "none",
+        "unsung"
+      ],
+      "portraitBox": [
+        6,
+        6,
+        60,
+        60
+      ],
+      "mask": "circle",
+      "columns": 4,
+      "rows": 1
+    },
+    "map_glint": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        36,
+        36
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 6,
+      "rows": 1
+    },
+    "map_side": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        480,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          21,
+          18,
+          438,
+          69
+        ],
+        "medallion": [
+          120,
+          108,
+          240,
+          240
+        ],
+        "tier": [
+          90,
+          363,
+          300,
+          36
+        ],
+        "effectNow": [
+          39,
+          441,
+          402,
+          90
+        ],
+        "effectNext": [
+          39,
+          549,
+          402,
+          93
+        ],
+        "price": [
+          33,
+          666,
+          414,
+          57
+        ],
+        "commission": [
+          27,
+          753,
+          426,
+          66
+        ],
+        "leave": [
+          27,
+          831,
+          426,
+          66
+        ]
+      },
+      "portraitBox": [
+        138,
+        126,
+        204,
+        204
+      ],
+      "sockets": {
+        "title": [
+          0,
+          0,
+          480,
+          96
+        ],
+        "medallion": [
+          120,
+          108,
+          240,
+          240
+        ],
+        "track": [
+          90,
+          363,
+          300,
+          36
+        ]
+      }
+    },
+    "map_topbar": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1920,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "rank": [
+          87,
+          9,
+          435,
+          54
+        ],
+        "silver": [
+          1674,
+          12,
+          192,
+          48
+        ]
+      },
+      "sockets": {
+        "rank": [
+          0,
+          0,
+          72,
+          72
+        ],
+        "standing": [
+          546,
+          24,
+          600,
+          24
+        ],
+        "notches": [
+          [
+            687,
+            18,
+            18,
+            36
+          ],
+          [
+            837,
+            18,
+            18,
+            36
+          ],
+          [
+            987,
+            18,
+            18,
+            36
+          ]
+        ],
+        "silver": [
+          1617,
+          12,
+          48,
+          48
+        ]
+      }
+    },
+    "map_legend": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1920,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "effects": [
+          [
+            63,
+            12,
+            96,
+            48
+          ],
+          [
+            222,
+            12,
+            96,
+            48
+          ],
+          [
+            381,
+            12,
+            96,
+            48
+          ],
+          [
+            540,
+            12,
+            96,
+            48
+          ],
+          [
+            699,
+            12,
+            96,
+            48
+          ],
+          [
+            858,
+            12,
+            96,
+            48
+          ]
+        ],
+        "close": [
+          1038,
+          12,
+          129,
+          48
+        ],
+        "commission": [
+          1308,
+          12,
+          201,
+          48
+        ],
+        "move": [
+          1731,
+          12,
+          162,
+          48
+        ]
+      },
+      "sockets": {
+        "effects": [
+          [
+            15,
+            12,
+            48,
+            48
+          ],
+          [
+            174,
+            12,
+            48,
+            48
+          ],
+          [
+            333,
+            12,
+            48,
+            48
+          ],
+          [
+            492,
+            12,
+            48,
+            48
+          ],
+          [
+            651,
+            12,
+            48,
+            48
+          ],
+          [
+            810,
+            12,
+            48,
+            48
+          ]
+        ],
+        "keys": [
+          [
+            978,
+            12,
+            48,
+            48
+          ],
+          [
+            1176,
+            12,
+            120,
+            48
+          ],
+          [
+            1524,
+            12,
+            48,
+            48
+          ],
+          [
+            1575,
+            12,
+            48,
+            48
+          ],
+          [
+            1626,
+            12,
+            48,
+            48
+          ],
+          [
+            1677,
+            12,
+            48,
+            48
+          ]
+        ]
+      }
+    },
+    "map_open": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 10,
+      "mode": "once",
+      "fps": 15,
+      "columns": 5,
+      "rows": 2
+    },
+    "map_dawn": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1440,
+        936
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    }
+  },
+  "files": {
+    "map_base": {
+      "path": "base/map_base.png",
+      "width": 1440,
+      "height": 936,
+      "bytes": 358673
+    },
+    "hall_t1": {
+      "path": "halls/hall_t1.png",
+      "width": 240,
+      "height": 129,
+      "bytes": 7515
+    },
+    "hall_t2": {
+      "path": "halls/hall_t2.png",
+      "width": 1440,
+      "height": 129,
+      "bytes": 33279
+    },
+    "hall_t3": {
+      "path": "halls/hall_t3.png",
+      "width": 1440,
+      "height": 129,
+      "bytes": 31950
+    },
+    "kitchen_t1": {
+      "path": "halls/kitchen_t1.png",
+      "width": 120,
+      "height": 129,
+      "bytes": 3898
+    },
+    "kitchen_t2": {
+      "path": "halls/kitchen_t2.png",
+      "width": 720,
+      "height": 129,
+      "bytes": 13262
+    },
+    "kitchen_t3": {
+      "path": "halls/kitchen_t3.png",
+      "width": 720,
+      "height": 129,
+      "bytes": 12894
+    },
+    "infirmary_t1": {
+      "path": "halls/infirmary_t1.png",
+      "width": 120,
+      "height": 120,
+      "bytes": 3818
+    },
+    "infirmary_t2": {
+      "path": "halls/infirmary_t2.png",
+      "width": 720,
+      "height": 120,
+      "bytes": 15151
+    },
+    "infirmary_t3": {
+      "path": "halls/infirmary_t3.png",
+      "width": 720,
+      "height": 120,
+      "bytes": 15661
+    },
+    "library_t1": {
+      "path": "halls/library_t1.png",
+      "width": 141,
+      "height": 120,
+      "bytes": 4402
+    },
+    "library_t2": {
+      "path": "halls/library_t2.png",
+      "width": 846,
+      "height": 120,
+      "bytes": 11089
+    },
+    "library_t3": {
+      "path": "halls/library_t3.png",
+      "width": 846,
+      "height": 120,
+      "bytes": 9952
+    },
+    "cellar_t1": {
+      "path": "halls/cellar_t1.png",
+      "width": 300,
+      "height": 201,
+      "bytes": 14772
+    },
+    "cellar_t2": {
+      "path": "halls/cellar_t2.png",
+      "width": 1800,
+      "height": 201,
+      "bytes": 66617
+    },
+    "cellar_t3": {
+      "path": "halls/cellar_t3.png",
+      "width": 1800,
+      "height": 201,
+      "bytes": 71806
+    },
+    "tower_t1": {
+      "path": "halls/tower_t1.png",
+      "width": 72,
+      "height": 570,
+      "bytes": 9352
+    },
+    "tower_t2": {
+      "path": "halls/tower_t2.png",
+      "width": 432,
+      "height": 570,
+      "bytes": 38477
+    },
+    "tower_t3": {
+      "path": "halls/tower_t3.png",
+      "width": 432,
+      "height": 570,
+      "bytes": 39256
+    },
+    "warroom_t1": {
+      "path": "halls/warroom_t1.png",
+      "width": 141,
+      "height": 120,
+      "bytes": 4429
+    },
+    "warroom_t2": {
+      "path": "halls/warroom_t2.png",
+      "width": 846,
+      "height": 120,
+      "bytes": 15966
+    },
+    "warroom_t3": {
+      "path": "halls/warroom_t3.png",
+      "width": 846,
+      "height": 120,
+      "bytes": 16371
+    },
+    "quarters_t1": {
+      "path": "halls/quarters_t1.png",
+      "width": 78,
+      "height": 120,
+      "bytes": 2400
+    },
+    "quarters_t2": {
+      "path": "halls/quarters_t2.png",
+      "width": 468,
+      "height": 120,
+      "bytes": 8785
+    },
+    "quarters_t3": {
+      "path": "halls/quarters_t3.png",
+      "width": 468,
+      "height": 120,
+      "bytes": 8260
+    },
+    "barracks_t1": {
+      "path": "halls/barracks_t1.png",
+      "width": 120,
+      "height": 120,
+      "bytes": 3761
+    },
+    "barracks_t2": {
+      "path": "halls/barracks_t2.png",
+      "width": 720,
+      "height": 120,
+      "bytes": 19345
+    },
+    "barracks_t3": {
+      "path": "halls/barracks_t3.png",
+      "width": 720,
+      "height": 120,
+      "bytes": 18189
+    },
+    "bathhouse_t1": {
+      "path": "halls/bathhouse_t1.png",
+      "width": 201,
+      "height": 111,
+      "bytes": 6085
+    },
+    "bathhouse_t2": {
+      "path": "halls/bathhouse_t2.png",
+      "width": 1206,
+      "height": 111,
+      "bytes": 18268
+    },
+    "bathhouse_t3": {
+      "path": "halls/bathhouse_t3.png",
+      "width": 1206,
+      "height": 111,
+      "bytes": 22006
+    },
+    "chapel_t1": {
+      "path": "halls/chapel_t1.png",
+      "width": 102,
+      "height": 261,
+      "bytes": 7096
+    },
+    "chapel_t2": {
+      "path": "halls/chapel_t2.png",
+      "width": 612,
+      "height": 261,
+      "bytes": 21152
+    },
+    "chapel_t3": {
+      "path": "halls/chapel_t3.png",
+      "width": 612,
+      "height": 261,
+      "bytes": 23278
+    },
+    "forge_t1": {
+      "path": "halls/forge_t1.png",
+      "width": 78,
+      "height": 99,
+      "bytes": 2032
+    },
+    "forge_t2": {
+      "path": "halls/forge_t2.png",
+      "width": 468,
+      "height": 99,
+      "bytes": 8246
+    },
+    "forge_t3": {
+      "path": "halls/forge_t3.png",
+      "width": 468,
+      "height": 99,
+      "bytes": 8231
+    },
+    "joinery_t1": {
+      "path": "halls/joinery_t1.png",
+      "width": 81,
+      "height": 99,
+      "bytes": 2048
+    },
+    "joinery_t2": {
+      "path": "halls/joinery_t2.png",
+      "width": 486,
+      "height": 99,
+      "bytes": 4691
+    },
+    "joinery_t3": {
+      "path": "halls/joinery_t3.png",
+      "width": 486,
+      "height": 99,
+      "bytes": 4759
+    },
+    "square_t1": {
+      "path": "halls/square_t1.png",
+      "width": 201,
+      "height": 99,
+      "bytes": 5213
+    },
+    "square_t2": {
+      "path": "halls/square_t2.png",
+      "width": 1206,
+      "height": 99,
+      "bytes": 22166
+    },
+    "square_t3": {
+      "path": "halls/square_t3.png",
+      "width": 1206,
+      "height": 99,
+      "bytes": 23096
+    },
+    "garden_t1": {
+      "path": "halls/garden_t1.png",
+      "width": 141,
+      "height": 90,
+      "bytes": 3433
+    },
+    "garden_t2": {
+      "path": "halls/garden_t2.png",
+      "width": 846,
+      "height": 90,
+      "bytes": 8362
+    },
+    "garden_t3": {
+      "path": "halls/garden_t3.png",
+      "width": 846,
+      "height": 90,
+      "bytes": 7992
+    },
+    "mews_t1": {
+      "path": "halls/mews_t1.png",
+      "width": 141,
+      "height": 102,
+      "bytes": 3780
+    },
+    "mews_t2": {
+      "path": "halls/mews_t2.png",
+      "width": 846,
+      "height": 102,
+      "bytes": 9069
+    },
+    "mews_t3": {
+      "path": "halls/mews_t3.png",
+      "width": 846,
+      "height": 102,
+      "bytes": 9055
+    },
+    "drill_t1": {
+      "path": "halls/drill_t1.png",
+      "width": 108,
+      "height": 120,
+      "bytes": 3376
+    },
+    "drill_t2": {
+      "path": "halls/drill_t2.png",
+      "width": 648,
+      "height": 120,
+      "bytes": 11838
+    },
+    "drill_t3": {
+      "path": "halls/drill_t3.png",
+      "width": 648,
+      "height": 120,
+      "bytes": 11657
+    },
+    "drill_lost": {
+      "path": "halls/drill_lost.png",
+      "width": 108,
+      "height": 120,
+      "bytes": 3144
+    },
+    "battlements_t1": {
+      "path": "halls/battlements_t1.png",
+      "width": 141,
+      "height": 300,
+      "bytes": 10827
+    },
+    "battlements_t2": {
+      "path": "halls/battlements_t2.png",
+      "width": 846,
+      "height": 300,
+      "bytes": 50355
+    },
+    "battlements_t3": {
+      "path": "halls/battlements_t3.png",
+      "width": 846,
+      "height": 300,
+      "bytes": 50444
+    },
+    "battlements_lost": {
+      "path": "halls/battlements_lost.png",
+      "width": 141,
+      "height": 300,
+      "bytes": 9586
+    },
+    "gatehouse_t1": {
+      "path": "halls/gatehouse_t1.png",
+      "width": 120,
+      "height": 321,
+      "bytes": 9723
+    },
+    "gatehouse_t2": {
+      "path": "halls/gatehouse_t2.png",
+      "width": 720,
+      "height": 321,
+      "bytes": 34663
+    },
+    "gatehouse_t3": {
+      "path": "halls/gatehouse_t3.png",
+      "width": 720,
+      "height": 321,
+      "bytes": 33399
+    },
+    "gatehouse_lost": {
+      "path": "halls/gatehouse_lost.png",
+      "width": 120,
+      "height": 321,
+      "bytes": 9039
+    },
+    "beacon_t1": {
+      "path": "halls/beacon_t1.png",
+      "width": 90,
+      "height": 111,
+      "bytes": 2628
+    },
+    "beacon_t2": {
+      "path": "halls/beacon_t2.png",
+      "width": 540,
+      "height": 111,
+      "bytes": 14060
+    },
+    "beacon_t3": {
+      "path": "halls/beacon_t3.png",
+      "width": 540,
+      "height": 111,
+      "bytes": 12720
+    },
+    "beacon_lost": {
+      "path": "halls/beacon_lost.png",
+      "width": 90,
+      "height": 111,
+      "bytes": 2659
+    },
+    "wall1_fallen": {
+      "path": "walls/wall1_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 5210
+    },
+    "wall2_fallen": {
+      "path": "walls/wall2_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 5119
+    },
+    "wall3_fallen": {
+      "path": "walls/wall3_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 4885
+    },
+    "wall4_fallen": {
+      "path": "walls/wall4_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 4881
+    },
+    "wall5_fallen": {
+      "path": "walls/wall5_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 4949
+    },
+    "wall6_fallen": {
+      "path": "walls/wall6_fallen.png",
+      "width": 60,
+      "height": 240,
+      "bytes": 5043
+    },
+    "wall_smoke": {
+      "path": "walls/wall_smoke.png",
+      "width": 540,
+      "height": 180,
+      "bytes": 12405
+    },
+    "wall_front": {
+      "path": "walls/wall_front.png",
+      "width": 540,
+      "height": 300,
+      "bytes": 10012
+    },
+    "smoke": {
+      "path": "rank/smoke.png",
+      "width": 480,
+      "height": 120,
+      "bytes": 7997
+    },
+    "rank2": {
+      "path": "rank/rank2.png",
+      "width": 1440,
+      "height": 936,
+      "bytes": 8387
+    },
+    "rank3": {
+      "path": "rank/rank3.png",
+      "width": 1440,
+      "height": 936,
+      "bytes": 20793
+    },
+    "rank4": {
+      "path": "rank/rank4.png",
+      "width": 1440,
+      "height": 936,
+      "bytes": 44849
+    },
+    "host_1": {
+      "path": "host/host_1.png",
+      "width": 2160,
+      "height": 300,
+      "bytes": 8015
+    },
+    "host_2": {
+      "path": "host/host_2.png",
+      "width": 2160,
+      "height": 300,
+      "bytes": 17030
+    },
+    "host_3": {
+      "path": "host/host_3.png",
+      "width": 2160,
+      "height": 300,
+      "bytes": 32872
+    },
+    "map_hover": {
+      "path": "ui/map_hover.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 1337
+    },
+    "map_selected": {
+      "path": "ui/map_selected.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 322
+    },
+    "map_build": {
+      "path": "ui/map_build.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 1865
+    },
+    "map_keeper": {
+      "path": "ui/map_keeper.png",
+      "width": 288,
+      "height": 72,
+      "bytes": 1969
+    },
+    "map_glint": {
+      "path": "ui/map_glint.png",
+      "width": 216,
+      "height": 36,
+      "bytes": 1032
+    },
+    "map_side": {
+      "path": "ui/map_side.png",
+      "width": 480,
+      "height": 936,
+      "bytes": 7042
+    },
+    "map_topbar": {
+      "path": "ui/map_topbar.png",
+      "width": 1920,
+      "height": 72,
+      "bytes": 1499
+    },
+    "map_legend": {
+      "path": "ui/map_legend.png",
+      "width": 1920,
+      "height": 72,
+      "bytes": 2832
+    },
+    "map_open": {
+      "path": "ui/map_open.png",
+      "width": 7200,
+      "height": 1872,
+      "bytes": 1599362
+    },
+    "map_dawn": {
+      "path": "base/map_dawn.png",
+      "width": 1440,
+      "height": 936,
+      "bytes": 141817
+    }
+  }
+}

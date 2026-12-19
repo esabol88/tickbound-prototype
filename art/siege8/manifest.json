@@ -1,0 +1,638 @@
+{
+  "version": 8,
+  "origin": "Top left. Straight RGBA8. Indices start at zero. Row major.",
+  "size": [
+    1536,
+    1024
+  ],
+  "artPixel": 1,
+  "layout": {
+    "order": [
+      "ford",
+      "ice",
+      "bows",
+      "red",
+      "six",
+      "wolf",
+      "stair",
+      "return",
+      "brokenice",
+      "swerting"
+    ],
+    "nodes": "brief_calendar_node",
+    "effects": [
+      "healing",
+      "war",
+      "people",
+      "effect_silver",
+      "knowledge",
+      "crews"
+    ],
+    "calendar": {
+      "strip": "brief_calendar",
+      "node": "brief_calendar_node",
+      "order": [
+        "ford",
+        "ice",
+        "bows",
+        "red",
+        "six",
+        "wolf",
+        "stair",
+        "return",
+        "brokenice",
+        "swerting"
+      ]
+    },
+    "muster": {
+      "strip": "muster_keep_tray",
+      "icons": "muster_keep_icon",
+      "recovery": "muster_recovery",
+      "pip": "muster_recovery_pip"
+    },
+    "additive": []
+  },
+  "frames": {
+    "card_wolf": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 6
+    },
+    "dawn_banner_wolf": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "mode": "once",
+      "fps": 18,
+      "restorationId": "wolfBanner",
+      "columns": 16,
+      "rows": 1
+    },
+    "card_stair": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 7
+    },
+    "dawn_banner_stair": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "mode": "once",
+      "fps": 18,
+      "restorationId": "stairBanner",
+      "columns": 16,
+      "rows": 1
+    },
+    "card_return": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 8
+    },
+    "dawn_banner_return": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "mode": "once",
+      "fps": 18,
+      "restorationId": "returnBanner",
+      "columns": 16,
+      "rows": 1
+    },
+    "card_brokenice": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1536,
+        1024
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        64,
+        731,
+        852,
+        225
+      ],
+      "opaque": true,
+      "siege": 9
+    },
+    "dawn_banner_brokenice": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        240,
+        320
+      ],
+      "count": 16,
+      "mode": "once",
+      "fps": 18,
+      "restorationId": "brokeniceBanner",
+      "columns": 16,
+      "rows": 1
+    },
+    "dawn_icon_more": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "recruit",
+        "lost",
+        "rank"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "muster_keep_icon": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 26,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "hall",
+        "kitchen",
+        "infirmary",
+        "library",
+        "cellar",
+        "tower",
+        "warroom",
+        "quarters",
+        "barracks",
+        "bathhouse",
+        "chapel",
+        "forge",
+        "joinery",
+        "square",
+        "garden",
+        "mews",
+        "drill",
+        "battlements",
+        "gatehouse",
+        "beacon",
+        "healing",
+        "war",
+        "people",
+        "effect_silver",
+        "knowledge",
+        "crews"
+      ],
+      "columns": 26,
+      "rows": 1
+    },
+    "muster_keep_tray": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        768,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          36,
+          12,
+          48,
+          48
+        ],
+        [
+          108,
+          12,
+          48,
+          48
+        ],
+        [
+          180,
+          12,
+          48,
+          48
+        ],
+        [
+          252,
+          12,
+          48,
+          48
+        ],
+        [
+          324,
+          12,
+          48,
+          48
+        ],
+        [
+          396,
+          12,
+          48,
+          48
+        ],
+        [
+          468,
+          12,
+          48,
+          48
+        ],
+        [
+          540,
+          12,
+          48,
+          48
+        ],
+        [
+          612,
+          12,
+          48,
+          48
+        ],
+        [
+          684,
+          12,
+          48,
+          48
+        ]
+      ],
+      "cell": "muster_keep_icon"
+    },
+    "muster_recovery": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        48
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          18,
+          12,
+          24,
+          24
+        ],
+        [
+          54,
+          12,
+          24,
+          24
+        ],
+        [
+          90,
+          12,
+          24,
+          24
+        ],
+        [
+          126,
+          12,
+          24,
+          24
+        ],
+        [
+          162,
+          12,
+          24,
+          24
+        ],
+        [
+          198,
+          12,
+          24,
+          24
+        ]
+      ],
+      "cell": "muster_recovery_pip"
+    },
+    "brief_calendar": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1104,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          42,
+          12,
+          48,
+          48
+        ],
+        [
+          150,
+          12,
+          48,
+          48
+        ],
+        [
+          258,
+          12,
+          48,
+          48
+        ],
+        [
+          366,
+          12,
+          48,
+          48
+        ],
+        [
+          474,
+          12,
+          48,
+          48
+        ],
+        [
+          582,
+          12,
+          48,
+          48
+        ],
+        [
+          690,
+          12,
+          48,
+          48
+        ],
+        [
+          798,
+          12,
+          48,
+          48
+        ],
+        [
+          906,
+          12,
+          48,
+          48
+        ],
+        [
+          1014,
+          12,
+          48,
+          48
+        ]
+      ],
+      "cell": "brief_calendar_node"
+    },
+    "muster_recovery_pip": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        24,
+        24
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "base",
+        "hall",
+        "empty",
+        "cap"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "brief_calendar_node": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "future",
+        "next",
+        "held",
+        "lost",
+        "tonight",
+        "last"
+      ],
+      "columns": 6,
+      "rows": 1
+    }
+  },
+  "files": {
+    "card_wolf": {
+      "path": "cards/card_wolf.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3413068
+    },
+    "dawn_banner_wolf": {
+      "path": "dawn/dawn_banner_wolf.png",
+      "width": 3840,
+      "height": 320,
+      "bytes": 933098
+    },
+    "card_stair": {
+      "path": "cards/card_stair.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3755109
+    },
+    "dawn_banner_stair": {
+      "path": "dawn/dawn_banner_stair.png",
+      "width": 3840,
+      "height": 320,
+      "bytes": 823526
+    },
+    "card_return": {
+      "path": "cards/card_return.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3510041
+    },
+    "dawn_banner_return": {
+      "path": "dawn/dawn_banner_return.png",
+      "width": 3840,
+      "height": 320,
+      "bytes": 736560
+    },
+    "card_brokenice": {
+      "path": "cards/card_brokenice.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3804610
+    },
+    "dawn_banner_brokenice": {
+      "path": "dawn/dawn_banner_brokenice.png",
+      "width": 3840,
+      "height": 320,
+      "bytes": 949941
+    },
+    "dawn_icon_more": {
+      "path": "dawn/dawn_icon_more.png",
+      "width": 144,
+      "height": 48,
+      "bytes": 8285
+    },
+    "muster_keep_icon": {
+      "path": "muster/muster_keep_icon.png",
+      "width": 1248,
+      "height": 48,
+      "bytes": 88007
+    },
+    "muster_keep_tray": {
+      "path": "muster/muster_keep_tray.png",
+      "width": 768,
+      "height": 72,
+      "bytes": 2048
+    },
+    "muster_recovery": {
+      "path": "muster/muster_recovery.png",
+      "width": 240,
+      "height": 48,
+      "bytes": 956
+    },
+    "brief_calendar": {
+      "path": "brief/brief_calendar.png",
+      "width": 1104,
+      "height": 72,
+      "bytes": 2474
+    },
+    "muster_recovery_pip": {
+      "path": "muster/muster_recovery_pip.png",
+      "width": 96,
+      "height": 24,
+      "bytes": 321
+    },
+    "brief_calendar_node": {
+      "path": "brief/brief_calendar_node.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 6416
+    }
+  }
+}

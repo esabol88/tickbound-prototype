@@ -1,0 +1,1682 @@
+{
+  "version": 8,
+  "origin": "Top left. Straight RGBA8. Indices start at zero. Row major.",
+  "tile": 32,
+  "layout": {
+    "order": [
+      "05",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "14",
+      "16",
+      "17",
+      "18",
+      "21",
+      "23",
+      "25",
+      "26",
+      "27",
+      "28",
+      "30",
+      "31",
+      "32",
+      "36",
+      "38",
+      "43",
+      "49",
+      "55",
+      "65",
+      "67"
+    ],
+    "direction": "right",
+    "stride": 16,
+    "people": {
+      "10": {
+        "name": "Aelfwyn",
+        "jog": "10_jog",
+        "work": "10_work",
+        "source": "art/roster/10.png",
+        "portrait": "art/roster/portraits/10.png"
+      },
+      "11": {
+        "name": "Heorstan",
+        "jog": "11_jog",
+        "work": "11_work",
+        "source": "art/roster/11.png",
+        "portrait": "art/roster/portraits/11.png"
+      },
+      "12": {
+        "name": "Ordgar",
+        "jog": "12_jog",
+        "work": "12_work",
+        "source": "art/roster/12.png",
+        "portrait": "art/roster/portraits/12.png"
+      },
+      "14": {
+        "name": "Wighard",
+        "jog": "14_jog",
+        "work": "14_work",
+        "source": "art/roster/14.png",
+        "portrait": "art/roster/portraits/14.png"
+      },
+      "16": {
+        "name": "Eadwine",
+        "jog": "16_jog",
+        "work": "16_work",
+        "source": "art/roster/16.png",
+        "portrait": "art/roster/portraits/16.png"
+      },
+      "17": {
+        "name": "Helmstan",
+        "jog": "17_jog",
+        "work": "17_work",
+        "source": "art/roster/17.png",
+        "portrait": "art/roster/portraits/17.png"
+      },
+      "18": {
+        "name": "Grimbald",
+        "jog": "18_jog",
+        "work": "18_work",
+        "source": "art/roster/18.png",
+        "portrait": "art/roster/portraits/18.png"
+      },
+      "21": {
+        "name": "Ceolric",
+        "jog": "21_jog",
+        "work": "21_work",
+        "source": "art/roster/21.png",
+        "portrait": "art/roster/portraits/21.png"
+      },
+      "23": {
+        "name": "Saeward",
+        "jog": "23_jog",
+        "work": "23_work",
+        "source": "art/roster/23.png",
+        "portrait": "art/roster/portraits/23.png"
+      },
+      "25": {
+        "name": "Tidwulf",
+        "jog": "25_jog",
+        "work": "25_work",
+        "source": "art/roster/25.png",
+        "portrait": "art/roster/portraits/25.png"
+      },
+      "26": {
+        "name": "Wynflaed",
+        "jog": "26_jog",
+        "work": "26_work",
+        "source": "art/roster/26.png",
+        "portrait": "art/roster/portraits/26.png"
+      },
+      "27": {
+        "name": "Father Cynewald",
+        "jog": "27_jog",
+        "work": "27_work",
+        "source": "art/roster/27.png",
+        "portrait": "art/roster/portraits/27.png"
+      },
+      "28": {
+        "name": "Brother Cenhelm",
+        "jog": "28_jog",
+        "work": "28_work",
+        "source": "art/roster/28.png",
+        "portrait": "art/roster/portraits/28.png"
+      },
+      "30": {
+        "name": "Brother Eormund",
+        "jog": "30_jog",
+        "work": "30_work",
+        "source": "art/roster/30.png",
+        "portrait": "art/roster/portraits/30.png"
+      },
+      "31": {
+        "name": "Brynwulf",
+        "jog": "31_jog",
+        "work": "31_work",
+        "source": "art/roster/31.png",
+        "portrait": "art/roster/portraits/31.png"
+      },
+      "32": {
+        "name": "Eadgyth",
+        "jog": "32_jog",
+        "work": "32_work",
+        "source": "art/roster/32.png",
+        "portrait": "art/roster/portraits/32.png"
+      },
+      "36": {
+        "name": "Goldwine",
+        "jog": "36_jog",
+        "work": "36_work",
+        "source": "art/roster/36.png",
+        "portrait": "art/roster/portraits/36.png"
+      },
+      "38": {
+        "name": "Snell",
+        "jog": "38_jog",
+        "work": "38_work",
+        "source": "art/roster/38.png",
+        "portrait": "art/roster/portraits/38.png"
+      },
+      "43": {
+        "name": "Eoforhild",
+        "jog": "43_jog",
+        "work": "43_work",
+        "source": "art/roster/43.png",
+        "portrait": "art/roster/portraits/43.png"
+      },
+      "49": {
+        "name": "Leofrun",
+        "jog": "49_jog",
+        "work": "49_work",
+        "source": "art/roster/49.png",
+        "portrait": "art/roster/portraits/49.png"
+      },
+      "55": {
+        "name": "Heahmund",
+        "jog": "55_jog",
+        "work": "55_work",
+        "source": "art/roster/55.png",
+        "portrait": "art/roster/portraits/55.png"
+      },
+      "65": {
+        "name": "Wodric",
+        "jog": "65_jog",
+        "work": "65_work",
+        "source": "art/roster/65.png",
+        "portrait": "art/roster/portraits/65.png"
+      },
+      "67": {
+        "name": "Leodwyn",
+        "jog": "67_jog",
+        "work": "67_work",
+        "source": "art/roster/67.png",
+        "portrait": "art/roster/portraits/67.png"
+      },
+      "05": {
+        "name": "Lord Aldhun",
+        "jog": "05_jog",
+        "work": "05_work",
+        "source": "art/roster/05.png",
+        "portrait": "art/roster/portraits/05.png"
+      },
+      "08": {
+        "name": "Sigeric",
+        "jog": "08_jog",
+        "work": "08_work",
+        "source": "art/roster/08.png",
+        "portrait": "art/roster/portraits/08.png"
+      },
+      "09": {
+        "name": "Leofwine",
+        "jog": "09_jog",
+        "work": "09_work",
+        "source": "art/roster/09.png",
+        "portrait": "art/roster/portraits/09.png"
+      }
+    },
+    "additive": []
+  },
+  "frames": {
+    "05_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "05_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "standing at the war table",
+        "polishing a horn"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "08_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "08_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "sparring with a post",
+        "sharpening a blade"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "09_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "09_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "carrying stone",
+        "laying a wall course"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "10_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "10_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "fletching arrows",
+        "shooting at a butt"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "11_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "11_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "dressing a shield",
+        "standing at guard"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "12_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "12_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "splitting wood",
+        "resting on an axe"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "14_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "14_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "carving a name on a stone",
+        "standing at a grave"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "16_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "16_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "practising a draw",
+        "wiping a blade"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "17_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "17_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "beating out a helm",
+        "fitting a helm"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "18_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "18_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "hauling a rope",
+        "sitting, bandaging a hand"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "21_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "21_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "dicing",
+        "watching from a doorway"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "23_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "23_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "lighting candles",
+        "singing a lament"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "25_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "25_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "gathering stones",
+        "throwing a stone"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "26_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "26_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "dancing a feint",
+        "tying a scarf"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "27_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "27_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "blessing a kneeling figure",
+        "reading at a lectern"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "28_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "28_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "kneeling in prayer",
+        "sweeping the chapel"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "30_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "30_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "copying a book",
+        "tending a candle"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "31_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "31_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "lighting a torch",
+        "tending a brazier"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "32_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "32_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "stringing a longbow",
+        "on watch on a wall"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "36_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "36_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "flipping a coin",
+        "counting coins"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "38_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "38_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "running with a message",
+        "catching breath"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "43_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "43_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "sharpening a boar-spear",
+        "skinning a hare"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "49_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "49_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "playing a silver whistle",
+        "mending a cloak"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "55_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "55_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "sitting on a stool, telling a tale",
+        "drinking"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "65_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "65_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "wrestling a sack",
+        "laughing with arms wide"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "67_jog": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 4,
+      "mode": "loop",
+      "fps": 8,
+      "poses": [
+        "right lead",
+        "passing",
+        "left lead",
+        "passing"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "67_work": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        32,
+        32
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "poses": [
+        "playing a harp",
+        "singing at the table"
+      ],
+      "columns": 2,
+      "rows": 1
+    }
+  },
+  "files": {
+    "05_jog": {
+      "path": "people/05/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1013
+    },
+    "05_work": {
+      "path": "people/05/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1009
+    },
+    "08_jog": {
+      "path": "people/08/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1018
+    },
+    "08_work": {
+      "path": "people/08/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 855
+    },
+    "09_jog": {
+      "path": "people/09/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 976
+    },
+    "09_work": {
+      "path": "people/09/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 688
+    },
+    "10_jog": {
+      "path": "people/10/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 991
+    },
+    "10_work": {
+      "path": "people/10/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1048
+    },
+    "11_jog": {
+      "path": "people/11/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1002
+    },
+    "11_work": {
+      "path": "people/11/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1254
+    },
+    "12_jog": {
+      "path": "people/12/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1017
+    },
+    "12_work": {
+      "path": "people/12/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1689
+    },
+    "14_jog": {
+      "path": "people/14/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1027
+    },
+    "14_work": {
+      "path": "people/14/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1440
+    },
+    "16_jog": {
+      "path": "people/16/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1022
+    },
+    "16_work": {
+      "path": "people/16/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 794
+    },
+    "17_jog": {
+      "path": "people/17/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1004
+    },
+    "17_work": {
+      "path": "people/17/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1179
+    },
+    "18_jog": {
+      "path": "people/18/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1022
+    },
+    "18_work": {
+      "path": "people/18/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 832
+    },
+    "21_jog": {
+      "path": "people/21/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1009
+    },
+    "21_work": {
+      "path": "people/21/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 838
+    },
+    "23_jog": {
+      "path": "people/23/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1020
+    },
+    "23_work": {
+      "path": "people/23/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1815
+    },
+    "25_jog": {
+      "path": "people/25/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1001
+    },
+    "25_work": {
+      "path": "people/25/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 852
+    },
+    "26_jog": {
+      "path": "people/26/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1017
+    },
+    "26_work": {
+      "path": "people/26/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 841
+    },
+    "27_jog": {
+      "path": "people/27/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 996
+    },
+    "27_work": {
+      "path": "people/27/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1482
+    },
+    "28_jog": {
+      "path": "people/28/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 984
+    },
+    "28_work": {
+      "path": "people/28/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 822
+    },
+    "30_jog": {
+      "path": "people/30/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1029
+    },
+    "30_work": {
+      "path": "people/30/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1713
+    },
+    "31_jog": {
+      "path": "people/31/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 972
+    },
+    "31_work": {
+      "path": "people/31/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1677
+    },
+    "32_jog": {
+      "path": "people/32/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1016
+    },
+    "32_work": {
+      "path": "people/32/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 944
+    },
+    "36_jog": {
+      "path": "people/36/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1026
+    },
+    "36_work": {
+      "path": "people/36/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 829
+    },
+    "38_jog": {
+      "path": "people/38/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1023
+    },
+    "38_work": {
+      "path": "people/38/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 823
+    },
+    "43_jog": {
+      "path": "people/43/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1021
+    },
+    "43_work": {
+      "path": "people/43/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 827
+    },
+    "49_jog": {
+      "path": "people/49/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1035
+    },
+    "49_work": {
+      "path": "people/49/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 853
+    },
+    "55_jog": {
+      "path": "people/55/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1005
+    },
+    "55_work": {
+      "path": "people/55/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 856
+    },
+    "65_jog": {
+      "path": "people/65/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 997
+    },
+    "65_work": {
+      "path": "people/65/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 860
+    },
+    "67_jog": {
+      "path": "people/67/jog.png",
+      "width": 128,
+      "height": 32,
+      "bytes": 1017
+    },
+    "67_work": {
+      "path": "people/67/work.png",
+      "width": 64,
+      "height": 32,
+      "bytes": 1728
+    }
+  }
+}

@@ -1,0 +1,3918 @@
+{
+  "version": 8,
+  "origin": "Top left. Straight RGBA8. Indices start at zero. Row major.",
+  "size": [
+    1920,
+    1080
+  ],
+  "artPixel": 3,
+  "layout": {
+    "icons": {
+      "silver": 0,
+      "silver_stack": 1,
+      "silver_short": 2,
+      "nights": 3,
+      "crew": 4,
+      "recovery": 5,
+      "standing": 6,
+      "keeper": 7,
+      "keeper_absent": 8,
+      "decoration": 9,
+      "clue": 10,
+      "legend": 11,
+      "recruit": 12,
+      "bunk_free": 13,
+      "bunk_full": 14,
+      "wall_standing": 15,
+      "wall_fallen": 16,
+      "siege": 17,
+      "siege_tonight": 18,
+      "map": 19,
+      "ledger": 20,
+      "time": 21,
+      "help": 22,
+      "register": 23,
+      "orders": 24,
+      "market_book": 25,
+      "supper": 26,
+      "sleep": 27,
+      "walls_go": 28,
+      "lift": 29,
+      "hall": 30,
+      "kitchen": 31,
+      "infirmary": 32,
+      "library": 33,
+      "cellar": 34,
+      "tower": 35,
+      "warroom": 36,
+      "quarters": 37,
+      "barracks": 38,
+      "bathhouse": 39,
+      "chapel": 40,
+      "forge": 41,
+      "joinery": 42,
+      "square": 43,
+      "garden": 44,
+      "mews": 45,
+      "drill": 46,
+      "battlements": 47,
+      "gatehouse": 48,
+      "beacon": 49,
+      "healing": 50,
+      "war": 51,
+      "people": 52,
+      "effect_silver": 53,
+      "knowledge": 54,
+      "crews": 55
+    },
+    "hud": {
+      "hud_place": [
+        18,
+        18
+      ],
+      "hud_siege": [
+        630,
+        18
+      ],
+      "hud_purse": [
+        1422,
+        18
+      ],
+      "hud_hint": [
+        18,
+        1008
+      ],
+      "hud_buttons": [
+        [
+          1128,
+          996,
+          180,
+          66
+        ],
+        [
+          1326,
+          996,
+          180,
+          66
+        ],
+        [
+          1524,
+          996,
+          180,
+          66
+        ],
+        [
+          1722,
+          996,
+          180,
+          66
+        ]
+      ],
+      "icons": [
+        19,
+        20,
+        21,
+        22
+      ],
+      "keys": [
+        "M",
+        "L",
+        "T",
+        "F1"
+      ],
+      "toast": [
+        570,
+        120
+      ],
+      "hallpanel_frame": [
+        330,
+        576
+      ],
+      "decopanel_frame": [
+        480,
+        732
+      ],
+      "dialogue_box": [
+        180,
+        756
+      ]
+    },
+    "dialogue_choices": {
+      "id": "choice_row",
+      "boxes": [
+        [
+          1020,
+          681,
+          720,
+          54
+        ],
+        [
+          1020,
+          621,
+          720,
+          54
+        ],
+        [
+          1020,
+          561,
+          720,
+          54
+        ],
+        [
+          1020,
+          501,
+          720,
+          54
+        ]
+      ]
+    },
+    "hallpanel_tier_track": {
+      "at": [
+        306,
+        96
+      ],
+      "compactEffects": [
+        [
+          318,
+          174,
+          540,
+          42
+        ],
+        [
+          318,
+          225,
+          540,
+          42
+        ]
+      ]
+    },
+    "palette": {
+      "ink": "#100d22",
+      "cream": "#f7ead4",
+      "silver": "#c9cfdc",
+      "teal": "#82e4c5",
+      "danger": "#e45137",
+      "gold": "#ffcf83"
+    },
+    "additive": [
+      "tier_pip_next_glow",
+      "ribbon_building_shimmer",
+      "toast_sheen",
+      "rank_crest_shimmer",
+      "moment_sparks",
+      "rank_rays",
+      "join_glow"
+    ]
+  },
+  "frames": {
+    "icon48": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 56,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "silver",
+        "silver_stack",
+        "silver_short",
+        "nights",
+        "crew",
+        "recovery",
+        "standing",
+        "keeper",
+        "keeper_absent",
+        "decoration",
+        "clue",
+        "legend",
+        "recruit",
+        "bunk_free",
+        "bunk_full",
+        "wall_standing",
+        "wall_fallen",
+        "siege",
+        "siege_tonight",
+        "map",
+        "ledger",
+        "time",
+        "help",
+        "register",
+        "orders",
+        "market_book",
+        "supper",
+        "sleep",
+        "walls_go",
+        "lift",
+        "hall",
+        "kitchen",
+        "infirmary",
+        "library",
+        "cellar",
+        "tower",
+        "warroom",
+        "quarters",
+        "barracks",
+        "bathhouse",
+        "chapel",
+        "forge",
+        "joinery",
+        "square",
+        "garden",
+        "mews",
+        "drill",
+        "battlements",
+        "gatehouse",
+        "beacon",
+        "healing",
+        "war",
+        "people",
+        "effect_silver",
+        "knowledge",
+        "crews"
+      ],
+      "columns": 14,
+      "rows": 4
+    },
+    "icon72": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 56,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "silver",
+        "silver_stack",
+        "silver_short",
+        "nights",
+        "crew",
+        "recovery",
+        "standing",
+        "keeper",
+        "keeper_absent",
+        "decoration",
+        "clue",
+        "legend",
+        "recruit",
+        "bunk_free",
+        "bunk_full",
+        "wall_standing",
+        "wall_fallen",
+        "siege",
+        "siege_tonight",
+        "map",
+        "ledger",
+        "time",
+        "help",
+        "register",
+        "orders",
+        "market_book",
+        "supper",
+        "sleep",
+        "walls_go",
+        "lift",
+        "hall",
+        "kitchen",
+        "infirmary",
+        "library",
+        "cellar",
+        "tower",
+        "warroom",
+        "quarters",
+        "barracks",
+        "bathhouse",
+        "chapel",
+        "forge",
+        "joinery",
+        "square",
+        "garden",
+        "mews",
+        "drill",
+        "battlements",
+        "gatehouse",
+        "beacon",
+        "healing",
+        "war",
+        "people",
+        "effect_silver",
+        "knowledge",
+        "crews"
+      ],
+      "columns": 14,
+      "rows": 4
+    },
+    "icon72_tonight": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 10,
+      "columns": 6,
+      "rows": 1
+    },
+    "sundial": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        36,
+        36
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "panel_navy": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "textBox": [
+        24,
+        24,
+        48,
+        48
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "panel_navy_title": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        24,
+        48,
+        24,
+        24
+      ],
+      "textBox": {
+        "title": [
+          24,
+          9,
+          48,
+          30
+        ],
+        "body": [
+          24,
+          48,
+          48,
+          48
+        ]
+      },
+      "nineSlice": [
+        24,
+        48,
+        24,
+        24
+      ]
+    },
+    "panel_parchment": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "textBox": [
+        30,
+        30,
+        36,
+        36
+      ],
+      "nineSlice": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    "panel_dark": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "textBox": [
+        9,
+        9,
+        30,
+        30
+      ],
+      "nineSlice": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "inset": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "textBox": [
+        9,
+        9,
+        30,
+        30
+      ],
+      "nineSlice": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "tooltip_pointer": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        24,
+        15
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "divider_h": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        600,
+        9
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        30,
+        0,
+        30,
+        0
+      ],
+      "nineSlice": [
+        30,
+        0,
+        30,
+        0
+      ]
+    },
+    "divider_v": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        9,
+        300
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        0,
+        30,
+        0,
+        30
+      ],
+      "nineSlice": [
+        0,
+        30,
+        0,
+        30
+      ]
+    },
+    "button": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        66
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "textBox": [
+        24,
+        12,
+        48,
+        42
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "button_primary": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        66
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "textBox": [
+        24,
+        12,
+        48,
+        42
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "button_danger": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        66
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "textBox": [
+        24,
+        12,
+        48,
+        42
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "tab": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        54
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        6
+      ],
+      "labels": [
+        "inactive",
+        "hover",
+        "active"
+      ],
+      "textBox": [
+        24,
+        12,
+        72,
+        30
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        6
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "choice_row": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        54
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        12,
+        24,
+        12
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "selected",
+        "disabled"
+      ],
+      "textBox": [
+        24,
+        12,
+        48,
+        30
+      ],
+      "nineSlice": [
+        24,
+        12,
+        24,
+        12
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "text_field": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        84
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "labels": [
+        "default",
+        "focus"
+      ],
+      "textBox": [
+        24,
+        12,
+        48,
+        60
+      ],
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "hud_buttons": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        180,
+        66
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "textBox": [
+        57,
+        12,
+        66,
+        42
+      ],
+      "sockets": {
+        "icon": [
+          9,
+          9,
+          48,
+          48
+        ],
+        "key": [
+          123,
+          9,
+          48,
+          48
+        ]
+      },
+      "nineSlice": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "close": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        42,
+        42
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "default",
+        "hover",
+        "pressed"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "scroll_track": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        18,
+        240
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        0,
+        18,
+        0,
+        18
+      ],
+      "nineSlice": [
+        0,
+        18,
+        0,
+        18
+      ]
+    },
+    "scroll_thumb": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        18,
+        60
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        0,
+        15,
+        0,
+        15
+      ],
+      "labels": [
+        "default",
+        "hover",
+        "pressed"
+      ],
+      "nineSlice": [
+        0,
+        15,
+        0,
+        15
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "check": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        36,
+        36
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "empty",
+        "ticked",
+        "locked"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "swatch": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        54,
+        54
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "default",
+        "hover",
+        "selected",
+        "locked"
+      ],
+      "portraitBox": [
+        9,
+        9,
+        36,
+        36
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "text_cursor": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        3,
+        48
+      ],
+      "count": 2,
+      "mode": "loop",
+      "fps": 1,
+      "columns": 2,
+      "rows": 1
+    },
+    "continue_arrow": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        30,
+        30
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 6,
+      "rows": 1
+    },
+    "key_chip": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "default",
+        "pressed"
+      ],
+      "slices": [
+        15,
+        15,
+        15,
+        21
+      ],
+      "textBox": [
+        6,
+        3,
+        36,
+        33
+      ],
+      "nineSlice": [
+        15,
+        15,
+        15,
+        21
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "key_chip_wide": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        48
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "default",
+        "pressed"
+      ],
+      "slices": [
+        24,
+        15,
+        24,
+        21
+      ],
+      "textBox": [
+        6,
+        3,
+        108,
+        33
+      ],
+      "nineSlice": [
+        24,
+        15,
+        24,
+        21
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "key_glyph": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        36,
+        36
+      ],
+      "count": 6,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "up",
+        "down",
+        "left",
+        "right",
+        "mouse_left",
+        "mouse_right"
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "tier_pip": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        30,
+        30
+      ],
+      "count": 5,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "empty",
+        "filled",
+        "next",
+        "lost",
+        "master"
+      ],
+      "columns": 5,
+      "rows": 1
+    },
+    "tier_pip_next_glow": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 6,
+      "rows": 1
+    },
+    "tier_track": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        300,
+        36
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          0,
+          3,
+          30,
+          30
+        ],
+        [
+          90,
+          3,
+          30,
+          30
+        ],
+        [
+          180,
+          3,
+          30,
+          30
+        ],
+        [
+          270,
+          3,
+          30,
+          30
+        ]
+      ]
+    },
+    "bar_track": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        24
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        12,
+        0,
+        12,
+        0
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    "bar_fill_gold": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        24
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        12,
+        0,
+        12,
+        0
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    "bar_fill_red": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        24
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        12,
+        0,
+        12,
+        0
+      ],
+      "nineSlice": [
+        12,
+        0,
+        12,
+        0
+      ]
+    },
+    "standing_bar_notch": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        18,
+        36
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "unreached",
+        "reached"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "recovery_pip": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        24,
+        24
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "base",
+        "hall",
+        "empty",
+        "cap"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "crew_token": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 8,
+      "mode": "select",
+      "fps": 0,
+      "states": {
+        "idle": 0,
+        "working": {
+          "first": 1,
+          "count": 6,
+          "fps": 9,
+          "mode": "loop"
+        },
+        "locked": 7
+      },
+      "columns": 8,
+      "rows": 1
+    },
+    "nights_badge": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        36
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        24,
+        3,
+        21,
+        30
+      ]
+    },
+    "ribbon": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        48
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "slices": [
+        36,
+        0,
+        36,
+        0
+      ],
+      "textBox": [
+        36,
+        3,
+        168,
+        42
+      ],
+      "labels": [
+        "master",
+        "building",
+        "lost",
+        "needs_someone"
+      ],
+      "nineSlice": [
+        36,
+        0,
+        36,
+        0
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "ribbon_building_shimmer": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        240,
+        48
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 6,
+      "rows": 1
+    },
+    "hud_place": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        420,
+        84
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": {
+        "sundial": [
+          24,
+          24,
+          36,
+          36
+        ]
+      },
+      "textBox": {
+        "day": [
+          72,
+          9,
+          315,
+          33
+        ],
+        "place": [
+          72,
+          42,
+          315,
+          33
+        ]
+      }
+    },
+    "hud_siege": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        660,
+        84
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          18,
+          12,
+          30,
+          30
+        ],
+        [
+          84,
+          12,
+          30,
+          30
+        ],
+        [
+          150,
+          12,
+          30,
+          30
+        ],
+        [
+          216,
+          12,
+          30,
+          30
+        ],
+        [
+          282,
+          12,
+          30,
+          30
+        ],
+        [
+          348,
+          12,
+          30,
+          30
+        ],
+        [
+          414,
+          12,
+          30,
+          30
+        ],
+        [
+          480,
+          12,
+          30,
+          30
+        ],
+        [
+          546,
+          12,
+          30,
+          30
+        ],
+        [
+          612,
+          12,
+          30,
+          30
+        ]
+      ],
+      "textBox": [
+        24,
+        45,
+        612,
+        27
+      ]
+    },
+    "hud_node": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        30,
+        30
+      ],
+      "count": 6,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "future",
+        "next",
+        "held",
+        "lost",
+        "tonight",
+        "last"
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "hud_node_tonight": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        30,
+        30
+      ],
+      "count": 6,
+      "mode": "loop",
+      "fps": 10,
+      "columns": 6,
+      "rows": 1
+    },
+    "hud_purse": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        480,
+        84
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        72,
+        18,
+        102,
+        48
+      ],
+      "sockets": {
+        "silver": [
+          18,
+          18,
+          48,
+          48
+        ],
+        "recovery": [
+          [
+            189,
+            30,
+            24,
+            24
+          ],
+          [
+            225,
+            30,
+            24,
+            24
+          ],
+          [
+            261,
+            30,
+            24,
+            24
+          ],
+          [
+            297,
+            30,
+            24,
+            24
+          ],
+          [
+            333,
+            30,
+            24,
+            24
+          ],
+          [
+            369,
+            30,
+            24,
+            24
+          ]
+        ],
+        "standing": [
+          411,
+          18,
+          48,
+          48
+        ]
+      }
+    },
+    "hud_hint": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        720,
+        54
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "slices": [
+        24,
+        12,
+        24,
+        12
+      ],
+      "textBox": [
+        21,
+        6,
+        678,
+        42
+      ],
+      "nineSlice": [
+        24,
+        12,
+        24,
+        12
+      ]
+    },
+    "hallpanel_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1260,
+        456
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          90,
+          18,
+          810,
+          57
+        ],
+        "effectNow": [
+          318,
+          111,
+          540,
+          72
+        ],
+        "effectNext": [
+          318,
+          195,
+          540,
+          75
+        ],
+        "price": [
+          324,
+          288,
+          300,
+          120
+        ],
+        "keeper": [
+          33,
+          369,
+          246,
+          45
+        ]
+      },
+      "sockets": {
+        "medallion": [
+          36,
+          114,
+          240,
+          240
+        ],
+        "preview": [
+          909,
+          108,
+          324,
+          216
+        ],
+        "state": [
+          861,
+          15,
+          360,
+          54
+        ],
+        "cost": [
+          324,
+          288,
+          300,
+          120
+        ],
+        "commission": [
+          909,
+          351,
+          321,
+          66
+        ],
+        "leave": [
+          657,
+          315,
+          183,
+          66
+        ]
+      }
+    },
+    "medallion": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        240,
+        240
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "portraitBox": [
+        18,
+        18,
+        204,
+        204
+      ],
+      "mask": "circle",
+      "labels": [
+        "present",
+        "absent",
+        "none",
+        "unsung"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "hallpanel_tier_track": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        600,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          60,
+          3,
+          30,
+          30
+        ],
+        [
+          210,
+          3,
+          30,
+          30
+        ],
+        [
+          360,
+          3,
+          30,
+          30
+        ],
+        [
+          510,
+          3,
+          30,
+          30
+        ]
+      ],
+      "textBox": [
+        [
+          0,
+          36,
+          150,
+          36
+        ],
+        [
+          150,
+          36,
+          150,
+          36
+        ],
+        [
+          300,
+          36,
+          150,
+          36
+        ],
+        [
+          450,
+          36,
+          150,
+          36
+        ]
+      ]
+    },
+    "hallpanel_preview_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        324,
+        216
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        12,
+        12,
+        300,
+        192
+      ],
+      "textBox": [
+        12,
+        3,
+        84,
+        24
+      ]
+    },
+    "hallpanel_cost": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        300,
+        120
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": {
+        "silver": [
+          9,
+          15,
+          48,
+          48
+        ],
+        "nights": [
+          117,
+          21,
+          48,
+          36
+        ],
+        "crew": [
+          219,
+          15,
+          48,
+          48
+        ]
+      },
+      "textBox": [
+        [
+          6,
+          66,
+          96,
+          45
+        ],
+        [
+          105,
+          66,
+          93,
+          45
+        ],
+        [
+          201,
+          66,
+          93,
+          45
+        ]
+      ]
+    },
+    "hallpanel_state": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        54
+      ],
+      "count": 6,
+      "mode": "select",
+      "fps": 0,
+      "textBox": [
+        60,
+        3,
+        288,
+        48
+      ],
+      "labels": [
+        "affordable",
+        "short",
+        "busy",
+        "vacant",
+        "lost",
+        "master"
+      ],
+      "columns": 6,
+      "rows": 1
+    },
+    "decopanel_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        960,
+        300
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "name": [
+          114,
+          21,
+          735,
+          57
+        ],
+        "note": [
+          114,
+          102,
+          540,
+          72
+        ],
+        "price": [
+          684,
+          117,
+          231,
+          60
+        ]
+      },
+      "sockets": {
+        "styles": [
+          114,
+          192,
+          456,
+          72
+        ],
+        "button": [
+          663,
+          198,
+          255,
+          66
+        ]
+      }
+    },
+    "deco_style_row": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        456,
+        72
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "sockets": [
+        [
+          0,
+          9,
+          54,
+          54
+        ],
+        [
+          153,
+          9,
+          54,
+          54
+        ],
+        [
+          306,
+          9,
+          54,
+          54
+        ]
+      ],
+      "textBox": [
+        [
+          57,
+          6,
+          90,
+          60
+        ],
+        [
+          210,
+          6,
+          90,
+          60
+        ],
+        [
+          363,
+          6,
+          90,
+          60
+        ]
+      ]
+    },
+    "deco_stamp": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        48
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "fitted",
+        "free",
+        "lost"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "dialogue_box": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1560,
+        300
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        27,
+        27,
+        246,
+        246
+      ],
+      "textBox": [
+        321,
+        51,
+        1173,
+        207
+      ],
+      "sockets": {
+        "window": [
+          15,
+          15,
+          270,
+          270
+        ]
+      }
+    },
+    "name_plate": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        390,
+        54
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        24,
+        6,
+        342,
+        42
+      ],
+      "slices": [
+        24,
+        12,
+        24,
+        12
+      ],
+      "nineSlice": [
+        24,
+        12,
+        24,
+        12
+      ]
+    },
+    "toast": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        780,
+        90
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": [
+        96,
+        15,
+        651,
+        60
+      ],
+      "slices": [
+        30,
+        24,
+        30,
+        24
+      ],
+      "sockets": {
+        "icon": [
+          9,
+          9,
+          72,
+          72
+        ]
+      },
+      "nineSlice": [
+        30,
+        24,
+        30,
+        24
+      ]
+    },
+    "toast_edge": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        780,
+        90
+      ],
+      "count": 7,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "found",
+        "tier",
+        "joined",
+        "rank",
+        "lost",
+        "clue",
+        "decoration"
+      ],
+      "columns": 7,
+      "rows": 1
+    },
+    "toast_sheen": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        780,
+        90
+      ],
+      "count": 8,
+      "mode": "once",
+      "fps": 15,
+      "columns": 8,
+      "rows": 1
+    },
+    "heraldry_charge": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        120,
+        120
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "stag",
+        "fir",
+        "north_star"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "rank_crest_large": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        360
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "ruin",
+        "holdfast",
+        "stronghold",
+        "seat"
+      ],
+      "portraitBox": [
+        120,
+        138,
+        120,
+        120
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "rank_crest_small": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "ruin",
+        "holdfast",
+        "stronghold",
+        "seat"
+      ],
+      "portraitBox": [
+        24,
+        27,
+        24,
+        24
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "rank_crest_shimmer": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        360,
+        360
+      ],
+      "count": 8,
+      "mode": "loop",
+      "fps": 8,
+      "columns": 8,
+      "rows": 1
+    },
+    "moment_ribbon": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        780,
+        132
+      ],
+      "count": 12,
+      "mode": "once",
+      "fps": 18,
+      "textBox": {
+        "hall": [
+          129,
+          27,
+          522,
+          36
+        ],
+        "tier": [
+          129,
+          63,
+          522,
+          30
+        ]
+      },
+      "columns": 12,
+      "rows": 1
+    },
+    "moment_ribbon_master": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        780,
+        132
+      ],
+      "count": 12,
+      "mode": "once",
+      "fps": 18,
+      "textBox": {
+        "hall": [
+          129,
+          45,
+          522,
+          24
+        ],
+        "tier": [
+          129,
+          69,
+          522,
+          24
+        ]
+      },
+      "columns": 12,
+      "rows": 1
+    },
+    "moment_sparks": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        960,
+        480
+      ],
+      "count": 14,
+      "mode": "once",
+      "fps": 16,
+      "columns": 7,
+      "rows": 2
+    },
+    "rank_veil": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1920,
+        1080
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "rank_rays": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        1200,
+        1200
+      ],
+      "count": 12,
+      "mode": "loop",
+      "fps": 7,
+      "columns": 4,
+      "rows": 3
+    },
+    "rank_banner": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        600,
+        900
+      ],
+      "count": 14,
+      "mode": "once",
+      "fps": 18,
+      "textBox": [
+        132,
+        510,
+        336,
+        114
+      ],
+      "portraitBox": [
+        120,
+        114,
+        360,
+        360
+      ],
+      "columns": 7,
+      "rows": 2
+    },
+    "join_card": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1104,
+        648
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "portraitBox": [
+        57,
+        87,
+        360,
+        360
+      ],
+      "textBox": {
+        "name": [
+          483,
+          60,
+          540,
+          111
+        ],
+        "story": [
+          468,
+          231,
+          567,
+          225
+        ],
+        "bunk": [
+          165,
+          528,
+          822,
+          72
+        ]
+      },
+      "sockets": {
+        "bunk": [
+          60,
+          522,
+          72,
+          72
+        ],
+        "seal": [
+          345,
+          375,
+          96,
+          96
+        ]
+      }
+    },
+    "join_seal": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "keep",
+        "exploring",
+        "unsung"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "join_bunk": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "has",
+        "needs"
+      ],
+      "columns": 2,
+      "rows": 1
+    },
+    "join_glow": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "add",
+      "holdLast": false,
+      "size": [
+        480,
+        480
+      ],
+      "count": 10,
+      "mode": "once",
+      "fps": 14,
+      "columns": 5,
+      "rows": 2
+    },
+    "charter": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1260,
+        780
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "intro": [
+          123,
+          225,
+          1014,
+          123
+        ],
+        "name": [
+          195,
+          396,
+          870,
+          84
+        ],
+        "signature": [
+          126,
+          609,
+          711,
+          75
+        ]
+      },
+      "sockets": {
+        "seal": [
+          972,
+          597,
+          132,
+          132
+        ]
+      }
+    },
+    "charter_seal": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": true,
+      "size": [
+        132,
+        132
+      ],
+      "count": 9,
+      "mode": "once",
+      "fps": 16,
+      "columns": 9,
+      "rows": 1
+    },
+    "register_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1500,
+        900
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          [
+            75,
+            45,
+            600,
+            60
+          ],
+          [
+            810,
+            45,
+            483,
+            60
+          ]
+        ],
+        "columns": [
+          [
+            72,
+            135,
+            609,
+            711
+          ],
+          [
+            813,
+            135,
+            609,
+            711
+          ]
+        ],
+        "rows": [
+          [
+            72,
+            135,
+            609,
+            42
+          ],
+          [
+            72,
+            180,
+            609,
+            42
+          ],
+          [
+            72,
+            225,
+            609,
+            42
+          ],
+          [
+            72,
+            270,
+            609,
+            42
+          ],
+          [
+            72,
+            315,
+            609,
+            42
+          ],
+          [
+            72,
+            360,
+            609,
+            42
+          ],
+          [
+            72,
+            405,
+            609,
+            42
+          ],
+          [
+            72,
+            450,
+            609,
+            42
+          ],
+          [
+            72,
+            495,
+            609,
+            42
+          ],
+          [
+            72,
+            540,
+            609,
+            42
+          ],
+          [
+            72,
+            585,
+            609,
+            42
+          ],
+          [
+            72,
+            630,
+            609,
+            42
+          ],
+          [
+            72,
+            675,
+            609,
+            42
+          ],
+          [
+            72,
+            720,
+            609,
+            42
+          ],
+          [
+            72,
+            765,
+            609,
+            42
+          ],
+          [
+            72,
+            810,
+            609,
+            42
+          ],
+          [
+            810,
+            135,
+            609,
+            42
+          ],
+          [
+            810,
+            180,
+            609,
+            42
+          ],
+          [
+            810,
+            225,
+            609,
+            42
+          ],
+          [
+            810,
+            270,
+            609,
+            42
+          ],
+          [
+            810,
+            315,
+            609,
+            42
+          ],
+          [
+            810,
+            360,
+            609,
+            42
+          ],
+          [
+            810,
+            405,
+            609,
+            42
+          ],
+          [
+            810,
+            450,
+            609,
+            42
+          ],
+          [
+            810,
+            495,
+            609,
+            42
+          ],
+          [
+            810,
+            540,
+            609,
+            42
+          ],
+          [
+            810,
+            585,
+            609,
+            42
+          ],
+          [
+            810,
+            630,
+            609,
+            42
+          ],
+          [
+            810,
+            675,
+            609,
+            42
+          ],
+          [
+            810,
+            720,
+            609,
+            42
+          ],
+          [
+            810,
+            765,
+            609,
+            42
+          ],
+          [
+            810,
+            810,
+            609,
+            42
+          ]
+        ]
+      }
+    },
+    "help_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1500,
+        900
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          60,
+          42,
+          1380,
+          54
+        ],
+        "columns": [
+          [
+            72,
+            135,
+            609,
+            711
+          ],
+          [
+            813,
+            135,
+            609,
+            711
+          ]
+        ]
+      }
+    },
+    "market_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        1200,
+        720
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          60,
+          42,
+          1080,
+          54
+        ],
+        "columns": [
+          [
+            54,
+            240,
+            330,
+            420
+          ],
+          [
+            432,
+            240,
+            330,
+            420
+          ],
+          [
+            810,
+            240,
+            330,
+            420
+          ]
+        ]
+      },
+      "sockets": [
+        [
+          183,
+          138,
+          72,
+          72
+        ],
+        [
+          561,
+          138,
+          72,
+          72
+        ],
+        [
+          939,
+          138,
+          72,
+          72
+        ]
+      ]
+    },
+    "register_portrait": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        96
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "portraitBox": [
+        12,
+        12,
+        72,
+        72
+      ],
+      "labels": [
+        "living",
+        "fallen",
+        "away"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "orders_frame": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        720,
+        600
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0,
+      "textBox": {
+        "title": [
+          120,
+          24,
+          501,
+          72
+        ],
+        "rows": [
+          [
+            99,
+            126,
+            570,
+            54
+          ],
+          [
+            99,
+            198,
+            570,
+            54
+          ],
+          [
+            99,
+            270,
+            570,
+            54
+          ],
+          [
+            99,
+            342,
+            570,
+            54
+          ],
+          [
+            99,
+            414,
+            570,
+            54
+          ],
+          [
+            99,
+            486,
+            570,
+            54
+          ]
+        ]
+      },
+      "sockets": [
+        [
+          39,
+          129,
+          48,
+          48
+        ],
+        [
+          39,
+          201,
+          48,
+          48
+        ],
+        [
+          39,
+          273,
+          48,
+          48
+        ],
+        [
+          39,
+          345,
+          48,
+          48
+        ],
+        [
+          39,
+          417,
+          48,
+          48
+        ],
+        [
+          39,
+          489,
+          48,
+          48
+        ]
+      ]
+    },
+    "shop_sign": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        72,
+        72
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "bakehouse",
+        "smithy",
+        "carter"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "ledger_region_more": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        48,
+        48
+      ],
+      "count": 4,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "bathhouse",
+        "belltower",
+        "mews",
+        "gatehouse"
+      ],
+      "columns": 4,
+      "rows": 1
+    },
+    "ledger_stamp_more": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        66,
+        33
+      ],
+      "count": 2,
+      "mode": "select",
+      "fps": 0,
+      "labels": [
+        "needs_hall",
+        "memorial"
+      ],
+      "legacy": "compat/ledger_stamp_more.png",
+      "columns": 2,
+      "rows": 1
+    },
+    "ledger_tab": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        96,
+        48
+      ],
+      "count": 3,
+      "mode": "select",
+      "fps": 0,
+      "textBox": [
+        12,
+        6,
+        69,
+        36
+      ],
+      "labels": [
+        "inactive",
+        "hover",
+        "active"
+      ],
+      "columns": 3,
+      "rows": 1
+    },
+    "help_bump": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        216
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "help_map": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        216
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    },
+    "help_time": {
+      "pivot": [
+        0,
+        0
+      ],
+      "blend": "alpha",
+      "holdLast": false,
+      "size": [
+        360,
+        216
+      ],
+      "count": 1,
+      "mode": "static",
+      "fps": 0
+    }
+  },
+  "files": {
+    "icon48": {
+      "path": "icons/icon48.png",
+      "width": 672,
+      "height": 192,
+      "bytes": 35664
+    },
+    "icon72": {
+      "path": "icons/icon72.png",
+      "width": 1008,
+      "height": 288,
+      "bytes": 74692
+    },
+    "icon72_tonight": {
+      "path": "icons/icon72_tonight.png",
+      "width": 432,
+      "height": 72,
+      "bytes": 5334
+    },
+    "sundial": {
+      "path": "icons/sundial.png",
+      "width": 36,
+      "height": 36,
+      "bytes": 465
+    },
+    "panel_navy": {
+      "path": "frames/panel_navy.png",
+      "width": 96,
+      "height": 96,
+      "bytes": 783
+    },
+    "panel_navy_title": {
+      "path": "frames/panel_navy_title.png",
+      "width": 96,
+      "height": 120,
+      "bytes": 851
+    },
+    "panel_parchment": {
+      "path": "frames/panel_parchment.png",
+      "width": 96,
+      "height": 96,
+      "bytes": 2433
+    },
+    "panel_dark": {
+      "path": "frames/panel_dark.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 207
+    },
+    "inset": {
+      "path": "frames/inset.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 219
+    },
+    "tooltip_pointer": {
+      "path": "frames/tooltip_pointer.png",
+      "width": 96,
+      "height": 15,
+      "bytes": 252
+    },
+    "divider_h": {
+      "path": "frames/divider_h.png",
+      "width": 600,
+      "height": 9,
+      "bytes": 238
+    },
+    "divider_v": {
+      "path": "frames/divider_v.png",
+      "width": 9,
+      "height": 300,
+      "bytes": 224
+    },
+    "button": {
+      "path": "controls/button.png",
+      "width": 384,
+      "height": 66,
+      "bytes": 1868
+    },
+    "button_primary": {
+      "path": "controls/button_primary.png",
+      "width": 384,
+      "height": 66,
+      "bytes": 1881
+    },
+    "button_danger": {
+      "path": "controls/button_danger.png",
+      "width": 384,
+      "height": 66,
+      "bytes": 1875
+    },
+    "tab": {
+      "path": "controls/tab.png",
+      "width": 360,
+      "height": 54,
+      "bytes": 1101
+    },
+    "choice_row": {
+      "path": "controls/choice_row.png",
+      "width": 384,
+      "height": 54,
+      "bytes": 1496
+    },
+    "text_field": {
+      "path": "controls/text_field.png",
+      "width": 192,
+      "height": 84,
+      "bytes": 624
+    },
+    "hud_buttons": {
+      "path": "hud/hud_buttons.png",
+      "width": 720,
+      "height": 66,
+      "bytes": 1756
+    },
+    "close": {
+      "path": "controls/close.png",
+      "width": 126,
+      "height": 42,
+      "bytes": 723
+    },
+    "scroll_track": {
+      "path": "controls/scroll_track.png",
+      "width": 18,
+      "height": 240,
+      "bytes": 270
+    },
+    "scroll_thumb": {
+      "path": "controls/scroll_thumb.png",
+      "width": 54,
+      "height": 60,
+      "bytes": 330
+    },
+    "check": {
+      "path": "controls/check.png",
+      "width": 108,
+      "height": 36,
+      "bytes": 485
+    },
+    "swatch": {
+      "path": "controls/swatch.png",
+      "width": 216,
+      "height": 54,
+      "bytes": 787
+    },
+    "text_cursor": {
+      "path": "controls/text_cursor.png",
+      "width": 6,
+      "height": 48,
+      "bytes": 85
+    },
+    "continue_arrow": {
+      "path": "controls/continue_arrow.png",
+      "width": 180,
+      "height": 30,
+      "bytes": 462
+    },
+    "key_chip": {
+      "path": "controls/key_chip.png",
+      "width": 96,
+      "height": 48,
+      "bytes": 374
+    },
+    "key_chip_wide": {
+      "path": "controls/key_chip_wide.png",
+      "width": 240,
+      "height": 48,
+      "bytes": 526
+    },
+    "key_glyph": {
+      "path": "controls/key_glyph.png",
+      "width": 216,
+      "height": 36,
+      "bytes": 888
+    },
+    "tier_pip": {
+      "path": "hud/tier_pip.png",
+      "width": 150,
+      "height": 30,
+      "bytes": 575
+    },
+    "tier_pip_next_glow": {
+      "path": "hud/tier_pip_next_glow.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 1537
+    },
+    "tier_track": {
+      "path": "hud/tier_track.png",
+      "width": 300,
+      "height": 36,
+      "bytes": 536
+    },
+    "bar_track": {
+      "path": "hud/bar_track.png",
+      "width": 96,
+      "height": 24,
+      "bytes": 202
+    },
+    "bar_fill_gold": {
+      "path": "hud/bar_fill_gold.png",
+      "width": 96,
+      "height": 24,
+      "bytes": 205
+    },
+    "bar_fill_red": {
+      "path": "hud/bar_fill_red.png",
+      "width": 96,
+      "height": 24,
+      "bytes": 207
+    },
+    "standing_bar_notch": {
+      "path": "hud/standing_bar_notch.png",
+      "width": 36,
+      "height": 36,
+      "bytes": 273
+    },
+    "recovery_pip": {
+      "path": "hud/recovery_pip.png",
+      "width": 96,
+      "height": 24,
+      "bytes": 321
+    },
+    "crew_token": {
+      "path": "hud/crew_token.png",
+      "width": 384,
+      "height": 48,
+      "bytes": 2349
+    },
+    "nights_badge": {
+      "path": "hud/nights_badge.png",
+      "width": 48,
+      "height": 36,
+      "bytes": 362
+    },
+    "ribbon": {
+      "path": "hud/ribbon.png",
+      "width": 960,
+      "height": 48,
+      "bytes": 1717
+    },
+    "ribbon_building_shimmer": {
+      "path": "hud/ribbon_building_shimmer.png",
+      "width": 1440,
+      "height": 48,
+      "bytes": 1413
+    },
+    "hud_place": {
+      "path": "hud/hud_place.png",
+      "width": 420,
+      "height": 84,
+      "bytes": 1065
+    },
+    "hud_siege": {
+      "path": "hud/hud_siege.png",
+      "width": 660,
+      "height": 84,
+      "bytes": 1869
+    },
+    "hud_node": {
+      "path": "hud/hud_node.png",
+      "width": 180,
+      "height": 30,
+      "bytes": 1057
+    },
+    "hud_node_tonight": {
+      "path": "hud/hud_node_tonight.png",
+      "width": 180,
+      "height": 30,
+      "bytes": 1180
+    },
+    "hud_purse": {
+      "path": "hud/hud_purse.png",
+      "width": 480,
+      "height": 84,
+      "bytes": 1675
+    },
+    "hud_hint": {
+      "path": "hud/hud_hint.png",
+      "width": 720,
+      "height": 54,
+      "bytes": 431
+    },
+    "hallpanel_frame": {
+      "path": "panels/hallpanel_frame.png",
+      "width": 1260,
+      "height": 456,
+      "bytes": 6931
+    },
+    "medallion": {
+      "path": "panels/medallion.png",
+      "width": 960,
+      "height": 240,
+      "bytes": 18622
+    },
+    "hallpanel_tier_track": {
+      "path": "panels/hallpanel_tier_track.png",
+      "width": 600,
+      "height": 72,
+      "bytes": 646
+    },
+    "hallpanel_preview_frame": {
+      "path": "panels/hallpanel_preview_frame.png",
+      "width": 324,
+      "height": 216,
+      "bytes": 951
+    },
+    "hallpanel_cost": {
+      "path": "panels/hallpanel_cost.png",
+      "width": 300,
+      "height": 120,
+      "bytes": 1101
+    },
+    "hallpanel_state": {
+      "path": "panels/hallpanel_state.png",
+      "width": 2160,
+      "height": 54,
+      "bytes": 5275
+    },
+    "decopanel_frame": {
+      "path": "panels/decopanel_frame.png",
+      "width": 960,
+      "height": 300,
+      "bytes": 6490
+    },
+    "deco_style_row": {
+      "path": "panels/deco_style_row.png",
+      "width": 456,
+      "height": 72,
+      "bytes": 632
+    },
+    "deco_stamp": {
+      "path": "panels/deco_stamp.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 1632
+    },
+    "dialogue_box": {
+      "path": "panels/dialogue_box.png",
+      "width": 1560,
+      "height": 300,
+      "bytes": 4876
+    },
+    "name_plate": {
+      "path": "panels/name_plate.png",
+      "width": 390,
+      "height": 54,
+      "bytes": 496
+    },
+    "toast": {
+      "path": "panels/toast.png",
+      "width": 780,
+      "height": 90,
+      "bytes": 975
+    },
+    "toast_edge": {
+      "path": "panels/toast_edge.png",
+      "width": 5460,
+      "height": 90,
+      "bytes": 10643
+    },
+    "toast_sheen": {
+      "path": "panels/toast_sheen.png",
+      "width": 6240,
+      "height": 90,
+      "bytes": 9673
+    },
+    "heraldry_charge": {
+      "path": "moments/heraldry_charge.png",
+      "width": 360,
+      "height": 120,
+      "bytes": 3519
+    },
+    "rank_crest_large": {
+      "path": "moments/rank_crest_large.png",
+      "width": 1440,
+      "height": 360,
+      "bytes": 108593
+    },
+    "rank_crest_small": {
+      "path": "moments/rank_crest_small.png",
+      "width": 288,
+      "height": 72,
+      "bytes": 5697
+    },
+    "rank_crest_shimmer": {
+      "path": "moments/rank_crest_shimmer.png",
+      "width": 2880,
+      "height": 360,
+      "bytes": 11517
+    },
+    "moment_ribbon": {
+      "path": "moments/moment_ribbon.png",
+      "width": 9360,
+      "height": 132,
+      "bytes": 13575
+    },
+    "moment_ribbon_master": {
+      "path": "moments/moment_ribbon_master.png",
+      "width": 9360,
+      "height": 132,
+      "bytes": 15940
+    },
+    "moment_sparks": {
+      "path": "moments/moment_sparks.png",
+      "width": 6720,
+      "height": 960,
+      "bytes": 110769
+    },
+    "rank_veil": {
+      "path": "moments/rank_veil.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 145024
+    },
+    "rank_rays": {
+      "path": "moments/rank_rays.png",
+      "width": 4800,
+      "height": 3600,
+      "bytes": 2536120
+    },
+    "rank_banner": {
+      "path": "moments/rank_banner.png",
+      "width": 4200,
+      "height": 1800,
+      "bytes": 792667
+    },
+    "join_card": {
+      "path": "moments/join_card.png",
+      "width": 1104,
+      "height": 648,
+      "bytes": 8648
+    },
+    "join_seal": {
+      "path": "moments/join_seal.png",
+      "width": 288,
+      "height": 96,
+      "bytes": 3372
+    },
+    "join_bunk": {
+      "path": "moments/join_bunk.png",
+      "width": 144,
+      "height": 72,
+      "bytes": 1631
+    },
+    "join_glow": {
+      "path": "moments/join_glow.png",
+      "width": 2400,
+      "height": 960,
+      "bytes": 217719
+    },
+    "charter": {
+      "path": "moments/charter.png",
+      "width": 1260,
+      "height": 780,
+      "bytes": 239182
+    },
+    "charter_seal": {
+      "path": "moments/charter_seal.png",
+      "width": 1188,
+      "height": 132,
+      "bytes": 10495
+    },
+    "register_frame": {
+      "path": "screens/register_frame.png",
+      "width": 1500,
+      "height": 900,
+      "bytes": 210914
+    },
+    "help_frame": {
+      "path": "screens/help_frame.png",
+      "width": 1500,
+      "height": 900,
+      "bytes": 333270
+    },
+    "market_frame": {
+      "path": "screens/market_frame.png",
+      "width": 1200,
+      "height": 720,
+      "bytes": 208384
+    },
+    "register_portrait": {
+      "path": "screens/register_portrait.png",
+      "width": 288,
+      "height": 96,
+      "bytes": 2341
+    },
+    "orders_frame": {
+      "path": "screens/orders_frame.png",
+      "width": 720,
+      "height": 600,
+      "bytes": 6653
+    },
+    "shop_sign": {
+      "path": "screens/shop_sign.png",
+      "width": 216,
+      "height": 72,
+      "bytes": 3992
+    },
+    "ledger_region_more": {
+      "path": "ledger/ledger_region_more.png",
+      "width": 192,
+      "height": 48,
+      "bytes": 2748
+    },
+    "ledger_stamp_more": {
+      "path": "ledger/ledger_stamp_more.png",
+      "width": 132,
+      "height": 33,
+      "bytes": 979
+    },
+    "ledger_tab": {
+      "path": "ledger/ledger_tab.png",
+      "width": 288,
+      "height": 48,
+      "bytes": 3195
+    },
+    "help_bump": {
+      "path": "screens/help_bump.png",
+      "width": 360,
+      "height": 216,
+      "bytes": 22430
+    },
+    "help_map": {
+      "path": "screens/help_map.png",
+      "width": 360,
+      "height": 216,
+      "bytes": 20131
+    },
+    "help_time": {
+      "path": "screens/help_time.png",
+      "width": 360,
+      "height": 216,
+      "bytes": 19478
+    }
+  }
+}
