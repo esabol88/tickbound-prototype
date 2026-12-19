@@ -188,7 +188,7 @@ local function scouted(n)
 end
 function H.brief()
  local n=#r.history+1
- local card=({"ford","ice","bows","red","six",[10]="swerting"})[n] -- (sieges 6-9: cards come with art round 8)
+ local card=({"ford","ice","bows","red","six","wolf","stair","return","brokenice","swerting"})[n] -- (6-9: art round 8)
  say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n"..scouted(n).."\n"..(n==#D.dates and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
   r.await=nil;local s=W.new(H.forces());s.muster=not H.noMuster or nil;B.launch(s);H.save()
  end}})
@@ -231,7 +231,7 @@ function B.after(s)
    rows[#rows+1]={2,#names==0 and "Every name answered" or table.concat(names,", ")..(#names==1 and " fell" or " fell")}
    if s.outcome~="Lost" then rows[#rows+1]={3,"The watch brings "..(20+H.halls.siegeSilver()).." silver"} end
    if s.saved then rows[#rows+1]={4,W.book[s.saved][1].." kept the promise"} end
-   local banner=s.outcome~="Lost" and ({"ford","ice","bows","red","six"})[r.held or 0]
+   local banner=s.outcome~="Lost" and ({"ford","ice","bows","red","six","wolf","stair","return","brokenice"})[r.held or 0]
    if banner then rows[#rows+1]={5,"A banner for the hall"} end
    local lines={};for _,v in ipairs(rows) do lines[#lines+1]=v[2] end
    say("Dawn after siege "..s.night,table.concat(lines,"\n"),{{"Continue",function() H.dialog=day end}})

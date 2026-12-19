@@ -143,12 +143,15 @@ end
 -- Art round 5 (art/siege5, Pack A's screens; not its wall art): a siege's painted card behind its brief, the
 -- thaw or the fall behind the roll of honour, and the dawn report after a siege.
 local S5ok,S5=pcall(require,"art.siege5.siege5");if not S5ok then S5=nil end
+-- sieges 6-9 (art round 8, art/siege8): their cards and banners, drawn by the same helper
+local S8ok,S8=pcall(require,"art.siege8.siege8");local S8F=S8ok and S8.configure().frames or nil;if not S8ok then S8=nil end
 local smoothed={}
 local function s5(id,age,x,y,k,hold)
- local i=S5.frame(id,age,hold);if not i then return end
- local im,q=S5.cell(id,i)
+ local P=(S8F and S8F[id]) and S8 or S5
+ local i=P.frame(id,age,hold);if not i then return end
+ local im,q=P.cell(id,i)
  if not smoothed[im] then im:setFilter("linear","linear");smoothed[im]=true end
- local p=S5.spec(id).pivot;L.draw(im,q,x,y,0,k,k,p[1],p[2])
+ local p=P.spec(id).pivot;L.draw(im,q,x,y,0,k,k,p[1],p[2])
 end
 local function boxed(t,x,y,w,maxh)
  local _,lines=f[20]:getWrap(t.body,w-56)

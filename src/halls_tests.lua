@@ -114,6 +114,15 @@ return function(H, shot, log)
   note = Hl.dawn(); assert(note:find("Seat of the North"), note); shot("rankUp")
   log("Standing " .. Hl.standing() .. " makes the keep a " .. select(2, Hl.rank()))
 
+  -- 7b. The new sieges' cards (art round 8).
+  for n, card in pairs({ [6] = "wolf", [7] = "stair", [8] = "return", [9] = "brokenice" }) do
+    local hist = r.history; r.history = {}; for i = 1, n - 1 do r.history[i] = "held" end
+    r.await = "The horns."; H.brief(); assert(H.dialog.picture == "card_" .. card, tostring(H.dialog.picture))
+    if n == 7 then shot("card7") end
+    H.dialog = nil; r.await = nil; r.history = hist
+  end
+  log("Sieges 6-9 have their cards")
+
   -- 8. Saves keep the halls.
   H.save(); local kept = r.halls.mews; local lib = Hl.tier("library")
   H.new(true); assert(H.r.halls.mews == kept and H.halls.tier("library") == lib, "saved halls")
