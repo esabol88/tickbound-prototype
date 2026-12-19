@@ -180,8 +180,10 @@ function B.launch(s)
   B.war.note=S.storyNote(s,B.notes) -- only what the board can't show: the campaign's lines for this siege
  end
 end
+-- Undo is one step deep within a round: each order replaces what undo would restore, so the last order can be
+-- taken back (and the next one, and the next), but never an order before it.
 local function change(z)
- table.insert(z.undo,W.copy(z.s));z.sel=nil;z.peek=nil;z.notice=nil
+ z.undo={W.copy(z.s)};z.sel=nil;z.peek=nil;z.notice=nil
 end
 local function undo(z)
  if #z.undo>0 then z.s=table.remove(z.undo) end
@@ -666,6 +668,8 @@ local function card(z,s,u)
   elseif s.fire and u.w>s.front then extra="In reserve: +"..(s.keep and 1 or 2).." HP a round (hot walls)." end
   if s.promise==u.t then extra=(extra and extra.."\n" or "").."The promise: survives one killing blow." end
   if s.drill and s.turn<=(s.drill2 and 2 or 1) then extra=(extra and extra.."\n" or "").."Drilled: +1 attack this round." end
+  local ar=W.armour and W.armour[u.w] or 0 -- (the wall's shelter: a rule the board shows nowhere else)
+  if ar>0 then extra=(extra and extra.."\n" or "")..W.walls[u.w].." takes "..ar.." from every blow." end
  end
  local w=300
  local ab,lh=wrap(b[5],16,w-28);local ex,eh=wrap(extra or "",15,w-28)

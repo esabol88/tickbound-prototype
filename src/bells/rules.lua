@@ -133,8 +133,12 @@ function W.power(s,u)
  end
  return a
 end
+-- The walls shelter their defenders, the inner walls most: a blow from the host against a hero on wall w is
+-- W.armour[w] lighter, whichever walls still stand.
+W.armour={0,0,1,1,2,2}
 local function damage(s,a,b)
  local n=W.power(s,a)
+ if s.foes[a.l]==a then n=n-(W.armour[b.w] or 0) end
  if a.t=="o" and b.h<book[b.t][4] then n=n*3 end
  if a.t=="k" and (b.t=="H" or b.t=="B") then n=n+3 end
  if a.t=="B" and b.h<book[b.t][4] then n=n+2 end
@@ -205,7 +209,8 @@ function W.resolve(input,fast)
   end
   snap(kind,delta,who)
   for _,t in ipairs(dead) do snap("death",t) end
-  if not nearest(s,s.front,3) or not s.outcome then advance() end
+  -- (the captain's fall ends the siege there and then: the host breaks, even if no defender is left standing)
+  if not s.outcome then advance() end
  end
  if s.cut and W.canCut(s) then
   local old=s.front

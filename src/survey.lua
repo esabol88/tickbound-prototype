@@ -51,7 +51,7 @@ return function(H)
    if i==1 and B.war.s.front==1 and B.war.s.turn==1 then -- swap two heroes by clicking, then undo
     local W=require("src.bells.rules");local z=B.war;local a,b=W.at(z.s,1,3),W.at(z.s,1,4);assert(a and b and z.pos[a] and z.pos[b])
     local function click(u) local x,y=require("src.bells.board").toWindow(z.pos[u][1],z.pos[u][2]-10);love.mousepressed(x,y,1) end
-    click(a);assert(z.sel==a);click(b);assert(a.l==4 or W.at(z.s,1,4).t==a.t,"swap by clicking");love.keypressed("z");assert(W.at(z.s,1,3).t==a.t,"undo")
+    click(a);assert(z.sel==a);click(b);assert(a.l==4 or W.at(z.s,1,4).t==a.t,"swap by clicking");love.keypressed("z");assert(W.at(z.s,1,3).t==a.t,"undo");assert(#z.undo==0,"undo is one step deep")
     love.keypressed("tab");shot("peek");love.keypressed("tab")
    end
    local saved=false

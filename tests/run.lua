@@ -2774,6 +2774,25 @@ test("bells: the demo's own check: no orders, baseline loses six walls and six h
   eq(through(BW.new({ sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true })).outcome, "Dawn")
 end)
 
+test("bells: the walls shelter their defenders, the inner walls most (Erik, 2026-12-18)", function()
+  for w = 2, 6 do truthy(BW.armour[w] >= BW.armour[w - 1]) end
+  truthy(BW.armour[6] > BW.armour[1])
+  local function hp(s) local n = 0; for _, a in ipairs(s.heroes) do n = n + math.max(0, a.h) end; return n end
+  local keep = BW.armour
+  BW.armour = { 0, 0, 0, 0, 0, 0 }; local bare = hp(BW.resolve(BW.new({})))
+  BW.armour = { 1, 1, 1, 1, 1, 1 }; local sheltered = hp(BW.resolve(BW.new({})))
+  BW.armour = keep
+  truthy(sheltered > bare)
+end)
+
+test("bells: the captain's fall ends the siege, even when the last defender falls with him (Erik, 2026-12-18)", function()
+  local s = BW.new({})
+  local g = BW.at(s, 1, 3); g.h = 1; s.heroes = { g }
+  s.foes = {}; s.foes[3] = bellsFoe("B", 3, 1)
+  local ns = BW.resolve(s)
+  eq(ns.outcome, "The captain fell"); eq(ns.front, 1); eq(#ns.dead, 1)
+end)
+
 test("bells: moves and swaps, each hero once a round, posts only on the wall's span", function()
   local s = BW.new({})
   local g, c, o = BW.at(s, 1, 3), BW.at(s, 1, 4), BW.at(s, 1, 5)
