@@ -61,6 +61,7 @@ return function(H, shot, log)
   local f = H.forces(); assert(f.recovery == 3, "2, +1 for the apothecary: " .. f.recovery)
   r.halls.chapel = 2; r.done.chapel = 1; r.halls.mews = 3; r.halls.battlements = 3
   f = H.forces(); assert(f.toll and f.hawks == 1 and f.archerbane and f.firelit, "toll, hawks, firing step, fire")
+  f.night = 3 -- (the hawks never empty a wave: siege 1 opens with a single company)
   local s = require("src.bells.rules").new(f)
   local n = 0; for _ in pairs(s.foes) do n = n + 1 end
   local plain = require("src.bells.rules").new({ night = f.night, front = 1, dead = {}, hp = {} })

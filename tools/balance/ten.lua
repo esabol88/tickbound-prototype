@@ -1,3 +1,5 @@
+-- The first draft of the ten-siege winter (the game now plays src/bells/rules.lua W.nights, two teaching sieges
+-- then this without its first and fourth). Kept for comparison.
 -- A draft ten-siege winter (not yet in the game): every siege seven rounds (Erik, 2026-12-19); the host grows by its
 -- size and mix. Sixfingers from the fifth, Black Swerting at the tenth.
 return {

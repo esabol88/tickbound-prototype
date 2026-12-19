@@ -1,5 +1,5 @@
 local W=require("src.bells.rules");local S=require("sim")
-W.nights=require("ten")
+-- (the winter the game plays: src/bells/rules.lua W.nights)
 JOIN=JOIN or {"x_hild","x_11","x_27","x_31"}
 function campaign(rec,k,p)
  local dead,hp,front={}, {},1

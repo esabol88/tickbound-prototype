@@ -1,5 +1,5 @@
 local W=require("src.bells.rules");local S=require("sim")
-W.nights=require("ten")
+-- (the winter the game plays: src/bells/rules.lua W.nights)
 math.randomseed(7)
 local keys={};for t,b in pairs(W.book) do if b[2] and (t:sub(1,2)=="x_" or t:sub(1,2)=="u_" or (#t==1 and ("goefcdkm"):find(t,1,true))) then keys[#keys+1]=t end end
 table.sort(keys)

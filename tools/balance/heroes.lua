@@ -1,5 +1,5 @@
 local W=require("src.bells.rules");local S=require("sim")
-W.nights=require("ten")
+-- (the winter the game plays: src/bells/rules.lua W.nights)
 local NIGHTS={8,9,10};local PAT={0,3,5,6};local K=2
 local function run(form)
  local sc,dead,walls,won=0,0,0,0

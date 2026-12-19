@@ -81,18 +81,20 @@ end
 -- is the prototype's W.new, unchanged.
 -- The keep's ten sieges (Erik, 2026-12-19: a ten-siege winter, every siege seven rounds), each with its own waves.
 -- Sixfingers (H) from the fifth; Black Swerting (B) in the last, whose final waves are the old full siege.
--- Tuned with tools/balance (ten.lua is the draft these came from).
+-- Tuned with tools/balance: two teaching sieges (at most two foes at once), then the draft (tools/balance/ten.lua)
+-- without its first and fourth. A player who never moves holds the first two; a keep with healing 4 and four
+-- recruits, well played, holds all ten; no keep at all falls around the sixth to eighth.
 W.nights={
- {{"..ss..",2},{"..ts..",2},{".s..s.",2},{"..sa..",3},{".s.t..",3},{"..ss..",3},{".sta..",3}},
+ {{"..s...",1},{"..ss..",2},{"..s...",2},{".s..s.",2},{"..ss..",2},{"..ts..",2},{"..ss..",2}},
+ {{"..ss..",2},{"..as..",2},{".s.t..",2},{"..ss..",2},{".a..s.",3},{"..st..",3},{"..bs..",3}},
  {{"..as..",2},{".s.t..",3},{"..bs..",3},{".a..s.",3},{"..st..",3},{".sa.t.",3},{"..bsa.",3}},
  {{".s.ta.",3},{"..b.s.",3},{".t..a.",3},{"..srs.",3},{".ab.s.",4},{"..tsa.",4},{".sbt..",4}},
- {{"..tss.",3},{".a.ba.",3},{".sb.s.",4},{".t.r..",4},{"..asb.",4},{".sat..",4},{".rbs..",4}},
  {{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",4},{".s.ra.",4},{".tsab.",4}},
  {{".sas..",3},{".b.at.",4},{".ts.s.",4},{"..sbt.",4},{".atsa.",4},{".sbta.",5},{".rsab.",5}},
  {{"..tsa.",4},{".sHb..",4},{".a.ts.",4},{".btsa.",4},{".rsbt.",5},{".asta.",5},{".bras.",5}},
  {{".bsat.",4},{".t.sa.",4},{".tHsb.",5},{".abts.",5},{".srta.",5},{".btas.",5},{".atsr.",5}},
  {{".sbsa.",4},{".aHts.",5},{".btab.",5},{".rsta.",5},{".absr.",5},{".trba.",6},{".sabr.",6}},
- {{"..sts.",4},{".a.sa.",5},{".sH.s.",5},{".bs.t.",5},{".atbs.",6},{".t.Bas",6},{".asbtr",6}},
+ {{"..sts.",4},{".a.sa.",5},{".sH.s.",5},{".bs.t.",5},{".atbs.",6},{".t.Bas",6},{".asbtr",6}}
 }
 function W.wavesOf(s) return s.night and W.nights[s.night] or W.waves end
 function W.new(r)
