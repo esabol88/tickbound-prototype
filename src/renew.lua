@@ -402,7 +402,7 @@ local function check(p)
  if r.design[p.id]==H.edit.i then return "Already fitted" end
  if R.lost(p) then return "Lost with the wall" end
  if d>0 and R.busy() then return "Crew busy until day "..R.busy().day end
- if d>0 and r.day+d>30 then return "Too late in winter" end
+ if d>0 and r.day+d>H.lastDay() then return "Too late in winter" end
  if r.silver<s or r.wood<w or r.stone<t then return "Short of silver" end
 end
 function R.buy()

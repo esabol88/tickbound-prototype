@@ -133,13 +133,16 @@ return function(H)
   log("Day 9 before commission "..H.r.silver.." / "..H.r.wood.." / "..H.r.stone)
   go(30,93);choose(1,1);assert(H.r.market.build.id=="cloth")
   H.market.book();choose(1,1,2,2,1,2,3)
-  while not H.r.finished do sleep();if B.war then battle(3) end end;assert(H.r.finished=="The thaw" and not next(H.r.design))
-  assert(H.r.market.cloth and H.r.market.profit>0 and H.r.market.dividend==40)
+  -- (ten sieges: the scripted company has no recruits and no hall upgrades, so it may fall late in the winter;
+  -- either ending is checked for its screens. tools/balance plays the winter for balance.)
+  while not H.r.finished do sleep();if B.war then battle(3) end end;assert(H.r.finished and not next(H.r.design))
+  log("Winter ended: "..H.r.finished.." after "..#H.r.history.." sieges")
+  assert(H.r.market.cloth and H.r.market.profit>0 and H.r.market.dividend>0)
   log("End of winter, no resource overrides. Silver "..H.r.silver..", gross stall rent "..H.r.market.profit..", siege dividends "..H.r.market.dividend)
   do local R=H.R;R.scan(true);local f,d,n,owed=R.totals();local gw=0
    for _,p in ipairs(R.projects) do if p.great and H.r.found[p.id] and not H.r.design[p.id] then gw=gw+p.cost end end
    log("Restoration at the thaw: "..f.." of "..n.." found, "..d.." restored; "..owed.." silver would finish what was found ("..gw.." of it great works)") end
-  shot("complete");H.roll();shot("winter");choose(1);assert(H.r.finished and #H.r.history==6);log("HOME "..H.r.finished)
+  shot("complete");H.roll();shot("winter");choose(1);assert(H.r.finished and (#H.r.history==#H.D.dates or H.r.finished=="The keep fell"));log("HOME "..H.r.finished)
   H.new(false);choose(1);reload();go(124,101);choose(1,1,1);go(129,96);go(26,85);choose(1);shot("road");visit("shut");ok();visit("stranger");ok();choose(1);assert(H.r.smith and H.r.road)
   go(51,105);go(86,104);choose(1);shot("salt");fight();visit("pipeM");visit("pipeM");visit("pipeM");ok();assert(B.r.knocked)
   visit("toC");visit("sluice");ok();visit("iron");ok();choose(1);assert(B.r.flood);assert(H.r.market.route and H.r.market.salvage>=20,"missing safe salt reward")

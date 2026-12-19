@@ -42,6 +42,7 @@ function H.resume()
  elseif r.finished then H.roll() end
 end
 function H.tonight()return r.day==D.dates[#r.history+1] end
+function H.lastDay()return D.dates[#D.dates] end
 function H.song()
  local sound=love.sound.newSoundData(66150,22050,16,1)
  for j,hz in ipairs({293.66,440,587.33,659.26,523.25,440,392,293.66}) do
@@ -183,8 +184,8 @@ local function scouted(n)
 end
 function H.brief()
  local n=#r.history+1
- local card=({"ford","ice","bows","red","six","swerting"})[n]
- say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n"..scouted(n).."\n"..(n==6 and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
+ local card=({"ford","ice","bows","red","six",[10]="swerting"})[n] -- (sieges 6-9: cards come with art round 8)
+ say("Siege "..n.."   /   "..D.assaults[n],r.await.."\n\n"..musterList().."\n"..perks().."\n"..scouted(n).."\n"..(n==#D.dates and "Hold seven rounds or kill Black Swerting." or "Hold "..(#W.nights[n]).." rounds.").." Click a hero, then a post to move or swap. Tab previews. Z undoes. Space fights.",{{"Take the walls",function()
   r.await=nil;local s=W.new(H.forces());s.muster=not H.noMuster or nil;B.launch(s);H.save()
  end}})
  if card then H.dialog.picture="card_"..card end -- the siege's painted card (art/siege5)
@@ -210,7 +211,7 @@ function B.after(s)
  if s.outcome~="Lost" then local more=H.halls.siegeSilver();r.silver=r.silver+20+more;result=result.."\nThe watch brings "..(20+more).." silver."..H.market.siege() end
  if s.saved then result=result.."\n"..W.book[s.saved][1].." kept the promise." end
  if s.mended then result=result.."\nThe surgeon kept "..W.book[s.mended][1].." alive." end
- if s.outcome=="Lost" or s.night==6 then
+ if s.outcome=="Lost" or s.night==#D.dates then
   r.finished=s.outcome=="Lost" and "The keep fell" or "The thaw";r.day=r.day+1;r.period=1;g.run.day=r.day;g.run.watch=0
   H.jump(111,99);H.refresh();H.save();H.roll()
  else

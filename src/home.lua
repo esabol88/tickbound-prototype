@@ -207,9 +207,9 @@ function H.use(o)
  if k=="bram" and r.done.workshop and not r.finished then
   if r.pending then return say("Bram","I’ll have the "..D.jobs[r.pending][3].." ready by morning.") end
   local opts={}
-  for _,id in ipairs({"barracks","bench","stair","drill_yard","garden","infirmary"}) do if r.day<30 and not (id=="drill_yard" and r.front>5) and not r.done[id] and #opts<3 then local job=id;table.insert(opts,{D.jobs[id][3],function()work(job,true)end}) end end
+  for _,id in ipairs({"barracks","bench","stair","drill_yard","garden","infirmary"}) do if r.day<H.lastDay() and not (id=="drill_yard" and r.front>5) and not r.done[id] and #opts<3 then local job=id;table.insert(opts,{D.jobs[id][3],function()work(job,true)end}) end end
   table.insert(opts,{"Later"})
-  return say("Bram",r.day==30 and "I can’t finish another job before they get here." or "One job by morning. Just leave me the materials. I’ll cut you another beam every dawn.",opts)
+  return say("Bram",r.day==H.lastDay() and "I can’t finish another job before they get here." or "One job by morning. Just leave me the materials. I’ll cut you another beam every dawn.",opts)
  end
  for _,t in ipairs(D.people) do if t[1]==k then
   local line=t[8]

@@ -3,7 +3,7 @@
 -- reinforce) used when a saved siege is loaded (src/bells/campaign.lua), and the flood and pipe actions moved
 -- here from the board (W.toggleFlood, W.knock).
 -- The keep's campaign (src/campaign.lua, from the Winter Market line) sends more in W.new: r.night (which of the
--- six sieges: its own waves, W.nights), r.dead and r.hp (the fallen stay fallen, wounds carry), r.recovery, the
+-- ten sieges: its own waves, W.nights), r.dead and r.hp (the fallen stay fallen, wounds carry), r.recovery, the
 -- order the waves come in (r.pattern), the tunnel (r.mine: W.canCut), the promise (r.promise), drill (r.drill,
 -- r.drill2) and the braced line (r.guard). Those sieges keep the campaign's own tuning (flood 3, the fire heals 1);
 -- the siege on its own plays as supplied.
@@ -35,7 +35,7 @@ local function nearest(s,w,l,solid)
  end
 end
 -- How deep the winter is, 1 to 4 (the board's snow, art/siege6): Siege Mode can set it; else by the night.
-function W.winterOf(s) return s.winter or ({1,2,2,3,4,4})[s.night or 0] or 1 end
+function W.winterOf(s) return s.winter or ({1,1,2,2,3,3,3,4,4,4})[s.night or 0] or 1 end
 local function enemy(s,l)
  for i=0,5 do
   for _,n in ipairs({l-i,l+i}) do local v=s.foes[n];if v and v.h>0 then return v end end
@@ -79,14 +79,20 @@ end
 -- Run:bellsState) also r.front, the first wall still standing (walls before it were lost in earlier sieges), and
 -- r.form, the formation of the heroes actually present: { archetype, wall, lane, recruit id }. Without them this
 -- is the prototype's W.new, unchanged.
--- The keep's six sieges, each with its own waves (night 6 is the full siege, W.waves as the keep tuned it).
+-- The keep's ten sieges (Erik, 2026-12-19: a ten-siege winter, every siege seven rounds), each with its own waves.
+-- Sixfingers (H) from the fifth; Black Swerting (B) in the last, whose final waves are the old full siege.
+-- Tuned with tools/balance (ten.lua is the draft these came from).
 W.nights={
- {{"..ss..",2},{"..tas.",3},{".s.ba.",3}},
- {{"..as..",2},{".s.t..",3},{"..bs..",3},{".a..s.",3}},
- {{".s.ta.",3},{"..b.s.",3},{".t..a.",4},{"..srs.",4}},
- {{"..tss.",3},{".a.ba.",4},{".sb.s.",4},{".t.r..",4},{"..asb.",4}},
- {{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",4}},
- {{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",5},{".t.Bas",5},{".asbtr",6}}
+ {{"..ss..",2},{"..ts..",2},{".s..s.",2},{"..sa..",3},{".s.t..",3},{"..ss..",3},{".sta..",3}},
+ {{"..as..",2},{".s.t..",3},{"..bs..",3},{".a..s.",3},{"..st..",3},{".sa.t.",3},{"..bsa.",3}},
+ {{".s.ta.",3},{"..b.s.",3},{".t..a.",3},{"..srs.",3},{".ab.s.",4},{"..tsa.",4},{".sbt..",4}},
+ {{"..tss.",3},{".a.ba.",3},{".sb.s.",4},{".t.r..",4},{"..asb.",4},{".sat..",4},{".rbs..",4}},
+ {{"..sts.",3},{".a.sa.",4},{".sH.s.",4},{".bs.t.",4},{".atbs.",4},{".s.ra.",4},{".tsab.",4}},
+ {{".sas..",3},{".b.at.",4},{".ts.s.",4},{"..sbt.",4},{".atsa.",4},{".sbta.",5},{".rsab.",5}},
+ {{"..tsa.",4},{".sHb..",4},{".a.ts.",4},{".btsa.",4},{".rsbt.",5},{".asta.",5},{".bras.",5}},
+ {{".bsat.",4},{".t.sa.",4},{".tHsb.",5},{".abts.",5},{".srta.",5},{".btas.",5},{".atsr.",5}},
+ {{".sbsa.",4},{".aHts.",5},{".btab.",5},{".rsta.",5},{".absr.",5},{".trba.",6},{".sabr.",6}},
+ {{"..sts.",4},{".a.sa.",5},{".sH.s.",5},{".bs.t.",5},{".atbs.",6},{".t.Bas",6},{".asbtr",6}},
 }
 function W.wavesOf(s) return s.night and W.nights[s.night] or W.waves end
 function W.new(r)

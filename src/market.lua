@@ -52,11 +52,11 @@ function M.hint()
 end
 local function visit()
  local t=dealer()
- local limit=math.min(30,round()*2)
+ local limit=math.min(H.lastDay(),round()*2)
  local when=limit==r.day and "Last day" or "Through day "..limit
  local function show(body,opt) message(t.name,body,opt,t.job.."    /    "..when,t.sprite) end
  if paid() then
-  return show("“We’ve shaken hands on it. I’ve nothing left to sell.”\n\n"..(limit<30 and D.merchants[1+round()%#D.merchants].name.." arrives on day "..(limit+1).."." or "The road closes at dawn."),{{"Leave"}})
+  return show("“We’ve shaken hands on it. I’ve nothing left to sell.”\n\n"..(limit<H.lastDay() and D.merchants[1+round()%#D.merchants].name.." arrives on day "..(limit+1).."." or "The road closes at dawn."),{{"Leave"}})
  end
  local function settle(k,n,s)
   if paid() then return end
@@ -92,7 +92,7 @@ local function block(s)
  if not ready(s) then return s.need end
  local b=H.R.busy()
  if b then return "The crew is busy until day "..b.day.."." end
- if r.day+s.nights>30 then return "The thaw will come before the work is done." end
+ if r.day+s.nights>H.lastDay() then return "The thaw will come before the work is done." end
  if r.silver<s.price or r.wood<s.wood or r.stone<s.stone then return "Short of silver. The cart east of the well pays for work." end
 end
 local function dye()
@@ -154,7 +154,7 @@ local function shop(s,remote)
  show(body,opt,"To let")
 end
 function M.book()
- local t=dealer();local title=paid() and (round()<15 and ("Next trader on day "..(round()*2+1)) or "The last cart has left.") or m.delivery and M.hint() or t.name.."    /    "..t.job.."    ·    Days "..(round()*2-1).."–"..round()*2
+ local t=dealer();local title=paid() and (round()<H.lastDay()/2 and ("Next trader on day "..(round()*2+1)) or "The last cart has left.") or m.delivery and M.hint() or t.name.."    /    "..t.job.."    ·    Days "..(round()*2-1).."–"..round()*2
  local n=opened();local opts={}
  for _,s in ipairs(D.shops) do
   if m.shops[s.id] then

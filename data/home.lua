@@ -62,8 +62,8 @@ for _,v in ipairs({
  {"archer","Hrefna","42",{124,99},{37,80},{31,102},{16,81},"Give me a clear lane. I can shoot over your shoulder from the next wall."},
  {"axe","Beorn","71",{52,88},{38,88},{38,101},{18,81},"Let them bunch up. I’ll take the men on either side as well."}
 }) do table.insert(D.people,v) end
-D.dates={5,11,17,22,26,30}
-D.assaults={"The ford","On the ice","The long bows","Red morning","Sixfingers","Black Swerting"}
+D.dates={5,11,17,22,27,32,36,40,44,48} -- (ten sieges, Erik 2026-12-19; the last is the last day)
+D.assaults={"The ford","On the ice","The long bows","Red morning","Sixfingers","The wolf moon","The burning stair","Sixfingers returns","The broken ice","Black Swerting"}
 D.days={
  "Snow over the pass.",
  "The cellar drum serves every floor of the keep. A second drum could carry you all the way to the outer wall.",
@@ -90,8 +90,26 @@ D.days={
  "The roof is clear enough to see the old observatory foundations.",
  "The sentries swear the road moves at night.",
  "The standard of Sixfingers has been sighted at the pass.",
+ "Hild has been sharpening the same blade since noon.",
  "Break the centre tonight. Don’t let his men stand beside him.",
  "A little water ran down the walls today.",
+ "Sixfingers’ men have pulled back to the tree line. They are not leaving.",
+ "Wolves on the ridge. The archers count eyes instead of men.",
+ "The moon is full tomorrow. Garmund wants the gates checked twice.",
+ "The wolf moon is up. They come tonight with it behind them.",
+ "Smoke from the south stair. Someone set the old scaffold alight in the night.",
+ "Bram keeps water barrels on every landing now.",
+ "Pitch carts on the road. The watch can smell them from the gate.",
+ "They will try the stair with fire tonight. Keep the barrels full.",
+ "Hanna has stopped counting bowls. She sets them all out.",
+ "The standard with the six-fingered hand is at the ford again.",
+ "The pass is quiet. Nobody believes it.",
+ "Sixfingers returns tonight. He knows the walls now.",
+ "The river is cracking. You can hear it from the roof.",
+ "Ealhstan says the ice never holds this late. He hopes he is wrong.",
+ "The far bank is black with men waiting for the ice.",
+ "The ice breaks tonight. They will cross before it does.",
+ "Black Swerting’s horns at dusk. Short, then long.",
  "The last of the carts are making for home.",
  "Tomorrow night is the last stand. Someone has set a clean bowl at your place.",
  "Black Swerting comes tonight. Kill him or keep a wall until dawn."
