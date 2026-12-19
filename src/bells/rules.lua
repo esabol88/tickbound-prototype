@@ -131,14 +131,6 @@ function W.knock(s)
  for l=lo,hi do local v=old[l];if v then v.l=l==hi and lo or l+1;s.foes[v.l]=v end end
  s.bell=nil
 end
--- What a hero's attack is in an even round, for one whose attack turns on it (Goldwine: nothing in odd
--- rounds, double in even ones); nil for everyone else.
-function W.potential(s,u)
- if kind(u)~="gambler" or s.foes[u.l]==u then return nil end
- local t=s.turn;s.turn=2 -- (any even round)
- local a=W.power(s,u);s.turn=t
- return a
-end
 function W.power(s,u)
  local a=book[u.t][3]
  if kind(u)=="e" then return a+s.front-1 end
@@ -153,7 +145,8 @@ function W.power(s,u)
   if u.w==s.front then -- a song from the wall behind
    for _,v in ipairs(s.heroes) do if v.h>0 and v.w==s.front+1 and kind(v)=="song" then a=a+1;break end end
   end
-  if k=="gambler" then a=s.turn%2==0 and a*2 or 0 end
+  if s.runner==s.turn and u.w==s.front then a=a+2 end -- (Snell: the word carried when a wall falls)
+  if k=="gambler" and s.turn%2==1 then a=0 end -- (Goldwine: six in even rounds, nothing in odd)
  end
  if s.foes[u.l]==u then
   for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then a=a+3 end end
@@ -182,19 +175,12 @@ local function damage(s,a,b)
  if s.foes[a.l]==a then
   local hd=at(s,s.front,a.l);if hd and kind(hd)=="stagger" then n=math.ceil(n/2) end
   if kb=="helm" and a.t=="b" then n=0 end
-  if kb=="unshaken" then
-   for _,i in ipairs({a.l-1,a.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then n=n-3 end end
-   if a.t=="H" or a.t=="B" then n=math.ceil(n/2) end
-  end
   if kb=="rooted" then n=n-2 end
   if kb=="vow" then n=math.ceil(n/2) end
   if kb=="reckless" then n=n+2 end
+  if kb=="unshaken" then n=math.min(n,3) end -- (Brother Eormund: no blow past 3)
  end
  return math.max(0,n)
-end
--- a hero of this kind beside u on its wall
-local function beside(s,u,k)
- for _,i in ipairs({u.l-1,u.l+1}) do local v=at(s,u.w,i);if v and kind(v)==k then return v end end
 end
 function W.legal(s,u,w,l)
  if not u or not valid(w,l) or w<s.front or u.h<=0 then return false end
@@ -202,8 +188,7 @@ function W.legal(s,u,w,l)
  local function can(a,b)
   local k=kind(a)
   if k=="rooted" then return false end -- (Old Rusk will not move)
-  local free=not a.moved or (k=="swift" and (a.moves or 0)<2) or (not a.again and beside(s,a,"runner"))
-  return free and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1) or (k=="lift" and b>=s.front))
+  return not a.moved and (s.stair or (b>=a.limit and math.abs(a.w-b)<=1) or (k=="lift" and b>=s.front))
  end
  return v~=u and can(u,w) and (not v or can(v,u.w))
 end
@@ -212,7 +197,6 @@ function W.move(s,u,w,l)
  local v=at(s,w,l)
  local function put(a,b,c)
   if b>a.w then a.limit=b end
-  if a.moved then a.again=true end;a.moves=(a.moves or 0)+1
   a.w=b;a.l=c;a.moved=true
  end
  if v then put(v,u.w,u.l) end;put(u,w,l);return true
@@ -269,6 +253,11 @@ function W.resolve(input,fast)
     if isFoe then s.kills=s.kills+1;if b.t=="B" then s.outcome="The captain fell" end
     else
      table.insert(s.dead,b.t);table.insert(dead,b.t)
+     if b.w==s.front then -- (Asta: from the wall behind into the fallen's post, once a round)
+      for _,v in ipairs(s.heroes) do
+       if v.h>0 and kind(v)=="swift" and v.w==s.front+1 and v.rode~=s.turn and not at(s,b.w,b.l) then v.w=b.w;v.l=b.l;v.rode=s.turn;break end
+      end
+     end
      if kind(b)=="lastblow" then local v=s.foes[b.l];if v and v.h>0 then follow[#follow+1]={v,6,b} end end
      for _,v in ipairs(s.heroes) do if v.h>0 then
       if kind(v)=="vengeance" and v.w==b.w and math.abs(v.l-b.l)==1 then v.bonus=(v.bonus or 0)+2 end
@@ -317,7 +306,11 @@ function W.resolve(input,fast)
  -- they strike no one there until the next round (Erik, 2026-12-18). The defenders there still strike.
  -- (A wall left empty by the orders, before any fighting, is walked up to as before: held below.)
  local held=s.front
- local function spentHost() if s.front>held then for l=1,6 do local v=s.foes[l];if v then spent[v]=true end end end end
+ local function spentHost()
+  if s.front<=held then return end
+  for l=1,6 do local v=s.foes[l];if v then spent[v]=true end end
+  for _,v in ipairs(s.heroes) do if v.h>0 and kind(v)=="runner" then s.runner=s.turn end end
+ end
  if not s.outcome then -- (Brynwulf's fire, from the round before)
   local h={}
   for l=1,6 do local v=s.foes[l];if v and v.h>0 and v.burn then table.insert(h,{v,v.burn});v.burn=nil end end
@@ -397,7 +390,7 @@ function W.resolve(input,fast)
   strike("Recovery",h)
   if s.turn==#W.wavesOf(s) then s.outcome="Dawn" else
    s.turn=s.turn+1
-   for _,u in ipairs(s.heroes) do u.stay=u.moved and 0 or (u.stay or 0)+1;u.moved=nil;u.moves=nil;u.again=nil end
+   for _,u in ipairs(s.heroes) do u.stay=u.moved and 0 or (u.stay or 0)+1;u.moved=nil end
    reinforce(s)
   end
  end

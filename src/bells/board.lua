@@ -372,11 +372,7 @@ local function token(z,s,u,x,y,isEnemy,diff,doomed)
  local im,q=MA.cell(isEnemy and "muster_weapon_enemy" or "muster_weapon_ally",wp.weapons.byUnit[u.t] or (type(bw)=="number" and bw) or wp.weapons.fallback)
  if type(bw)=="string" and F6.pack then local ok,i2,q2=pcall(F6.pack.cell,"weapon_"..bw,isEnemy and 1 or 0);if ok then im,q=i2,q2 end end
  L.setColor(1,1,1,1);L.draw(im,q,fx+3,fy+92,0,24/32,24/32)
- local pot=not isEnemy and W.potential(s,u)
- if pot and s.turn%2==1 then -- (Goldwine: nothing this round; what he will hit for next, small and gold)
-  text(tostring(W.power(s,u)),fx+22,fy+93,17,white,14,"center")
-  box(fx+35,fy+93,15,19,"3a2410",.95);box(fx+35,fy+93,15,19,"f6a12b",.95,true);text(tostring(pot),fx+35,fy+94,14,gold,15,"center")
- else text(tostring(W.power(s,u)),fx+26,fy+93,17,pot and gold or white,24,"center") end
+ text(tostring(W.power(s,u)),fx+26,fy+93,17,white,24,"center")
  icon("heart",fx+50,fy+92,24);text(tostring(u.h),fx+73,fy+93,17,white,24,"center")
  if diff and diff~=0 then
   local c=diff<0 and red or mint
@@ -701,8 +697,6 @@ local function card(z,s,u)
   elseif s.fire and u.w>s.front then extra="In reserve: +"..(s.keep and 1 or 2).." HP a round (hot walls)." end
   if s.promise==u.t then extra=(extra and extra.."\n" or "").."The promise: survives one killing blow." end
   if s.drill and s.turn<=(s.drill2 and 2 or 1) then extra=(extra and extra.."\n" or "").."Drilled: +1 attack this round." end
-  local pot=W.potential(s,u)
-  if pot then extra=(extra and extra.."\n" or "")..(s.turn%2==1 and "Next round: "..pot.." attack." or "This round: "..pot.." attack, doubled.") end
   local ar=W.armour and W.armour[u.w] or 0 -- (the wall's shelter: a rule the board shows nowhere else)
   if ar>0 then extra=(extra and extra.."\n" or "")..W.walls[u.w].." takes "..ar.." from every blow." end
  end

@@ -2812,8 +2812,8 @@ test("recruits: Bram, Hanna, Hild, Asta, Old Rusk, Pell", function()
   truthy(heroAfter("o", s).h > plain("x_hanna", function() return heroAfter("o", rS({ rH("x_hanna", 2, 3), rH("o", 2, 4, 5), rH("g", 1, 3) }, {})).h end))
   local function hild() return heroAfter("x_hild", rS({ rH("x_hild", 1, 3) }, { bellsFoe("a", 3) })).h end
   truthy(hild() > plain("x_hild", hild))
-  local a = rH("x_asta", 1, 3); s = rS({ a }, {})
-  truthy(BW.move(s, a, 1, 4)); truthy(BW.move(s, a, 1, 5)); falsy(BW.legal(s, a, 1, 6))
+  local function asta() local u, ns = heroAfter("x_asta", rS({ rH("o", 1, 3, 1), rH("g", 1, 5), rH("x_asta", 2, 3) }, { bellsFoe("a", 3) })); return u.w .. "/" .. u.l end
+  eq(asta(), "1/3"); eq(plain("x_asta", asta), "2/3") -- into Osric's post as he falls
   local r = rH("x_rusk", 1, 3); s = rS({ r }, {}); falsy(BW.legal(s, r, 1, 4))
   local function rusk() return heroAfter("x_rusk", rS({ rH("x_rusk", 1, 3) }, { bellsFoe("a", 3) })).h end
   truthy(rusk() > plain("x_rusk", rusk))
@@ -2861,13 +2861,13 @@ end)
 
 test("recruits: Brother Eormund, Brynwulf, Eadgyth, Goldwine, Snell, Eoforhild, Leofrun, Heahmund, Wodric, Leodwyn", function()
   local function rime() return heroAfter("x_30", rS({ rH("x_30", 1, 3) }, { bellsFoe("B", 3) })).h end
-  truthy(rime() > plain("x_30", rime))
+  truthy(rime() > plain("x_30", rime)); eq(rime(), BW.book.x_30[4] - 3) -- Swerting's blow held to 3
   local _, ns = foeAfter(rS({ rH("x_31", 1, 3) }, { bellsFoe("t", 3) }), 3); eq(ns.foes[3].burn, 2)
   local function mara() return foeAfter(rS({ rH("x_32", 3, 3), rH("g", 1, 1) }, { bellsFoe("t", 3, 5) }), 3) end
   truthy(mara() < plain("x_32", mara))
-  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1); eq(BW.power(s, p), 0); s.turn = 2; eq(BW.power(s, p), 2 * BW.book.x_36[3])
-  local o = rH("o", 1, 3); o.moved = true; s = rS({ o, rH("x_38", 1, 4) }, {}); truthy(BW.legal(s, o, 1, 2))
-  falsy(plain("x_38", function() return BW.legal(s, o, 1, 2) end))
+  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1); eq(BW.power(s, p), 0); s.turn = 2; eq(BW.power(s, p), 6)
+  local function snell() return foeAfter(rS({ rH("o", 1, 3, 1), rH("g", 2, 5), rH("x_38", 3, 3) }, { bellsFoe("a", 3), bellsFoe("t", 5) }), 5) end
+  truthy(snell() < plain("x_38", snell)) -- Garmund strikes harder as the host comes up to the Gatehouse
   local function hesta() return foeAfter(rS({ rH("x_43", 1, 3) }, { bellsFoe("r", 3) }), 3) end
   truthy(hesta() < plain("x_43", hesta))
   local function nera() return heroAfter("x_49", rS({ rH("x_49", 1, 3) }, { bellsFoe("a", 3) })).h end
@@ -2886,12 +2886,6 @@ test("bells: a wall that falls in the fighting spends the host's round; the defe
   eq(ns.front, 2)
   eq(g.h, BW.book.g[4]) -- the spears came up to the Gatehouse and struck no one
   truthy(ns.foes[5].h < BW.book.s[4]) -- Garmund struck them as they came
-end)
-
-test("recruits: Goldwine shows what he hits for in an even round", function()
-  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1)
-  eq(BW.power(s, p), 0); eq(BW.potential(s, p), 2 * BW.book.x_36[3]); eq(s.turn, 1)
-  falsy(BW.potential(s, rH("o", 1, 4)))
 end)
 
 test("recruits: forty heroes, Siege Mode's reserve, a cap of 25", function()

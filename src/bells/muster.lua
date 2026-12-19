@@ -437,12 +437,7 @@ local function card(z, i, x, y, now, over)
   white(r.reason and 0.45 or 1)
   if not F6.weapon(r.t, false, x + 22, y + 208, 1) then local im, q = MA.cell("muster_weapon_ally", weapon(r.t)); L.draw(im, q, x + 22, y + 208) end
   local atk = r.u and W.power(z.s, r.u) or W.book[r.t][3]
-  local pot = r.u and W.potential(z.s, r.u)
-  if pot and z.s.turn % 2 == 1 then -- (Goldwine: nothing in odd rounds; what he hits for in even ones, small and gold)
-    kit.text(tostring(atk), x + 54, y + 210, 23, dim or "f7ead4", 16, "center")
-    kit.box(x + 70, y + 211, 22, 24, "3a2410", 0.95); L.setLineWidth(1.5); kit.box(x + 70, y + 211, 22, 24, "f6a12b", 0.95, true); L.setLineWidth(1)
-    kit.text(tostring(pot), x + 70, y + 213, 18, dim or "ffcf83", 22, "center")
-  else kit.text(tostring(atk), x + 55, y + 210, 23, dim or (pot and "ffcf83") or "f7ead4", 30, "center") end
+  kit.text(tostring(atk), x + 55, y + 210, 23, dim or "f7ead4", 30, "center")
   kit.icon("heart", x + 99, y + 208, 32, r.reason and 0.45 or 1)
   kit.text(tostring(r.u and r.u.h or W.book[r.t][4]), x + 131, y + 210, 23, dim or "f7ead4", 36, "center")
 end
@@ -453,8 +448,6 @@ local function tip(z, i, x, y)
   local b = W.book[r.t]
   local lines = { { b[5], "f7ead4" } }
   if r.why then lines[#lines + 1] = { r.why, r.match == 2 and "ff9683" or "82e4c5" } end
-  local pot = r.u and W.potential(z.s, r.u)
-  if pot then lines[#lines + 1] = { "In even rounds: " .. pot .. " attack.", "ffcf83" } end
   if r.fallen then lines = { { "Fell in an earlier siege. The company keeps a light for them.", "bdc7d7" } }
   elseif r.reason then lines[#lines + 1] = { "Not in the company yet.", "bdc7d7" } end
   local w = 360
