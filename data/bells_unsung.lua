@@ -21,6 +21,6 @@ return {
     "Only arrows and leaders can hurt her. Her bell takes 2 attack from the foes in her lane and the two beside. She does not hold a post: foes pass her by. Nothing heals her.",
     "It's all right. I know the way down.", "ghost", "wyrdwyn", 1, "Wyrdwyn" },
   { "u_cuthwulf", "Brother Cuthwulf", 2, 22,
-    "Never strikes. From the front wall or the one behind, his swarm stings the foes in his lane and the two beside for 1, and takes 2 from their attack. After combat, every hero on his wall and behind it recovers 2. In the deepest cold the bees sleep.",
+    "Never strikes. From the front wall or the one behind, his swarm stings the foes in his lane and the two beside for 1, and takes 1 from their attack. After combat, every hero on his wall and behind it recovers 1. In the deepest cold the bees sleep.",
     "Leave the hives open. They'll go where they're needed.", "swarm", "cuthwulf", 1, "Cuthwulf" },
 }

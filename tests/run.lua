@@ -2771,7 +2771,8 @@ test("bells: the demo's own check: no orders, baseline loses six walls and six h
   local function through(s) while not s.outcome do s = BW.resolve(s) end; return s end
   local b = through(BW.new({}))
   eq(b.outcome, "Lost"); eq(b.front, 7); eq(#b.dead, 6)
-  eq(through(BW.new({ sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true })).outcome, "Dawn")
+  local won = through(BW.new({ sella = true, bram = true, firelit = true, stair = true, knocked = true, flood = true })).outcome
+  truthy(won == "Dawn" or won == "The captain fell", won) -- (held to dawn, or Black Swerting killed: both are the defenders' win)
 end)
 
 test("bells: the walls shelter their defenders, the inner walls most (Erik, 2026-12-18)", function()
@@ -2805,11 +2806,19 @@ local function plain(t, fn) local k = BW.book[t].kind; BW.book[t].kind = "plain"
 local function heroAfter(t, s, key) local ns = BW.resolve(s); for _, u in ipairs(ns.heroes) do if u.t == (key or t) then return u, ns end end end
 local function foeAfter(s, l) local ns = BW.resolve(s); return ns.foes[l] and ns.foes[l].h or 0, ns end
 
+test("bells: a bow with no hero opposite shoots the nearest on the front wall, and the board draws it from the bow", function()
+  local s = rS({ rH("o", 1, 3, 10) }, { bellsFoe("b", 5) })
+  local ns, frames = BW.resolve(s)
+  local hit
+  for _, f in ipairs(frames) do if f.kind == "Volley" then for _, h in ipairs(f.hits or {}) do if h.from and h.from:match("/5/b$") then hit = h end end end end
+  truthy(hit and hit.to:match("^1/3/o$"), "the bow in lane 5 shoots the hero in lane 3")
+  truthy(ns.heroes[1].h < 10)
+end)
 test("recruits: Bram, Hanna, Hild, Asta, Old Rusk, Pell", function()
   local function bram() return heroAfter("x_bram", rS({ rH("x_bram", 1, 3) }, { bellsFoe("s", 4) })).h end
   truthy(bram() > plain("x_bram", bram))
-  local s = rS({ rH("x_hanna", 2, 3), rH("o", 2, 4, 5), rH("g", 1, 3) }, {})
-  truthy(heroAfter("o", s).h > plain("x_hanna", function() return heroAfter("o", rS({ rH("x_hanna", 2, 3), rH("o", 2, 4, 5), rH("g", 1, 3) }, {})).h end))
+  local s = rS({ rH("x_hanna", 2, 3), rH("o", 1, 4, 5), rH("g", 1, 3) }, {})
+  truthy(heroAfter("o", s).h > plain("x_hanna", function() return heroAfter("o", rS({ rH("x_hanna", 2, 3), rH("o", 1, 4, 5), rH("g", 1, 3) }, {})).h end))
   local function hild() return heroAfter("x_hild", rS({ rH("x_hild", 1, 3) }, { bellsFoe("a", 3) })).h end
   truthy(hild() > plain("x_hild", hild))
   local function asta() local u, ns = heroAfter("x_asta", rS({ rH("o", 1, 3, 1), rH("g", 1, 5), rH("x_asta", 2, 3) }, { bellsFoe("a", 3) })); return u.w .. "/" .. u.l end
@@ -2865,7 +2874,7 @@ test("recruits: Brother Eormund, Brynwulf, Eadgyth, Goldwine, Snell, Eoforhild, 
   local _, ns = foeAfter(rS({ rH("x_31", 1, 3) }, { bellsFoe("t", 3) }), 3); eq(ns.foes[3].burn, 2)
   local function mara() return foeAfter(rS({ rH("x_32", 3, 3), rH("g", 1, 1) }, { bellsFoe("t", 3, 5) }), 3) end
   truthy(mara() < plain("x_32", mara))
-  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1); eq(BW.power(s, p), 0); s.turn = 2; eq(BW.power(s, p), 6)
+  local p = rH("x_36", 1, 3); local s = rS({ p }, {}, 1); eq(BW.power(s, p), 6); s.turn = 2; eq(BW.power(s, p), 0)
   local function snell() return foeAfter(rS({ rH("o", 1, 3, 1), rH("g", 2, 5), rH("x_38", 3, 3) }, { bellsFoe("a", 3), bellsFoe("t", 5) }), 5) end
   truthy(snell() < plain("x_38", snell)) -- Garmund strikes harder as the host comes up to the Gatehouse
   local function hesta() return foeAfter(rS({ rH("x_43", 1, 3) }, { bellsFoe("r", 3) }), 3) end
@@ -2940,7 +2949,7 @@ end)
 test("unsung: Cuthwulf's bees sting and blunt, his honey mends, the deep cold puts them to sleep", function()
   local function sting(winter) local s = rS({ rH("u_cuthwulf", 2, 3), rH("g", 1, 1) }, { bellsFoe("t", 3) }); s.winter = winter; return foeAfter(s, 3) end
   eq(sting(1), sting(4) - 1) -- (Garmund strikes it either way)
-  local e = heroAfter("e", rS({ rH("u_cuthwulf", 2, 3), rH("e", 3, 3, 3), rH("g", 1, 1) }, {})); eq(e.h, 5)
+  local e = heroAfter("e", rS({ rH("u_cuthwulf", 2, 3), rH("e", 3, 3, 3), rH("g", 1, 1) }, {})); eq(e.h, 4)
 end)
 
 test("recruits: forty heroes, Siege Mode's reserve, a cap of 25", function()

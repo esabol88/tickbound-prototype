@@ -465,7 +465,10 @@ local function arrows(z,s,view)
  local shots={}
  for key,d in pairs(f.info) do if d<0 then
   local w,l,t=key:match("^(%d+)/(%d+)/(.+)$");w,l=tonumber(w),tonumber(l)
-  if S.HEROES[t] then shots[#shots+1]={xt(l),EY-52,xt(l),rowY(w-view)+44,l}
+  if S.HEROES[t] or (W.book[t] and #t>1) then -- (from the bow that shot, which may stand in another lane: rules.lua's bows)
+   local fl=l
+   for _,h in ipairs(f.hits or {}) do local bl=h.to==key and h.from and h.from:match("^%d+/(%d+)/b$");if bl then fl=tonumber(bl) end end
+   shots[#shots+1]={xt(fl),EY-52,xt(l),rowY(w-view)+44,l}
   else
    for _,h in ipairs(s.heroes) do if h.t=="f" and h.l==l and h.h>0 then shots[#shots+1]={xt(l),rowY(h.w-view)+44,xt(l),EY-52,l} end end
   end

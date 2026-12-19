@@ -155,7 +155,7 @@ function W.power(s,u)
   if k=="headsman" then local n=#s.dead;for _ in pairs(s.fallen or {}) do n=n+1 end;a=a+math.min(4,n) end
   for _,i in ipairs({u.l-1,u.l+1}) do local x=at(s,u.w,i);if x and x~=u and kind(x)=="kinslayer" and not x.trusted then a=a-1 end end
   a=math.max(0,a)
-  if k=="gambler" and s.turn%2==1 then a=0 end -- (Goldwine: six in even rounds, nothing in odd)
+  if k=="gambler" and s.turn%2==0 then a=0 end -- (Goldwine: six in odd rounds, nothing in even)
  end
  if s.foes[u.l]==u then
   for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.t=="H" and v.h>0 then a=a+3 end end
@@ -184,13 +184,13 @@ local function damage(s,a,b)
  if s.foes[a.l]==a then
   for _,x in ipairs(s.heroes) do if x.h>0 and math.abs(x.l-a.l)<=1 then
    if kind(x)=="ghost" then n=n-2 end -- (Wyrdwyn's bell)
-   if kind(x)=="swarm" and x.w<=s.front+1 and W.winterOf(s)<4 then n=n-2 end -- (Cuthwulf's bees)
+   if kind(x)=="swarm" and x.w<=s.front+1 and W.winterOf(s)<4 then n=n-1 end -- (Cuthwulf's bees)
   end end
   if kb=="beast" then n=n-1 end -- (Dunnmaw's hide)
  end
  if ka=="hunter" and b.t=="b" then n=n*2 end
  if ka=="boarspear" and (b.t=="a" or b.t=="r") then n=n*2 end
- if ka=="opportunist" and b.hurt==s.turn then n=n+3 end
+ if ka=="opportunist" and b.hurt==s.turn then n=n+4 end
  if s.foes[a.l]==a then
   local hd=at(s,s.front,a.l);if hd and kind(hd)=="stagger" then n=math.ceil(n/2) end
   if kb=="helm" and a.t=="b" then n=0 end
@@ -278,7 +278,7 @@ function W.resolve(input,fast)
    if not isFoe and b.h>0 and kind(b)=="secondwind" and not b.wind and b.h<book[b.t][4]/2 then
     b.h=math.min(book[b.t][4],b.h+4);b.wind=true
    end
-   if not isFoe and n>0 and b.h>0 and foeHit and kind(b)=="riposte" then follow[#follow+1]={h[3],2,b} end
+   if not isFoe and n>0 and b.h>0 and foeHit and kind(b)=="riposte" then follow[#follow+1]={h[3],3,b} end
    local key=b.w.."/"..b.l.."/"..b.t
    delta[key]=(delta[key] or 0)+b.h-before
    -- (display only: who struck whom, for the board's targeting arrows; changes nothing above)
@@ -379,10 +379,11 @@ function W.resolve(input,fast)
     local v=s.foes[u.l];if v and v.h>0 and v.h<book[v.t][4] then table.insert(h,{v,damage(s,u,v),u}) end
    end
    if u.h>0 and kind(u)=="stones" and u.w==s.front then -- (Tidwulf)
-    for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.h>0 then table.insert(h,{v,1,u}) end end
+    for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.h>0 then table.insert(h,{v,2,u}) end end
    end
   end
-  for l=1,6 do local v=s.foes[l];local u=at(s,s.front,l)
+  for l=1,6 do local v=s.foes[l] -- the bows: the hero opposite, or with none there the nearest on the front wall
+   local u=v and v.t=="b" and (at(s,s.front,l) or nearest(s,s.front,l,true))
    if v and v.h>0 and v.t=="b" and u and not silenced(v) then table.insert(h,{u,damage(s,v,u),v}) end
   end
   strike("Volley",h)
@@ -441,11 +442,11 @@ function W.resolve(input,fast)
   for _,u in ipairs(s.heroes) do if u.h>0 then
    if kind(u)=="d" then local v=at(s,u.w-1,u.l);if v and v.h<book[v.t][4] then table.insert(h,{v,-3,u}) end end
    if s.fire and u.w>s.front and u.h<book[u.t][4] then table.insert(h,{u,s.keep and -1 or -2}) end
-   if kind(u)=="kitchen" then -- (Hanna)
-    for _,v in ipairs(s.heroes) do if v.h>0 and v.w>s.front and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
+   if kind(u)=="kitchen" then -- (Hanna: the wall in front of her)
+    for _,v in ipairs(s.heroes) do if v.h>0 and v.w==u.w-1 and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
    end
    if kind(u)=="swarm" then -- (Cuthwulf: his wall and the walls behind)
-    for _,v in ipairs(s.heroes) do if v.h>0 and v.w>=u.w and v.h<book[v.t][4] then table.insert(h,{v,-2,u}) end end
+    for _,v in ipairs(s.heroes) do if v.h>0 and v.w>=u.w and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
    end
    if kind(u)=="blessing" then -- (Father Cynewald: the hero with the least health)
     local low;for _,v in ipairs(s.heroes) do if v.h>0 and v.h<book[v.t][4] and (not low or v.h<low.h) then low=v end end
