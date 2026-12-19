@@ -242,10 +242,10 @@ function W.resolve(input,fast)
    local b=h[1];local before=b.h;local n=h[2]
    local isFoe=s.foes[b.l]==b
    local foeHit=h[3] and s.foes[h[3].l]==h[3]
-   if n>0 and foeHit and kind(b)=="dodge" and b.dodged~=s.turn then n=0;b.dodged=s.turn end -- (Ivory Lark)
+   if n>0 and foeHit and kind(b)=="dodge" and b.dodged~=s.turn then n=0;b.dodged=s.turn end -- (Wynflaed)
    b.h=math.min(book[b.t][4],math.max(0,b.h-n))
    if s.promise==b.t and b.h==0 and before>0 then b.h=1;s.promise=nil;s.saved=b.t end
-   if not isFoe and b.h==0 and before>0 and not s.oath then -- (Lord Harlowe's oath, while he lives)
+   if not isFoe and b.h==0 and before>0 and not s.oath then -- (Lord Aldhun's oath, while he lives)
     for _,v in ipairs(s.heroes) do if v.h>0 and kind(v)=="oath" then b.h=1;s.oath=true;break end end
    end
    if isFoe and n>0 and b.h>0 then b.hurt=s.turn;if h[3] and kind(h[3])=="firebrand" then b.burn=2 end end
@@ -299,13 +299,13 @@ function W.resolve(input,fast)
   if s.turn==s.rounds then s.outcome="Dawn" else s.turn=s.turn+1;reinforce(s) end
   return s,frames
  end
- local function silenced(v) -- (Nera Bright: the foe in her lane holds off in the first round)
+ local function silenced(v) -- (Leofrun: the foe in her lane holds off in the first round)
   if s.turn~=1 then return false end
   local x=at(s,s.front,v.l);return x and kind(x)=="silver"
  end
  local start=s.front
  advance()
- if not s.outcome then -- (Cinder Jack's fire, from the round before)
+ if not s.outcome then -- (Brynwulf's fire, from the round before)
   local h={}
   for l=1,6 do local v=s.foes[l];if v and v.h>0 and v.burn then table.insert(h,{v,v.burn});v.burn=nil end end
   strike("Fire",h)
@@ -320,10 +320,10 @@ function W.resolve(input,fast)
    if u.h>0 and kind(u)=="f" and u.w<=s.front+1 then
     local v=s.foes[u.l];if v and v.h>0 then table.insert(h,{v,damage(s,u,v),u}) end
    end
-   if u.h>0 and kind(u)=="longshot" then -- (Mara Yarrow: from any wall, at a wounded foe)
+   if u.h>0 and kind(u)=="longshot" then -- (Eadgyth: from any wall, at a wounded foe)
     local v=s.foes[u.l];if v and v.h>0 and v.h<book[v.t][4] then table.insert(h,{v,damage(s,u,v),u}) end
    end
-   if u.h>0 and kind(u)=="stones" and u.w==s.front then -- (Kit Wicker)
+   if u.h>0 and kind(u)=="stones" and u.w==s.front then -- (Tidwulf)
     for _,i in ipairs({u.l-1,u.l+1}) do local v=s.foes[i];if v and v.h>0 then table.insert(h,{v,1,u}) end end
    end
   end
@@ -332,7 +332,7 @@ function W.resolve(input,fast)
   end
   strike("Volley",h)
  end
- if not s.outcome then -- first strikes (Tavin Moss): a foe killed here never strikes
+ if not s.outcome then -- first strikes (Eadwine): a foe killed here never strikes
   local h={}
   for l=1,6 do local u=at(s,s.front,l)
    if u and kind(u)=="firststrike" and not spent[u] then local v=enemy(s,l);if v then table.insert(h,{v,damage(s,u,v),u});spent[u]=true end end
@@ -356,7 +356,7 @@ function W.resolve(input,fast)
   if s.outcome then break end
   if w==s.front then
    local flanks={}
-   local wall -- (Barden Flint draws every flank on his wall)
+   local wall -- (Heorstan draws every flank on his wall)
    for _,x in ipairs(s.heroes) do if x.h>0 and x.w==w and kind(x)=="bulwark" then wall=x end end
    for l=1,6 do local v=s.foes[l];local u=wall or nearest(s,w,l)
     local held=false -- (Bram: no flank from the lanes beside him)
@@ -375,7 +375,7 @@ function W.resolve(input,fast)
    if kind(u)=="kitchen" then -- (Hanna)
     for _,v in ipairs(s.heroes) do if v.h>0 and v.w>s.front and v.h<book[v.t][4] then table.insert(h,{v,-1,u}) end end
    end
-   if kind(u)=="blessing" then -- (Father Hearth: the hero with the least health)
+   if kind(u)=="blessing" then -- (Father Cynewald: the hero with the least health)
     local low;for _,v in ipairs(s.heroes) do if v.h>0 and v.h<book[v.t][4] and (not low or v.h<low.h) then low=v end end
     if low then table.insert(h,{low,-3,u}) end
    end

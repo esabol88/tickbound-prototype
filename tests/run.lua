@@ -2821,7 +2821,7 @@ test("recruits: Bram, Hanna, Hild, Asta, Old Rusk, Pell", function()
   falsy(plain("x_pell", function() return BW.legal(s, pl, 3, 3) end))
 end)
 
-test("recruits: Harlowe, Iven, Toll, Eris, Barden, Gray, Alden, Tavin", function()
+test("recruits: Aldhun, Sigeric, Leofwine, Aelfwyn, Heorstan, Ordgar, Wighard, Eadwine", function()
   local o = heroAfter("o", rS({ rH("x_05", 2, 3), rH("o", 1, 3, 1) }, { bellsFoe("a", 3) }))
   eq(o and o.h, 1)
   local function iven() return foeAfter(rS({ rH("x_08", 1, 3) }, { bellsFoe("t", 3) }), 3) end
@@ -2840,7 +2840,7 @@ test("recruits: Harlowe, Iven, Toll, Eris, Barden, Gray, Alden, Tavin", function
   truthy(tavin() > plain("x_16", tavin))
 end)
 
-test("recruits: Hollis, Jory, Lio, Sethren, Kit, Ivory, Father Hearth, Brother Cairn", function()
+test("recruits: Helmstan, Grimbald, Ceolric, Saeward, Tidwulf, Wynflaed, Father Cynewald, Brother Cenhelm", function()
   local function hollis() return heroAfter("x_17", rS({ rH("x_17", 1, 3) }, { bellsFoe("b", 3) })).h end
   truthy(hollis() > plain("x_17", hollis))
   local j = rH("x_18", 1, 3); local s = rS({ j }, {}); local base = BW.power(s, j); j.h = j.h - 6; eq(BW.power(s, j), base + 2)
@@ -2859,7 +2859,7 @@ test("recruits: Hollis, Jory, Lio, Sethren, Kit, Ivory, Father Hearth, Brother C
   truthy(cairn() > plain("x_28", cairn))
 end)
 
-test("recruits: Brother Rime, Cinder Jack, Mara, Pip, Finch, Hesta, Nera, Tomas, Taro, Mira", function()
+test("recruits: Brother Eormund, Brynwulf, Eadgyth, Goldwine, Snell, Eoforhild, Leofrun, Heahmund, Wodric, Leodwyn", function()
   local function rime() return heroAfter("x_30", rS({ rH("x_30", 1, 3) }, { bellsFoe("B", 3) })).h end
   truthy(rime() > plain("x_30", rime))
   local _, ns = foeAfter(rS({ rH("x_31", 1, 3) }, { bellsFoe("t", 3) }), 3); eq(ns.foes[3].burn, 2)
