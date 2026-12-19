@@ -119,8 +119,21 @@ hall { id = "beacon", name = "The north beacon", keeper = "axe", region = "beaco
     { cost = 60, nights = 2, fx = "fair", text = "The beacon calls the valley. A recruit comes up the road." },
     { cost = 110, nights = 2, fx = "hawks", text = "The far beacons. The first wave of every siege is one company smaller." } } }
 
--- The keep's standing: one point per tier built. Ranks rise at these totals.
-H.ranks = { { 0, "Ruin" }, { 12, "Holdfast" }, { 26, "Stronghold" }, { 42, "Seat of the North" } }
+-- The keep's standing: one point per tier built (sixty in all). Ranks rise at these totals. Each new rank brings
+-- one of the keep's people to the walls (src/joining.lua), one lasting gift (src/halls.lua rankGift) and a scene
+-- in the great hall (in the dawn report until art round 8 paints it).
+H.ranks = {
+  { 0, "Ruin" },
+  { 12, "Holdfast", gift = "purse",
+    scene = "At supper Garmund stands on the bench and counts the lit windows out loud. He runs out of fingers twice.",
+    benefit = "The watch's purse grows: 10 more silver for every siege held." },
+  { 26, "Stronghold", gift = "crew",
+    scene = "A mason's family arrives with a cart of tools and asks where to sleep. Bram gives them his own bed.",
+    benefit = "A crew of masons stays: one more building crew." },
+  { 42, "Seat of the North", gift = "heal",
+    scene = "Riders from the valley farms bring the old banner of the keep. The hall is quiet while Osric hangs it.",
+    benefit = "The valley sends what it can spare: healing between sieges +1." },
+}
 -- Healing between sieges: a base, +1 for supper, +1 for each healing hall at tier II, never more than the cap.
 H.heal = { base = 2, cap = 6 }
 return H

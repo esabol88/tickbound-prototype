@@ -67,7 +67,7 @@ return function(H, shot, log)
   local plain = require("src.bells.rules").new({ night = f.night, front = 1, dead = {}, hp = {} })
   local m = 0; for _ in pairs(plain.foes) do m = m + 1 end
   assert(n == m - 1, "the hawks take a company from the first wave: " .. n .. " vs " .. m)
-  r.halls.hall = 2; assert(Hl.siegeSilver() == 5)
+  r.halls.hall = 2; assert(Hl.has("silverSiege") == 5 and Hl.siegeSilver() == 5 + (Hl.rankGift("purse") and 10 or 0))
   log("Healing, the toll, the hawks, the firing step and the hall's silver reach the siege")
 
   -- 6. A hall behind a fallen wall gives nothing.
@@ -83,11 +83,23 @@ return function(H, shot, log)
   local note = Hl.dawn()
   assert(Hl.standing() >= 12 and Hl.rank() >= 2 and note:find("Holdfast"), Hl.standing() .. " " .. note)
   assert(r.rankSeen > before)
+  assert(note:find("10 more silver") and Hl.rankGift("purse") and not Hl.rankGift("heal"), "the Holdfast's gift")
+  assert(Hl.siegeSilver() == Hl.has("silverSiege") + 10)
+  assert(Hl.standingLine():find("Stronghold at 26"), Hl.standingLine())
+  -- the Stronghold's crew and the Seat's healing
+  for _, h in ipairs(D) do if not h.tiers[1].job then r.halls[h.id] = 3 end end
+  for _, h in ipairs(D) do for _, t in ipairs(h.tiers) do if t.job then r.done[t.job] = 1 end; if t.great then r.design[t.great] = 1 end end end
+  assert(Hl.rank() == 4 and Hl.rankGift("crew") and Hl.rankGift("heal"), Hl.standing())
+  r.fed = nil; assert(Hl.recovery() == 6, "capped at 6: " .. Hl.recovery())
+  r.hbuild = { hall = "x", tier = 1, day = 99 }; r.build = { key = "y", day = 99 }; r.build2 = nil
+  assert(not H.R.busy(), "the lodge and the Stronghold's masons: three crews"); r.build2 = { key = "z", day = 99 }; assert(H.R.busy())
+  r.hbuild = nil; r.build = nil; r.build2 = nil
+  note = Hl.dawn(); assert(note:find("Seat of the North"), note); shot("rankUp")
   log("Standing " .. Hl.standing() .. " makes the keep a " .. select(2, Hl.rank()))
 
   -- 8. Saves keep the halls.
-  H.save(); local kept = r.halls.mews
-  H.new(true); assert(H.r.halls.mews == kept and H.halls.tier("library") == 1, "saved halls")
+  H.save(); local kept = r.halls.mews; local lib = Hl.tier("library")
+  H.new(true); assert(H.r.halls.mews == kept and H.halls.tier("library") == lib, "saved halls")
   log("Halls are saved")
   H.new(false) -- (the survey's winter route starts from a fresh keep)
 end

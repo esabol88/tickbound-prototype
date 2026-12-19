@@ -42,8 +42,14 @@ return function(H)
     local k = 1; for i, v in ipairs(D.ranks) do if standing >= v[1] then k = i end end
     return k, D.ranks[k][2]
   end
+  -- A rank's lasting gift (data/halls.lua ranks): purse, crew, heal.
+  function Hl.rankGift(gift)
+    local k = Hl.rank()
+    for i = 2, k do if D.ranks[i].gift == gift then return true end end
+    return false
+  end
   function Hl.recovery()
-    return math.min(D.heal.cap, D.heal.base + (r().fed and 1 or 0) + Hl.has("heal"))
+    return math.min(D.heal.cap, D.heal.base + (r().fed and 1 or 0) + Hl.has("heal") + (Hl.rankGift("heal") and 1 or 0))
   end
   -- bunks for new recruits (src/halls.lua join): from the barracks and the bell tower
   function Hl.bunks() return Hl.has("bunks") end
@@ -139,6 +145,7 @@ return function(H)
       local b = Hl.building(id)
       if b then lines[#lines + 1] = "The crew is at work. Ready at dawn on day " .. b.day .. "." end
     end
+    lines[#lines + 1] = "\n" .. Hl.standingLine()
     return table.concat(lines, "\n")
   end
   function Hl.open(id)
@@ -201,12 +208,20 @@ return function(H)
     local income = Hl.has("silverDawn")
     if income > 0 then s.silver = s.silver + income; note = note .. "\nThe halls bring " .. income .. " silver." end
     local k, name = Hl.rank()
-    if k > before then note = note .. "\n\nThe keep is a " .. name .. " now. Word of it goes down the valley." end
+    if k > before then
+      local rk = D.ranks[k]
+      note = note .. "\n\nThe keep is a " .. name .. " now   /   standing " .. Hl.standing() .. "\n" .. rk.scene .. "\n" .. rk.benefit
+    end
     s.rankSeen = math.max(before, k)
     return note
   end
   -- Each siege held: the halls' share of the watch's purse.
-  function Hl.siegeSilver() return Hl.has("silverSiege") end
+  function Hl.siegeSilver() return Hl.has("silverSiege") + (Hl.rankGift("purse") and 10 or 0) end
+  -- Standing, rank and the next rank, for the hall panel and the ledger.
+  function Hl.standingLine()
+    local n = Hl.standing(); local k, name = Hl.rank(n); local nxt = D.ranks[k + 1]
+    return "The keep   /   " .. name .. "   ·   standing " .. n .. (nxt and ("   ·   " .. nxt[2] .. " at " .. nxt[1]) or "")
+  end
 
   function Hl.init()
     local s = r(); s.halls = s.halls or {}

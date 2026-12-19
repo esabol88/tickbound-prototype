@@ -126,10 +126,10 @@ end
 function R.has(id) local p=P[id];return p and H.r.design[id] and R.ready(p) and true or false end
 function R.recovery() return (R.has("stove") and 1 or 0)+(R.has("apothecary") and 2 or 0)+(R.has("cistern") and 1 or 0) end
 -- Crews: one, or two with the masons' lodge. The dyer's and the shops' work takes a crew too (src/market.lua).
-function R.busy()
+function R.busy() -- (crews: one, a second with the lodge, one more with the Stronghold's masons)
  local r=H.r;local list={}
  for _,b in pairs({r.build or false,r.build2 or false,r.market and r.market.build or false,r.hbuild or false}) do if b then list[#list+1]=b end end
- if #list>=(R.has("lodge") and 2 or 1) then table.sort(list,function(a,b)return a.day<b.day end);return list[1] end
+ if #list>=(R.has("lodge") and 2 or 1)+(H.halls and H.halls.rankGift("crew") and 1 or 0) then table.sort(list,function(a,b)return a.day<b.day end);return list[1] end
 end
 local function regionOf(p) return P.regions[p.region] end
 local function counts(g)
