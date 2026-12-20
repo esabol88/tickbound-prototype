@@ -65,6 +65,11 @@ local function ui(name)
   if not im then im = L.newImage(UI .. name); im:setFilter("nearest", "nearest"); keepImgs["ui:" .. name] = im end
   return im
 end
+local function plain(path) -- any game image by its full path
+  local im = keepImgs["p:" .. path]
+  if not im then im = L.newImage(path); im:setFilter("linear", "linear"); keepImgs["p:" .. path] = im end
+  return im
+end
 local function art(path) -- the keepers' strips (art round 5), keyed on pure green
   local im = keepImgs["a:" .. path]
   if not im then
@@ -1066,14 +1071,10 @@ local function foreOver(ax, ay)
 end
 local function captain()
   if st.asleep then return end
-  local dir = STRIP[st.face]
-  local name, i
-  if st.menu and st.menu.info.window then
-    name, i = "window_back", math.floor(st.time * 0.8) % 2
-  elseif st.pose and st.pose[1] == "reach" and st.time - st.pose[2] < 1.0 and st.face == "up" then
-    name, i = "reach_back", math.min(1, math.floor((st.time - st.pose[2]) * 8))
-  elseif st.moving then name, i = "walk_" .. dir, math.floor(st.walk * 9) % 4
-  else name, i = "idle_" .. dir, math.floor(st.time * 1.25) % 2 end
+  -- the captain in the keepers' style (art/upper/Actor/captain32.png, Erik 2026-12-20): rows face down, up,
+  -- right, left; column 0 stands, 1-4 walk
+  local row = ({ down = 0, up = 1, right = 2, left = 3 })[st.face]
+  local i = st.moving and 1 + math.floor(st.walk * 9) % 4 or 0
   local fx, fy = math.floor(st.x), math.floor(st.y)
   L.setColor(1, 1, 1, 1)
   L.draw(ui("Actor/Shadow.png"), fx - 64, fy - 24)
@@ -1083,9 +1084,9 @@ local function captain()
     L.setBlendMode("add", "alphamultiply"); L.setColor(1, 1, 1, h * 0.7)
     L.draw(ui("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode("alpha"); L.setColor(1, 1, 1, 1)
   end
-  local im = ui("Actor/" .. name .. ".png")
+  local im = ui("Actor/captain32.png")
   actorQuad = actorQuad or L.newQuad(0, 0, 32, 32, 32, 32)
-  actorQuad:setViewport(i * 32, 0, 32, 32, im:getDimensions())
+  actorQuad:setViewport(i * 32, row * 32, 32, 32, im:getDimensions())
   lit(fx - 64, fy - 128, 128, 128, function(x, y) L.setColor(1, 1, 1, 1); L.draw(im, actorQuad, x, y, 0, SCALE, SCALE) end, 0.55)
   foreOver(st.x, st.y)
 end
@@ -1299,18 +1300,21 @@ local function talkBox()
     im = L.newImage(t.face, { mipmaps = true }); im:setFilter("linear", "linear"); im:setMipmapFilter("linear")
     faces[t.face] = im
   end
-  local w, h = 1240, 236
-  local x, y = math.floor((VW - w) / 2), VH - h - 34 + math.floor((1 - a) * 14)
-  L.setColor(0.02, 0.03, 0.08, 0.9 * a); L.rectangle("fill", x, y, w, h, 12)
-  L.setColor(hex("ffcc82", 0.55 * a)); L.setLineWidth(3); L.rectangle("line", x, y, w, h, 12); L.setLineWidth(1)
-  local ps = h - 36
-  L.setColor(0.14, 0.16, 0.22, a); L.rectangle("fill", x + 18, y + 18, ps, ps, 6)
-  L.setColor(1, 1, 1, a); L.draw(im, x + 18, y + 18, 0, ps / im:getWidth(), ps / im:getHeight())
-  L.setColor(hex("ffcc82", 0.7 * a)); L.setLineWidth(2); L.rectangle("line", x + 18, y + 18, ps, ps, 6); L.setLineWidth(1)
-  local tx, tw = x + ps + 52, w - ps - 82
-  text(t.name, tx, y + 24, 32, "ffcc82", tw, "left", true, a)
-  if t.role then text(t.role, tx, y + 66, 20, "8a8fa3", tw, "left", false, a) end
-  text(t.line, tx, y + 104, 26, "f2eee4", tw, "left", false, a)
+  -- the siege board's speech panel (src/render/board.lua, art/dialogue): full width along the bottom, a gold rule
+  -- on top, the portrait standing up out of it on the left with its shadow and the fade at its foot
+  local h, ps = 250, 360
+  local top = VH - h + math.floor((1 - a) * 18)
+  L.setColor(1, 1, 1, a); L.draw(plain("art/dialogue/Panel.png"), 0, top, 0, VW / 1428, h / 292)
+  L.setColor(hex("d6a664", a)); L.rectangle("fill", 0, top, VW, 3)
+  local px, py = 24, VH - ps + math.floor((1 - a) * 18)
+  L.setColor(0.035, 0.03, 0.07, 0.5 * a); L.draw(im, px + 8, py - 4, 0, ps / im:getWidth(), ps / im:getHeight())
+  L.setColor(1, 1, 1, a); L.draw(im, px, py, 0, ps / im:getWidth(), ps / im:getHeight())
+  L.draw(plain("art/dialogue/Fade.png"), 0, VH - 74 * 1.2, 0, 1.2, 1.2)
+  local tx, tw = px + ps + 48, VW - ps - 140
+  text(t.name, tx, top + 22, 38, "ffcc82", tw, "left", true, a)
+  if t.role then text(t.role, tx, top + 70, 22, "b9a98a", tw, "left", true, a) end
+  L.setColor(hex("d6a664", 0.45 * a)); L.rectangle("fill", tx, top + 104, tw, 2)
+  text(t.line, tx, top + 124, 28, "f2eee4", tw, "left", false, a)
   L.setColor(1, 1, 1, 1)
 end
 
