@@ -11,9 +11,11 @@
 -- its exits and where they lead, flames and windows, the hearts to walk into, decorations, hiding places, clues
 -- and the keepers' stations. Nothing is placed by hand here except the captain's pay chest and his desk.
 --
--- Halls (data/halls.lua) are at tier 0 (ruin) to 3 (master). A place's tier is its hall's; a door that is
--- boarded, fallen or choked because a hall is still a ruin offers that hall's first restoration when you walk
--- into it, so every room can be reached. Decorations are fitted at a hall's heart once it is cleared.
+-- Halls (data/halls.lua) are at tier 0 (ruin) to 3 (master). A place's tier is its hall's. The whole fortress can
+-- be walked from the first morning (Erik, 2026-12-20): only the doors the story bars stay shut (the road home, the
+-- cellar, the north gate); fallen doors, ruined stairs and choked gaps are climbed through, and a boarded door is
+-- shown shut and opens. Restoring happens at each hall's heart; decorations are fitted there once it is cleared.
+-- Keepers with a painted portrait speak in a portrait-left box; everything else speaks in a line over the captain.
 --
 -- Esc leaves. F3 shows where the captain may walk, the exits and the things to walk into. Testing keys:
 -- F6 +100 silver, F7 one more siege held (the banners and trophies), F9 the place's hall one tier up (free).
@@ -266,6 +268,10 @@ local function activeLayers(p)
     if yes and l.watch and l.watch ~= WNAME[st.watch] then yes = false end
     if yes then on[key] = true end
   end
+  for _, e in ipairs(p.exits) do
+    local s = e.states and e.states.boarded
+    if s and on[s] and e.states.shut then on[s] = nil; on[e.states.shut] = true end
+  end
   if st.asleep and p.sleep then
     for _, s in ipairs(p.sleep) do
       if has(s.tiers, t) and on[s.replace] then on[s.replace] = nil; on[s.layer] = true end
@@ -475,7 +481,7 @@ local function enter(id, link)
   end
   st.x, st.y = freeNear(x, y)
   st.camx = math.max(0, math.min(p.canvas[1] - VW, st.x - VW / 2))
-  st.menu, st.contact, st.preview = nil, nil, nil
+  st.menu, st.contact, st.preview, st.talk = nil, nil, nil, nil
   bump_v()
 end
 P.enter = enter
@@ -744,22 +750,20 @@ local function bumpTarget(t)
   elseif t.kind == "look" then say(LOOK[t.id] or "", 3.6)
   end
 end
+-- whether a door can be walked through: everything but what the story bars
+local BARS = { sealed = true, barred = true }
+local function passable(p, e)
+  local q, other = otherSide(e)
+  if not q then return false end
+  return not BARS[exitState(p, e)] and not BARS[exitState(q, other)]
+end
+P.passable = passable
 local function bumpExit(e)
   local p = place()
-  local mine = exitState(p, e)
-  local q, other = otherSide(e)
-  local theirs = other and exitState(q, other) or "sealed"
-  if mine == "sealed" or theirs == "sealed" or not q then play("bump", 0.6); say(SEALED[e.to] or "The way is shut.", 3.4); return end
-  if mine == "open" and theirs == "open" then
-    play("door", 0.5)
-    st.fade = { at = st.time, quick = true, mid = function() enter(e.to, e.id) end }
-    return
-  end
-  play("bump", 0.6)
-  local h = (mine ~= "open" and doorHall(p, e)) or (theirs ~= "open" and doorHall(q, other))
-  if h and hallTier(h) < 1 then
-    openMenu({ "restore" }, { hall = h, x = st.x, door = true })
-  else say("The way is blocked.") end
+  if not passable(p, e) then play("bump", 0.6); say(SEALED[e.to] or "The way is shut.", 3.4); return end
+  play("door", 0.5)
+  st.talk = nil
+  st.fade = { at = st.time, quick = true, mid = function() enter(e.to, e.id) end }
 end
 
 ---------------------------------------------------------------------------
@@ -865,7 +869,13 @@ function P.update(dt)
   local hit, key
   if (d[1] ~= 0 or d[2] ~= 0) and not st.lock and type(pushed) ~= "table" then
     for _, e in ipairs(p.exits) do
-      if exitZone(e, st.x, st.y, d, pushed) then hit, key = { kind = "exit", e = e }, "e:" .. e.id end
+      if exitZone(e, st.x, st.y, d, false) then hit, key = { kind = "exit", e = e }, "e:" .. e.id end
+    end
+    -- stopped short (rubble before a gap): the door's longer reach, unless the push is into something to use
+    if not hit and pushed and not nearestTarget(st.x, st.y, d) then
+      for _, e in ipairs(p.exits) do
+        if exitZone(e, st.x, st.y, d, true) then hit, key = { kind = "exit", e = e }, "e:" .. e.id end
+      end
     end
   end
   if pushed and not hit then
@@ -886,10 +896,16 @@ function P.update(dt)
         play("bump", 0.4)
         local H = HALLS[hit.s.hall]
         local tier = H and H.tiers[hallTier(hit.s.hall)]
-        say(pretty(hit.s.keeper) .. ": " .. (KEEPER_LINE[hit.s.keeper] or (tier and tier.text) or "Captain."), 4.6)
+        local line = KEEPER_LINE[hit.s.keeper] or (tier and tier.text) or "Captain."
+        local face = KEEPER_SHEET[hit.s.keeper] and ("art/keep5/people/" .. KEEPER_SHEET[hit.s.keeper] .. "/portrait.png")
+        if face and love.filesystem.getInfo(face) then
+          st.talk = { name = pretty(hit.s.keeper), role = H and H.name, line = line, face = face, at = st.time, s = hit.s }
+          st.line = nil
+        else say(pretty(hit.s.keeper) .. ": " .. line, 4.6) end
       else bumpTarget(hit) end
     end
   elseif d[1] == 0 and d[2] == 0 or not pushed then st.contact = nil end
+  if st.talk and (st.menu or math.abs(st.x - st.talk.s.feet[1]) > 260 or math.abs(st.y - st.talk.s.feet[2]) > 220) then st.talk = nil end
   local target = math.max(0, math.min(p.canvas[1] - VW, st.x - VW / 2))
   st.camx = st.camx + (target - st.camx) * math.min(1, dt * 5)
   if math.abs(target - st.camx) < 0.5 then st.camx = target end
@@ -1003,16 +1019,13 @@ local function captain()
   if st.asleep then return end
   local dir = STRIP[st.face]
   local name, i
-  local nb = math.max(0, 1 - (st.time - st.nudge) / 0.18)
   if st.menu and st.menu.info.window then
     name, i = "window_back", math.floor(st.time * 0.8) % 2
   elseif st.pose and st.pose[1] == "reach" and st.time - st.pose[2] < 1.0 and st.face == "up" then
     name, i = "reach_back", math.min(1, math.floor((st.time - st.pose[2]) * 8))
   elseif st.moving then name, i = "walk_" .. dir, math.floor(st.walk * 9) % 4
-  elseif st.pushing or nb > 0 or st.menu then name, i = "push_" .. dir, 0
   else name, i = "idle_" .. dir, math.floor(st.time * 1.25) % 2 end
-  local ox, oy = st.nudgeX * 12 * math.sin(nb * math.pi), st.nudgeY * 12 * math.sin(nb * math.pi)
-  local fx, fy = math.floor(st.x + ox), math.floor(st.y + oy)
+  local fx, fy = math.floor(st.x), math.floor(st.y)
   L.setColor(1, 1, 1, 1)
   L.draw(ui("Actor/Shadow.png"), fx - 64, fy - 24)
   local from, k = lightFade()
@@ -1226,6 +1239,32 @@ local function drawMap(sw, sh)
   L.setColor(1, 1, 1, 1)
 end
 
+-- a keeper speaking: their painted portrait on the left, their name and hall, the words (as the keep's
+-- conversations drew them, src/houseview.lua), along the bottom of the view
+local faces = {}
+local function talkBox()
+  local t = st.talk
+  local a = math.min(1, (st.time - t.at) / 0.18)
+  local im = faces[t.face]
+  if not im then
+    im = L.newImage(t.face, { mipmaps = true }); im:setFilter("linear", "linear"); im:setMipmapFilter("linear")
+    faces[t.face] = im
+  end
+  local w, h = 1240, 236
+  local x, y = math.floor((VW - w) / 2), VH - h - 34 + math.floor((1 - a) * 14)
+  L.setColor(0.02, 0.03, 0.08, 0.9 * a); L.rectangle("fill", x, y, w, h, 12)
+  L.setColor(hex("ffcc82", 0.55 * a)); L.setLineWidth(3); L.rectangle("line", x, y, w, h, 12); L.setLineWidth(1)
+  local ps = h - 36
+  L.setColor(0.14, 0.16, 0.22, a); L.rectangle("fill", x + 18, y + 18, ps, ps, 6)
+  L.setColor(1, 1, 1, a); L.draw(im, x + 18, y + 18, 0, ps / im:getWidth(), ps / im:getHeight())
+  L.setColor(hex("ffcc82", 0.7 * a)); L.setLineWidth(2); L.rectangle("line", x + 18, y + 18, ps, ps, 6); L.setLineWidth(1)
+  local tx, tw = x + ps + 52, w - ps - 82
+  text(t.name, tx, y + 24, 32, "ffcc82", tw, "left", true, a)
+  if t.role then text(t.role, tx, y + 66, 20, "8a8fa3", tw, "left", false, a) end
+  text(t.line, tx, y + 104, 26, "f2eee4", tw, "left", false, a)
+  L.setColor(1, 1, 1, 1)
+end
+
 local NUM = { "one", "two", "three", "four", "five", "six" }
 function P.siegeText()
   local left = st.siege - st.day
@@ -1293,6 +1332,7 @@ function P.draw()
   end
   if st.menu then card() end
   L.pop()
+  if st.talk then talkBox() end
   local edge = SHARED["light/edge"]
   if edge then blend("multiply"); L.draw(image(edge.file), 0, 0); unblend() end
   L.setColor(1, 1, 1, 1); L.draw(ui("HUD/strip_blank.png"), 0, 0)
@@ -1394,7 +1434,19 @@ local function check()
   enter("keep_quarters")
   st.x, st.y = 1180, 456
   idle(10)
-  assert(not through("link_10"), "the quarters' door lies fallen at first")
+  -- the whole fortress can be walked from the first morning: every place is reached through doors that pass
+  local seen, queue, barred = { keep_quarters = true }, { "keep_quarters" }, {}
+  while #queue > 0 do
+    local id = table.remove(queue, 1)
+    for _, e in ipairs(PLACE[id].exits) do
+      if passable(PLACE[id], e) then
+        if not seen[e.to] then seen[e.to] = true; queue[#queue + 1] = e.to end
+      else barred[#barred + 1] = e.to end
+    end
+  end
+  for id in pairs(INDEX.scenes) do assert(seen[id], "not reachable at the start: " .. id) end
+  table.sort(barred)
+  log("All " .. #ids .. " places reachable on the first morning; barred only: " .. table.concat(barred, ", "))
   at(1438, 400); push(UP); assert(st.silver == PAY, "the chest pays: " .. st.silver)
   at(1284, 420); push(UP); assert(st.menu and st.menu.opts[1] == "restore", "the bed's menu offers the quarters")
   idle(20); shot("q_card")
@@ -1403,16 +1455,10 @@ local function check()
   log("The chest paid; the quarters cleared: " .. st.silver .. " silver")
   assert(through("link_10") and st.scene == "keep_warroom", "east to the war room")
   st.silver = 1000
-  -- down the stair: the tower's side is a ruin, so walking in offers the tower
-  assert(not through("link_6") and st.menu and st.menu.info.hall == "tower", "the ruined stair offers the stair tower")
-  confirm(); assert(hallTier("tower") == 1)
-  st.watch = 1; bump_v()
   assert(through("link_6") and st.scene == "keep_tower", "down to the stair tower")
   assert(through("link_4") and st.scene == "keep_hall", "west into the great hall")
   assert(through("link_1") and st.scene == "keep_library", "west into the library")
   assert(through("link_1") and st.scene == "keep_hall", "back to the hall")
-  assert(not through("link_5") and st.menu and st.menu.info.hall == "hall", "the choked south gap offers the hall")
-  confirm(); st.watch = 1; bump_v(); idle(60); shot("q_hall_1")
   assert(through("link_5") and st.scene == "keep_entrance", "south to the entrance hall")
   assert(through("link_7") and st.scene == "keep_kitchen", "west to the kitchen")
   assert(through("link_7") and st.scene == "keep_entrance", "back")
@@ -1420,8 +1466,6 @@ local function check()
   assert(through("link_5") and st.scene == "keep_hall", "north to the hall")
   log("The keep's ground floor: tower, hall, library, entrance, kitchen; the south gate barred")
   assert(through("link_2") and st.scene == "town_square", "north into the square")
-  assert(not through("link_12") and st.menu and st.menu.info.hall == "barracks", "the boarded barracks door offers the barracks")
-  confirm(); st.watch = 1; bump_v()
   assert(through("link_12") and st.scene == "town_barracks", "into the barracks")
   assert(through("link_12") and st.scene == "town_square", "out again")
   assert(through("link_18") and st.scene == "zone5_drill", "through the sixth wall's gate")
@@ -1431,15 +1475,23 @@ local function check()
   assert(through("link_24") and st.scene == "zone2_cave", "into the cave")
   assert(through("link_24") and st.scene == "zone2_lower", "out of the cave")
   assert(through("link_22") and st.scene == "zone1_garrison", "the second")
-  assert(not through("link_25") and st.menu and st.menu.info.hall == "gatehouse", "the boarded gatehouse door offers the gatehouse")
-  confirm(); st.watch = 1; bump_v()
   assert(through("link_25") and st.scene == "zone1_gatehouse", "into the gatehouse")
   assert(through("link_27") and st.scene == "zone1_gaol", "down to the gaol")
-  log("Out through the town and all five gates to the gaol")
+  assert(hallTier("tower") == 0 and hallTier("hall") == 0 and hallTier("gatehouse") == 0, "walked with the halls still ruined")
+  log("Out through the town and all five gates to the gaol, every hall on the way still a ruin")
   -- home, a decoration, the map, a siege
   enter("keep_hall"); idle(5)
+  st.watch = 1; bump_v()
   at(2048, 470); push(UP)
-  assert(st.menu and st.menu.info.hall == "hall", "the high table's menu")
+  assert(st.menu and st.menu.opts[1] == "restore", "the high table offers the hall")
+  confirm(); assert(hallTier("hall") == 1, "the hall cleared"); st.watch = 1; bump_v(); idle(60)
+  at(2048, 600); push(UP)
+  assert(st.talk and st.talk.name == "Osric" and not st.menu, "Osric speaks with his portrait")
+  idle(20); shot("q_talk")
+  push(RIGHT, 45); assert(not st.talk and st.scene == "keep_hall", "walking away ends the talk: " .. st.scene .. " " .. st.y)
+  log("Osric moved into the hall and spoke from a portrait box")
+  at(2048, 470); push(UP)
+  assert(st.menu and st.menu.info.hall == "hall", ("the high table's menu: at %d,%d contact %s line %s"):format(st.x, st.y, tostring(st.contact), tostring(st.line and st.line[1])))
   st.menu.sel = #st.menu.opts; assert(st.menu.opts[st.menu.sel] == "decorate", "decorate is offered")
   confirm(); assert(st.menu and st.menu.opts[1]:find("^spot:"), "the spots")
   confirm(); assert(st.menu and st.menu.opts[1]:find("^fit:") and st.preview, "the styles, previewed")
