@@ -4,25 +4,30 @@
 -- anything is to walk into it (Erik: bumping is the sole form of interactivity; the HUD minimal; the map is in
 -- the fortress, on the war room's table, not behind a button).
 --
---   bump the chest      your pay: silver
---   bump the bed        the winter quilt: what it costs and what it will look like; bump again to restore it
---                       (once restored, bump to sleep until morning, and bump again to sleep)
---   bump the table      the keep's map; any step closes it
---   bump anything else  a line about it
+--   the chest          opens: your pay
+--   the bed            sleep until morning (bump again to sleep)
+--   the hammer         beside each thing you can restore: what it costs and what it will look like; bump
+--                      again to restore it. Grey while you cannot afford it.
+--   the window         watch the pass while the day goes by: a watch passes
+--   the table          the keep's map; a fresh step closes it
+--   anything else      a line about it
 --
--- Walking away from an offer closes it. Esc leaves the prototype. Run from the title (Q) or with --quarters;
+-- The day runs in four watches, and the window light follows them. Flames flicker. The siege is a guess: the
+-- scouts' estimate, made each morning, is a day out either way, until the host is in sight on the day itself.
+-- Walking away from an offer closes it. Esc leaves. Run from the title (Q) or with --quarters;
 -- --quarters-check plays it through and writes report.txt and screenshots (in the market_qa folder).
 local Q = {}
 local L = love.graphics
 local RW, RH = 2048, 821
 local ART = "art/upper/"
-local SPEED = 380 -- room pixels a second
-local FEET_W, FEET_H = 44, 22
-local SIEGE_DAY = 5
+local SPEED = 400 -- room pixels a second
+local SCALE = 4   -- the captain's 32 px cells, drawn at 4x: at 3x (the mockup's) the room's candles stood up to his chest
+local FEET_W, FEET_H = 56, 26
 local QUILT = 7
+local WATCHES = { "Morning", "Midday", "Evening", "Night" }
 
-local saved, back, st, canvas
-local A, fonts = {}, {}
+local saved, back, st, canvas, grey, glow
+local A, fonts, meshes = {}, {}, {}
 local UI
 
 local function img(name)
@@ -57,29 +62,50 @@ Q.FLOOR = {
   { W2 + 205, 297, W2 + 1907, 764 },   -- the war room
 }
 -- Things to walk into: solid, with what bumping them does. The wall pieces (window, banner, shelf) stand
--- north of the floor; walking into the wall below them is bumping them.
+-- north of the floor; walking into the wall below them is bumping them. `gone` hides a thing.
 Q.THINGS = {
   { id = "fire", 296, 240, 542, 336, line = "The fire is low, but it holds." },
   { id = "wood", 230, 240, 300, 332, line = "Split pine. Enough for three nights." },
   { id = "desk", 674, 226, 868, 326, line = "Orders from the south. None of them signed." },
   { id = "books", 668, 296, 792, 374, line = "The keep's ledgers. No one has kept them since the autumn." },
   { id = "stand", 1114, 222, 1186, 318, line = "A candle, and a cup gone cold." },
+  { id = "hammer", 1124, 326, 1180, 374, gone = function() return st.restored end },
   { id = "bed", 1186, 180, 1322, 378 },
   { id = "chest", 1340, 262, 1432, 348 },
   { id = "shelf", 212, 570, 390, 780, line = "The shelf gave way. The books are still dry." },
   { id = "tomes", 366, 702, 492, 780, line = "The shelf gave way. The books are still dry." },
   { id = "arms", 1722, 576, 1846, 780, line = "Your old shield. The paint has flaked away." },
-  { id = "window", 1580, 0, 1716, 322, line = "Snow on the pass. Nothing moves on it." },
+  { id = "window", 1580, 0, 1716, 322 },
   { id = "banner", 572, 0, 698, 322, line = "The keep's old colours." },
   { id = "table", W2 + 760, 386, W2 + 1304, 664 },
   { id = "rolls", W2 + 896, 0, W2 + 1172, 299, line = "Rolls of the keep's accounts, a hundred years deep." },
   { id = "crates", W2 + 212, 564, W2 + 434, 780, line = "Maps of the passes, rolled tight." },
   { id = "rack", W2 + 1670, 494, W2 + 1902, 780, line = "Spears, waiting for the walls." },
-  { id = "westpass", W2 + 416, 0, W2 + 564, 299, line = "The pass, white to the edge of the sky." },
-  { id = "eastpass", W2 + 1470, 0, W2 + 1620, 299, line = "The pass, white to the edge of the sky." },
+  { id = "window", W2 + 416, 0, W2 + 564, 299 },
+  { id = "window", W2 + 1470, 0, W2 + 1620, 299 },
 }
-local BY = {}
-for _, t in ipairs(Q.THINGS) do BY[t.id] = t end
+
+-- The light: each flame's glow (x, y, radius, strength), and each window's beam (the window's sill, two
+-- points, then where the beam meets the floor, two points) and glass.
+Q.FLAMES = {
+  { 420, 262, 260, 0.30, "fire" }, { 902, 112, 170, 0.28 }, { 1500, 112, 170, 0.28 }, { 1158, 214, 110, 0.30 },
+  { 407, 688, 170, 0.30 },
+  { W2 + 676, 116, 170, 0.28 }, { W2 + 1380, 116, 170, 0.28 }, { W2 + 826, 400, 130, 0.30 },
+  { W2 + 1252, 400, 130, 0.30 }, { W2 + 1715, 664, 170, 0.30 },
+}
+Q.BEAMS = {
+  { 1592, 205, 1716, 205, 1600, 540, 1120, 470 },
+  { W2 + 425, 236, W2 + 560, 236, W2 + 720, 480, W2 + 520, 500 },
+  { W2 + 1478, 236, W2 + 1612, 236, W2 + 1530, 500, W2 + 1330, 480 },
+}
+Q.GLASS = { { 1590, 60, 122, 150 }, { W2 + 432, 66, 126, 168 }, { W2 + 1478, 66, 126, 168 } }
+-- each watch: the room's grade, the beam's tint (multiplied) and its light (added), the glass's tint, the flames' strength
+local LIGHT = {
+  { grade = { 1, 1, 1 }, beamMul = { 1, 1, 1 }, beamAdd = { 0.55, 0.72, 1, 0.16 }, glass = { 1, 1, 1 }, flames = 1 },
+  { grade = { 1.0, 0.99, 0.96 }, beamMul = { 1, 1, 0.92 }, beamAdd = { 1, 0.97, 0.86, 0.3 }, glass = { 1, 1, 0.95 }, flames = 0.8 },
+  { grade = { 0.9, 0.8, 0.7 }, beamMul = { 1, 0.62, 0.42 }, beamAdd = { 1, 0.55, 0.22, 0.32 }, glass = { 1, 0.62, 0.45 }, flames = 1.25 },
+  { grade = { 0.42, 0.46, 0.66 }, beamMul = { 0.35, 0.42, 0.62 }, beamAdd = { 0.5, 0.62, 1, 0.05 }, glass = { 0.28, 0.32, 0.55 }, flames = 1.9 },
+}
 
 local function inside(px, py, r) return px >= r[1] and px <= r[3] and py >= r[2] and py <= r[4] end
 local function overlaps(a1, b1, a2, b2, r) return a1 < r[3] and a2 > r[1] and b1 < r[4] and b2 > r[2] end
@@ -89,7 +115,9 @@ end
 -- what the feet's box at (x, y) runs into: false if nothing, else the thing (or "wall")
 local function blockedAt(x, y)
   local x1, y1, x2, y2 = x - FEET_W / 2, y - FEET_H / 2, x + FEET_W / 2, y + FEET_H / 2
-  for _, t in ipairs(Q.THINGS) do if overlaps(x1, y1, x2, y2, t) then return t end end
+  for _, t in ipairs(Q.THINGS) do
+    if not (t.gone and t.gone()) and overlaps(x1, y1, x2, y2, t) then return t end
+  end
   if not (onFloor(x1, y1) and onFloor(x2, y1) and onFloor(x1, y2) and onFloor(x2, y2)) then return "wall" end
   return false
 end
@@ -97,47 +125,69 @@ end
 ---------------------------------------------------------------------------
 -- State
 ---------------------------------------------------------------------------
-local function fresh()
+local function estimate()
+  -- the scouts' guess at the days to the siege: right, or a day out either way
+  local left = st.siege - st.day
+  st.guess = left <= 0 and 0 or math.max(1, left + ({ -1, 0, 0, 1 })[st.rng:random(1, 4)])
+end
+local function fresh(seed)
   st = {
-    x = 1209, y = 476, face = "down", walk = 0, moving = false,
-    camx = 0, silver = 0, day = 1, chest = false, restored = false, restoredAt = nil,
-    offer = nil,       -- { kind = "quilt" or "sleep", at = time }: an offer stands while you are near the bed
+    x = 1209, y = 500, face = "down", walk = 0, moving = false,
+    camx = 0, silver = 0, day = 1, watch = 1, chest = nil, restored = false, restoredAt = nil,
+    offer = nil,       -- { kind = "quilt" or "sleep", at = time }: an offer stands while you are near it
     contact = nil,     -- the thing being walked into this push (a bump fires when a push meets something new)
-    nudge = 0, nudgeX = 0, nudgeY = 0,
+    nudge = -1, nudgeX = 0, nudgeY = 0,
     line = nil,        -- { text, until }
     map = nil,         -- { at = time } while the war room's map is open
     fade = nil,        -- { at, mid = function } while the screen fades (sleep)
     time = 0, input = nil,
+    rng = love.math.newRandomGenerator(seed or os.time()),
   }
+  st.siege = 1 + st.rng:random(3, 5) -- the host comes on day 4, 5 or 6
+  estimate()
 end
 Q.state = function() return st end
 
 local function say(s, long) st.line = { s, st.time + (long or 3.2) } end
-
-local function nearBed() return math.abs(st.x - 1254) < 220 and st.y < 560 end
+local ANCHOR = { quilt = { 1152, 350 }, sleep = { 1254, 380 } }
+local function near(kind)
+  local a = ANCHOR[kind]
+  return math.abs(st.x - a[1]) < 230 and math.abs(st.y - a[2]) < 210
+end
+local function pass(n)
+  st.watch = math.min(4, st.watch + (n or 1))
+end
 
 -- What bumping each thing does.
 local function bump(t)
   if t == "wall" then return end
   if t.id == "chest" then
-    if not st.chest then st.chest = true; st.silver = st.silver + 12; say("Your pay, left in the chest.   +12 silver")
+    if not st.chest then st.chest = st.time; st.silver = st.silver + 12; say("Your pay, left in the chest.   +12 silver")
     else say("The chest is empty.") end
+  elseif t.id == "hammer" then
+    if st.offer and st.offer.kind == "quilt" then
+      if st.silver >= QUILT then
+        st.silver = st.silver - QUILT; st.restored = true; st.restoredAt = st.time; st.offer = nil
+        local was = WATCHES[st.watch]; pass()
+        say("The winter quilt.   −" .. QUILT .. " silver.   The work takes the " .. was:lower() .. ".", 4.5)
+      else st.offer.short = st.time; say("Not enough silver.") end
+    else st.offer = { kind = "quilt", at = st.time } end
   elseif t.id == "bed" then
-    if not st.restored then
-      if st.offer and st.offer.kind == "quilt" then
-        if st.silver >= QUILT then
-          st.silver = st.silver - QUILT; st.restored = true; st.restoredAt = st.time; st.offer = nil
-          say("The winter quilt.   −" .. QUILT .. " silver", 4)
-        else st.offer.short = st.time; say("Not enough silver.") end
-      else st.offer = { kind = "quilt", at = st.time } end
-    else
-      if st.offer and st.offer.kind == "sleep" then
-        st.offer = nil
-        st.fade = { at = st.time, mid = function()
-          st.day = st.day + 1; st.x, st.y, st.face = 1254, 420, "down"
-        end }
-      else st.offer = { kind = "sleep", at = st.time } end
-    end
+    if st.day >= st.siege then say("The host is at the walls. There is no sleeping tonight.", 4)
+    elseif st.offer and st.offer.kind == "sleep" then
+      st.offer = nil
+      local cold = not st.restored
+      st.fade = { at = st.time, mid = function()
+        st.day = st.day + 1; st.watch = 1; st.x, st.y, st.face = 1254, 430, "down"; estimate()
+        say(st.day >= st.siege and "Morning. Horns on the pass: the host is in sight." or
+          (cold and "Morning. A cold night under a torn quilt." or "Morning. You slept warm."), 4)
+      end }
+    else st.offer = { kind = "sleep", at = st.time } end
+  elseif t.id == "window" then
+    if st.watch < 4 then
+      local was = WATCHES[st.watch]; pass()
+      say("You watch the pass through the " .. was:lower() .. ". Nothing moves on it.", 3.6)
+    else say("Too dark to see the pass. Time to sleep.") end
   elseif t.id == "table" then
     st.map = { at = st.time }
   elseif t.line then say(t.line) end
@@ -162,7 +212,7 @@ function Q.update(dt)
   st.time = st.time + dt
   if st.fade then
     local a = st.time - st.fade.at
-    if a > 0.9 and st.fade.mid then st.fade.mid(); st.fade.mid = nil; say("Morning. Day " .. st.day .. ".") end
+    if a > 0.9 and st.fade.mid then st.fade.mid(); st.fade.mid = nil end
     if a > 1.8 then st.fade = nil end
     return
   end
@@ -199,7 +249,7 @@ function Q.update(dt)
       bump(pushed)
     end
   elseif not pushed then st.contact = nil end
-  if st.offer and not nearBed() then st.offer = nil end
+  if st.offer and not near(st.offer.kind) then st.offer = nil end
   if st.line and st.time > st.line[2] then st.line = nil end
   -- the view: the room the captain is in, panned to when he crosses
   local target = st.x < RW and 0 or RW
@@ -220,12 +270,89 @@ local function captain()
   local k = row * 7 + col
   quads[k] = quads[k] or L.newQuad(col * 32, row * 32, 32, 32, sheet:getDimensions())
   local nb = math.max(0, 1 - (st.time - st.nudge) / 0.18)
-  local ox, oy = st.nudgeX * 10 * math.sin(nb * math.pi), st.nudgeY * 10 * math.sin(nb * math.pi)
-  local x, y = math.floor(st.x - 48 + ox), math.floor(st.y - 93 + oy)
+  local ox, oy = st.nudgeX * 12 * math.sin(nb * math.pi), st.nudgeY * 12 * math.sin(nb * math.pi)
+  local size = 32 * SCALE
+  local x, y = math.floor(st.x - size / 2 + ox), math.floor(st.y - 31 * SCALE + oy)
   L.setColor(1, 1, 1, 1)
-  L.draw(img("Actor/Shadow.png"), math.floor(st.x - 160 + ox), math.floor(st.y - 214 + oy))
-  if st.face == "left" then L.draw(sheet, quads[k], x + 96, y, 0, -3, 3)
-  else L.draw(sheet, quads[k], x, y, 0, 3, 3) end
+  local sk = SCALE / 3 -- the shadow and his glow were made for the 3x captain
+  L.draw(img("Actor/Shadow.png"), math.floor(st.x - 160 * sk + ox), math.floor(st.y - 212 * sk + oy), 0, sk, sk)
+  if st.face == "left" then L.draw(sheet, quads[k], x + size, y, 0, -SCALE, SCALE)
+  else L.draw(sheet, quads[k], x, y, 0, SCALE, SCALE) end
+end
+
+-- The chest, opened: a stand-in until the art (the lid lifted from the painting, the inside dark)
+local lidQuad
+local function chestOpen()
+  if not st.chest then return end
+  local room = img("Rooms/Quarters.png")
+  lidQuad = lidQuad or L.newQuad(1346, 268, 80, 34, room:getDimensions())
+  local a = math.min(1, (st.time - st.chest) / 0.25)
+  L.setColor(0.08, 0.05, 0.035, 1); L.rectangle("fill", 1350, 276, 72, 22 * a + 4)
+  L.setColor(0.75, 0.75, 0.75, 1); L.draw(room, lidQuad, 1346, 276 - 30 * a, 0, 1, -0.9 * a + (1 - a), 0, 0)
+  L.setColor(1, 1, 1, 1)
+  local age = st.time - st.chest
+  if age < 1.6 then
+    local m, b = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
+    local f = math.max(0, 1 - age / 1.6)
+    L.setColor(1, 0.85, 0.45, 0.8 * f); L.draw(glow, 1386 - 70, 280 - 70 - age * 30, 0, 140 / 256, 140 / 256)
+    L.setBlendMode(m, b)
+    L.setColor(1, 1, 1, f); L.draw(img("HUD/coin.png"), 1386 - 24, 220 - age * 60, 0, 48 / 72, 48 / 72)
+    L.setColor(1, 1, 1, 1)
+  end
+end
+
+-- the light of the watch over the room: the grade, the window beams and glass, the flames
+local function beamMesh(i, b, top, bottom)
+  meshes[i] = meshes[i] or L.newMesh(4, "fan", "dynamic")
+  local m = meshes[i]
+  m:setVertex(1, b[1], b[2], 0, 0, top[1], top[2], top[3], top[4])
+  m:setVertex(2, b[3], b[4], 0, 0, top[1], top[2], top[3], top[4])
+  m:setVertex(3, b[5], b[6], 0, 0, bottom[1], bottom[2], bottom[3], bottom[4])
+  m:setVertex(4, b[7], b[8], 0, 0, bottom[1], bottom[2], bottom[3], bottom[4])
+  return m
+end
+local function light()
+  local W = LIGHT[st.watch]
+  local x0 = st.camx
+  local bm, ba = L.getBlendMode()
+  L.setBlendMode("multiply", "premultiplied")
+  L.setColor(W.grade[1], W.grade[2], W.grade[3], 1); L.rectangle("fill", x0, 0, RW, RH)
+  for i, b in ipairs(Q.BEAMS) do
+    L.setColor(1, 1, 1, 1)
+    L.draw(beamMesh(i, b, { W.beamMul[1], W.beamMul[2], W.beamMul[3], 1 }, { 1, 1, 1, 1 }))
+  end
+  for _, g in ipairs(Q.GLASS) do L.setColor(W.glass[1], W.glass[2], W.glass[3], 1); L.rectangle("fill", g[1], g[2], g[3], g[4]) end
+  L.setBlendMode("add", "alphamultiply")
+  for i, b in ipairs(Q.BEAMS) do
+    local c = W.beamAdd
+    L.setColor(1, 1, 1, 1)
+    L.draw(beamMesh(10 + i, b, { c[1], c[2], c[3], c[4] }, { c[1], c[2], c[3], 0 }))
+  end
+  -- flames: each glow breathes on its own noise
+  for i, f in ipairs(Q.FLAMES) do
+    if f[1] > x0 - 300 and f[1] < x0 + RW + 300 then
+      local n = love.math.noise(st.time * (f[5] and 3.2 or 5.5), i * 7.31)
+      local n2 = love.math.noise(st.time * 13, i * 3.7)
+      local s = f[4] * W.flames * (0.62 + 0.38 * n + 0.12 * (n2 - 0.5))
+      local r = f[3] * (0.94 + 0.08 * n)
+      L.setColor(1, 0.62, 0.28, math.min(1, s)); L.draw(glow, f[1] - r, f[2] - r, 0, 2 * r / 256, 2 * r / 256)
+      L.setColor(1, 0.85, 0.55, math.min(1, s * 0.9)); L.draw(glow, f[1] - r * 0.3, f[2] - r * 0.3, 0, 0.6 * r / 256, 0.6 * r / 256)
+    end
+  end
+  L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
+end
+
+-- the hammer by the bed: colour when you can afford the restoration, grey when you cannot
+local function hammer()
+  if st.restored then return end
+  local h = img("HUD/06-Restore-hammer.png")
+  local k = 0.8
+  local y = 250 - 114 * k + math.floor(math.sin(st.time * 2.6) * 4) -- floating over its spot, clear of his head
+  local can = st.silver >= QUILT
+  if not can then L.setShader(grey) end
+  L.setColor(1, 1, 1, can and 1 or 0.85)
+  L.draw(h, 1152 - 62 * k, y, 0, k, k)
+  L.setShader(); L.setColor(1, 1, 1, 1)
 end
 
 local function panel(x, y, w, h)
@@ -233,7 +360,7 @@ local function panel(x, y, w, h)
   else L.setColor(0.03, 0.05, 0.12, 0.94); L.rectangle("fill", x, y, w, h, 10); L.setColor(1, 1, 1) end
 end
 
--- the bed's offer, beside the bed
+-- the offer beside the bed
 local function offer()
   local o = st.offer
   local a = math.min(1, (st.time - o.at) / 0.18)
@@ -252,17 +379,18 @@ local function offer()
     local enough = st.silver >= QUILT
     local shake = o.short and math.max(0, 1 - (st.time - o.short) / 0.4) or 0
     local sx = math.sin(st.time * 60) * 8 * shake
-    L.setColor(1, 1, 1, a); L.draw(img("HUD/coin.png"), x + 160 + sx, y + 300, 0, 0.6, 0.6)
-    text(QUILT .. " silver", x + 212 + sx, y + 304, 28, enough and "f2eee4" or "e0705a", 300, "left", false, a)
+    L.setColor(1, 1, 1, a); L.draw(img("HUD/coin.png"), x + 120 + sx, y + 300, 0, 0.6, 0.6)
+    text(QUILT .. " silver   ·   a watch's work", x + 172 + sx, y + 304, 26, enough and "f2eee4" or "e0705a", 360, "left", false, a)
     text("You have " .. st.silver .. ".", x, y + 356, 22, "b9bdcc", w, "center", false, a)
-    text(enough and "Walk into the bed again to restore it." or "Look around the room for silver.", x, y + 398, 22,
+    text(enough and "Walk into the hammer again to restore it." or "Look around the room for silver.", x, y + 398, 22,
       enough and "8bdfbf" or "b9bdcc", w, "center", false, a)
   else
-    local h = 190
+    local h = 220
     panel(x, y, w, h)
     text("Your bed", x, y + 26, 34, "ffcc82", w, "center", true, a)
     text("Sleep until morning.", x, y + 86, 24, "f2eee4", w, "center", false, a)
-    text("Walk into the bed again to sleep.", x, y + 124, 22, "8bdfbf", w, "center", false, a)
+    text(st.restored and "Under the winter quilt." or "The quilt is torn. A cold night.", x, y + 122, 22, "b9bdcc", w, "center", false, a)
+    text("Walk into the bed again to sleep.", x, y + 160, 22, "8bdfbf", w, "center", false, a)
   end
   L.pop(); L.setColor(1, 1, 1, 1)
 end
@@ -298,9 +426,17 @@ local function drawMap(sw, sh)
   L.setColor(1, 1, 1, 1)
 end
 
+local NUM = { "one", "two", "three", "four", "five", "six" }
+function Q.siegeText()
+  local left = st.siege - st.day
+  if left <= 0 then return "Siege tonight", true end
+  if st.guess <= 1 then return "Siege any day now", true end
+  return "Siege in about " .. (NUM[st.guess] or st.guess) .. " days", false
+end
+
 function Q.draw()
   local sw, sh = L.getDimensions()
-  L.setCanvas(canvas); L.clear(0, 0, 0, 1)
+  L.setCanvas({ canvas, stencil = false }); L.clear(0, 0, 0, 1)
   L.push(); L.translate(-math.floor(st.camx), 0)
   L.setColor(1, 1, 1, 1)
   if st.camx < RW - 1 then
@@ -309,33 +445,34 @@ function Q.draw()
       L.setColor(1, 1, 1, math.min(1, (st.time - st.restoredAt) / 1.1)); L.draw(img("Rooms/Quarters-restored.png"), 0, 0)
       L.setColor(1, 1, 1, 1)
     end
+    chestOpen()
   end
   if st.camx > 1 then L.draw(img("Rooms/War-Room.png"), RW, 0) end
-  -- the hammer over the bed: there is something to restore here
-  if not st.restored then
-    L.draw(img("HUD/06-Restore-hammer.png"), 1192, 81 + math.floor(math.sin(st.time * 2.6) * 5))
-  elseif UI and st.time - st.restoredAt < 1.2 then
-    local m, b = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
-    UI.draw("moment_sparks", st.time - st.restoredAt, 1254 - 480, 280 - 240); L.setBlendMode(m, b)
-  end
   captain()
+  light()
+  if st.camx < RW - 1 then
+    hammer()
+    if st.restored and UI and st.time - st.restoredAt < 1.2 then
+      local m, b = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
+      UI.draw("moment_sparks", st.time - st.restoredAt, 1254 - 480, 280 - 240); L.setBlendMode(m, b)
+    end
+  end
   if st.line then
     local fa = math.min(1, (st.line[2] - st.time) / 0.4)
     L.setFont(font(26)); local w = L.getFont():getWidth(st.line[1]) + 40
     local cx = math.max(w / 2 + 10 + st.camx, math.min(st.camx + RW - w / 2 - 10, st.x))
-    local y = st.y - 150
+    local y = st.y - 32 * SCALE - 60
     L.setColor(0.02, 0.03, 0.08, 0.82 * fa); L.rectangle("fill", cx - w / 2, y, w, 46, 10)
     text(st.line[1], cx - w / 2, y + 9, 26, "f2eee4", w, "center", false, fa)
   end
   L.pop()
   if st.offer and st.camx < 1 then offer() end
-  -- the HUD: the day, and the days to the siege; nothing else
+  -- the HUD: the day and its watch, and the scouts' guess at the siege; nothing else
   L.setColor(1, 1, 1, 1); L.draw(img("HUD/No-text.png"), 0, 0)
   text("Day " .. st.day, 0, 22, 25, "f2eee4", 158, "right", true)
-  text("Morning", 192, 22, 25, "ffcc82", 300, "left", true)
-  local left = SIEGE_DAY - st.day
-  local siege = left > 1 and ("Siege in " .. left .. " days") or left == 1 and "Siege tomorrow" or "Siege tonight"
-  text(siege, 1500, 22, 25, left <= 1 and "ffcc82" or "f2eee4", 461, "right", true)
+  text(WATCHES[st.watch], 192, 22, 25, "ffcc82", 300, "left", true)
+  local siege, close = Q.siegeText()
+  text(siege, 1300, 22, 25, close and "ffcc82" or "f2eee4", 661, "right", true)
   if st.fade then
     local a = st.time - st.fade.at
     L.setColor(0, 0, 0, a < 0.9 and a / 0.9 or math.max(0, 1 - (a - 0.9) / 0.9)); L.rectangle("fill", 0, 0, RW, RH)
@@ -362,10 +499,11 @@ end
 local function check()
   local function log(s) print(s); love.filesystem.append("report.txt", s .. "\n") end
   love.filesystem.write("report.txt", "QUARTERS\n")
+  local function idle(n) for _ = 1, n do Q.update(1 / 60); coroutine.yield() end end
   local function frames(n, dir)
     st.input = dir or { 0, 0 }
-    for _ = 1, n do Q.update(1 / 60); coroutine.yield() end
-    st.input = { 0, 0 }; Q.update(1 / 60); coroutine.yield()
+    idle(n)
+    st.input = { 0, 0 }; idle(1)
   end
   local function shot(name) love.graphics.captureScreenshot(name .. ".png"); coroutine.yield(); coroutine.yield() end
   local function walkTo(x, y)
@@ -378,48 +516,71 @@ local function check()
     st.input = { 0, 0 }; Q.update(1 / 60)
     assert(math.abs(st.x - x) < 12 and math.abs(st.y - y) < 12, ("walk to %d,%d stopped at %d,%d"):format(x, y, st.x, st.y))
   end
-  fresh()
-  frames(20); shot("q_start")
+  local function push(dir) frames(30, dir) end
+  fresh(7)
+  idle(20); shot("q_start")
   -- walls hold
-  walkTo(1209, 476); frames(120, { 0, 1 }); assert(st.y <= 762 and st.y > 700, "the south wall holds: " .. st.y)
+  frames(120, { 0, 1 }); assert(st.y <= 762 and st.y > 700, "the south wall holds: " .. st.y)
   log("Walls hold")
-  -- the bed with no silver: the offer, and no sale
-  walkTo(1254, 420); frames(40, { 0, -1 })
-  assert(st.offer and st.offer.kind == "quilt", "bumping the bed offers the quilt"); shot("q_offer")
-  frames(4); frames(20, { 0, -1 }); assert(not st.restored and st.silver == 0, "no silver, no quilt")
-  log("The bed offers the quilt; without silver nothing is bought")
-  -- walking away withdraws the offer
+  -- the siege is a guess, a day out either way
+  for seed = 1, 40 do
+    fresh(seed)
+    assert(st.siege >= 4 and st.siege <= 6 and math.abs(st.guess - (st.siege - 1)) <= 1, "the guess is a day out at most")
+  end
+  fresh(7)
+  log("The siege is a guess: day " .. st.siege .. ", guessed " .. Q.siegeText())
+  -- the bed sleeps you, quilt or no quilt
+  walkTo(1254, 440); push({ 0, -1 }); assert(st.offer and st.offer.kind == "sleep", "the bed offers sleep"); shot("q_sleep")
   walkTo(1254, 620); assert(not st.offer, "walking away closes the offer")
-  -- the chest: silver, once
-  walkTo(1386, 420); frames(30, { 0, -1 }); assert(st.silver == 12, "the chest pays 12: " .. st.silver)
-  frames(4); frames(20, { 0, -1 }); assert(st.silver == 12, "the chest pays once"); shot("q_chest")
-  log("The chest pays once")
-  -- the quilt: bump, bump again
-  walkTo(1254, 420); frames(30, { 0, -1 }); assert(st.offer, "the offer again")
-  frames(4); frames(20, { 0, -1 })
-  assert(st.restored and st.silver == 12 - QUILT, "bumping again restores the quilt")
-  frames(30); shot("q_sparks"); frames(80); walkTo(1100, 520); shot("q_restored")
-  log("Bumping again restores the quilt: " .. st.silver .. " silver left")
-  -- sleep: bump, bump again, a new day
-  walkTo(1254, 420); frames(30, { 0, -1 }); assert(st.offer and st.offer.kind == "sleep", "the restored bed offers sleep")
-  frames(4); frames(20, { 0, -1 }); for _ = 1, 130 do Q.update(1 / 60); coroutine.yield() end
-  assert(st.day == 2 and not st.fade, "sleeping brings day 2: " .. st.day)
-  log("The restored bed sleeps you to day 2")
+  -- the hammer, grey with no silver: the offer, and no sale
+  walkTo(1152, 440); push({ 0, -1 })
+  assert(st.offer and st.offer.kind == "quilt", "bumping the hammer offers the quilt"); shot("q_offer")
+  push({ 0, -1 }); assert(not st.restored and st.silver == 0, "no silver, no quilt")
+  log("The bed offers sleep; the hammer beside it offers the quilt; without silver nothing is bought")
+  -- the chest opens and pays once
+  walkTo(1386, 440); push({ 0, -1 }); assert(st.silver == 12 and st.chest, "the chest opens and pays 12: " .. st.silver)
+  shot("q_chest")
+  push({ 0, -1 }); assert(st.silver == 12, "the chest pays once")
+  log("The chest opens and pays once")
+  -- the quilt: bump the hammer, bump again; it takes a watch
+  walkTo(1152, 440); push({ 0, -1 }); assert(st.offer, "the offer again")
+  push({ 0, -1 })
+  assert(st.restored and st.silver == 12 - QUILT and st.watch == 2, "bumping again restores the quilt in a watch")
+  idle(30); shot("q_sparks"); idle(80); walkTo(1080, 560); shot("q_restored")
+  log("Bumping the hammer again restores the quilt: " .. st.silver .. " silver left, midday")
+  -- the window passes the watches; the light follows
+  walkTo(1648, 400); push({ 0, -1 }); assert(st.watch == 3, "the window passes a watch"); idle(10); shot("q_evening")
+  frames(10, { 0, 1 }); push({ 0, -1 }); assert(st.watch == 4); idle(10); shot("q_night")
+  frames(10, { 0, 1 }); push({ 0, -1 }); assert(st.watch == 4, "night is the last watch")
+  log("The window passes the watches to night")
+  -- sleep: bump, bump again, a new morning and a new guess
+  walkTo(1254, 440); push({ 0, -1 }); assert(st.offer and st.offer.kind == "sleep")
+  push({ 0, -1 }); idle(130)
+  assert(st.day == 2 and st.watch == 1 and not st.fade, "sleeping brings the morning of day 2: " .. st.day)
+  log("The bed sleeps you to day 2: " .. Q.siegeText())
   -- a flavour line
-  walkTo(420, 400); frames(30, { 0, -1 }); assert(st.line and st.line[1]:find("fire"), "the fire has a line"); shot("q_line")
+  walkTo(420, 420); push({ 0, -1 }); assert(st.line and st.line[1]:find("fire"), "the fire has a line"); shot("q_line")
   -- east through the passage to the war room
   walkTo(1700, 456); walkTo(2300, 456)
-  for _ = 1, 90 do Q.update(1 / 60); coroutine.yield() end
+  idle(90)
   assert(st.camx == RW, "the view moves to the war room: " .. st.camx); shot("q_warroom")
   log("East through the passage to the war room")
-  -- the map, on the table; a step closes it
-  walkTo(W2 + 1030, 720); frames(30, { 0, -1 }); assert(st.map, "the table opens the map")
-  frames(30); shot("q_map")
+  -- the map, on the table; a fresh step closes it
+  walkTo(W2 + 1030, 730); push({ 0, -1 }); assert(st.map, "the table opens the map")
+  idle(30); shot("q_map")
   frames(10, { 0, 1 }); assert(not st.map, "a step closes the map")
   log("The table opens the map; a step closes it")
-  walkTo(W2 + 600, 720); walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
-  for _ = 1, 90 do Q.update(1 / 60); coroutine.yield() end
+  walkTo(W2 + 600, 730); walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
+  idle(90)
   assert(st.camx == 0, "back to the quarters")
+  -- to the siege: no sleeping on the night the host arrives
+  while st.day < st.siege do
+    walkTo(1254, 440); push({ 0, -1 }); push({ 0, -1 }); idle(130); walkTo(1254, 560)
+  end
+  assert(Q.siegeText() == "Siege tonight", Q.siegeText())
+  walkTo(1254, 440); push({ 0, -1 }); assert(not st.offer and st.day == st.siege, "no sleep on the siege's night")
+  shot("q_siege")
+  log("On the siege's day the HUD is certain and the bed refuses")
   log("PASS")
 end
 
@@ -430,6 +591,20 @@ function Q.start(args, onBack)
     saved[k] = love[k] or false
   end
   canvas = canvas or L.newCanvas(RW, RH)
+  grey = grey or L.newShader([[
+    vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) {
+      vec4 p = Texel(t, uv) * c;
+      float g = dot(p.rgb, vec3(0.3, 0.59, 0.11));
+      return vec4(vec3(g * 0.72), p.a);
+    }]])
+  if not glow then -- a soft round light, for flames
+    local d = love.image.newImageData(256, 256)
+    d:mapPixel(function(x, y)
+      local r = math.sqrt((x - 127.5) ^ 2 + (y - 127.5) ^ 2) / 128
+      local a = math.max(0, 1 - r); return 1, 1, 1, a * a
+    end)
+    glow = L.newImage(d); glow:setFilter("linear", "linear")
+  end
   local ok, pack = pcall(require, "art.keep8ui.keep8ui")
   if ok and pcall(pack.configure) then UI = pack end
   fresh()
