@@ -103,6 +103,7 @@ local function mask(path)
   if not masks[path] then masks[path] = love.image.newImageData(ROOT .. path) end
   return masks[path]
 end
+local walkMask -- a place's walk mask in its state, with its doorways open (below, after the doors)
 local function releaseScene()
   for _, im in pairs(sceneImgs) do im:release() end
   for _, s in pairs(sceneStrips) do for _, f in ipairs(s) do if not f[2] then f[1]:release() end end; if s[1] and s[1][2] then s[1][1]:release() end end
@@ -415,7 +416,7 @@ end
 local PROBE = { { -28, -13 }, { 28, -13 }, { -28, 13 }, { 28, 13 }, { 0, -13 }, { 0, 13 } }
 local function blockedAt(x, y)
   local p = place()
-  local m = mask(walkPath(p))
+  local m = walkMask(p)
   local mw, mh = m:getWidth(), m:getHeight()
   for _, k in ipairs(st.keepersHere or {}) do
     if math.abs(k.feet[1] - x) < FEET_W and math.abs(k.feet[2] - y) < FEET_H then return k end
@@ -758,6 +759,54 @@ local function passable(p, e)
   return not BARS[exitState(p, e)] and not BARS[exitState(q, other)]
 end
 P.passable = passable
+
+-- A ruin's walk mask can wall off a doorway (the quarters' fallen door, 2026-12-20: Erik was shut in). Every door
+-- that can be passed gets the floor in front of it from the place's most restored mask, so the way through a
+-- ruined doorway is climbed over, and the rest of the ruin keeps its own walls.
+local function openMask(p)
+  if p.combinations then
+    for _, c in ipairs(p.combinations) do if c.garden == 3 and c.mews == 3 then return c.walk end end
+  end
+  local best
+  for k in pairs(p.tiers) do if not best or tonumber(k) > tonumber(best) then best = k end end
+  local td = p.tiers[best]
+  return td.walk or p.structures[td.structure].walk
+end
+local function doorBox(e)
+  local cx, cy, w = e.center[1], e.center[2], e.width or 192
+  local t = e.type
+  if t == "east" then return cx - 320, 380, 320, 170
+  elseif t == "west" then return cx, 380, 320, 170
+  elseif t == "south" then return cx - w / 2 - 24, cy - 260, w + 48, 300
+  else return cx - w / 2 - 24, cy - 140, w + 48, 330 end
+end
+walkMask = function(p)
+  local path = walkPath(p)
+  local key = p.id .. ":" .. path
+  if masks[key] then return masks[key] end
+  local d = mask(path)
+  local ref = openMask(p)
+  if ref ~= path then
+    d = d:clone()
+    local r = mask(ref)
+    local mw, mh = d:getWidth(), d:getHeight()
+    for _, e in ipairs(p.exits) do
+      if passable(p, e) then
+        local x, y, w, h = doorBox(e)
+        local x0, y0 = math.max(0, math.floor(x / 4)), math.max(0, math.floor(y / 4))
+        local x1, y1 = math.min(mw - 1, math.floor((x + w) / 4)), math.min(mh - 1, math.floor((y + h) / 4))
+        for py = y0, y1 do
+          for px = x0, x1 do
+            local v = r:getPixel(px, py)
+            if v >= 0.5 then d:setPixel(px, py, 1, 1, 1, 1) end
+          end
+        end
+      end
+    end
+  end
+  masks[key] = d
+  return d
+end
 local function bumpExit(e)
   local p = place()
   if not passable(p, e) then play("bump", 0.6); say(SEALED[e.to] or "The way is shut.", 3.4); return end
@@ -1276,10 +1325,10 @@ end
 local maskImg
 local function debugOverlay(p)
   if not st.debug then return end
-  local path = walkPath(p)
+  local path = p.id .. ":" .. walkPath(p)
   if not maskImg or maskImg.path ~= path then
     if maskImg then maskImg.im:release() end
-    local im = L.newImage(mask(path)); im:setFilter("nearest", "nearest")
+    local im = L.newImage(walkMask(p)); im:setFilter("nearest", "nearest")
     maskImg = { path = path, im = im }
   end
   L.setBlendMode("multiply", "premultiplied"); L.setColor(1, 1, 1, 1)
@@ -1411,7 +1460,7 @@ local function check()
       for h in pairs(HALLS) do if type(h) == "string" then st.tiers[h] = t end end
       enter(id)
       for _, w in ipairs({ 1, 4 }) do st.watch = w; bump_v(); idle(1); n = n + 1 end
-      assert(mask(walkPath(p)), "walk mask " .. id)
+      assert(walkMask(p), "walk mask " .. id)
     end
   end
   log(n .. " states drawn in " .. #(function() local l = {} for k in pairs(INDEX.scenes) do l[#l + 1] = k end return l end)() .. " places")
@@ -1428,6 +1477,19 @@ local function check()
     enter(id); st.watch = 1; bump_v(); idle(4); shot("p_" .. id .. "_0")
   end
   log("Proof screenshots of all " .. #ids .. " places")
+
+  -- every door that can be passed is walked through, in every place, with every hall a ruin
+  local crossed = 0
+  for _, id in ipairs(ids) do
+    for _, e in ipairs(PLACE[id].exits) do
+      if passable(PLACE[id], e) then
+        fresh(3); enter(id); idle(2)
+        assert(through(e.id) and st.scene == e.to, "can't walk through " .. e.id .. " from " .. id .. " (all ruined): at " .. math.floor(st.x) .. "," .. math.floor(st.y))
+        crossed = crossed + 1
+      end
+    end
+  end
+  log("Walked through all " .. crossed .. " open doors with every hall a ruin")
 
   -- the play: a new winter
   fresh(7)
