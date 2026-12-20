@@ -33,9 +33,13 @@ local PAY = 12    -- the chest, each morning
 local WATCHES = { "Morning", "Midday", "Evening", "Night" }
 local W2 = RW
 
-local saved, back, st, canvas, discard
+local saved, back, st, canvas, discard, sfx
 local A, fonts, quads = {}, {}, {}
-local mapFrames = {}
+local bakes = {} -- each room's still picture for the watch: [room] = { cur, old, key, watch, fadeAt, from, seen }
+local okCut, CUT = pcall(require, "art.upper.cut.cut") -- the full-room layers, cut to what is painted (tools/cut_upper.py)
+if not okCut then CUT = {} end
+local FADE = 1.6 -- seconds for the light to change from one watch to the next
+local lightFade   -- (defined with the rooms' drawing, below)
 
 local function img(name)
   if not A[name] then A[name] = L.newImage(ART .. name); A[name]:setFilter("nearest", "nearest") end
@@ -68,6 +72,16 @@ local function slot(s, r, ox, oy, size, color, display, alpha, icon)
   if icon then L.setColor(1, 1, 1, alpha or 1); L.draw(img(icon), math.floor(x - 6), math.floor(y + f:getHeight() / 2 - 18), 0, 0.75, 0.75) end
   text(s, math.floor(x + iw), math.floor(y), size, color, tw + 8, "left", display, alpha)
 end
+-- a full-room layer, drawn from its cut copy when there is one
+local function layer(name, ox, oy)
+  local c = CUT[name]
+  if c then L.draw(img("cut/" .. name), (ox or 0) + c[1], (oy or 0) + c[2])
+  else L.draw(img(name), ox or 0, oy or 0) end
+end
+-- sound: the game's sfxr-style effects (data/sounds.lua); the bible's footsteps at 0.3
+local SFX = { "step", "bump", "ui_tick", "ui_pick", "ui_place", "ui_refuse", "hearth", "crackle", "wind", "chest_open",
+  "coins", "hammer", "restored", "parchment" }
+local function play(name, vol) if sfx then sfx:play(name, 0, vol) end end
 -- one cell of a horizontal strip
 local function cell(name, cw, ch, i, x, y, sx, sy)
   local im = img(name)
@@ -107,7 +121,7 @@ Q.THINGS = {
   { id = "banners", W2 + 764, 0, W2 + 900, 299 },
   { id = "banners", W2 + 1170, 0, W2 + 1296, 299 },
   { id = "crates", W2 + 212, 564, W2 + 434, 780, line = "Maps of the passes, rolled tight." },
-  { id = "rack", W2 + 1670, 560, W2 + 1902, 780, line = "Spears, waiting for the walls." },
+  { id = "rack", W2 + 1670, 470, W2 + 1902, 780, line = "Spears, waiting for the walls." }, -- deep: no standing behind the spears
   { id = "window", W2 + 416, 0, W2 + 564, 299, card = W2 + 640 },
   { id = "window", W2 + 1470, 0, W2 + 1620, 299, card = W2 + 880 },
 }
@@ -177,6 +191,7 @@ local function estimate()
   -- the scouts' guess at the days to the siege: right, or a day out either way
   local left = st.siege - st.day
   st.guess = left <= 0 and 0 or math.max(1, left + ({ -1, 0, 0, 1 })[st.rng:random(1, 4)])
+  if st.done.passes and left > 0 then st.guess = left end -- the passes marked: the scouts know the roads (never said)
 end
 local function fresh(seed)
   st = {
@@ -208,7 +223,7 @@ local function pass(n)
 end
 
 -- The menus' choices.
-local function refuse(s) st.menu.short = st.time; say(s, 3.4) end
+local function refuse(s) st.menu.short = st.time; say(s, 3.4); play("ui_refuse") end
 local function restore()
   local id = st.menu.target
   local cost = costOf(id)
@@ -218,8 +233,10 @@ local function restore()
   local lvl = level(id) + 1
   st.silver = st.silver - cost
   if id == "bed" then st.bed = lvl else st.done[id] = true end
-  st.work = { id = id, at = st.time }
+  if id == "passes" then estimate() end
+  st.work = { id = id, at = st.time, taps = 0 }
   st.menu = nil
+  play("ui_place")
   local was = WATCHES[st.watch]; pass()
   say(R.done[lvl] .. "   −" .. cost .. " silver, and the " .. was:lower() .. ".", 4.5)
 end
@@ -227,6 +244,7 @@ local function sleep()
   if st.day >= st.siege then return refuse("The host is at the walls. There is no sleeping tonight.") end
   st.menu = nil
   st.asleep = st.time; st.line = nil
+  play("ui_place")
   local cold = st.bed == 0
   st.fade = { at = st.time + 0.9, mid = function()
     st.day = st.day + 1; st.watch = 1; st.asleep = nil; st.chest = nil
@@ -238,11 +256,12 @@ end
 local function wait(how, after)
   return function()
     st.menu = nil
+    play("ui_place")
     local was = WATCHES[st.watch]; pass()
     say(how .. " through the " .. was:lower() .. "." .. (after or ""), 3.6)
   end
 end
-local function openMap() st.menu = nil; st.map = { at = st.time } end
+local function openMap() st.menu = nil; st.map = { at = st.time }; play("parchment") end
 Q.ACTIONS = { restore = restore, sleep = sleep, rest = wait("You rest"), watch = wait("You watch the pass", " Nothing moves on it."),
   map = openMap }
 local NAMES = { restore = "Restore", rest = "Rest", sleep = "Sleep", watch = "Watch", map = "The map" }
@@ -258,29 +277,34 @@ local function menuInput(d)
   if d[1] == dir[1] and d[2] == dir[2] then Q.ACTIONS[m.opts[m.sel]](); return st.menu ~= nil or st.fade ~= nil or st.map ~= nil
   elseif d[1] == -dir[1] and d[2] == -dir[2] then st.menu = nil; st.contact = nil; return false end
   local across = dir[2] ~= 0 and d[1] or d[2] -- left/right for a push up or down, up/down for one sideways
+  local was = m.sel
   m.sel = math.max(1, math.min(#m.opts, m.sel + across))
+  if m.sel ~= was then play("ui_tick") end
   return true
 end
 local function openMenu(opts, target, where, x)
   st.menu = { opts = opts, sel = 1, target = target, where = where, x = x, at = st.time,
     dir = { st.nudgeX, st.nudgeY }, last = { st.nudgeX, st.nudgeY } }
+  play("ui_pick")
 end
 
 -- What bumping each thing does.
 local function find(id, amount, s)
   if st.found[id] then return false end
-  st.found[id] = st.time; st.silver = st.silver + amount; st.pose = { "reach", st.time }
+  st.found[id] = st.time; st.silver = st.silver + amount; st.pose = { "reach", st.time }; play("coins")
   say(s .. "   +" .. amount .. " silver")
   return true
 end
 local function bump(t)
   if t == "wall" then return end
+  play("bump", 0.6)
   local id = t.id
   if id == "chest" then
     if st.chest then say("The chest is empty. Your pay comes each morning.")
     else
       local full = st.paid < st.day
-      st.chest = { at = st.time, full = full }; st.pose = { "reach", st.time }
+      st.chest = { at = st.time, full = full }; st.pose = { "reach", st.time }; play("chest_open")
+      if full then play("coins") end
       if full then st.paid = st.day; st.silver = st.silver + PAY; say("Your pay, left in the chest.   +" .. PAY .. " silver")
       else say("Empty. Your pay comes each morning.") end
     end
@@ -317,14 +341,45 @@ local function held()
   for name, keys in pairs(KEYS) do
     for _, k in ipairs(keys) do if love.keyboard.isDown(k) then dx, dy = dx + DIRS[name][1], dy + DIRS[name][2]; break end end
   end
+  for _, j in ipairs(love.joystick and love.joystick.getJoysticks() or {}) do -- a gamepad: the pad or the left stick
+    if j:isGamepad() then
+      local ax, ay = j:getGamepadAxis("leftx"), j:getGamepadAxis("lefty")
+      if j:isGamepadDown("dpleft") or ax < -0.5 then dx = dx - 1 end
+      if j:isGamepadDown("dpright") or ax > 0.5 then dx = dx + 1 end
+      if j:isGamepadDown("dpup") or ay < -0.5 then dy = dy - 1 end
+      if j:isGamepadDown("dpdown") or ay > 0.5 then dy = dy + 1 end
+    end
+  end
   return { math.max(-1, math.min(1, dx)), math.max(-1, math.min(1, dy)) }
 end
 local MAP_ANIM = 0.5 -- six frames at twelve a second
-local function closeMap() if st.map and not st.map.closing then st.map.closing = st.time end end
+local function closeMap() if st.map and not st.map.closing then st.map.closing = st.time; play("parchment") end end
+
+local function sounds(dt)
+  if not sfx then return end
+  local w = st.work and st.time - st.work.at
+  if w then -- the hammer's three taps, then the room changes
+    local due = w >= 0.75 and 3 or (w >= 0.45 and 2 or (w >= 0.15 and 1 or 0))
+    if due > st.work.taps then st.work.taps = due; play("hammer") end
+    if w >= 0.9 and not st.work.rang then st.work.rang = true; play("restored") end
+  end
+  if st.moving then
+    st.stepT = (st.stepT or 0) + dt
+    if st.stepT > 2 / 9 then st.stepT = 0; play("step", 0.3) end
+  end
+  local inQ = st.camx < RW / 2
+  local fd = math.sqrt((st.x - 422) ^ 2 + (st.y - 330) ^ 2)
+  local near = inQ and math.max(0, 1 - fd / 1500) or 0
+  sfx:ambience("hearth", 0.08 + 0.4 * near)
+  sfx:ambience("wind", 0.1)
+  if near > 0 and love.math.random() < dt * 1.4 then play("crackle", 0.15 + 0.5 * near) end
+  sfx:update()
+end
 
 function Q.update(dt)
   dt = math.min(dt, 1 / 20)
   st.time = st.time + dt
+  sounds(dt)
   if st.line and st.time > st.line[2] then st.line = nil end
   if st.fade then
     local a = st.time - st.fade.at
@@ -402,7 +457,8 @@ local function captain()
   local fx, fy = math.floor(st.x + ox), math.floor(st.y + oy) -- the feet
   L.setColor(1, 1, 1, 1)
   L.draw(img("Actor/Shadow.png"), fx - 64, fy - 24)
-  local h = HALO[st.watch]
+  local from, k = lightFade(st.x < RW and 0 or W2)
+  local h = HALO[from] + (HALO[st.watch] - HALO[from]) * k
   if h > 0 then
     local bm, ba = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
     L.setColor(1, 1, 1, h); L.draw(img("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
@@ -455,7 +511,7 @@ local function snow(room)
   for si, s in ipairs(SNOW) do
     if s[1] == room then
       L.stencil(function()
-        if s[2] then L.setShader(discard); L.draw(img(s[2]), room, 0); L.setShader()
+        if s[2] then discard:send("edge", 0.5); L.setShader(discard); layer(s[2], room, 0); L.setShader()
         else L.rectangle("fill", s[3], s[4], s[5], s[6]) end
       end, "replace", 1)
       L.setStencilTest("greater", 0)
@@ -472,30 +528,64 @@ local function snow(room)
   L.setColor(1, 1, 1, 1)
 end
 
--- the room's light for the watch: the grade, the pines at night, the glass, snow, the beams, the light pools
--- and their flames
-local function light(room)
-  local w = st.watch
+-- the room's light for the watch, in two parts. Still (baked once per watch with the room): the grade, the pines,
+-- the glass and the beams. Live, every frame: snow, motes in the beams, the light pools and their flames.
+local function stillLight(room, w)
   local base = room == 0 and "Rooms/Quarters/" or "Rooms/War-Room/"
   local bm, ba = L.getBlendMode()
   L.setBlendMode("multiply", "premultiplied")
   if w == 4 then L.setColor(1, 1, 1, 1); L.draw(img(base .. "night_grade.png"), room, 0)
   else local g = GRADE[w]; L.setColor(g[1], g[2], g[3], 1); L.rectangle("fill", room, 0, RW, RH) end
   L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
-  if room == 0 and w == 4 then L.draw(img("Rooms/Quarters/pines_dark.png"), 0, 0) end
+  if room == 0 and w == 4 then layer("Rooms/Quarters/pines_dark.png") end
+  if room == 0 and w == 3 then layer("Rooms/Quarters/pines_snowlit.png") end
   local wname = WATCHES[w]:lower()
   for _, win in ipairs(WINDOWS) do
-    if win[1] == room then L.draw(img(win[2] .. "glass_" .. wname .. ".png"), room, 0) end
+    if win[1] == room then layer(win[2] .. "glass_" .. wname .. ".png", room, 0) end
   end
-  snow(room)
   L.setBlendMode("add", "alphamultiply")
   for _, win in ipairs(WINDOWS) do
-    if win[1] == room then L.draw(img(win[2] .. "beam_" .. wname .. ".png"), room, 0) end
+    if win[1] == room then layer(win[2] .. "beam_" .. wname .. ".png", room, 0) end
   end
+  L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
+end
+-- motes drifting in the morning and midday beams, held to each beam by its painted light
+local function motes(room)
+  if st.watch > 2 then return end
+  local wname = WATCHES[st.watch]:lower()
+  local bm, ba = L.getBlendMode()
+  for wi, win in ipairs(WINDOWS) do
+    local name = win[2] .. "beam_" .. wname .. ".png"
+    local c = CUT[name]
+    if win[1] == room and c then
+      local im = img("cut/" .. name)
+      local bx, by, bw, bh = room + c[1], c[2], im:getWidth(), im:getHeight()
+      L.stencil(function() discard:send("edge", 0.1); L.setShader(discard); L.draw(im, bx, by); L.setShader() end, "replace", 1)
+      L.setStencilTest("greater", 0)
+      L.setBlendMode("add", "alphamultiply")
+      for i = 1, 18 do
+        local h1, h2, h3 = (i * 0.618 + wi * 0.29) % 1, (i * 0.414 + wi * 0.53) % 1, (i * 0.732 + wi * 0.11) % 1
+        local mx = bx + (h1 * bw + math.sin(st.time * 0.3 + i) * 18) % bw
+        local my = by + (h2 * bh - st.time * (3 + 5 * h3)) % bh
+        L.setColor(1, 0.95, 0.85, 0.35 + 0.35 * math.sin(st.time * (1 + h3) + i))
+        L.draw(img("FX/mote.png"), math.floor(mx - 2), math.floor(my - 2))
+      end
+      L.setStencilTest(); L.setBlendMode(bm, ba)
+    end
+  end
+  L.setColor(1, 1, 1, 1)
+end
+local function liveLight(room, fromW, k)
+  local w = st.watch
+  snow(room)
+  motes(room)
+  local bm, ba = L.getBlendMode()
+  L.setBlendMode("add", "alphamultiply")
+  local pool = POOLS[fromW] + (POOLS[w] - POOLS[fromW]) * k
   for i, l in ipairs(LIGHTS) do
     if l[1] == room then
       local n = love.math.noise(st.time * (l[3] == "hearth" and 2.4 or 4.5), i * 7.31)
-      L.setColor(1, 1, 1, POOLS[w] * (0.86 + 0.14 * n)); L.draw(img(l[2]), room, 0)
+      L.setColor(1, 1, 1, pool * (0.86 + 0.14 * n)); layer(l[2], room, 0)
     end
   end
   L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
@@ -606,17 +696,9 @@ end
 
 -- the keep's map, unrolled on the war room's table: the live map drawn inside each frame's open part
 local function mapFrame(name, i)
-  if not mapFrames[name] then
-    local data = love.image.newImageData(ART .. "Map/" .. name .. ".png") -- 8640 wide: cut before upload
-    mapFrames[name] = {}
-    for f = 0, 5 do
-      local d = love.image.newImageData(1440, 936)
-      d:paste(data, 0, 0, f * 1440, 0, 1440, 936)
-      mapFrames[name][f] = L.newImage(d)
-    end
-    data:release()
-  end
-  return mapFrames[name][i]
+  local rel = "Map/" .. name .. "_" .. i .. ".png"
+  local c = CUT[rel]
+  if c then L.draw(img("cut/" .. rel), c[1], c[2]) end
 end
 local CLIP_UNROLL = { { 720, 0, 0, 936 }, { 615, 0, 210, 936 }, { 419, 0, 602, 936 }, { 227, 0, 986, 936 }, { 65, 0, 1310, 936 }, { 0, 0, 1440, 936 } }
 local function drawMap(sw, sh)
@@ -636,7 +718,7 @@ local function drawMap(sw, sh)
     L.setColor(1, 1, 1, 1)
     L.draw(img("Map/Keep.png"), 0, 0)
     if st.bed >= 1 or st.done.rug or st.done.shelf then L.draw(img("Map/quarters_restored.png"), 1140, 351) end
-    L.draw(img("Map/war_room_frame.png"), 0, 0)
+    layer("Map/war_room_frame.png")
     local bob = math.floor(math.sin(st.time * 3) * 4)
     L.draw(img("Map/you_are_here.png"), 1288 - 37, 361 - 90 + bob)
     L.pop()
@@ -645,7 +727,7 @@ local function drawMap(sw, sh)
   if not done then
     L.push(); L.translate(mx, my); L.scale(k)
     L.setColor(1, 1, 1, 1)
-    L.draw(mapFrame(m.closing and "roll_up_edges" or "unroll_edges", f), 0, 0)
+    mapFrame(m.closing and "roll_up_edges" or "unroll_edges", f)
     L.pop()
   end
   L.setColor(1, 1, 1, 1)
@@ -659,15 +741,88 @@ function Q.siegeText()
   return "Siege in about " .. (NUM[st.guess] or st.guess) .. " days", st.guess <= 2 and "close" or "calm"
 end
 
-local function room(r)
+-- what the room's still picture depends on, besides the watch
+local function pieceKey(r)
+  if r == 0 then
+    return table.concat({ st.bed, st.done.rug and 1 or 0, st.done.shelf and 1 or 0, st.chest and (st.chest.full and 2 or 1) or 0,
+      st.found.desk and 1 or 0, st.found.stone and 1 or 0, st.asleep and 1 or 0 }, ",")
+  end
+  return (st.done.banners and 1 or 0) .. "," .. (st.done.passes and 1 or 0)
+end
+-- a piece of the room mid-change: baked every frame until it settles
+local function changing(r)
+  local t = st.time
+  if st.work and t - st.work.at < 1.5 then
+    local p = Q.RESTORE[st.work.id].patch
+    if ((p and p[2] or 0) >= W2) == (r ~= 0) then return true end
+  end
+  return r == 0 and ((st.chest and t - st.chest.at < 0.5) or (st.found.desk and t - st.found.desk < 0.25)
+    or (st.found.stone and t - st.found.stone < 0.25))
+end
+local function bakeRoom(r, target)
+  L.setCanvas(target); L.clear(0, 0, 0, 1)
+  L.push(); L.origin(); L.translate(-r, 0)
   L.setColor(1, 1, 1, 1)
   L.draw(img(r == 0 and "Rooms/Quarters/room_unlit.png" or "Rooms/War-Room/room_unlit.png"), r, 0)
   pieces(r)
-  light(r)
+  stillLight(r, st.watch)
+  L.pop(); L.setCanvas()
+end
+-- before the frame: bring each room's still picture up to date; when the watch changes, keep the old one to fade from
+local function bakeRooms()
+  st.frame = (st.frame or 0) + 1
+  for _, r in ipairs({ 0, W2 }) do
+    if (r == 0 and st.camx < RW - 1) or (r ~= 0 and st.camx > 1) then
+      local b = bakes[r]
+      if not b then b = { cur = L.newCanvas(RW, RH) }; bakes[r] = b end
+      if b.watch and b.watch ~= st.watch and b.seen == st.frame - 1 then
+        b.old = b.old or L.newCanvas(RW, RH)
+        b.cur, b.old = b.old, b.cur
+        b.fadeAt, b.from, b.key = st.time, b.watch, nil
+      end
+      local key = st.watch .. "|" .. pieceKey(r)
+      if b.key ~= key or changing(r) then bakeRoom(r, b.cur); b.key, b.watch = key, st.watch end
+      b.seen = st.frame
+    end
+  end
+end
+-- how far the light has come from the last watch: the watch it comes from, and 0..1
+function lightFade(r)
+  local b = bakes[r]
+  if not b or not b.fadeAt then return st.watch, 1 end
+  local k = (st.time - b.fadeAt) / FADE
+  if k >= 1 then b.fadeAt = nil; return st.watch, 1 end
+  return b.from, k * k * (3 - 2 * k)
+end
+local function room(r)
+  local b = bakes[r]
+  local from, k = lightFade(r)
+  L.setBlendMode("alpha", "premultiplied")
+  if k < 1 then L.setColor(1, 1, 1, 1); L.draw(b.old, r, 0) end
+  L.setColor(k, k, k, k); L.draw(b.cur, r, 0)
+  L.setBlendMode("alpha"); L.setColor(1, 1, 1, 1)
+  liveLight(r, from, k)
+end
+
+-- F3: the collision boxes over the rooms (the floor in green, things in orange, the captain's feet in blue)
+local function boxes()
+  if not st.debug then return end
+  L.setLineWidth(2)
+  for _, r in ipairs(Q.FLOOR) do L.setColor(0.3, 1, 0.4, 0.9); L.rectangle("line", r[1], r[2], r[3] - r[1], r[4] - r[2]) end
+  for _, t in ipairs(Q.THINGS) do
+    if not (t.gone and t.gone()) then
+      L.setColor(1, 0.55, 0.1, 0.28); L.rectangle("fill", t[1], t[2], t[3] - t[1], t[4] - t[2])
+      L.setColor(1, 0.6, 0.2, 1); L.rectangle("line", t[1], t[2], t[3] - t[1], t[4] - t[2])
+      text(t.id, t[1] + 4, math.max(t[2], 112) + 2, 16, "ffcc82")
+    end
+  end
+  L.setColor(0.4, 0.7, 1, 1); L.rectangle("line", st.x - FEET_W / 2, st.y - FEET_H / 2, FEET_W, FEET_H)
+  L.setLineWidth(1); L.setColor(1, 1, 1, 1)
 end
 
 function Q.draw()
   local sw, sh = L.getDimensions()
+  bakeRooms()
   L.setCanvas({ canvas, stencil = true }); L.clear(0, 0, 0, 1)
   L.push(); L.translate(-math.floor(st.camx), 0)
   if st.camx < RW - 1 then room(0) end
@@ -676,6 +831,7 @@ function Q.draw()
   captain()
   marker("rug", false)
   for _, id in ipairs(ORDER) do marker(id) end
+  boxes()
   if st.line then
     local fa = math.min(1, (st.line[2] - st.time) / 0.4)
     L.setFont(font(26)); local w = L.getFont():getWidth(st.line[1]) + 40
@@ -703,6 +859,8 @@ function Q.draw()
   L.clear(0, 0, 0, 1)
   local k = math.min(sw / RW, sh / RH)
   L.setColor(1, 1, 1, 1)
+  Q.stats = L.getStats()
+  canvas:setFilter(k >= 1 and "nearest" or "linear", k >= 1 and "nearest" or "linear") -- crisp pixels when scaled up
   L.draw(canvas, math.floor((sw - RW * k) / 2), math.floor((sh - RH * k) / 2), 0, k, k)
   if st.map then drawMap(sw, sh) end
 end
@@ -712,6 +870,10 @@ end
 ---------------------------------------------------------------------------
 function Q.leave()
   if not saved then return end
+  if sfx then
+    for _, a in pairs(sfx.amb) do a.src:stop() end
+    sfx.amb = {}
+  end
   for k, v in pairs(saved) do love[k] = v or nil end
   saved = nil
   if back then back() end
@@ -745,6 +907,7 @@ local function check()
   end
   fresh(7)
   idle(20); shot("q_start")
+  st.debug = true; idle(2); shot("q_boxes_quarters"); st.debug = false
   -- walls hold
   frames(120, DOWN); assert(st.y <= 762 and st.y > 700, "the south wall holds: " .. st.y)
   log("Walls hold")
@@ -786,7 +949,7 @@ local function check()
   walkTo(1648, 400); push(UP); assert(st.menu and st.menu.where == "the window" and st.watch == 3, "the window asks; no time passes")
   shot("q_window")
   frames(12, DOWN); assert(not st.menu and st.watch == 3, "stepping back from the window loses nothing")
-  push(UP); push(UP); assert(st.watch == 4, "watching the pass passes a watch"); idle(10); frames(20, DOWN); shot("q_night")
+  push(UP); push(UP); assert(st.watch == 4, "watching the pass passes a watch"); idle(10); shot("q_dusk_fade"); idle(100); frames(20, DOWN); shot("q_night")
   log("Time passes only when chosen: the window asks")
   -- at night: no work; the bed's menu holds Restore (refused) and Sleep
   walkTo(1254, 440); push(UP); assert(#st.menu.opts == 2 and st.menu.opts[2] == "sleep", "at night: Restore, Sleep")
@@ -806,6 +969,7 @@ local function check()
   walkTo(1700, 456); walkTo(2300, 456)
   idle(90)
   assert(st.camx == RW, "the view moves to the war room: " .. st.camx); shot("q_warroom")
+  st.debug = true; idle(2); shot("q_boxes_warroom"); st.debug = false
   log("East through the passage to the war room")
   -- the table: its menu (the map, the passes); the map unrolls, a fresh step rolls it up
   walkTo(W2 + 1030, 680); push(UP); assert(st.menu and st.menu.opts[1] == "map", "the table's menu: the map, the passes")
@@ -814,7 +978,8 @@ local function check()
   frames(10, DOWN); assert(st.map and st.map.closing, "a step rolls the map up"); shot("q_map_rollup"); idle(40); assert(not st.map, "the map is put away")
   log("The table opens the map; it unrolls, and a step rolls it up")
   push(UP); tap(RIGHT); assert(st.menu.opts[st.menu.sel] == "restore"); push(UP)
-  assert(st.done.passes and st.silver == 5, "the passes marked: " .. st.silver); idle(120); frames(20, DOWN); shot("q_passes")
+  assert(st.done.passes and st.silver == 5, "the passes marked: " .. st.silver)
+  assert(st.guess == st.siege - st.day, "the passes marked, the scouts' guess is the true day"); idle(120); frames(20, DOWN); shot("q_passes")
   push(UP); assert(st.map and not st.menu, "once the passes are marked the table opens the map at once"); idle(40)
   frames(10, DOWN); idle(40); assert(not st.map)
   log("The passes marked on the war map; the table now opens the map at once")
@@ -836,6 +1001,33 @@ local function check()
   log("PASS")
 end
 
+-- --quarters-perf: frame time and graphics memory, both rooms, every watch, with no vsync (report.txt)
+local function perf()
+  love.filesystem.write("report.txt", "QUARTERS PERF\n")
+  love.window.setVSync(0)
+  fresh(7)
+  local results = {}
+  for _, spot in ipairs({ { 1209, 500, 0 }, { W2 + 1000, 700, RW } }) do
+    for w = 1, 4 do
+      st.x, st.y, st.camx, st.watch = spot[1], spot[2], spot[3], w
+      for _ = 1, 30 do Q.update(1 / 60); coroutine.yield() end -- warm up: load what this view needs
+      local t0 = love.timer.getTime()
+      for _ = 1, 120 do Q.update(1 / 60); coroutine.yield() end
+      results[#results + 1] = (love.timer.getTime() - t0) / 120 * 1000
+    end
+  end
+  st.x, st.camx = 2000, 1000 -- mid-pan: both rooms
+  for _ = 1, 30 do coroutine.yield() end
+  local t0 = love.timer.getTime()
+  for _ = 1, 120 do coroutine.yield() end
+  local pan = (love.timer.getTime() - t0) / 120 * 1000
+  local sum = 0; for _, r in ipairs(results) do sum = sum + r end
+  local s = Q.stats
+  local line = ("frame %.2f ms average (worst view %.2f), mid-pan %.2f ms; draw calls %d; texture memory %.0f MB; images %d")
+    :format(sum / #results, math.max(unpack(results)), pan, s.drawcalls, s.texturememory / 1048576, s.images)
+  print(line); love.filesystem.append("report.txt", line .. "\n")
+end
+
 function Q.start(args, onBack)
   back = onBack
   saved = {}
@@ -844,15 +1036,28 @@ function Q.start(args, onBack)
   end
   canvas = canvas or L.newCanvas(RW, RH)
   discard = discard or L.newShader([[
+    uniform float edge;
     vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) {
       vec4 p = Texel(t, uv);
-      if (p.a < 0.5) discard;
+      if (p.a < edge) discard;
       return p * c;
     }]])
   fresh()
+  if not sfx then
+    local ok, made = pcall(function()
+      local D, defs = require("data.sounds"), {}
+      for _, n in ipairs(SFX) do defs[n] = D[n] end
+      return require("src.sound").new(defs)
+    end)
+    if ok then sfx = made end
+  end
   local runCheck
-  for _, a in ipairs(args or {}) do if a == "--quarters-check" then runCheck = true end end
-  local co = runCheck and coroutine.create(check)
+  local runPerf
+  for _, a in ipairs(args or {}) do
+    if a == "--quarters-check" then runCheck = true elseif a == "--quarters-perf" then runPerf = true end
+  end
+  local co = (runCheck and coroutine.create(check)) or (runPerf and coroutine.create(perf))
+  if not co then say("Walk into anything to use it.", 6) end
   love.update = function(dt)
     if co then
       local ok2, err = coroutine.resume(co)
@@ -864,7 +1069,7 @@ function Q.start(args, onBack)
   love.keypressed = function(k)
     if k == "escape" then
       if st.map then closeMap() else Q.leave() end
-    end
+    elseif k == "f3" then st.debug = not st.debug end
   end
   love.mousepressed, love.mousereleased, love.mousemoved, love.wheelmoved, love.textinput = nil, nil, nil, nil, nil
   love.keyreleased = nil

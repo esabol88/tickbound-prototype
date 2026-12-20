@@ -586,7 +586,7 @@ end
 function love.load(args)
   -- the keep's checks (src/survey.lua) and its tuning run the keep on its own
   for _, a in ipairs(args or {}) do
-    if a == "--quarters" or a == "--quarters-check" then
+    if a == "--quarters" or a == "--quarters-check" or a == "--quarters-perf" then
       return require("src.quarters").start(args, function() love.event.quit() end)
     end
   end

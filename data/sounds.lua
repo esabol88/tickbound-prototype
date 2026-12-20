@@ -165,4 +165,21 @@ return {
     { wave = "noise", freq = 0, lp = 1400, hp = 250, dur = 0.16, attack = 0.01, decay = 16, vol = 0.30 },
     { wave = "saw", freq = 130, slide = -60, dur = 0.12, attack = 0.01, decay = 18, vol = 0.10, lp = 600 },
     { wave = "noise", freq = 0, lp = 1200, hp = 250, dur = 0.14, attack = 0.01, decay = 18, vol = 0.22, delay = 0.24 } } },
+  -- The quarters (src/quarters.lua): a chest lid, the pay inside it, the restorer's hammer, the map unrolled.
+  chest_open = { pitch = { 0.92, 1.05 }, layers = {
+    { wave = "saw", freq = 180, slide = 140, dur = 0.28, attack = 0.03, decay = 7, vol = 0.07, lp = 900, vib = { 23, 14 } },
+    { wave = "noise", freq = 0, lp = 420, dur = 0.10, attack = 0.002, decay = 30, vol = 0.30, delay = 0.26 } } },
+  coins = { variants = 3, max = 2, pitch = { 0.95, 1.08 }, layers = {
+    { wave = "sine", freq = 2350, slide = -120, dur = 0.12, attack = 0.001, decay = 30, vol = 0.10 },
+    { wave = "sine", freq = 2900, slide = -150, dur = 0.12, attack = 0.001, decay = 30, vol = 0.08, delay = 0.07 },
+    { wave = "sine", freq = 2600, slide = -100, dur = 0.14, attack = 0.001, decay = 26, vol = 0.07, delay = 0.15 } } },
+  hammer = { variants = 3, max = 3, pitch = { 0.9, 1.1 }, layers = {
+    { wave = "noise", freq = 0, lp = 2600, hp = 400, dur = 0.05, attack = 0.001, decay = 90, vol = 0.30 },
+    { wave = "sine", freq = 620, slide = -200, dur = 0.08, attack = 0.001, decay = 45, vol = 0.10 } } },
+  restored = { pitch = { 1, 1 }, layers = {
+    { wave = "sine", freq = 523, dur = 0.5, attack = 0.01, decay = 5, vol = 0.10 },
+    { wave = "sine", freq = 784, dur = 0.6, attack = 0.01, decay = 4, vol = 0.08, delay = 0.09 },
+    { wave = "sine", freq = 1047, dur = 0.7, attack = 0.01, decay = 3.5, vol = 0.06, delay = 0.18 } } },
+  parchment = { pitch = { 0.9, 1.1 }, layers = {
+    { wave = "noise", freq = 0, lp = 5000, hp = 1500, dur = 0.42, attack = 0.08, decay = 5, vol = 0.12, trem = { 9, 0.6 } } } },
 }
