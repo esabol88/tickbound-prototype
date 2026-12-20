@@ -5,16 +5,16 @@
 -- the fortress, on the war room's table, not behind a button).
 --
 --   the chest          opens: your pay
---   the bed            sleep until morning (bump again to sleep)
---   the hammer         beside each thing you can restore: what it costs and what it will look like; bump
---                      again to restore it. Grey while you cannot afford it.
---   the window         watch the pass while the day goes by: a watch passes
+--   the bed            one menu: restore it (what it costs, before and after), rest a watch, or sleep.
+--                      Left and right choose; walking into the bed again confirms; stepping back leaves.
+--                      The hammer over the bed says there is something to restore: grey until you can afford it.
+--   the window         a menu: watch the pass until the next watch (time passes only when you choose it)
 --   the table          the keep's map; a fresh step closes it
 --   anything else      a line about it
 --
 -- The day runs in four watches, and the window light follows them. Flames flicker. The siege is a guess: the
 -- scouts' estimate, made each morning, is a day out either way, until the host is in sight on the day itself.
--- Walking away from an offer closes it. Esc leaves. Run from the title (Q) or with --quarters;
+-- Esc leaves. Run from the title (Q) or with --quarters;
 -- --quarters-check plays it through and writes report.txt and screenshots (in the market_qa folder).
 local Q = {}
 local L = love.graphics
@@ -69,7 +69,6 @@ Q.THINGS = {
   { id = "desk", 674, 226, 868, 326, line = "Orders from the south. None of them signed." },
   { id = "books", 668, 296, 792, 374, line = "The keep's ledgers. No one has kept them since the autumn." },
   { id = "stand", 1114, 222, 1186, 318, line = "A candle, and a cup gone cold." },
-  { id = "hammer", 1124, 326, 1180, 374, gone = function() return st.restored end },
   { id = "bed", 1186, 180, 1322, 378 },
   { id = "chest", 1340, 262, 1432, 348 },
   { id = "shelf", 212, 570, 390, 780, line = "The shelf gave way. The books are still dry." },
@@ -134,7 +133,7 @@ local function fresh(seed)
   st = {
     x = 1209, y = 500, face = "down", walk = 0, moving = false,
     camx = 0, silver = 0, day = 1, watch = 1, chest = nil, restored = false, restoredAt = nil,
-    offer = nil,       -- { kind = "quilt" or "sleep", at = time }: an offer stands while you are near it
+    menu = nil,        -- the bed's menu: { opts = { "restore", "sleep" }, sel, dir = the push that opened it }
     contact = nil,     -- the thing being walked into this push (a bump fires when a push meets something new)
     nudge = -1, nudgeX = 0, nudgeY = 0,
     line = nil,        -- { text, until }
@@ -149,13 +148,48 @@ end
 Q.state = function() return st end
 
 local function say(s, long) st.line = { s, st.time + (long or 3.2) } end
-local ANCHOR = { quilt = { 1152, 350 }, sleep = { 1254, 380 } }
-local function near(kind)
-  local a = ANCHOR[kind]
-  return math.abs(st.x - a[1]) < 230 and math.abs(st.y - a[2]) < 210
-end
 local function pass(n)
   st.watch = math.min(4, st.watch + (n or 1))
+end
+
+-- The bed's menu: restore, sleep.
+local function restore()
+  if st.silver < QUILT then st.menu.short = st.time; say("Not enough silver."); return end
+  st.silver = st.silver - QUILT; st.restored = true; st.restoredAt = st.time; st.menu = nil
+  local was = WATCHES[st.watch]; pass()
+  say("The winter quilt.   −" .. QUILT .. " silver.   The work takes the " .. was:lower() .. ".", 4.5)
+end
+local function sleep()
+  if st.day >= st.siege then st.menu.short = st.time; say("The host is at the walls. There is no sleeping tonight.", 4); return end
+  st.menu = nil
+  local cold = not st.restored
+  st.fade = { at = st.time, mid = function()
+    st.day = st.day + 1; st.watch = 1; st.x, st.y, st.face = 1254, 430, "down"; estimate()
+    say(st.day >= st.siege and "Morning. Horns on the pass: the host is in sight." or
+      (cold and "Morning. A cold night under a torn quilt." or "Morning. You slept warm."), 4)
+  end }
+end
+local function wait(how, after)
+  return function()
+    st.menu = nil
+    local was = WATCHES[st.watch]; pass()
+    say(how .. " through the " .. was:lower() .. "." .. (after or ""), 3.6)
+  end
+end
+Q.ACTIONS = { restore = restore, sleep = sleep, rest = wait("You rest"), watch = wait("You watch the pass", " Nothing moves on it.") }
+-- while the menu is open the captain stands still: across his push chooses, along it confirms, back leaves.
+-- Each counts once per press. Returns true while the menu holds him.
+local function menuInput(d)
+  local m = st.menu
+  local fresh = (d[1] ~= m.last[1] or d[2] ~= m.last[2]) and (d[1] ~= 0 or d[2] ~= 0) and (d[1] == 0 or d[2] == 0)
+  m.last = { d[1], d[2] }
+  if not fresh then return true end
+  local dir = m.dir
+  if d[1] == dir[1] and d[2] == dir[2] then Q.ACTIONS[m.opts[m.sel]](); return st.menu ~= nil or st.fade ~= nil
+  elseif d[1] == -dir[1] and d[2] == -dir[2] then st.menu = nil; st.contact = nil; return false end
+  local across = dir[2] ~= 0 and d[1] or d[2] -- left/right for a push up or down, up/down for one sideways
+  m.sel = math.max(1, math.min(#m.opts, m.sel + across))
+  return true
 end
 
 -- What bumping each thing does.
@@ -164,29 +198,18 @@ local function bump(t)
   if t.id == "chest" then
     if not st.chest then st.chest = st.time; st.silver = st.silver + 12; say("Your pay, left in the chest.   +12 silver")
     else say("The chest is empty.") end
-  elseif t.id == "hammer" then
-    if st.offer and st.offer.kind == "quilt" then
-      if st.silver >= QUILT then
-        st.silver = st.silver - QUILT; st.restored = true; st.restoredAt = st.time; st.offer = nil
-        local was = WATCHES[st.watch]; pass()
-        say("The winter quilt.   −" .. QUILT .. " silver.   The work takes the " .. was:lower() .. ".", 4.5)
-      else st.offer.short = st.time; say("Not enough silver.") end
-    else st.offer = { kind = "quilt", at = st.time } end
   elseif t.id == "bed" then
-    if st.day >= st.siege then say("The host is at the walls. There is no sleeping tonight.", 4)
-    elseif st.offer and st.offer.kind == "sleep" then
-      st.offer = nil
-      local cold = not st.restored
-      st.fade = { at = st.time, mid = function()
-        st.day = st.day + 1; st.watch = 1; st.x, st.y, st.face = 1254, 430, "down"; estimate()
-        say(st.day >= st.siege and "Morning. Horns on the pass: the host is in sight." or
-          (cold and "Morning. A cold night under a torn quilt." or "Morning. You slept warm."), 4)
-      end }
-    else st.offer = { kind = "sleep", at = st.time } end
+    local opts = {}
+    if not st.restored then opts[#opts + 1] = "restore" end
+    if st.watch < 4 then opts[#opts + 1] = "rest" end
+    opts[#opts + 1] = "sleep"
+    st.menu = { kind = "bed", title = "Your bed", x = 1452, at = st.time, dir = { st.nudgeX, st.nudgeY },
+      last = { st.nudgeX, st.nudgeY }, sel = 1, opts = opts }
   elseif t.id == "window" then
     if st.watch < 4 then
-      local was = WATCHES[st.watch]; pass()
-      say("You watch the pass through the " .. was:lower() .. ". Nothing moves on it.", 3.6)
+      local cx = t[1] < W2 and 1080 or (t[1] < W2 + 1000 and W2 + 620 or W2 + 880)
+      st.menu = { kind = "window", title = "The window", x = cx, at = st.time, dir = { st.nudgeX, st.nudgeY },
+        last = { st.nudgeX, st.nudgeY }, sel = 1, opts = { "watch" } }
     else say("Too dark to see the pass. Time to sleep.") end
   elseif t.id == "table" then
     st.map = { at = st.time }
@@ -223,6 +246,7 @@ function Q.update(dt)
     elseif st.map.released and st.time - st.map.at > 0.25 then st.map = nil; st.contact = nil end
     return
   end
+  if st.menu and menuInput(d) then st.moving = false; return end
   local pushed = nil
   st.moving = false
   if d[1] ~= 0 or d[2] ~= 0 then
@@ -249,7 +273,6 @@ function Q.update(dt)
       bump(pushed)
     end
   elseif not pushed then st.contact = nil end
-  if st.offer and not near(st.offer.kind) then st.offer = nil end
   if st.line and st.time > st.line[2] then st.line = nil end
   -- the view: the room the captain is in, panned to when he crosses
   local target = st.x < RW and 0 or RW
@@ -342,16 +365,16 @@ local function light()
   L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
 end
 
--- the hammer by the bed: colour when you can afford the restoration, grey when you cannot
+-- the hammer over the bed (art/upper Placement.txt): colour when you can afford the restoration, grey when not
 local function hammer()
   if st.restored then return end
   local h = img("HUD/06-Restore-hammer.png")
-  local k = 0.8
-  local y = 250 - 114 * k + math.floor(math.sin(st.time * 2.6) * 4) -- floating over its spot, clear of his head
+  local k = 1
+  local y = 81 + math.floor(math.sin(st.time * 2.6) * 5)
   local can = st.silver >= QUILT
   if not can then L.setShader(grey) end
   L.setColor(1, 1, 1, can and 1 or 0.85)
-  L.draw(h, 1152 - 62 * k, y, 0, k, k)
+  L.draw(h, 1192, y, 0, k, k)
   L.setShader(); L.setColor(1, 1, 1, 1)
 end
 
@@ -360,38 +383,60 @@ local function panel(x, y, w, h)
   else L.setColor(0.03, 0.05, 0.12, 0.94); L.rectangle("fill", x, y, w, h, 10); L.setColor(1, 1, 1) end
 end
 
--- the offer beside the bed
-local function offer()
-  local o = st.offer
-  local a = math.min(1, (st.time - o.at) / 0.18)
-  local x, y, w = 1452, 150, 540
-  L.push(); L.translate(0, (1 - a) * 12)
-  L.setColor(1, 1, 1, a)
-  if o.kind == "quilt" then
-    local h = 470
-    panel(x, y, w, h)
-    text("The winter quilt", x, y + 26, 34, "ffcc82", w, "center", true, a)
-    L.setColor(1, 1, 1, a)
-    L.draw(img("Restoration/Before.png"), x + 46, y + 84, 0, 0.9, 0.9)
-    L.draw(img("Restoration/After.png"), x + w - 46 - 158, y + 84, 0, 0.9, 0.9)
-    L.setColor(hex("ffcc82", a)); local ax, ay = x + w / 2, y + 184 -- the arrow, before to after
-    L.rectangle("fill", ax - 18, ay - 6, 22, 12); L.polygon("fill", ax + 2, ay - 17, ax + 22, ay, ax + 2, ay + 17)
+-- the bed's menu, beside the bed
+local function choice(x, y, w, h, on, title, sub, subColor, a, dim)
+  L.setColor(on and 0.16 or 0.05, on and 0.13 or 0.07, on and 0.08 or 0.14, 0.95 * a); L.rectangle("fill", x, y, w, h, 8)
+  L.setLineWidth(on and 3 or 1.5); L.setColor(hex(on and "ffcc82" or "5a5f78", a)); L.rectangle("line", x, y, w, h, 8); L.setLineWidth(1)
+  text(title, x, y + 14, 26, dim and "8a8fa3" or (on and "ffcc82" or "f2eee4"), w, "center", false, a)
+  text(sub, x, y + 52, 20, subColor or "b9bdcc", w, "center", false, a)
+end
+local function optionInfo(id)
+  local nxt = WATCHES[math.min(4, st.watch + 1)]:lower()
+  if id == "restore" then
     local enough = st.silver >= QUILT
-    local shake = o.short and math.max(0, 1 - (st.time - o.short) / 0.4) or 0
-    local sx = math.sin(st.time * 60) * 8 * shake
-    L.setColor(1, 1, 1, a); L.draw(img("HUD/coin.png"), x + 120 + sx, y + 300, 0, 0.6, 0.6)
-    text(QUILT .. " silver   ·   a watch's work", x + 172 + sx, y + 304, 26, enough and "f2eee4" or "e0705a", 360, "left", false, a)
-    text("You have " .. st.silver .. ".", x, y + 356, 22, "b9bdcc", w, "center", false, a)
-    text(enough and "Walk into the hammer again to restore it." or "Look around the room for silver.", x, y + 398, 22,
-      enough and "8bdfbf" or "b9bdcc", w, "center", false, a)
-  else
-    local h = 220
-    panel(x, y, w, h)
-    text("Your bed", x, y + 26, 34, "ffcc82", w, "center", true, a)
-    text("Sleep until morning.", x, y + 86, 24, "f2eee4", w, "center", false, a)
-    text(st.restored and "Under the winter quilt." or "The quilt is torn. A cold night.", x, y + 122, 22, "b9bdcc", w, "center", false, a)
-    text("Walk into the bed again to sleep.", x, y + 160, 22, "8bdfbf", w, "center", false, a)
+    return "Restore", QUILT .. " silver  ·  a watch", enough and "f2eee4" or "e0705a", not enough
+  elseif id == "rest" then return "Rest", "until " .. nxt
+  elseif id == "watch" then return "Watch the pass", "until " .. nxt
+  else local siege = st.day >= st.siege; return "Sleep", siege and "not tonight" or "until morning", nil, siege end
+end
+local function menu()
+  local m = st.menu
+  local a = math.min(1, (st.time - m.at) / 0.18)
+  local n = #m.opts
+  local w = n >= 3 and 660 or 540
+  local x, y = math.min(m.x, (m.x < W2 and 0 or W2) + RW - w - 40), 150
+  local shake = m.short and math.max(0, 1 - (st.time - m.short) / 0.4) or 0
+  local sx = math.sin(st.time * 60) * 8 * shake
+  local preview = m.opts[1] == "restore"
+  local h = (preview and 236 or 0) + 322
+  L.push(); L.translate(-math.floor(st.camx), (1 - a) * 12)
+  L.setColor(1, 1, 1, a)
+  panel(x, y, w, h)
+  text(m.title, x, y + 26, 34, "ffcc82", w, "center", true, a)
+  local cy = y + 90
+  if preview then
+    L.setColor(1, 1, 1, a)
+    local px = x + (w - 2 * 158 - 120) / 2
+    L.draw(img("Restoration/Before.png"), px, cy - 6, 0, 0.9, 0.9)
+    L.draw(img("Restoration/After.png"), px + 158 + 120, cy - 6, 0, 0.9, 0.9)
+    L.setColor(hex("ffcc82", a)); local ax, ay = x + w / 2, cy + 94 -- the arrow, before to after
+    L.rectangle("fill", ax - 18, ay - 6, 22, 12); L.polygon("fill", ax + 2, ay - 17, ax + 22, ay, ax + 2, ay + 17)
+    cy = cy + 236
   end
+  local gap = 20
+  local cw = math.min(250, (w - 48 - gap * (n - 1)) / n)
+  local x0 = x + (w - (cw * n + gap * (n - 1))) / 2
+  for i, id in ipairs(m.opts) do
+    local t, sub, sc, dim = optionInfo(id)
+    choice(x0 + (i - 1) * (cw + gap) + (m.sel == i and sx or 0), cy, cw, 88, m.sel == i, t, sub, sc, a, dim)
+  end
+  if preview or m.kind == "bed" then
+    text("You have " .. st.silver .. " silver.", x, cy + 104, 22, "b9bdcc", w, "center", false, a)
+  end
+  local where = m.kind == "bed" and "the bed" or "the window"
+  text(n > 1 and ("Left and right choose.  Walk into " .. where .. " to confirm.") or ("Walk into " .. where .. " again to confirm."),
+    x, cy + 144, 20, "8bdfbf", w, "center", false, a)
+  text("Step back to leave.", x, cy + 172, 18, "8a8fa3", w, "center", false, a)
   L.pop(); L.setColor(1, 1, 1, 1)
 end
 
@@ -466,7 +511,7 @@ function Q.draw()
     text(st.line[1], cx - w / 2, y + 9, 26, "f2eee4", w, "center", false, fa)
   end
   L.pop()
-  if st.offer and st.camx < 1 then offer() end
+  if st.menu then menu() end
   -- the HUD: the day and its watch, and the scouts' guess at the siege; nothing else
   L.setColor(1, 1, 1, 1); L.draw(img("HUD/No-text.png"), 0, 0)
   text("Day " .. st.day, 0, 22, 25, "f2eee4", 158, "right", true)
@@ -517,6 +562,7 @@ local function check()
     assert(math.abs(st.x - x) < 12 and math.abs(st.y - y) < 12, ("walk to %d,%d stopped at %d,%d"):format(x, y, st.x, st.y))
   end
   local function push(dir) frames(30, dir) end
+  local function last() for _ = 1, 3 do frames(4, { 1, 0 }) end end -- choose the menu's last option (Sleep)
   fresh(7)
   idle(20); shot("q_start")
   -- walls hold
@@ -529,33 +575,38 @@ local function check()
   end
   fresh(7)
   log("The siege is a guess: day " .. st.siege .. ", guessed " .. Q.siegeText())
-  -- the bed sleeps you, quilt or no quilt
-  walkTo(1254, 440); push({ 0, -1 }); assert(st.offer and st.offer.kind == "sleep", "the bed offers sleep"); shot("q_sleep")
-  walkTo(1254, 620); assert(not st.offer, "walking away closes the offer")
-  -- the hammer, grey with no silver: the offer, and no sale
-  walkTo(1152, 440); push({ 0, -1 })
-  assert(st.offer and st.offer.kind == "quilt", "bumping the hammer offers the quilt"); shot("q_offer")
-  push({ 0, -1 }); assert(not st.restored and st.silver == 0, "no silver, no quilt")
-  log("The bed offers sleep; the hammer beside it offers the quilt; without silver nothing is bought")
+  -- the bed: one menu, restore or sleep; left and right choose, the bed confirms, a step back leaves
+  local UP = { 0, -1 }
+  walkTo(1254, 440); push(UP)
+  assert(st.menu and #st.menu.opts == 3 and st.menu.sel == 1, "the bed opens its menu: Restore, Rest, Sleep"); shot("q_menu")
+  push(UP); assert(not st.restored and st.silver == 0 and st.menu, "no silver, no quilt; the menu stays")
+  frames(4, { 1, 0 }); frames(4, { 1, 0 }); frames(4, { 1, 0 }); assert(st.menu.sel == 3, "right walks to Sleep, and stops")
+  shot("q_menu_sleep")
+  frames(4, { -1, 0 }); frames(4, { -1, 0 }); assert(st.menu.sel == 1, "left walks back to Restore")
+  local y0 = st.y; frames(12, { 0, 1 }); assert(not st.menu and st.y > y0, "a step back leaves the menu")
+  log("The bed's menu: Restore or Sleep; without silver nothing is bought; a step back leaves")
   -- the chest opens and pays once
-  walkTo(1386, 440); push({ 0, -1 }); assert(st.silver == 12 and st.chest, "the chest opens and pays 12: " .. st.silver)
+  walkTo(1386, 440); push(UP); assert(st.silver == 12 and st.chest, "the chest opens and pays 12: " .. st.silver)
   shot("q_chest")
-  push({ 0, -1 }); assert(st.silver == 12, "the chest pays once")
+  push(UP); assert(st.silver == 12, "the chest pays once")
   log("The chest opens and pays once")
-  -- the quilt: bump the hammer, bump again; it takes a watch
-  walkTo(1152, 440); push({ 0, -1 }); assert(st.offer, "the offer again")
-  push({ 0, -1 })
-  assert(st.restored and st.silver == 12 - QUILT and st.watch == 2, "bumping again restores the quilt in a watch")
+  -- the quilt: Restore, confirmed by walking into the bed; it takes a watch
+  walkTo(1254, 440); push(UP); assert(st.menu and st.menu.sel == 1); push(UP)
+  assert(st.restored and st.silver == 12 - QUILT and st.watch == 2 and not st.menu, "confirming restores the quilt in a watch")
   idle(30); shot("q_sparks"); idle(80); walkTo(1080, 560); shot("q_restored")
-  log("Bumping the hammer again restores the quilt: " .. st.silver .. " silver left, midday")
+  log("Restoring the quilt from the bed's menu: " .. st.silver .. " silver left, midday")
   -- the window passes the watches; the light follows
-  walkTo(1648, 400); push({ 0, -1 }); assert(st.watch == 3, "the window passes a watch"); idle(10); shot("q_evening")
-  frames(10, { 0, 1 }); push({ 0, -1 }); assert(st.watch == 4); idle(10); shot("q_night")
-  frames(10, { 0, 1 }); push({ 0, -1 }); assert(st.watch == 4, "night is the last watch")
-  log("The window passes the watches to night")
-  -- sleep: bump, bump again, a new morning and a new guess
-  walkTo(1254, 440); push({ 0, -1 }); assert(st.offer and st.offer.kind == "sleep")
-  push({ 0, -1 }); idle(130)
+  walkTo(1648, 400); push(UP); assert(st.menu and st.menu.kind == "window" and st.watch == 2, "the window asks; no time passes")
+  shot("q_window")
+  frames(12, { 0, 1 }); assert(not st.menu and st.watch == 2, "stepping back from the window loses nothing")
+  push(UP); push(UP); assert(st.watch == 3, "watching the pass passes a watch"); idle(10); shot("q_evening")
+  walkTo(1254, 440); push(UP); assert(st.menu.opts[1] == "rest" and st.menu.opts[2] == "sleep", "restored: Rest, Sleep"); shot("q_menu_rest"); push(UP)
+  assert(st.watch == 4 and not st.menu, "resting at the bed passes a watch"); idle(10); walkTo(1500, 520); shot("q_night")
+  walkTo(1648, 400); push(UP); assert(not st.menu and st.watch == 4, "night is the last watch")
+  log("Time passes only when chosen: watching from the window, resting at the bed")
+  -- sleep: the menu holds only Sleep now; walk in again, a new morning and a new guess
+  walkTo(1254, 440); push(UP); assert(st.menu and #st.menu.opts == 1 and st.menu.opts[1] == "sleep", "at night only Sleep is left")
+  shot("q_sleep"); push(UP); idle(130)
   assert(st.day == 2 and st.watch == 1 and not st.fade, "sleeping brings the morning of day 2: " .. st.day)
   log("The bed sleeps you to day 2: " .. Q.siegeText())
   -- a flavour line
@@ -575,10 +626,10 @@ local function check()
   assert(st.camx == 0, "back to the quarters")
   -- to the siege: no sleeping on the night the host arrives
   while st.day < st.siege do
-    walkTo(1254, 440); push({ 0, -1 }); push({ 0, -1 }); idle(130); walkTo(1254, 560)
+    walkTo(1254, 440); push(UP); last(); push(UP); idle(130); walkTo(1254, 560)
   end
   assert(Q.siegeText() == "Siege tonight", Q.siegeText())
-  walkTo(1254, 440); push({ 0, -1 }); assert(not st.offer and st.day == st.siege, "no sleep on the siege's night")
+  walkTo(1254, 440); push(UP); last(); push(UP); assert(st.menu and not st.fade and st.day == st.siege, "no sleep on the siege's night")
   shot("q_siege")
   log("On the siege's day the HUD is certain and the bed refuses")
   log("PASS")
