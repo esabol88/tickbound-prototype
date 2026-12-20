@@ -890,13 +890,15 @@ ACTIONS.read = function()
     for _, q in pairs(PLACE) do for _, hp in ipairs(q.hidingPlaces or {}) do if not st.opened[hp.id] and not Life.lostPlace(st, q) then left = left + 1 end end end
     lines[#lines + 1] = "On the old plans he marks " .. left .. " places in the fortress where something is hidden, not yet opened."
   end
-  if hallTier("library") >= 3 then
+  -- the chronicle: what Osric has written down since the first morning (more of it as the library grows)
+  local keep = ({ 4, 6, 9 })[hallTier("library")] or 4
+  if #st.history > 0 then
     lines[#lines + 1] = "The chronicle so far:"
-    for i = math.max(1, #st.history - 7), #st.history do lines[#lines + 1] = "Day " .. st.history[i].day .. ": " .. st.history[i].text end
+    for i = math.max(1, #st.history - keep + 1), #st.history do lines[#lines + 1] = "Day " .. st.history[i].day .. ": " .. st.history[i].text end
   end
   st.menu = nil; report("The library", lines)
 end
-ACTION_CARD.read = function() return "Osric reads", "Takes no time", hallTier("library") >= 2 and "The old plans, and the chronicle" or "What the fire left" end
+ACTION_CARD.read = function() return "Osric reads", "Takes no time", hallTier("library") >= 2 and "The chronicle, and the old plans" or "The chronicle" end
 local LIFT = { "keep_quarters", "keep_roof", "keep_hall", "keep_entrance", "town_square" }
 ACTIONS.lift = function()
   local opts = {}
@@ -1645,7 +1647,7 @@ local function card()
     L.setColor(1, 1, 1, m.sel > 1 and a or 0.25 * a); L.draw(ui("Offers/arrow.png"), x + (540 - total) / 2 - 22, y - 42, 0, -0.8, 0.8)
     L.setColor(1, 1, 1, m.sel < #m.opts and a or 0.25 * a); L.draw(ui("Offers/arrow.png"), x + (540 + total) / 2 + 22, y - 42, 0, 0.8, 0.8)
   end
-  text("Step back to leave.", x, y + h + 8, 18, "8a8fa3", 540, "center", false, a)
+  if not (st.talk or (y < 150 and id == "restore")) then text("Step back to leave.", x, y + h + 8, 18, "8a8fa3", 540, "center", false, a) end
   L.setColor(1, 1, 1, 1)
 end
 
@@ -2176,7 +2178,13 @@ local function check()
   st.menu.sel = 2; st.menu.last = { 0, 0 }; tap(UP)
   assert(st.day_.supper and st.win.morale == 1 and st.silver == 95, "salt pork tonight")
   choose("muster", "barracks"); assert(st.report and st.report.lines[1]:find("Fit to fight"), "Garmund's muster"); st.report = nil
-  log("Hall actions: supper chosen, the muster read")
+  st.tiers.library = 1
+  choose("read", "library")
+  local chron = false
+  for _, l in ipairs(st.report and st.report.lines or {}) do if l:find("chronicle") then chron = true end end
+  assert(chron, "Osric reads the chronicle from the cleared library")
+  idle(30); shot("q_chronicle"); st.report = nil
+  log("Hall actions: supper chosen, the muster read, the chronicle read (" .. #st.history .. " entries)")
 
   -- a siege that goes badly: a wall falls, a soldier dies, and the fortress remembers
   st.sieges = 8; st.walls[1] = "battered"; st.arms = 0; st.win = { morale = 0, drill = 0, gate = 0, vats = 0, known = false }

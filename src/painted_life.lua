@@ -208,6 +208,8 @@ function M.strength(st)
   local w = st.walls[st.lost + 1]
   add(w == "battered" and -3 or (w == "mended" and 2 or 0), w == "mended" and "The mended wall took the ram and didn't crack." or "The battered wall gave at the north tower.")
   if st.win.known then add(2, "Warned in time, every post was manned before the first horn.") end
+  -- deeper walls are shorter: every wall lost leaves fewer yards to hold
+  add(4 * st.lost, "Fewer yards of wall to hold. The company stood shoulder to shoulder.")
   return terms
 end
 
@@ -217,14 +219,15 @@ function M.siege(st, rng)
   local S = 0
   for _, t in ipairs(terms) do S = S + t[1] end
   local F = D.ferocity(i)
-  local margin = S - F + rng:random(-4, 4)
+  local margin = S - F + rng:random(-6, 6)
   local out = { n = i, margin = margin, lines = {}, held = true }
   local wall = st.lost + 1
   local deaths, wounds, lose = 0, 0, false
   if margin >= 3 then
   elseif margin >= 0 then wounds = 1; st.walls[wall] = "battered"
-  elseif margin >= -4 then deaths, wounds = 1, 2; st.walls[wall] = "battered"
-  elseif margin >= -9 then deaths, wounds, lose = 1, 2, true
+  elseif margin >= -2 then wounds = 2; st.walls[wall] = "battered"
+  elseif margin >= -5 then deaths, wounds = 1, 2; st.walls[wall] = "battered"
+  elseif margin >= -11 then deaths, wounds, lose = 1, 2, true
   else deaths, wounds, lose = 2, 2, true end
   -- the infirmary saves some who would have died (found, not printed)
   local saved = 0

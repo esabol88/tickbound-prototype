@@ -213,6 +213,12 @@ D.soldierLines = {
 
 -- The days between sieges (the bible: ten sieges, about five days apart).
 D.sieges = 10
-D.ferocity = function(i) return 12 + 4 * (i - 1) end
+-- Tuned 2026-12-20 by simulation: margin = strength - ferocity + d13 (-6..+6); +4 strength per wall lost
+-- (deeper walls are shorter). Over ten sieges: a captain who restores nothing always falls (around siege 8);
+-- a casual one survives 9 times in 10 but loses four or five walls and most of the company; a keen one
+-- (every hall to tier I, most to tier II, the forge's arms, drills and watches before each siege) loses about
+-- one soldier and rarely a wall. Silver over a winter (about 2,250) buys tier I and most of tier II, not all
+-- of tier III, so the "everything at tier III" captain cannot exist.
+D.ferocity = function(i) return 14 + 4 * (i - 1) end
 
 return D
