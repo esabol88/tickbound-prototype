@@ -39,6 +39,8 @@ local FADE_WATCH, FADE_CHANGE = 1.6, 0.8
 local TIER_COST = { 25, 70, 140 } -- where data/halls.lua gives none (tiers that were repairs or great works)
 local FIXED = { zone1_garrison = 1 } -- places with no hall of their own, held at their cleared state
 
+local Life = require("src.painted_life")
+local LD = Life.D
 local INDEX, SHARED, MAP, HALLS
 local PLACE = {}      -- every place's data, loaded once
 local HALLPIN = {}    -- hall -> { scene, pin }
@@ -210,6 +212,7 @@ local function estimate()
   local left = st.siege - st.day
   st.guess = left <= 0 and 0 or math.max(1, left + ({ -1, 0, 0, 1 })[st.rng:random(1, 4)])
   if hallTier("warroom") >= 2 and left > 0 then st.guess = left end -- the scouts' board: the guess is the truth (never said)
+  if st.win and st.win.known and left > 0 then st.guess = left; st.exact = true else st.exact = false end
 end
 local function fresh(seed)
   st = {
@@ -221,6 +224,8 @@ local function fresh(seed)
     time = 0, input = nil, v = 1,
     rng = love.math.newRandomGenerator(seed or os.time()),
   }
+  Life.fresh(st)
+  Life.arrivals(st)
   st.siege = 1 + st.rng:random(3, 5)
   estimate()
 end
@@ -256,6 +261,12 @@ local function optionalOn(p, key, l, t)
     end
   elseif o == "signal" then return st.watch == 4 and has(l.tiers, lt)
   elseif o == "approach" then return st.day >= st.siege - 1 and has(l.tiers, lt)
+  elseif o == "wall" then
+    local n = p.wall and p.wall.n
+    if not n then return false end
+    if l.state == "barred" then return st.lost == n - 1 and st.lost > 0 end
+    return st.walls[n] == l.state
+  elseif o == "fallen" then return l.slot <= #st.dead and has(l.tiers, lt)
   elseif o == "names" then return st.fallen > 0 and l.step == math.min(5, st.fallen) and has(l.tiers, lt)
   end
   return false
@@ -273,6 +284,10 @@ local function activeLayers(p)
     else yes = has(l.tiers, l.follows and hallTier(l.follows) or t) end
     if yes and l.watch and l.watch ~= WNAME[st.watch] then yes = false end
     if yes then on[key] = true end
+  end
+  for key in pairs(on) do
+    local l = p.layers[key]
+    if l and l.optional == "fallen" and l.replace then on[l.replace] = nil end
   end
   for _, e in ipairs(p.exits) do
     local s = e.states and e.states.boarded
@@ -411,14 +426,118 @@ end
 ---------------------------------------------------------------------------
 -- Walking: the walk masks (white where the feet may go), the keepers, the exits, the things to walk into
 ---------------------------------------------------------------------------
-local function keepers(p)
-  local out = {}
-  for _, s in ipairs(p.stations or {}) do
-    if s.keeper ~= "captain" and hallTier(s.hall) >= (s.from or 1) then out[#out + 1] = s end
+local PROBE = { { -28, -13 }, { 28, -13 }, { -28, 13 }, { 28, 13 }, { 0, -13 }, { 0, 13 } }
+local function maskFree(p, x, y)
+  local m = walkMask(p)
+  local mw, mh = m:getWidth(), m:getHeight()
+  for _, o in ipairs(PROBE) do
+    local px, py = math.floor((x + o[1]) / 4), math.floor((y + o[2]) / 4)
+    if px < 0 or px >= mw or py < 0 or py >= mh or m:getPixel(px, py) < 0.5 then return false end
   end
+  return true
+end
+local targets
+-- places for people to stand in a place: free floor, clear of doors and of things to walk into, well apart
+local BANDS = { wait = { 560, 700 }, supper = { 470, 720 }, square = { 470, 720 }, yard = { 470, 720 } }
+local function spots(p, kind)
+  p._spots = p._spots or {}
+  local key = kind .. ":" .. walkPath(p)
+  if p._spots[key] then return p._spots[key] end
+  local band = BANDS[kind] or { 470, 720 }
+  local cand = {}
+  local w = p.canvas[1]
+  local x0, x1 = 220, w - 220
+  if kind == "wait" then x0, x1 = w / 2 - 900, w / 2 + 900 end
+  for y = band[1], band[2], 50 do
+    for x = x0, x1, 70 do
+      local ok = maskFree(p, x, y)
+      if ok then
+        for _, e in ipairs(p.exits) do
+          if math.abs(e.center[1] - x) < (e.width or 192) / 2 + 150 and math.abs(math.min(720, math.max(300, e.center[2])) - y) < 190 then ok = false end
+        end
+        for _, t in ipairs(targets(p)) do if math.abs(t.at[1] - x) < 170 and math.abs(t.at[2] - y) < 210 then ok = false end end
+        for _, s in ipairs(p.stations or {}) do if math.abs(s.feet[1] - x) < 120 and math.abs(s.feet[2] - y) < 70 then ok = false end end
+      end
+      if ok then cand[#cand + 1] = { x, y } end
+    end
+  end
+  local rng = love.math.newRandomGenerator(#p.id * 7919 + #kind)
+  for i = #cand, 2, -1 do local j = rng:random(1, i); cand[i], cand[j] = cand[j], cand[i] end
+  local out = {}
+  for _, c in ipairs(cand) do
+    local far = true
+    for _, o in ipairs(out) do if math.abs(o[1] - c[1]) < 130 and math.abs(o[2] - c[2]) < 70 then far = false end end
+    if far then out[#out + 1] = c end
+  end
+  table.sort(out, function(a, b) return math.abs(a[1] - w / 2) < math.abs(b[1] - w / 2) end)
+  p._spots[key] = out
   return out
 end
-local PROBE = { { -28, -13 }, { 28, -13 }, { -28, 13 }, { 28, 13 }, { 0, -13 }, { 0, 13 } }
+local STATION = {} -- hall -> its keeper's station { scene, feet }
+local FACES = { "down", "left", "right", "down" }
+-- who is in this place this watch: the keepers, the company, and the beds slept in (st.overlays)
+local function keepers(p)
+  local out, beds = {}, {}
+  local used = {}
+  local function spot(kind, salt)
+    local list = spots(p, kind)
+    used[kind] = (used[kind] or 0) + 1
+    return list[used[kind]]
+  end
+  local placeOf = function(id) return PLACE[id] end
+  local names = {}
+  for k in pairs(LD.keepers) do names[#names + 1] = k end
+  table.sort(names)
+  local sleepers = {}
+  for _, k in ipairs(names) do
+    local scene, slot, home = Life.keeperAt(st, k, st.watch, placeOf)
+    if scene == p.id then
+      local K = LD.keepers[k]
+      local e = { kind = "keeper", keeper = k, sheet = K.sheet, name = K.name, slot = slot, hall = home and home.hall or K.halls[1] }
+      if slot == "station" then e.feet = { home.s.feet[1], home.s.feet[2] }; e.work = true
+      elseif slot == "sleep" then sleepers[#sleepers + 1] = k
+      else
+        local s = spot(slot); if s then e.feet = { s[1], s[2] } end
+      end
+      if e.feet then out[#out + 1] = e end
+    end
+  end
+  local cots, bunks = 0, 0
+  for _, s in ipairs(st.company) do
+    local scene, slot = Life.soldierAt(st, s, st.watch, placeOf)
+    if scene == p.id then
+      if slot == "cot" then cots = cots + 1
+      elseif slot == "bunk" then bunks = bunks + 1
+      elseif slot ~= "floor" then
+        local sp = spot(slot)
+        if sp then
+          out[#out + 1] = { kind = "soldier", soldier = s, name = s.name, crowd = s.crowd, slot = slot,
+            feet = { sp[1], sp[2] }, home = { sp[1], sp[2] }, face = FACES[(#out % 4) + 1], wander = slot ~= "supper",
+            next = st.time + love.math.random() * 3 }
+        end
+      end
+    end
+  end
+  -- the beds slept in: bunks for the company, cots for the wounded, pallets for keepers asleep at home
+  local active = {}
+  for _, k in ipairs(activeLayers(p)) do active[k] = true end
+  for _, sl in ipairs(p.sleep or {}) do
+    if sl.piece and sl.file and active[sl.piece] then
+      local take = false
+      if sl.kind == "bunk" and bunks > 0 then take = true; bunks = bunks - 1
+      elseif sl.kind == "cot" and cots > 0 then take = true; cots = cots - 1
+      elseif sl.kind == "pallet" or (sl.kind == "cot" and p.id == "zone1_gatehouse") then take = #sleepers > 0 end
+      if take then beds[#beds + 1] = sl end
+    end
+  end
+  -- a candle at supper for each of the fallen, at the places they would have taken
+  local candles = {}
+  if p.id == "keep_hall" and st.watch == 3 and hallTier("hall") >= 1 then
+    for _ = 1, #st.dead do local s = spot("supper"); if s then candles[#candles + 1] = s end end
+  end
+  st.overlays, st.candles = beds, candles
+  return out
+end
 local function blockedAt(x, y)
   local p = place()
   local m = walkMask(p)
@@ -524,19 +643,16 @@ local KEEPER_SHEET = { osric = "osric", hanna = "hanna", wenna = "wenna", pell =
   hild = "hild", bram = "bram", asta = "asta", hrefna = "archer", beorn = "axe", cuthred = "cuth", halvar = "hal",
   ealhstan = "old" }
 local KEEPER_LINE = {
-  asta = "Clear the snow and the carts will come. I promise you that.",
-  hrefna = "Give me a dry roof over the bows and I'll give you a quiet night.",
-  beorn = "Light the basket and the whole valley will see it.",
   cuthred = "Drill. Every day. The day you skip is the day they come.",
   halvar = "The winch turns. The gate holds. That's all I ask.",
   ealhstan = "The bell, captain. When it rings again, they'll know we're still here.",
 }
-local function targets(p)
+targets = function(p)
   if p._targets then return p._targets end
   local out = {}
   for _, h in ipairs(p.hammerPins or {}) do out[#out + 1] = { kind = "heart", at = h.center, pin = h } end
   if p.interaction then out[#out + 1] = { kind = "table", at = p.interaction.at } end
-  for _, w in ipairs(p.windows or {}) do out[#out + 1] = { kind = "window", at = { w.sill[1], w.sill[2] + 40 } } end
+  for _, w in ipairs(p.windows or {}) do if w.sill then out[#out + 1] = { kind = "window", at = { w.sill[1], w.sill[2] + 40 } } end end
   for _, h in ipairs(p.hidingPlaces or {}) do out[#out + 1] = { kind = "hiding", at = h.at, hiding = h } end
   for _, c in ipairs(p.clues or {}) do out[#out + 1] = { kind = "clue", at = c.at, id = c.id } end
   for _, o in ipairs(p.lookOnly or {}) do out[#out + 1] = { kind = "look", at = o.at, id = o.id } end
@@ -546,6 +662,19 @@ local function targets(p)
   end
   p._targets = out
   return out
+end
+local function peopleKey()
+  local n, w = 0, 0
+  for _, s in ipairs(st.company) do if not s.dead then n = n + 1; if s.wounded > 0 then w = w + 1 end end end
+  local t = {}
+  for h, v in pairs(st.tiers) do t[#t + 1] = h .. v end
+  table.sort(t)
+  local a = 0 for _ in pairs(st.arrived) do a = a + 1 end
+  return table.concat({ st.scene, st.watch, n, w, a, st.lost, #st.dead, table.concat(t) }, "|")
+end
+local function refreshPeople(force)
+  local k = peopleKey()
+  if force or k ~= st.peopleKey then st.peopleKey = k; st.keepersHere = keepers(place()) end
 end
 local function nearestTarget(x, y, d)
   local px, py = x + d[1] * 50, y + d[2] * 50 - 10
@@ -598,24 +727,35 @@ local function keeperOf(h)
     for _, s in ipairs(q.stations or {}) do if s.hall == h and s.keeper ~= "captain" then return s.keeper end end
   end
 end
+-- a restoration is a moment (Erik, 2026-12-20): the people here gather, the hammers sound, the room is lit and
+-- its keeper speaks; the tier is finished in the middle of it (update: st.moment)
 ACTIONS.restore = function()
   local h = st.menu.info.hall
   local t = hallTier(h) + 1
   local cost = costOf(h, t)
+  local why, words = Life.ask(st, h, t)
+  if why then return refuse(words) end
   if st.watch >= 4 then return refuse("Too late for work. In the morning.") end
   if st.silver < cost then return refuse("Not enough silver.") end
   st.silver = st.silver - cost
-  st.tiers[h] = t
   local pin = HALLPIN[h]
-  st.work = { hall = h, at = st.time, taps = 0, scene = pin and pin.scene, pin = pin and pin.pin.at }
   st.menu = nil
   play("ui_place")
-  local was = WATCHES[st.watch]; pass()
+  st.moment = { hall = h, tier = t, at = st.time, cost = cost, was = WATCHES[st.watch], pin = pin and pin.pin.center }
+  for _, e in ipairs(st.keepersHere or {}) do
+    if e.kind == "soldier" and pin then
+      e.goal = { pin.pin.center[1] + love.math.random(-260, 260), math.min(700, pin.pin.center[2] + 200 + love.math.random(0, 90)) }
+    end
+  end
+end
+local function finishMoment()
+  local m = st.moment
+  st.tiers[m.hall] = m.tier
+  Life.finished(st, m.hall, m.tier)
+  pass()
   estimate()
-  st.keepersHere = keepers(place())
-  local who = t == 1 and keeperOf(h)
-  local name = HALLS[h] and HALLS[h].name or pretty(h)
-  say(name .. ": " .. DONE[t] .. "." .. (who and ("  " .. pretty(who) .. " moves in.") or "") .. "   −" .. cost .. " silver, and the " .. was:lower() .. ".", 4.8)
+  m.arrivals = Life.arrivals(st)
+  refreshPeople(true)
 end
 ACTIONS.rest = function()
   st.menu = nil; play("ui_place")
@@ -627,30 +767,49 @@ ACTIONS.watch = function()
   local was = WATCHES[st.watch]; pass()
   say("You watch the pass through the " .. was:lower() .. "." .. (st.day >= st.siege - 1 and " Fires on the far road." or " Nothing moves on it."), 3.8)
 end
-local function morning(s)
+-- a panel of lines (the dawn report, arrivals); it stays until the captain moves
+local function report(title, lines) st.report = { title = title, lines = lines, at = st.time } end
+local function morning(s, lines)
   st.day = st.day + 1; st.watch = 1; st.asleep = nil
   local p = PLACE.keep_quarters
   if st.scene ~= "keep_quarters" then enter("keep_quarters") end
   st.x, st.y, st.face = freeNear(1284, 430); st.face = "down"
-  estimate(); bump_v()
-  say(s, 4.2)
+  local healed = Life.morning(st, HALLS)
+  local all = {}
+  for _, l in ipairs(lines or {}) do all[#all + 1] = l end
+  for _, l in ipairs(Life.arrivals(st)) do all[#all + 1] = l end
+  if #healed > 0 then all[#all + 1] = table.concat(healed, ", ") .. (#healed > 1 and " are" or " is") .. " back on their feet." end
+  if hallTier("square") >= 2 then local n = 4 * hallTier("square"); st.silver = st.silver + n; all[#all + 1] = "Market dues from the square: +" .. n .. " silver." end
+  estimate(); bump_v(); refreshPeople(true)
+  if #all > 0 then report(s or ("Day " .. st.day), all) elseif s then say(s, 4.2) end
   return p
 end
 ACTIONS.sleep = function()
   st.menu = nil; st.asleep = st.time; st.line = nil; bump_v(); play("ui_place")
   local cold = hallTier("quarters") == 0
   st.fade = { at = st.time + 0.9, mid = function()
-    morning(st.day + 1 >= st.siege and "Morning. Horns on the pass: the host is in sight." or
-      (cold and "Morning. A cold night in a ruined room." or "Morning. You slept warm."))
+    morning(st.day + 1 >= st.siege and "Horns on the pass: the host is in sight" or
+      (cold and "A cold night in a ruined room" or "Morning. You slept warm"))
   end }
 end
 ACTIONS.walls = function()
   st.menu = nil; play("ui_place")
   st.fade = { at = st.time + 0.3, mid = function()
-    st.sieges = st.sieges + 1
-    st.silver = st.silver + SIEGE_PURSE
+    local out = Life.siege(st, st.rng)
+    st.fallen = #st.dead
+    if out.held then st.silver = st.silver + SIEGE_PURSE; out.lines[#out.lines + 1] = "The watch's purse: +" .. SIEGE_PURSE .. " silver." end
     st.siege = st.day + 1 + st.rng:random(3, 5)
-    morning("Dawn. The walls held through the night. The watch's purse: +" .. SIEGE_PURSE .. " silver.")
+    if out.won or not out.held then
+      local lines = {}
+      for _, e in ipairs(st.history) do
+        local burned = not out.won and e.text:find("^The captain") and (e.text:gsub("^The captain (%a+)", "You %1") .. " Now it burns.")
+        lines[#lines + 1] = "Day " .. e.day .. ": " .. (burned or e.text)
+      end
+      for _, n in ipairs(st.dead) do lines[#lines + 1] = "Remembered: " .. n end
+      st.ending = { won = out.won, lines = lines, at = st.time }
+      return
+    end
+    morning("Siege " .. out.n, out.lines)
   end }
 end
 local function openMap() st.menu = nil; st.map = { at = st.time }; play("parchment") end
@@ -687,10 +846,210 @@ ACTIONS.fit = function(opt)
   st.preview = nil; st.menu = nil; bump_v(); play("ui_place")
   say(pretty(d.id) .. ": fitted." .. (first and ("   −" .. DECOR_COST .. " silver") or "   Restyled, free."), 3.4)
 end
+---------------------------------------------------------------------------
+-- Each hall's own action, once it is cleared (Erik, 2026-12-20, idea 2). What it does on the walls is found by
+-- playing; only recovery is stated. ACTION_CARD gives each its card: title, time, cost.
+---------------------------------------------------------------------------
+local function spend(n) if st.silver < n then refuse("Not enough silver."); return false end st.silver = st.silver - n; return true end
+local function busy() if st.watch >= 4 then refuse("Too late for that. In the morning."); return true end end
+local function done(s, watch) st.menu = nil; play("ui_place"); if watch then pass() end; bump_v(); say(s, 4.2) end
+local function sub(opts, info) info = info or {}; info.hall = st.menu.info.hall; info.x = st.menu.info.x; info.dir = st.menu.dir; info.last = st.menu.last; openMenu(opts, info) end
+local ACTION_CARD = {}
+ACTIONS.feast = function()
+  if st.watch ~= 3 then return refuse("A feast is an evening thing.") end
+  if st.win.feast then return refuse("One feast before each siege. Any more and Hanna walks out.") end
+  if not spend(12) then return end
+  st.win.feast = true; st.win.morale = st.win.morale + 2
+  done("A feast in the great hall. Garmund starts a song; nobody knows all the words.")
+end
+ACTION_CARD.feast = function() return "Hold a feast", "This evening", "12 silver" end
+ACTIONS.supper = function()
+  if st.watch ~= 3 then return refuse("Supper is at evening.") end
+  if st.day_.supper then return refuse("Supper's eaten. Hanna is scrubbing pots.") end
+  local opts = { "meal:stew", "meal:pork" }
+  if hallTier("garden") >= 1 then opts[#opts + 1] = "meal:honey" end
+  sub(opts)
+end
+ACTION_CARD.supper = function() return "Tonight's supper", "This evening", "Choose what Hanna cooks" end
+local MEALS = { stew = { "Barley stew", 0, 0, "Barley stew again. Nobody complains out loud." },
+  pork = { "Salt pork and beans", 5, 1, "Salt pork. The hall goes quiet while they eat." },
+  honey = { "Honey bread and roast roots", 8, 2, "Honey bread from Rusk's hives. Someone actually laughs." } }
+ACTIONS.meal = function(opt)
+  local m = MEALS[opt:sub(6)]
+  if not spend(m[2]) then return end
+  st.day_.supper = true; st.win.morale = st.win.morale + m[3]
+  done(m[4])
+end
+ACTION_CARD.meal = function(opt) local m = MEALS[opt:sub(6)]; return m[1], "This evening", m[2] > 0 and (m[2] .. " silver") or "Costs nothing" end
+ACTIONS.read = function()
+  local n = 0
+  for _ in pairs(st.opened) do n = n + 1 end
+  local lines = { "Osric reads to you from what the fire left." }
+  if hallTier("library") >= 2 then
+    local left = 0
+    for _, q in pairs(PLACE) do for _, hp in ipairs(q.hidingPlaces or {}) do if not st.opened[hp.id] and not Life.lostPlace(st, q) then left = left + 1 end end end
+    lines[#lines + 1] = "On the old plans he marks " .. left .. " places in the fortress where something is hidden, not yet opened."
+  end
+  if hallTier("library") >= 3 then
+    lines[#lines + 1] = "The chronicle so far:"
+    for i = math.max(1, #st.history - 7), #st.history do lines[#lines + 1] = "Day " .. st.history[i].day .. ": " .. st.history[i].text end
+  end
+  st.menu = nil; report("The library", lines)
+end
+ACTION_CARD.read = function() return "Osric reads", "Takes no time", hallTier("library") >= 2 and "The old plans, and the chronicle" or "What the fire left" end
+local LIFT = { "keep_quarters", "keep_roof", "keep_hall", "keep_entrance", "town_square" }
+ACTIONS.lift = function()
+  local opts = {}
+  for i, id in ipairs(LIFT) do if (i <= 4 or hallTier("tower") >= 3) and id ~= st.scene then opts[#opts + 1] = "go:" .. id end end
+  sub(opts)
+end
+ACTION_CARD.lift = function() return "Pell's lift", "Takes no time", "Up or down the keep" end
+local PLACE_NAME = { keep_quarters = "Your quarters", keep_roof = "The roof", keep_hall = "The great hall",
+  keep_entrance = "The entrance hall", town_square = "The market square" }
+ACTIONS.go = function(opt)
+  local id = opt:sub(4)
+  st.menu = nil; play("door", 0.5)
+  st.fade = { at = st.time, quick = true, mid = function() enter(id); say("Pell's lift creaks to a stop.", 2.6) end }
+end
+ACTION_CARD.go = function(opt) return PLACE_NAME[opt:sub(4)] or pretty(opt:sub(4)), "Takes no time", "Pell works the winch" end
+ACTIONS.muster = function()
+  local fit, hurt = Life.soldiers(st, "fit"), Life.soldiers(st, "wounded")
+  local lines = {}
+  local names = {}
+  for _, s in ipairs(fit) do names[#names + 1] = s.name end
+  lines[1] = "Fit to fight (" .. #fit .. "): " .. table.concat(names, ", ")
+  if #hurt > 0 then
+    names = {}
+    for _, s in ipairs(hurt) do names[#names + 1] = s.name .. " (" .. s.wounded .. " days)" end
+    lines[#lines + 1] = "Wounded: " .. table.concat(names, ", ")
+    lines[#lines + 1] = "Recovery between sieges: " .. Life.recovery(HALLS) .. " a day."
+  end
+  if #st.dead > 0 then lines[#lines + 1] = "Fallen: " .. table.concat(st.dead, ", ") end
+  st.menu = nil; report("Garmund's muster", lines)
+end
+ACTION_CARD.muster = function() return "Muster the company", "Takes no time", "Who is fit, who is hurt" end
+ACTIONS.visit = function()
+  local hurt = Life.soldiers(st, "wounded")
+  if #hurt == 0 then return refuse("No one in the cots. Wenna is grinding herbs.") end
+  if busy() then return end
+  for _, s in ipairs(hurt) do s.wounded = math.max(0, s.wounded - 1) end
+  local s = hurt[love.math.random(1, #hurt)]
+  done("You sit with the wounded a while. " .. s.name .. " tells you about home.", true)
+end
+ACTION_CARD.visit = function() return "Visit the wounded", "A watch", "Each of them mends a day sooner" end
+ACTIONS.bell = function()
+  if st.watch ~= 3 then return refuse("The bell rings at dusk.") end
+  if st.day_.bell then return refuse("It has rung today.") end
+  st.day_.bell = true; st.win.morale = st.win.morale + 1
+  done(#st.dead > 0 and ("The bell rings for " .. #st.dead .. " names. The whole fortress stops.") or "The bell rings over the pass. Down in the town, people stop and listen.")
+end
+ACTION_CARD.bell = function() return "Ring the bell", "At dusk", "Costs nothing" end
+local ARMS = { 40, 80, 130 }
+ACTIONS.arms = function()
+  if st.arms >= hallTier("forge") then return refuse(st.arms >= 3 and "Every blade is steel now." or "Hild needs a better forge for better blades.") end
+  if busy() then return end
+  if not spend(ARMS[st.arms + 1]) then return end
+  st.arms = st.arms + 1
+  done(({ "Hild puts an edge on every blade in the company.", "Steel heads for every spear.", "Steel for every hand. Hild sleeps for a day." })[st.arms], true)
+end
+ACTION_CARD.arms = function() return "Arm the company", "A watch", st.arms >= 3 and "Done" or (ARMS[st.arms + 1] .. " silver") end
+ACTIONS.fittings = function()
+  local opts = { "make:vats" }
+  if hallTier("joinery") >= 2 and st.walls[st.lost + 1] == "battered" then opts[#opts + 1] = "make:mend" end
+  sub(opts)
+end
+ACTION_CARD.fittings = function() return "The joinery", "A watch", "Oil vats, or mending" end
+ACTIONS.make = function(opt)
+  if busy() then return end
+  if opt == "make:vats" then
+    if st.win.vats >= 3 then return refuse("Three vats is all the wall can hold.") end
+    if not spend(12) then return end
+    st.win.vats = st.win.vats + 1
+    done("Bram's men haul an oil vat up to the wall.", true)
+  else
+    if not spend(25) then return end
+    st.walls[st.lost + 1] = "mended"
+    Life.chronicle(st, "The masons mended the " .. ({ "first", "second", "third", "fourth", "fifth", "sixth" })[st.lost + 1] .. " wall.")
+    done("The masons mend the battered wall. It is stronger than it was.", true)
+  end
+end
+ACTION_CARD.make = function(opt)
+  if opt == "make:vats" then return "An oil vat for the wall", "A watch", "12 silver" end
+  return "Mend the wall", "A watch", "25 silver"
+end
+ACTIONS.trade = function()
+  if st.day_.trade then return refuse("The market's done for today.") end
+  st.day_.trade = true
+  local n = 3 + 3 * hallTier("square")
+  st.silver = st.silver + n
+  done("Asta's carts are in. You sell what the fortress can spare.   +" .. n .. " silver")
+end
+ACTION_CARD.trade = function() return "Market day", "Takes no time", "Sell what the fortress can spare" end
+ACTIONS.harvest = function()
+  if st.day - st.lastHarvest < 2 then return refuse("Nothing ready yet. Rusk says the day after tomorrow.") end
+  st.lastHarvest = st.day
+  local n = 5 * hallTier("garden")
+  st.silver = st.silver + n
+  done("Honey and winter greens from the roof.   +" .. n .. " silver")
+end
+ACTION_CARD.harvest = function() return "Harvest the roof", "Takes no time", "Every second day" end
+ACTIONS.hawk = function()
+  if st.win.known then return refuse("The hawks have already seen the host.") end
+  if busy() then return end
+  st.win.known = true; estimate()
+  local left = st.siege - st.day
+  done("Hrefna's hawk comes back at dusk. The host is " .. (left <= 0 and "here" or (left .. (left == 1 and " day" or " days") .. " out")) .. ".", true)
+end
+ACTION_CARD.hawk = function() return "Send a hawk", "A watch", "Find the host" end
+ACTIONS.spar = function()
+  local cap = 1 + 2 * hallTier("drill")
+  if st.win.drill >= cap then return refuse("Cuthred: \"They're as sharp as they'll get in this yard.\"") end
+  if busy() then return end
+  st.win.drill = st.win.drill + 1
+  done("You spar with the company until your arms ache. Cuthred almost smiles.", true)
+end
+ACTION_CARD.spar = function() return "Drill the company", "A watch", "Costs nothing" end
+ACTIONS.nightwatch = function()
+  if st.watch < 3 then return refuse("The watch is set at dusk.") end
+  if st.day_.watchset then return refuse("The watch is set.") end
+  st.day_.watchset = true
+  if st.siege - st.day <= 2 then st.win.known = true; estimate() end
+  done(st.win.known and "Hrefna's archers see fires on the far road. They'll be here soon." or "Hrefna's archers take the night watch. The road is dark.")
+end
+ACTION_CARD.nightwatch = function() return "Set the night watch", "At dusk", "Costs nothing" end
+ACTIONS.gatedrill = function()
+  if st.win.gate >= 1 + hallTier("gatehouse") then return refuse("Halvar: \"They could close her in their sleep.\"") end
+  if busy() then return end
+  st.win.gate = st.win.gate + 1
+  done("Halvar drills the gate crew until the winch sings.", true)
+end
+ACTION_CARD.gatedrill = function() return "Drill the gate crew", "A watch", "Costs nothing" end
+ACTIONS.beacon = function()
+  if st.watch ~= 4 then return refuse("Beorn: \"Light it at night, captain. That's the point.\"") end
+  if st.day_.beacon then return refuse("It's burning.") end
+  if not spend(5) then return end
+  st.day_.beacon = true
+  local first = not st.beaconLit
+  st.beaconLit = true
+  st.win.morale = st.win.morale + 1
+  local lines = Life.arrivals(st)
+  refreshPeople(true)
+  done(first and "The beacon roars up into the dark. Far down the valley, one light answers." or "The beacon burns. The valley answers.")
+  if #lines > 0 then report("The beacon", lines) end
+end
+ACTION_CARD.beacon = function() return "Light the beacon", "At night", "5 silver of wood" end
+ACTIONS.rest = ACTIONS.rest
+
 NAMES = { restore = "Restore", rest = "Rest", sleep = "Sleep", watch = "Watch", map = "The map", decorate = "Decorate",
-  walls = "To the walls" }
+  walls = "To the walls", feast = "Feast", supper = "Supper", read = "Read", lift = "The lift", muster = "Muster",
+  visit = "Visit", bell = "The bell", arms = "Arms", fittings = "The joinery", trade = "Market", harvest = "Harvest",
+  hawk = "A hawk", spar = "Drill", nightwatch = "Night watch", gatedrill = "Gate drill", beacon = "Beacon" }
 local function optName(o)
   if NAMES[o] then return NAMES[o] end
+  if o:find("^meal:") then return MEALS[o:sub(6)][1] end
+  if o:find("^go:") then return PLACE_NAME[o:sub(4)] or o end
+  if o == "make:vats" then return "Oil vat" end
+  if o == "make:mend" then return "Mend the wall" end
   if o:find("^spot:") then return pretty(o:sub(6)) end
   if o:find("^fit:") then
     local v = o:sub(5)
@@ -705,6 +1064,8 @@ end
 local function heartMenu(h, x, extra)
   local opts = {}
   for _, o in ipairs(extra or {}) do opts[#opts + 1] = o end
+  local act = LD.halls[h] and LD.halls[h].action
+  if hallTier(h) >= 1 and act and ACTIONS[act] and act ~= "rest" and act ~= "map" then table.insert(opts, 1, act) end
   if hallTier(h) < 3 then table.insert(opts, 1, "restore") end
   local p = place()
   if hallTier(h) >= 1 then
@@ -761,6 +1122,7 @@ local BARS = { sealed = true, barred = true }
 local function passable(p, e)
   local q, other = otherSide(e)
   if not q then return false end
+  if st and Life.lostPlace(st, q) then return false end
   return not BARS[exitState(p, e)] and not BARS[exitState(q, other)]
 end
 P.passable = passable
@@ -814,7 +1176,12 @@ walkMask = function(p)
 end
 local function bumpExit(e)
   local p = place()
-  if not passable(p, e) then play("bump", 0.6); say(SEALED[e.to] or "The way is shut.", 3.4); return end
+  if not passable(p, e) then
+    play("bump", 0.6)
+    local q = PLACE[e.to]
+    say((q and Life.lostPlace(st, q)) and "The gate is barred. The host holds the ground beyond." or (SEALED[e.to] or "The way is shut."), 3.6)
+    return
+  end
   play("door", 0.5)
   st.talk = nil
   st.fade = { at = st.time, quick = true, mid = function() enter(e.to, e.id) end }
@@ -883,7 +1250,39 @@ function P.update(dt)
     if a > dur * 2 then st.fade = nil end
     return
   end
+  if st.ending then return end
+  if st.moment then
+    local m = st.moment
+    local k = st.time - m.at
+    if k > 0.3 and not st.work then
+      st.work = { hall = m.hall, at = st.time, taps = 0, scene = st.scene, pin = m.pin }
+    end
+    if k > 1.4 and not m.finished then m.finished = true; finishMoment() end
+    if k > 2.5 and not m.spoke then
+      m.spoke = true
+      local k2 = LD.halls[m.hall] and LD.halls[m.hall].keeper
+      local K = k2 and LD.keepers[k2]
+      local line = K and LD.halls[m.hall].thanks and LD.halls[m.hall].thanks[m.tier]
+      if line then
+        st.talk = { name = K.name, role = K.trade, line = line, face = "art/keep5/people/" .. K.sheet .. "/portrait.png", at = st.time,
+          s = { feet = { st.x, st.y } } }
+      end
+    end
+    P.people(dt)
+    if k > 4.2 then
+      st.moment = nil
+      if m.arrivals and #m.arrivals > 0 then report("Word spreads", m.arrivals) end
+      say("−" .. m.cost .. " silver, and the " .. m.was:lower() .. ".", 3.2)
+    end
+    return
+  end
   local d = held()
+  if st.report then
+    if (d[1] ~= 0 or d[2] ~= 0) and st.time - st.report.at > 0.6 then st.report = nil; st.contact = "report" end
+    if st.report then return end
+  end
+  refreshPeople()
+  P.people(dt)
   if st.map then
     if st.map.closing then
       if st.time - st.map.closing > MAP_ANIM then st.map = nil; st.contact = nil end
@@ -934,7 +1333,7 @@ function P.update(dt)
   end
   if pushed and not hit then
     if type(pushed) == "table" then
-      hit, key = { kind = "keeper", s = pushed }, "k:" .. pushed.keeper
+      hit, key = { kind = "keeper", s = pushed }, "k:" .. (pushed.keeper or pushed.name)
     else
       do
         local t = nearestTarget(st.x, st.y, d)
@@ -948,14 +1347,7 @@ function P.update(dt)
       if hit.kind == "exit" then bumpExit(hit.e)
       elseif hit.kind == "keeper" then
         play("bump", 0.4)
-        local H = HALLS[hit.s.hall]
-        local tier = H and H.tiers[hallTier(hit.s.hall)]
-        local line = KEEPER_LINE[hit.s.keeper] or (tier and tier.text) or "Captain."
-        local face = KEEPER_SHEET[hit.s.keeper] and ("art/keep5/people/" .. KEEPER_SHEET[hit.s.keeper] .. "/portrait.png")
-        if face and love.filesystem.getInfo(face) then
-          st.talk = { name = pretty(hit.s.keeper), role = H and H.name, line = line, face = face, at = st.time, s = hit.s }
-          st.line = nil
-        else say(pretty(hit.s.keeper) .. ": " .. line, 4.6) end
+        P.talkTo(hit.s)
       else bumpTarget(hit) end
     end
   elseif d[1] == 0 and d[2] == 0 or not pushed then st.contact = nil end
@@ -1091,16 +1483,32 @@ local function captain()
   foreOver(st.x, st.y)
 end
 local keeperQuad
+local CROWD_ROW = { down = 0, right = 1, up = 2, left = 3 }
 local function keeper(s)
-  local sheet = KEEPER_SHEET[s.keeper]
-  if not sheet then return end
-  local ok, im = pcall(art, "art/keep5/people/" .. sheet .. "/work.png")
-  if not ok then return end
-  local fx, fy = s.feet[1], s.feet[2]
+  local fx, fy = math.floor(s.feet[1]), math.floor(s.feet[2])
+  local im, qx, qy
+  if s.kind == "soldier" then
+    local ok
+    ok, im = pcall(art, "art/crowd/" .. s.crowd .. ".png")
+    if not ok then return end
+    if s.walking then qx, qy = math.floor(st.time * 8 + fx) % 4, CROWD_ROW[s.face] or 0
+    else qx, qy = CROWD_ROW[s.face] or 0, 8 end
+  else
+    local sheet = s.sheet or KEEPER_SHEET[s.keeper]
+    if not sheet then return end
+    local ok
+    if s.work then
+      ok, im = pcall(art, "art/keep5/people/" .. sheet .. "/work.png")
+      qx, qy = math.floor(st.time * 1.6 + fx * 0.013) % 2, 0
+    else
+      ok, im = pcall(art, "art/keep5/people/" .. sheet .. "/sheet.png")
+      qx, qy = 0, 0
+    end
+    if not ok then return end
+  end
   L.setColor(1, 1, 1, 1); L.draw(ui("Actor/Shadow.png"), fx - 64, fy - 24)
   keeperQuad = keeperQuad or L.newQuad(0, 0, 32, 32, im:getDimensions())
-  local bob = math.floor(st.time * 1.6 + fx * 0.013) % 2 == 0 and 0 or 32
-  keeperQuad:setViewport(bob, 0, 32, 32, im:getDimensions())
+  keeperQuad:setViewport(qx * 32, qy * 32, 32, 32, im:getDimensions())
   lit(fx - 64, fy - 128, 128, 128, function(x, y) L.setColor(1, 1, 1, 1); L.draw(im, keeperQuad, x, y, 0, SCALE, SCALE) end, 0.55)
   foreOver(fx, fy)
 end
@@ -1147,6 +1555,8 @@ local function card()
   if wantX + 540 > cx + VW - 40 then wantX = (m.info.x or st.x) - 160 - 540 end
   local x = math.max(cx + 40, math.min(cx + VW - 580, wantX))
   local y = 150
+  -- the keeper's ask panel takes the bottom of the screen while the restore card is up
+  if id == "restore" and m.info.hall and LD.halls[m.info.hall] and st.arrived[LD.halls[m.info.hall].keeper or ""] then y = 70 end
   local shake = m.short and math.max(0, 1 - (st.time - m.short) / 0.4) or 0
   x = math.floor(x + math.sin(st.time * 60) * 8 * shake)
   y = y + math.floor((1 - a) * 12)
@@ -1168,14 +1578,17 @@ local function card()
       L.draw(image(cards[2]), x + 320, y + 84, 0, 158 / 176, 200 / 222)
     end
     L.draw(ui("Offers/arrow.png"), x + 242, y + 170)
-    local what = HALLS[hall] and HALLS[hall].tiers[t] and HALLS[hall].tiers[t].text
+    local why, words = Life.ask(st, hall, t)
+    local heal = HALLS[hall] and HALLS[hall].tiers[t] and HALLS[hall].tiers[t].fx == "heal"
     slot(cost .. " silver      you have " .. st.silver, { 48, 308, 444, 46 }, x, y, 24, enough and "f2eee4" or "e0705a", false, a, "Offers/silver.png")
     slot(night and "No work at night: in the morning" or (LABEL[t] .. ": a watch's work"), { 48, 354, 444, 46 }, x, y, 24, night and "e0705a" or "f2eee4", false, a, "Offers/watch.png")
-    local hint = not enough and "Look for silver. The chest fills each morning." or (night and "Sleep, and come back in the morning.")
+    local hint = why and words or (not enough and "Look for silver. The chest fills each morning.") or (night and "Sleep, and come back in the morning.")
       or "Walk into it again to restore it."
-    slot(hint, { 40, 404, 460, 30 }, x, y, 20, (enough and not night) and "8bdfbf" or "b9bdcc", false, a)
-    if what then text(what, x + 20, y + 476, 18, "d8d2c4", 500, "center", false, a) end
-    h = 520
+    local ok = not why and enough and not night
+    if why then text(hint, x + 30, y + 400, 19, "e0a070", 480, "center", false, a)
+    else slot(hint, { 40, 404, 460, 30 }, x, y, 20, ok and "8bdfbf" or "b9bdcc", false, a) end
+    if heal then text("Recovery between sieges +1", x + 20, y + 476, 20, "8bdfbf", 500, "center", false, a) end
+    h = heal and 510 or 480
   elseif kind == "fit" or kind == "spot" then
     local p = place()
     local d = kind == "fit" and m.info.spot or decorOf(p, id:sub(6))
@@ -1208,9 +1621,11 @@ local function card()
     elseif kind == "watch" then title = "Watch the pass"
     elseif kind == "map" then title, time, cost = "The keep's map", "Takes no time", "Every hall, and where you stand"
     elseif kind == "decorate" then title, time, cost = "Decorate", "Takes no time", "Fit or restyle what is here"
+    elseif kind == "rest" then title = "Rest"
+    elseif ACTION_CARD[kind] then title, time, cost = ACTION_CARD[kind](id)
     end
     slot(title, { 42, 16, 456, 40 }, x, y, 30, "ffcc82", true, a)
-    slot(time, { 44, 76, 452, 34 }, x, y, 22, "f2eee4", false, a, (kind ~= "map" and kind ~= "decorate") and "Offers/watch.png" or nil)
+    slot(time, { 44, 76, 452, 34 }, x, y, 22, "f2eee4", false, a, time ~= "Takes no time" and "Offers/watch.png" or nil)
     slot(cost, { 44, 112, 452, 34 }, x, y, 20, "b9bdcc", false, a)
     slot(hint, { 44, 165, 452, 35 }, x, y, 20, hc, false, a)
   end
@@ -1264,7 +1679,7 @@ local function drawMap(sw, sh)
       local tl = e.tiers[hallTier(h) + 1]
       if tl then L.draw(image(tl.file), tl.at[1], tl.at[2]) end
     end
-    for n, w in pairs(R.walls) do local s = w.whole; if s then L.draw(image(s.file), s.at[1], s.at[2]) end end
+    for n, w in pairs(R.walls) do local s = w[st.walls[tonumber(n)] or "whole"] or w.whole; if s then L.draw(image(s.file), s.at[1], s.at[2]) end end
     L.setBlendMode("add", "alphamultiply")
     for sid, r in pairs(R.rooms) do
       if r.halves then
@@ -1292,8 +1707,8 @@ end
 -- a keeper speaking: their painted portrait on the left, their name and hall, the words (as the keep's
 -- conversations drew them, src/houseview.lua), along the bottom of the view
 local faces = {}
-local function talkBox()
-  local t = st.talk
+local function talkBox(t)
+  t = t or st.talk
   local a = math.min(1, (st.time - t.at) / 0.18)
   local im = faces[t.face]
   if not im then
@@ -1316,6 +1731,69 @@ local function talkBox()
   L.setColor(hex("d6a664", 0.45 * a)); L.rectangle("fill", tx, top + 104, tw, 2)
   text(t.line, tx, top + 124, 28, "f2eee4", tw, "left", false, a)
   L.setColor(1, 1, 1, 1)
+end
+
+-- what a person says when the captain walks into them
+function P.talkTo(e)
+  if e.kind == "soldier" then
+    local s = e.soldier
+    local SL = LD.soldierLines
+    local pool
+    if #st.dead > 0 and love.math.random() < 0.5 then
+      pool = {}
+      for _, l in ipairs(SL.grief) do pool[#pool + 1] = l:format(st.dead[love.math.random(1, #st.dead)]) end
+    elseif st.win.morale > 0 then pool = SL.fed
+    elseif hallTier("hall") >= 1 and st.watch == 3 then pool = SL.hall
+    else pool = SL.fresh end
+    e.face = ({ up = "down", down = "up", left = "right", right = "left" })[st.face] or "down"
+    say(s.name .. ": " .. pool[love.math.random(1, #pool)], 4)
+    return
+  end
+  local K = LD.keepers[e.keeper]
+  if not K then return end
+  local line
+  local mine
+  for _, h in ipairs(K.halls) do if hallTier(h) < 1 then mine = mine or h end end
+  if e.slot == "wait" and mine then line = K.wait
+  else
+    -- their next ask, if they have one; else how they are
+    for _, h in ipairs(K.halls) do
+      local t = hallTier(h) + 1
+      if t <= 3 and not Life.ask(st, h, t) then line = LD.halls[h].asks[t]; break end
+    end
+    line = line or KEEPER_LINE[e.keeper] or K.later
+  end
+  st.talk = { name = K.name, role = K.trade, line = line, face = "art/keep5/people/" .. K.sheet .. "/portrait.png", at = st.time, s = e }
+  st.line = nil
+end
+
+-- the company moving about: wandering near their places, gathering for a restoration
+function P.people(dt)
+  for _, e in ipairs(st.keepersHere or {}) do
+    if e.kind == "soldier" then
+      local goal = e.goal
+      if not goal and e.wander and st.time > e.next then
+        e.next = st.time + 2 + love.math.random() * 4
+        e.go = { e.home[1] + love.math.random(-120, 120), e.home[2] + love.math.random(-50, 50) }
+      end
+      local to = goal or e.go
+      e.walking = false
+      if to then
+        local dx, dy = to[1] - e.feet[1], to[2] - e.feet[2]
+        local dist = math.sqrt(dx * dx + dy * dy)
+        if dist < 4 then if not goal then e.go = nil end
+        else
+          local sp = (goal and 220 or 70) * dt
+          local nx, ny = e.feet[1] + dx / dist * math.min(sp, dist), e.feet[2] + dy / dist * math.min(sp, dist)
+          local clear = maskFree(place(), nx, ny) and not (math.abs(nx - st.x) < FEET_W and math.abs(ny - st.y) < FEET_H)
+          if clear then
+            e.feet[1], e.feet[2] = nx, ny; e.walking = true
+            if math.abs(dx) > math.abs(dy) then e.face = dx > 0 and "right" or "left" else e.face = dy > 0 and "down" or "up" end
+          else e.go = nil; if goal then e.goal = nil end end
+        end
+      end
+    end
+  end
 end
 
 local NUM = { "one", "two", "three", "four", "five", "six" }
@@ -1369,6 +1847,20 @@ function P.draw()
   animated(p)
   flames(p, from, k)
   -- the people, feet first
+  -- the beds slept in, the candles for the fallen, smoke over the ground the host holds
+  for _, sl in ipairs(st.overlays or {}) do
+    lit(sl.at[1], sl.at[2], sl.size[1], sl.size[2], function(x, y) L.setColor(1, 1, 1, 1); L.draw(image(sl.file), x, y) end)
+  end
+  local cs = SHARED["fire/candle"]
+  for i, c in ipairs(st.candles or {}) do
+    frame(strip(cs.file, cs.cell[1], cs.cell[2], cs.frames), math.floor(st.time * cs.fps + i * 3), c[1] - cs.anchor[1], c[2] - 40 - cs.anchor[2])
+  end
+  if p.wall and st.lost == p.wall.n - 1 and st.lost > 0 then
+    local sm = SHARED["fall/smoke"]
+    for i, an in ipairs(p.wall.smoke.anchors) do
+      frame(strip(sm.file, sm.cell[1], sm.cell[2], sm.frames), math.floor(st.time * (sm.fps or 8) + i * 4), an[1] - (sm.anchor and sm.anchor[1] or 0), an[2] - (sm.anchor and sm.anchor[2] or 0))
+    end
+  end
   local actors = { { y = st.y, f = captain } }
   for _, s in ipairs(st.keepersHere or {}) do actors[#actors + 1] = { y = s.feet[2], f = function() keeper(s) end } end
   table.sort(actors, function(a, b) return a.y < b.y end)
@@ -1385,7 +1877,59 @@ function P.draw()
   end
   if st.menu then card() end
   L.pop()
-  if st.talk then talkBox() end
+  if st.moment then
+    -- the room goes dim while the work is done, comes up lit with its name
+    local m = st.moment
+    local k = (st.time - m.at)
+    local dark = k < 1.4 and math.min(1, k / 0.4) or math.max(0.25, 1 - (k - 1.4) / 0.8)
+    if k > 3.6 then dark = dark * math.max(0, 1 - (k - 3.6) / 0.6) end
+    L.setColor(0, 0, 0, 0.5 * dark); L.rectangle("fill", 0, 0, VW, VH)
+    if k > 1.4 then
+      local a = math.min(1, (k - 1.4) / 0.4) * math.min(1, math.max(0, (4.2 - k) / 0.6))
+      local name = HALLS[m.hall] and HALLS[m.hall].name or pretty(m.hall)
+      text(name, 0, 120, 52, "ffcc82", VW, "center", true, a)
+      text(({ "Cleared", "Restored", "A master's hall" })[m.tier] .. "  ·  day " .. st.day, 0, 186, 26, "f2eee4", VW, "center", true, a)
+    end
+  end
+  if st.talk then talkBox()
+  elseif st.menu and st.menu.opts[st.menu.sel] == "restore" and not st.moment then
+    -- the keeper asks for it, in their own words
+    local h = st.menu.info.hall
+    local t = hallTier(h) + 1
+    local line, who = Life.askLine(h, t)
+    local k = LD.halls[h] and LD.halls[h].keeper
+    if k and st.arrived[k] and line then
+      local K = LD.keepers[k]
+      if not st.askFace or st.askFace.k ~= k then st.askFace = { k = k, at = st.time } end
+      talkBox({ name = K.name, role = K.trade, line = "\"" .. line .. "\"", face = "art/keep5/people/" .. K.sheet .. "/portrait.png", at = st.askFace.at })
+    end
+  end
+  if st.report then
+    local r = st.report
+    local a = math.min(1, (st.time - r.at) / 0.25)
+    L.setFont(font(26))
+    local w = 1300
+    local lh = {}
+    local total = 0
+    for i, l in ipairs(r.lines) do local _, wr = L.getFont():getWrap(l, w - 80); lh[i] = #wr; total = total + #wr end
+    local h = 130 + total * 36 + (#r.lines - 1) * 8
+    local x, y = (VW - w) / 2, math.max(70, (VH - h) / 2 + math.floor((1 - a) * 14))
+    L.setColor(1, 1, 1, a); L.draw(plain("art/dialogue/Panel.png"), x, y, 0, w / 1428, h / 292)
+    L.setColor(hex("d6a664", a)); L.rectangle("fill", x, y, w, 3); L.rectangle("fill", x, y + h - 3, w, 3)
+    text(r.title, x + 40, y + 22, 34, "ffcc82", w - 80, "left", true, a)
+    local ty = y + 82
+    for i, l in ipairs(r.lines) do text(l, x + 40, ty, 26, i == 1 and "f2eee4" or "d8d2c4", w - 80, "left", false, a); ty = ty + lh[i] * 36 + 8 end
+    if st.time - r.at > 0.8 then text("Walk on.", x, y + h - 40, 18, "8a8fa3", w - 40, "right", false, a) end
+  end
+  if st.ending then
+    local e = st.ending
+    local a = math.min(1, (st.time - e.at) / 1.2)
+    L.setColor(0.01, 0.01, 0.03, 0.94 * a); L.rectangle("fill", 0, 0, VW, VH)
+    text(e.won and "The winter ends. The fortress held." or "The keep falls.", 0, 60, 48, e.won and "ffcc82" or "e0705a", VW, "center", true, a)
+    local ty = 140
+    for i = math.max(1, #e.lines - 15), #e.lines do text(e.lines[i], 300, ty, 22, "d8d2c4", VW - 600, "left", false, a); ty = ty + 34 end
+    text("Esc returns to the title.", 0, VH - 50, 20, "8a8fa3", VW, "center", false, a)
+  end
   local edge = SHARED["light/edge"]
   if edge then blend("multiply"); L.draw(image(edge.file), 0, 0); unblend() end
   L.setColor(1, 1, 1, 1); L.draw(ui("HUD/strip_blank.png"), 0, 0)
@@ -1426,7 +1970,11 @@ local function check()
   local function log(s) print(s); love.filesystem.append("report.txt", s .. "\n") end
   love.filesystem.write("report.txt", "PAINTED FORTRESS\n")
   local function idle(n) for _ = 1, n do P.update(1 / 60); coroutine.yield() end end
-  local function shot(name) love.graphics.captureScreenshot(name .. ".png"); coroutine.yield(); coroutine.yield() end
+  -- the window's own picture goes black when the window is hidden, so the view is saved beside it (_view.png)
+  local function shot(name)
+    love.graphics.captureScreenshot(name .. ".png"); coroutine.yield(); coroutine.yield()
+    pcall(function() view:newImageData():encode("png", name .. "_view.png") end)
+  end
   local function push(dir, n) st.input = dir; idle(n or 20); st.input = { 0, 0 }; idle(2) end
   local function tap(dir) st.input = dir; idle(1); st.input = { 0, 0 }; idle(2) end
   local UP, DOWN, LEFT, RIGHT = { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 }
@@ -1516,7 +2064,9 @@ local function check()
   at(1438, 400); push(UP); assert(st.silver == PAY, "the chest pays: " .. st.silver)
   at(1284, 420); push(UP); assert(st.menu and st.menu.opts[1] == "restore", "the bed's menu offers the quarters")
   idle(20); shot("q_card")
-  confirm(); assert(hallTier("quarters") == 1 and st.silver == PAY - costOf("quarters", 1) and st.watch == 2, "the quarters cleared")
+  confirm(); idle(60); assert(st.moment and hallTier("quarters") == 0, "a restoration is a moment, not a swap")
+  idle(70); shot("q_moment")
+  idle(150); assert(not st.moment and hallTier("quarters") == 1 and st.silver == PAY - costOf("quarters", 1) and st.watch == 2, "the quarters cleared")
   idle(60); shot("q_quarters_1")
   log("The chest paid; the quarters cleared: " .. st.silver .. " silver")
   assert(through("link_10") and st.scene == "keep_warroom", "east to the war room")
@@ -1550,7 +2100,11 @@ local function check()
   st.watch = 1; bump_v()
   at(2048, 470); push(UP)
   assert(st.menu and st.menu.opts[1] == "restore", "the high table offers the hall")
-  confirm(); assert(hallTier("hall") == 1, "the hall cleared"); st.watch = 1; bump_v(); idle(60)
+  assert(not st.arrived.bram, "Bram has not come yet")
+  idle(10); shot("q_ask")
+  confirm(); idle(160); shot("q_thanks"); idle(110); assert(hallTier("hall") == 1, "the hall cleared")
+  assert(st.arrived.bram, "word of the lit hall brings Bram")
+  st.report = nil; st.talk = nil; st.watch = 1; bump_v(); idle(60)
   at(2048, 600); push(UP)
   assert(st.talk and st.talk.name == "Osric" and not st.menu, "Osric speaks with his portrait")
   idle(20); shot("q_talk")
@@ -1580,7 +2134,67 @@ local function check()
   for i, o in ipairs(st.menu.opts) do if o == "walls" then st.menu.sel = i end end
   confirm(); idle(120)
   assert(st.sieges == 1 and st.watch == 1, "the walls held: " .. st.sieges)
-  log("A siege held; the next is " .. (st.siege - st.day) .. " days off")
+  log("Siege 1: " .. (st.report and st.report.lines[1] or "?") .. " The next is " .. (st.siege - st.day) .. " days off")
+  shot("q_report"); st.report = nil
+
+  -- people first: a tier waits for its keeper, for a siege lived through, and for the halls it needs
+  local function why(h, t) return (Life.ask(st, h, t)) end
+  local f2 = fresh; f2(11); enter("keep_quarters"); idle(2)
+  assert(why("forge", 1) == "absent", "no smith, no forge")
+  assert(why("hall", 1) == nil, "Osric asks for the hall from the first day")
+  st.tiers.hall = 1; Life.finished(st, "hall", 1); Life.arrivals(st)
+  assert(why("hall", 2) == "settling", "the hall's second tier waits for a siege lived through")
+  st.sieges = 1
+  assert(why("hall", 2) == "needs", "then for the joinery")
+  st.tiers.joinery = 1
+  assert(why("hall", 2) == nil, "then it can be done")
+  assert(why("square", 1) == "absent" or why("square", 1) == "needs", "the square grows with its people")
+  log("Asks: a keeper first, a siege lived through, the halls a tier needs")
+
+  -- the day: supper in the great hall, bunks at night, the wounded in cots
+  for _, h in ipairs({ "hall", "kitchen", "barracks", "infirmary" }) do st.tiers[h] = 1 end
+  st.arrived.wenna = 1
+  Life.arrivals(st)
+  st.company[1].wounded = 3
+  enter("keep_hall"); st.watch = 3; bump_v(); refreshPeople(true); idle(80)
+  local eating = 0
+  for _, e in ipairs(st.keepersHere) do if e.slot == "supper" then eating = eating + 1 end end
+  assert(eating >= 8, "the company and the keepers eat in the great hall: " .. eating)
+  st.x, st.y = 2048, 760; idle(2); shot("q_supper")
+  enter("town_barracks"); st.watch = 4; bump_v(); refreshPeople(true); idle(80)
+  assert(#st.overlays >= 4, "the company asleep in the bunks: " .. #st.overlays)
+  shot("q_barracks_night")
+  enter("town_infirmary"); st.watch = 2; bump_v(); refreshPeople(true); idle(40)
+  assert(#st.overlays >= 1, "the wounded in the cots")
+  log(("The day: %d at supper, %d bunks slept in, the wounded in cots"):format(eating, 4))
+
+  -- a hall's action: supper in the kitchen
+  enter("keep_kitchen"); st.watch = 3; bump_v(); idle(5)
+  local function choose(opt, h) openMenu({ opt }, { hall = h, x = st.x, dir = { 0, -1 }, last = { 0, 0 } }); tap(UP) end
+  st.silver = 100
+  choose("supper", "kitchen"); assert(st.menu and st.menu.opts[2] == "meal:pork", "the supper choices")
+  st.menu.sel = 2; st.menu.last = { 0, 0 }; tap(UP)
+  assert(st.day_.supper and st.win.morale == 1 and st.silver == 95, "salt pork tonight")
+  choose("muster", "barracks"); assert(st.report and st.report.lines[1]:find("Fit to fight"), "Garmund's muster"); st.report = nil
+  log("Hall actions: supper chosen, the muster read")
+
+  -- a siege that goes badly: a wall falls, a soldier dies, and the fortress remembers
+  st.sieges = 8; st.walls[1] = "battered"; st.arms = 0; st.win = { morale = 0, drill = 0, gate = 0, vats = 0, known = false }
+  local out = Life.siege(st, love.math.newRandomGenerator(5))
+  st.fallen = #st.dead
+  assert(st.lost == 1 and #st.dead >= 1, "the first wall lost and someone fell: " .. table.concat(out.lines, " / "))
+  local cut
+  for _, e in ipairs(PLACE.zone2_lower.exits) do if e.to == "zone1_garrison" then cut = not passable(PLACE.zone2_lower, e) end end
+  assert(cut, "the gate to the ground the host holds is barred")
+  enter("town_barracks"); st.watch = 1; bump_v(); idle(40)
+  local cold = false
+  for _, k in ipairs(activeLayers(place())) do if k:find("cold_bunk_1") then cold = true end end
+  assert(cold, "a cold bunk for the fallen")
+  shot("q_cold_bunk")
+  enter("zone2_lower"); st.watch = 2; bump_v(); idle(60); shot("q_wall_barred")
+  enter("keep_hall"); st.watch = 3; bump_v(); refreshPeople(true); idle(60)
+  assert(#st.candles == #st.dead, "a candle at supper for each of the fallen")
+  log("A lost siege: " .. out.lines[1] .. " " .. #st.dead .. " fallen, remembered in the barracks and at supper")
   local s = P.stats
   log(("draw calls %d; texture memory %.0f MB; images %d"):format(s.drawcalls, s.texturememory / 1048576, s.images))
   log("PASS")
@@ -1602,7 +2216,17 @@ function P.start(args, onBack)
     for id, q in pairs(PLACE) do
       for _, h in ipairs(q.hammerPins or {}) do HALLPIN[h.hall] = { scene = id, pin = h } end
     end
+    -- each hall's keeper station: the one in the place with the hall's heart, else the first found
+    for id, q in pairs(PLACE) do
+      for _, s in ipairs(q.stations or {}) do
+        if s.keeper ~= "captain" and (not STATION[s.hall] or (HALLPIN[s.hall] and HALLPIN[s.hall].scene == id)) then
+          STATION[s.hall] = { scene = id, feet = s.feet }
+        end
+      end
+    end
   end
+  Life.bind(hallTier)
+  Life.bindStations(STATION)
   view = view or L.newCanvas(VW, VH)
   mulShader = mulShader or L.newShader([[
     vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) {
@@ -1649,7 +2273,7 @@ function P.start(args, onBack)
     elseif k == "f9" then
       local src = place().tierSource
       local h = type(src) == "table" and (st.x < (place().splitX or VW) and src[1] or src[2]) or src
-      if h then st.tiers[h] = (hallTier(h) + 1) % 4; st.keepersHere = keepers(place()); bump_v(); say(pretty(h) .. ": tier " .. st.tiers[h] .. " (testing)") end
+      if h then st.tiers[h] = (hallTier(h) + 1) % 4; Life.arrivals(st); refreshPeople(true); bump_v(); say(pretty(h) .. ": tier " .. st.tiers[h] .. " (testing)") end
     end
   end
   love.mousepressed, love.mousereleased, love.mousemoved, love.wheelmoved, love.textinput = nil, nil, nil, nil, nil
