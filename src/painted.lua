@@ -1923,15 +1923,6 @@ function P.draw()
     for i, l in ipairs(r.lines) do text(l, x + 40, ty, 26, i == 1 and "f2eee4" or "d8d2c4", w - 80, "left", false, a); ty = ty + lh[i] * 36 + 8 end
     if st.time - r.at > 0.8 then text("Walk on.", x, y + h - 40, 18, "8a8fa3", w - 40, "right", false, a) end
   end
-  if st.ending then
-    local e = st.ending
-    local a = math.min(1, (st.time - e.at) / 1.2)
-    L.setColor(0.01, 0.01, 0.03, 0.94 * a); L.rectangle("fill", 0, 0, VW, VH)
-    text(e.won and "The winter ends. The fortress held." or "The keep falls.", 0, 60, 48, e.won and "ffcc82" or "e0705a", VW, "center", true, a)
-    local ty = 140
-    for i = math.max(1, #e.lines - 15), #e.lines do text(e.lines[i], 300, ty, 22, "d8d2c4", VW - 600, "left", false, a); ty = ty + 34 end
-    text("Esc returns to the title.", 0, VH - 50, 20, "8a8fa3", VW, "center", false, a)
-  end
   local edge = SHARED["light/edge"]
   if edge then blend("multiply"); L.draw(image(edge.file), 0, 0); unblend() end
   L.setColor(1, 1, 1, 1); L.draw(ui("HUD/strip_blank.png"), 0, 0)
@@ -1945,6 +1936,15 @@ function P.draw()
     local dur = st.fade.quick and 0.22 or 0.9
     local a = st.time - st.fade.at
     L.setColor(0, 0, 0, a < 0 and 0 or (a < dur and a / dur or math.max(0, 1 - (a - dur) / dur))); L.rectangle("fill", 0, 0, VW, VH)
+  end
+  if st.ending then
+    local e = st.ending
+    local a = math.min(1, (st.time - e.at) / 1.2)
+    L.setColor(0.01, 0.01, 0.03, 0.94 * a); L.rectangle("fill", 0, 0, VW, VH)
+    text(e.won and "The winter ends. The fortress held." or "The keep falls.", 0, 60, 48, e.won and "ffcc82" or "e0705a", VW, "center", true, a)
+    local ty = 140
+    for i = math.max(1, #e.lines - 15), #e.lines do text(e.lines[i], 300, ty, 22, "d8d2c4", VW - 600, "left", false, a); ty = ty + 34 end
+    text("Esc returns to the title.", 0, VH - 50, 20, "8a8fa3", VW, "center", false, a)
   end
   L.setCanvas()
   L.clear(0, 0, 0, 1)
@@ -2185,6 +2185,47 @@ local function check()
   assert(chron, "Osric reads the chronicle from the cleared library")
   idle(30); shot("q_chronicle"); st.report = nil
   log("Hall actions: supper chosen, the muster read, the chronicle read (" .. #st.history .. " entries)")
+  -- every restored hall has its one thing to do, and doing it never breaks
+  local acted = {}
+  for h, Hd in pairs(LD.halls) do
+    local a = Hd.action
+    if a ~= "rest" and a ~= "map" then
+      assert(ACTIONS[a] and ACTION_CARD[a], "no action for " .. h .. ": " .. tostring(a))
+      st.tiers[h] = math.max(1, st.tiers[h] or 0)
+    end
+  end
+  Life.arrivals(st)
+  for h, Hd in pairs(LD.halls) do
+    local a = Hd.action
+    if a ~= "rest" and a ~= "map" then
+      enter(HALLPIN[h] and HALLPIN[h].scene or "keep_hall"); idle(2)
+      st.menu, st.report, st.talk, st.line, st.map = nil, nil, nil, nil, nil
+      st.watch = 1; st.day_ = {}; st.silver = 2000
+      local ok, err = pcall(choose, a, h)
+      assert(ok, a .. " in " .. h .. ": " .. tostring(err))
+      assert(st.menu or st.report or st.line or st.talk or st.fade or st.map, a .. " in " .. h .. " answered nothing")
+      acted[#acted + 1] = a
+      st.menu, st.report, st.map = nil, nil, nil
+      idle(70)
+    end
+  end
+  table.sort(acted)
+  log("Every hall's action answered: " .. table.concat(acted, ", "))
+
+  -- the day: keepers at their stations by morning, the square at midday
+  local st0 = STATION.kitchen
+  assert(st0, "the kitchen has a station")
+  enter(st0.scene); st.watch = 1; bump_v(); refreshPeople(true); idle(20)
+  local working = 0
+  for _, e in ipairs(st.keepersHere) do if e.slot == "station" and e.work then working = working + 1 end end
+  assert(working >= 1, "by morning the keepers work at their stations in " .. st0.scene)
+  shot("q_morning_station")
+  enter("town_square"); st.watch = 2; bump_v(); refreshPeople(true); idle(40)
+  local market = 0
+  for _, e in ipairs(st.keepersHere) do if e.slot == "square" then market = market + 1 end end
+  assert(market >= 3, "at midday the people gather in the square: " .. market)
+  shot("q_midday_square")
+  log(("The day: %d at work in %s by morning, %d in the square at midday"):format(working, st0.scene, market))
 
   -- a siege that goes badly: a wall falls, a soldier dies, and the fortress remembers
   st.sieges = 8; st.walls[1] = "battered"; st.arms = 0; st.win = { morale = 0, drill = 0, gate = 0, vats = 0, known = false }
@@ -2202,7 +2243,26 @@ local function check()
   enter("zone2_lower"); st.watch = 2; bump_v(); idle(60); shot("q_wall_barred")
   enter("keep_hall"); st.watch = 3; bump_v(); refreshPeople(true); idle(60)
   assert(#st.candles == #st.dead, "a candle at supper for each of the fallen")
-  log("A lost siege: " .. out.lines[1] .. " " .. #st.dead .. " fallen, remembered in the barracks and at supper")
+  enter("town_chapel"); st.watch = 2; bump_v(); idle(40)
+  local cut = false
+  for _, k in ipairs(activeLayers(place())) do if k:find("memory/cuts_") then cut = true end end
+  assert(cut, "the names of the fallen cut in the chapel")
+  shot("q_chapel_names")
+  log("A lost siege: " .. out.lines[1] .. " " .. #st.dead .. " fallen, remembered in the barracks, the chapel and at supper")
+
+  -- the fall: the last wall taken, and the winter read back as it burns
+  st.lost = 5; st.sieges = 9; st.walls[6] = "whole"
+  for _, s in ipairs(st.company) do s.wounded = 9 end
+  for _, h in ipairs({ "gatehouse", "battlements", "hall" }) do st.tiers[h] = 0 end
+  st.arms = 0; st.win = { morale = 0, drill = 0, gate = 0, vats = 0, known = false }
+  enter("keep_quarters"); idle(5)
+  ACTIONS.walls(); idle(170)
+  assert(st.ending and not st.ending.won, "the sixth wall falls and the keep with it")
+  local burns = false
+  for _, l in ipairs(st.ending.lines) do if l:find("Now it burns") then burns = true end end
+  assert(burns, "the winter is read back, and what you restored burns")
+  shot("q_fall")
+  log("The fall: " .. #st.ending.lines .. " lines of the winter read back")
   local s = P.stats
   log(("draw calls %d; texture memory %.0f MB; images %d"):format(s.drawcalls, s.texturememory / 1048576, s.images))
   log("PASS")
