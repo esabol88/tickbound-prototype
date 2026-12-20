@@ -50,6 +50,10 @@ local TITLE_MENU = {
   { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
   -- (Erik, 2026-12-18: the menu cut to the campaign and the siege. The chronicle, the crypt, the arena, the siege on
   -- foot, the war board and the 32px room are off it; their modes are still in the game for the tests.)
+  { key = "q", name = "The quarters", icon = "campaign", sub = "A prototype of the restoration", heading = "The quarters",
+    text = { "Your room in the keep, and the war room beyond it. Walk into things: that is the only way to do anything.",
+             "Restore the bed's winter quilt, sleep, and find the keep's map on the war room's table. Esc returns here." },
+    act = "quarters" },
   { key = "7", name = "Siege Mode", icon = "tests", sub = "The siege on its own", heading = "Hold until dawn",
     text = { "Seven rounds, six walls, the enemy captain at the head of his host. It opens on the Muster: choose your defenders and set them on the walls. Press 1 on the board to start again, 2 for every unlock, 3 to deepen the winter." },
     act = "bells" },
@@ -582,6 +586,11 @@ end
 function love.load(args)
   -- the keep's checks (src/survey.lua) and its tuning run the keep on its own
   for _, a in ipairs(args or {}) do
+    if a == "--quarters" or a == "--quarters-check" then
+      return require("src.quarters").start(args, function() love.event.quit() end)
+    end
+  end
+  for _, a in ipairs(args or {}) do
     if a == "--market" or a == "--folk" or a == "--survey" or a == "--decor" or a == "--grid" or a == "--restore" or a == "--halls" or a == "--tune" then
       return require("src.keepgame").start(args)
     end
@@ -823,6 +832,11 @@ function titleChoose(i, entry)
   if e.act == "keepNew" then startKeep(true); return end
   if e.act == "prologue" or e.act == "fortress" then ui.nameEntry = { text = "", next = e.act, opened = love.timer.getTime() }; return end
   if e.act == "back" then titlePage(nil); return end
+  if e.act == "quarters" then -- the painted upper rooms, a prototype of the restoration (src/quarters.lua)
+    local Music = require("src.music"); if Music.stop then Music.stop(0.5) end
+    ui.overlay, ui.prompt, ui.nameEntry = nil, nil, nil
+    require("src.quarters").start({}, function() showTitle() end); return
+  end
   if e.act == "run" then newRun()
   elseif e.act == "continue" then continueRun()
   elseif e.act == "chronicle" then ui.chronicle = loadChronicle(); ui.overlay = "chronicle"
