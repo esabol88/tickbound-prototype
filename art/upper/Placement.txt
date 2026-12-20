@@ -1,30 +1,165 @@
-SCYLD  /  Upper rooms
-Canvas 2048 × 821. All positions below give the top left in pixels.
+SCYLD   /   ART 9                                      THE TWO ROOMS
+Art only. No engine files. All words remain live.
 
-The two rooms are complete paintings. The north wall, fireplace, window,
-torches and furniture are part of the background. The east passage from
-the quarters meets the west passage of the war room.
+COORDINATES
+The rooms are 2048 × 821. Every PNG under Rooms is a full RGBA canvas
+placed at 0,0. Painted on a 512 × 205 grid with 4× nearest-neighbour
+pixels and a repeated bottom scanline to preserve the 821st row.
+A base painting fills the canvas. Overlays have transparent ground.
+The night multiply plate fills the canvas with its tint.
 
-Quarters mockup, in draw order
-    0    0   Rooms/Quarters.png
- 1049  219   Actor/Shadow.png
- 1161  385   Actor/Captain.png
-    0    0   HUD/04-Morning.png
- 1648    0   HUD/05-Next-siege.png
- 1192   81   HUD/06-Restore-hammer.png
+Coordinates start at the top left. All rectangles are x,y,width,height.
+Unless noted, draw at native size. Round final placements to whole pixels.
+All strips are horizontal with zero-based frame indices. Anchor means
+the point in one cell that meets the target in the scene. Subtract the
+anchor times the display scale from the target to find the draw position.
+Placement.json lists all PNGs, dimensions, blend modes and rectangles.
 
-HUD/Day-1.png combines both top corners. HUD/No-text.png is the
-same strip ready for live text. Use either at 0,0 instead of the two
-corner layers. The hammer is a separate in-room indicator.
-Game fonts used in the HUD are Cinzel Bold at 23–25 px.
-Actor/captain32.png is a transparent sheet with 32 × 32 cells, 7 across.
-The still uses the first frame at 3×.
+DRAW ORDER
+1  Draw room_unlit. The unlit fittings and closed chest are in the base.
+2  Apply the bed tier, optional repairs, chest and search states.
+   Apply night_grade with multiply for a night scene. For isolated
+   animated objects you can apply the same grade before compositing.
+3  Use one glass per window and the same watch for its beam.
+   Draw glass with alpha. The optional night pines replace the left
+   strip in the quarters. The snow mask is a stencil for particles.
+4  Add the beams. Add each light pool separately, at about 0.85–1.0
+   intensity. Offset the playheads of repeated flames. Add the flame
+   sprites with ordinary alpha and the fireplace embers with additive.
+5  Draw the moving foot shadow, optional additive halo, and captain.
+   Use a sleeping tier instead of the standing captain during sleep.
+6  Markers, HUD and offer frames sit above the scene.
 
-Contact with the bed opens restoration. The winter quilt costs 7 silver.
-For the repaired state, hide the hammer and use Quarters-restored.png.
-Alternatively, draw Quilt-patch.png at 1168,173 over Quarters.png.
-Before.png and After.png are matching opaque crops, 176 × 222.
+Images use straight RGBA. For additive effects add source RGB weighted
+by source alpha. Do this only once. No premultiplied source is supplied.
+The marker glow, halo, glint, embers, light pools, motes and beams use
+additive blending. Night grades use multiply. Other visible art uses alpha.
 
-Contact with the war room table opens Map/Keep.png.
-Map size 1440 × 936. Quarters occupy 1140,351 at 78 × 120.
-The war room occupies 1218,351 at 141 × 120.
+CAPTAIN
+Actor/captain32.png has seven 32 × 32 columns and four directions.
+Rows 0–3 are front, back, right and left. The original three rows are
+unchanged. The last row is a mirror of right, including the cape.
+Walk 1,2,3,4. Column 5 is identical to 1 in all three source rows.
+Columns 2 and 4 match standing column 0. Column 6 is outside the
+loop. The original back view has no separate hit drawing.
+For new movement all directional strips use the same 32 × 32 cell.
+Display at 4×. Feet are at 16,32 in a cell or 64,128 after scaling.
+Actor/Shadow.png and Actor/Halo.png are already at display size.
+Shadow anchor 64,24 and halo anchor 184,232 go at the feet.
+Rooms/Quarters/captain_shadow and captain_halo are optional registered
+examples for feet at 1208,492. Use only one copy of each effect.
+
+FLAMES AND WINDOWS
+                                        Flame anchor in room pixels
+Quarters   Light/torch_left                    902,112
+           Light/torch_right                  1500,112
+           Light/nightstand                   1158,214
+           Light/hearth                        422,308   fire and embers
+           Light/lantern                       407,688
+War-Room   Light/torch_left                    676,116
+           Light/torch_right                  1380,116
+           Light/candle_left                   826,400
+           Light/candle_right                 1252,400
+           Light/lantern                      1715,664
+
+The war table occupies 840,400,400,212. Two small projecting brass
+brackets preserve the requested wick positions outside that footprint.
+Nightstand and table candles share Flames/candle.png. The hearth pool
+is centred slightly above the fire anchor. The grate shows through.
+Use morning, midday, evening or night in each window folder. The
+quarters use window and the war room uses window_left and window_right.
+FX/snow is one flake for scattering over masked glass and the left
+144 pixels of the quarters. FX/mote is a 4 × 4 beam particle.
+
+CHEST AND SILVER
+Draw chest_open at 1340,216 for first use, chest_open_repeat for later
+visits. The sheet extends 46 pixels above the closed footprint for the
+hinge arc. Both use the same target 1340,262 and cell anchor 0,46.
+The last frames match the corresponding full and empty room overlays.
+Start coin_glint at 1386,294 as the lid opens. Remove after playback.
+Silver/drawer and Silver/loose_stone each contain closed then open.
+Their room equivalents are in Rooms/Quarters/Silver.
+
+RESTORATION AND SLEEP
+The bed always opens sleep. Place the hammer on the adjacent approach
+to the nightstand. Suggested pin tip 1136,377, adjustable to match the
+actual collision point. Ready = marker_ready plus marker_ready_glow.
+Use the neutral iron marker_short by itself. Use marker_working while
+building. Replace with marker_done on completion, then remove.
+
+Bed    0 torn     1 winter quilt     2 carved + fur     3 lion canopy
+Rooms/Quarters/Bed includes all four awake and four asleep states.
+Restoration/Bed contains equivalent 176 × 222 patches at 1168,173.
+Each asleep patch replaces the awake patch at the same tier.
+Offers/Bed-1, Bed-2 and Bed-3 compare adjacent tiers.
+
+Other upgrades under Rooms/*/Restore are complete overlays. The same
+local patches are under Restoration. Use one format or the other.
+Rug         quarters       884,304,248,452
+Bookshelf   quarters       212,560,292,204
+Banners     war room       764,24,532,228    transparent between banners
+Passes      war room       840,400,400,212
+Offers has separate 176 × 222 detail views for all four upgrades.
+Use the local patches for room rendering and the detail views in cards.
+
+HUD AND CARDS
+HUD/strip_blank at 0,0 includes no icons or text. HUD/hud_layer is its
+full-canvas equivalent. The right rule spans 520 pixels. Draw the live
+estimate right aligned in 1437,20,520,35. Day box 90,22,77,32 and
+watch box 194,22,160,32. Fonts are Cinzel Bold and Atkinson Hyperlegible
+Bold from the game. Sundials 38 × 38 render at 24,14,56,56. Spears
+render at 1971,19,45,45. Use calm, close or tonight. The four strip_
+watch variants include sundial and calm spears for convenience.
+The 540 × 470 offer frame sits at 1452,150. Draw the two previews at
+62,84,158,200 and 320,84,158,200 in card space. Arrow at 242,170.
+Cost, time and hint rectangles are in Placement.json. Sleep has a
+simple 540 × 220 frame and an alternate comparison layout. All three
+frames have empty text slots.
+
+MAP
+Map/Keep.png is the original 1440 × 936 painting. Map overlays use that
+coordinate system. Quarters at 1140,351,78,120 and war room at
+1218,351,141,120. Swap quarters_restored over quarters after tier 1.
+The room frames cover the complete map. Pin targets are 1179,361 and
+1288,361. The pin is bottom anchored.
+Use unroll and roll_up for the plain map. To preserve live upgrades and
+pins, draw the current map clipped to the clip rectangle per frame in
+Placement.json and draw the matching _edges frame over it. Use only
+one version. Replace the unroll with the live map at the end. Dismiss
+the final roll-up frame. Each strip is 8640 pixels wide. On devices
+with an 8192 texture limit, slice the six cells before texture upload.
+
+ANIMATION REGISTER
+Cell size, frame count, fps, mode, local anchor, blend and end state
+
+Actor/idle_back.png                  32x32      2  1.25 loop  16,32    alpha  repeat
+Actor/idle_front.png                 32x32      2  1.25 loop  16,32    alpha  repeat
+Actor/idle_left.png                  32x32      2  1.25 loop  16,32    alpha  repeat
+Actor/idle_right.png                 32x32      2  1.25 loop  16,32    alpha  repeat
+Actor/push_back.png                  32x32      1    10 once  16,32    alpha  remove
+Actor/push_front.png                 32x32      1    10 once  16,32    alpha  remove
+Actor/push_left.png                  32x32      1    10 once  16,32    alpha  remove
+Actor/push_right.png                 32x32      1    10 once  16,32    alpha  remove
+Actor/reach_back.png                 32x32      2     8 once  16,32    alpha  hold
+Actor/walk_back.png                  32x32      4     9 loop  16,32    alpha  repeat
+Actor/walk_front.png                 32x32      4     9 loop  16,32    alpha  repeat
+Actor/walk_left.png                  32x32      4     9 loop  16,32    alpha  repeat
+Actor/walk_right.png                 32x32      4     9 loop  16,32    alpha  repeat
+Actor/window_back.png                32x32      2   0.8 loop  16,32    alpha  repeat
+Chest/chest_open.png                 92x132     5    12 once  0,46     alpha  hold
+Chest/chest_open_repeat.png          92x132     5    12 once  0,46     alpha  hold
+Chest/coin_glint.png                 96x128     6    12 once  48,120   add    remove
+Flames/candle.png                    16x24      6     9 loop  8,24     alpha  repeat
+Flames/embers.png                    128x160   12    12 loop  64,160   add    repeat
+Flames/hearth.png                    128x96     8    10 loop  64,96    alpha  repeat
+Flames/lantern.png                   24x32      6     8 loop  12,28    alpha  repeat
+Flames/torch.png                     48x72      8    10 loop  24,72    alpha  repeat
+Map/roll_up.png                      1440x936   6    12 once  0,0      alpha  remove
+Map/roll_up_edges.png                1440x936   6    12 once  0,0      alpha  remove
+Map/unroll.png                       1440x936   6    12 once  0,0      alpha  hold
+Map/unroll_edges.png                 1440x936   6    12 once  0,0      alpha  remove
+Markers/marker_done.png              188x188    8    12 once  94,142   add    remove
+Markers/marker_ready_glow.png        148x148    6     3 loop  74,126   add    repeat
+Markers/marker_working.png           100x102    6     8 loop  50,102   alpha  repeat
+Silver/drawer.png                    68x56      2     8 once  0,0      alpha  hold
+Silver/loose_stone.png               64x72      2     8 once  0,0      alpha  hold

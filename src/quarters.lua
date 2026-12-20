@@ -1,18 +1,24 @@
--- The quarters: a playable prototype of the restoration, in the painted upper rooms (art/upper, Erik's
--- SCYLD-Upper-Rooms-Art, 2026-12-19). Two complete paintings, 2048 x 821 each, side by side: the captain's
--- quarters, and east through the passage, the war room. The captain walks their floors; the only way to do
--- anything is to walk into it (Erik: bumping is the sole form of interactivity; the HUD minimal; the map is in
--- the fortress, on the war room's table, not behind a button).
+-- The quarters: a playable prototype of the restoration, in the painted upper rooms (art/upper: Erik's
+-- SCYLD-Upper-Rooms-Art and SCYLD-Art-9-The-Two-Rooms, 2026-12-19). Two rooms, 2048 x 821 each, side by side:
+-- the captain's quarters, and east through the passage, the war room. The captain walks their floors; the only
+-- way to do anything is to walk into it (Erik: bumping is the sole form of interactivity; the HUD minimal; the
+-- map is in the fortress, on the war room's table, not behind a button).
 --
---   the chest          opens: your pay
---   the bed            one menu: restore it (what it costs, before and after), rest a watch, or sleep.
---                      Left and right choose; walking into the bed again confirms; stepping back leaves.
---                      The hammer over the bed says there is something to restore: grey until you can afford it.
---   the window         a menu: watch the pass until the next watch (time passes only when you choose it)
---   the table          the keep's map; a fresh step closes it
+--   the chest          opens: your pay, left there each morning
+--   the desk, a stone  a little silver hidden in each, once
+--   the bed            a menu: restore it (three tiers), rest a watch, or sleep until morning
+--   the window         a menu: watch the pass until the next watch
+--   the rug's hammer   the rug lies on the floor, so its hammer stands on it: walk into the hammer
+--   the bookshelf, the war room's banners, the war table's map: each can be restored
+--   the table          the keep's map (and, until it is done, the passes to mark on it)
 --   anything else      a line about it
 --
--- The day runs in four watches, and the window light follows them. Flames flicker. The siege is a guess: the
+-- Every menu works the same way: while it is open the captain stands still; left and right (or up and down)
+-- choose; walking into the thing again confirms; stepping back leaves. Time passes only when you choose it.
+-- A hammer floats over each thing that can be restored: gold when you can afford it, iron when you cannot.
+-- Restoring takes a watch, and none is done at night.
+--
+-- The day runs in four watches, and the window light follows them. Flames move. The siege is a guess: the
 -- scouts' estimate, made each morning, is a day out either way, until the host is in sight on the day itself.
 -- Esc leaves. Run from the title (Q) or with --quarters;
 -- --quarters-check plays it through and writes report.txt and screenshots (in the market_qa folder).
@@ -21,14 +27,15 @@ local L = love.graphics
 local RW, RH = 2048, 821
 local ART = "art/upper/"
 local SPEED = 400 -- room pixels a second
-local SCALE = 4   -- the captain's 32 px cells, drawn at 4x: at 3x (the mockup's) the room's candles stood up to his chest
+local SCALE = 4   -- the captain's 32 px cells, drawn at 4x
 local FEET_W, FEET_H = 56, 26
-local QUILT = 7
+local PAY = 12    -- the chest, each morning
 local WATCHES = { "Morning", "Midday", "Evening", "Night" }
+local W2 = RW
 
-local saved, back, st, canvas, grey, glow
-local A, fonts, meshes = {}, {}, {}
-local UI
+local saved, back, st, canvas, discard
+local A, fonts, quads = {}, {}, {}
+local mapFrames = {}
 
 local function img(name)
   if not A[name] then A[name] = L.newImage(ART .. name); A[name]:setFilter("nearest", "nearest") end
@@ -50,12 +57,29 @@ local function text(s, x, y, size, color, w, align, display, alpha)
   L.setColor(hex(color or "f2eee4", alpha)); L.printf(s, x, y, w or 2000, align or "left")
   L.setColor(1, 1, 1, 1)
 end
+-- text set in the middle of a slot (x, y, w, h), with an optional 48 px icon before it
+local function slot(s, r, ox, oy, size, color, display, alpha, icon)
+  L.setFont(font(size, display))
+  local f = L.getFont()
+  local tw = f:getWidth(s)
+  local iw = icon and 40 or 0
+  local x = ox + r[1] + (r[3] - tw - iw) / 2
+  local y = oy + r[2] + (r[4] - f:getHeight()) / 2
+  if icon then L.setColor(1, 1, 1, alpha or 1); L.draw(img(icon), math.floor(x - 6), math.floor(y + f:getHeight() / 2 - 18), 0, 0.75, 0.75) end
+  text(s, math.floor(x + iw), math.floor(y), size, color, tw + 8, "left", display, alpha)
+end
+-- one cell of a horizontal strip
+local function cell(name, cw, ch, i, x, y, sx, sy)
+  local im = img(name)
+  local k = name .. i
+  quads[k] = quads[k] or L.newQuad(i * cw, 0, cw, ch, im:getDimensions())
+  L.draw(im, quads[k], math.floor(x), math.floor(y), 0, sx or 1, sy or sx or 1)
+end
 
 ---------------------------------------------------------------------------
 -- The rooms. World x runs 0-4096: the quarters, then the war room (offset 2048). Rects are x1, y1, x2, y2 in
 -- room pixels; the captain stands where his feet's box fits the floor and meets nothing solid.
 ---------------------------------------------------------------------------
-local W2 = RW
 Q.FLOOR = {
   { 210, 320, 1840, 762 },             -- the quarters
   { 1820, 414, W2 + 225, 500 },        -- the passage between them
@@ -66,45 +90,70 @@ Q.FLOOR = {
 Q.THINGS = {
   { id = "fire", 296, 240, 542, 336, line = "The fire is low, but it holds." },
   { id = "wood", 230, 240, 300, 332, line = "Split pine. Enough for three nights." },
+  { id = "stone", 552, 268, 616, 340, line = "The loose stone. Nothing more behind it." },
   { id = "desk", 674, 226, 868, 326, line = "Orders from the south. None of them signed." },
   { id = "books", 668, 296, 792, 374, line = "The keep's ledgers. No one has kept them since the autumn." },
   { id = "stand", 1114, 222, 1186, 318, line = "A candle, and a cup gone cold." },
   { id = "bed", 1186, 180, 1322, 378 },
   { id = "chest", 1340, 262, 1432, 348 },
-  { id = "shelf", 212, 570, 390, 780, line = "The shelf gave way. The books are still dry." },
-  { id = "tomes", 366, 702, 492, 780, line = "The shelf gave way. The books are still dry." },
+  { id = "rug", 990, 330, 1026, 356, gone = function() return st.done.rug end }, -- the rug's hammer
+  { id = "shelf", 212, 570, 390, 780 },
+  { id = "shelf", 366, 702, 492, 780 },
   { id = "arms", 1722, 576, 1846, 780, line = "Your old shield. The paint has flaked away." },
   { id = "window", 1580, 0, 1716, 322 },
   { id = "banner", 572, 0, 698, 322, line = "The keep's old colours." },
-  { id = "table", W2 + 760, 386, W2 + 1304, 664 },
-  { id = "rolls", W2 + 896, 0, W2 + 1172, 299, line = "Rolls of the keep's accounts, a hundred years deep." },
+  { id = "table", W2 + 840, 420, W2 + 1240, 606 },
+  { id = "rolls", W2 + 900, 0, W2 + 1170, 299, line = "Rolls of the keep's accounts, a hundred years deep." },
+  { id = "banners", W2 + 764, 0, W2 + 900, 299 },
+  { id = "banners", W2 + 1170, 0, W2 + 1296, 299 },
   { id = "crates", W2 + 212, 564, W2 + 434, 780, line = "Maps of the passes, rolled tight." },
-  { id = "rack", W2 + 1670, 494, W2 + 1902, 780, line = "Spears, waiting for the walls." },
-  { id = "window", W2 + 416, 0, W2 + 564, 299 },
-  { id = "window", W2 + 1470, 0, W2 + 1620, 299 },
+  { id = "rack", W2 + 1670, 560, W2 + 1902, 780, line = "Spears, waiting for the walls." },
+  { id = "window", W2 + 416, 0, W2 + 564, 299, card = W2 + 640 },
+  { id = "window", W2 + 1470, 0, W2 + 1620, 299, card = W2 + 880 },
 }
 
--- The light: each flame's glow (x, y, radius, strength), and each window's beam (the window's sill, two
--- points, then where the beam meets the floor, two points) and glass.
-Q.FLAMES = {
-  { 420, 262, 260, 0.30, "fire" }, { 902, 112, 170, 0.28 }, { 1500, 112, 170, 0.28 }, { 1158, 214, 110, 0.30 },
-  { 407, 688, 170, 0.30 },
-  { W2 + 676, 116, 170, 0.28 }, { W2 + 1380, 116, 170, 0.28 }, { W2 + 826, 400, 130, 0.30 },
-  { W2 + 1252, 400, 130, 0.30 }, { W2 + 1715, 664, 170, 0.30 },
+-- What can be restored: its tiers, what each costs, where its pieces go (Placement.txt, art 9).
+Q.RESTORE = {
+  bed = { tiers = 3, cost = { 7, 12, 18 }, offer = { "Bed-1", "Bed-2", "Bed-3" }, where = "the bed",
+    title = { "The winter quilt", "A carved bed, and a fur", "The lion canopy" }, pin = { 1256, 178 }, float = true,
+    done = { "The winter quilt. The bed is warm again.", "A carved headboard, and a fur over the quilt.",
+      "The lion canopy. A captain's bed." } },
+  rug = { cost = { 9 }, offer = { "Rug" }, where = "the hammer", title = { "The great rug" }, pin = { 1008, 354 },
+    patch = { "Restoration/Rug/After.png", 884, 304 }, done = { "The great rug, rewoven. The lions are whole." } },
+  shelf = { cost = { 8 }, offer = { "Bookshelf" }, where = "the shelf", title = { "The bookshelf" }, pin = { 350, 556 },
+    float = true, patch = { "Restoration/Bookshelf/After.png", 212, 560 }, done = { "The shelf stands again. The books are back on it." },
+    line = "The ledgers of a hundred winters, in order." },
+  banners = { cost = { 12 }, offer = { "Banners" }, where = "the banners", title = { "The banners" }, pin = { W2 + 1033, 112 },
+    float = true, patch = { "Restoration/Banners/After.png", W2 + 764, 24 }, done = { "The keep's colours, hung whole again." },
+    line = "The keep's colours, whole again." },
+  passes = { cost = { 10 }, offer = { "Passes" }, where = "the table", title = { "The passes, marked" }, pin = { W2 + 1040, 396 },
+    float = true, patch = { "Restoration/Passes/After.png", W2 + 840, 400 }, done = { "Every pass marked, and every ford." } },
 }
-Q.BEAMS = {
-  { 1592, 205, 1716, 205, 1600, 540, 1120, 470 },
-  { W2 + 425, 236, W2 + 560, 236, W2 + 720, 480, W2 + 520, 500 },
-  { W2 + 1478, 236, W2 + 1612, 236, W2 + 1530, 500, W2 + 1330, 480 },
+local ORDER = { "bed", "rug", "shelf", "banners", "passes" }
+local function level(id) return id == "bed" and st.bed or (st.done[id] and 1 or 0) end
+local function maxLevel(id) return Q.RESTORE[id].tiers or 1 end
+local function costOf(id) return Q.RESTORE[id].cost[level(id) + 1] end
+
+-- The light (art 9): each flame's light pool and its flame, each window's glass and beam by the watch.
+local LIGHTS = {
+  { 0, "Rooms/Quarters/Light/hearth.png", "hearth", 422, 308 },
+  { 0, "Rooms/Quarters/Light/torch_left.png", "torch", 902, 112 },
+  { 0, "Rooms/Quarters/Light/torch_right.png", "torch", 1500, 112 },
+  { 0, "Rooms/Quarters/Light/nightstand.png", "candle", 1158, 214 },
+  { 0, "Rooms/Quarters/Light/lantern.png", "lantern", 407, 688 },
+  { W2, "Rooms/War-Room/Light/torch_left.png", "torch", 676, 116 },
+  { W2, "Rooms/War-Room/Light/torch_right.png", "torch", 1380, 116 },
+  { W2, "Rooms/War-Room/Light/candle_left.png", "candle", 826, 400 },
+  { W2, "Rooms/War-Room/Light/candle_right.png", "candle", 1252, 400 },
+  { W2, "Rooms/War-Room/Light/lantern.png", "lantern", 1715, 664 },
 }
-Q.GLASS = { { 1590, 60, 122, 150 }, { W2 + 432, 66, 126, 168 }, { W2 + 1478, 66, 126, 168 } }
--- each watch: the room's grade, the beam's tint (multiplied) and its light (added), the glass's tint, the flames' strength
-local LIGHT = {
-  { grade = { 1, 1, 1 }, beamMul = { 1, 1, 1 }, beamAdd = { 0.55, 0.72, 1, 0.16 }, glass = { 1, 1, 1 }, flames = 1 },
-  { grade = { 1.0, 0.99, 0.96 }, beamMul = { 1, 1, 0.92 }, beamAdd = { 1, 0.97, 0.86, 0.3 }, glass = { 1, 1, 0.95 }, flames = 0.8 },
-  { grade = { 0.9, 0.8, 0.7 }, beamMul = { 1, 0.62, 0.42 }, beamAdd = { 1, 0.55, 0.22, 0.32 }, glass = { 1, 0.62, 0.45 }, flames = 1.25 },
-  { grade = { 0.42, 0.46, 0.66 }, beamMul = { 0.35, 0.42, 0.62 }, beamAdd = { 0.5, 0.62, 1, 0.05 }, glass = { 0.28, 0.32, 0.55 }, flames = 1.9 },
-}
+-- cell w, h, frames, fps, anchor x, y
+local FLAME = { torch = { 48, 72, 8, 10, 24, 72 }, candle = { 16, 24, 6, 9, 8, 24 }, lantern = { 24, 32, 6, 8, 12, 28 },
+  hearth = { 128, 96, 8, 10, 64, 96 } }
+local WINDOWS = { { 0, "Rooms/Quarters/window/" }, { W2, "Rooms/War-Room/window_left/" }, { W2, "Rooms/War-Room/window_right/" } }
+local GRADE = { { 1, 1, 1 }, { 1, 1, 1 }, { 0.93, 0.85, 0.77 } } -- night uses the painted night grade
+local POOLS = { 0.85, 0.75, 0.95, 1 }
+local HALO = { 0.18, 0.1, 0.45, 0.8 }
 
 local function inside(px, py, r) return px >= r[1] and px <= r[3] and py >= r[2] and py <= r[4] end
 local function overlaps(a1, b1, a2, b2, r) return a1 < r[3] and a2 > r[1] and b1 < r[4] and b2 > r[2] end
@@ -131,13 +180,19 @@ local function estimate()
 end
 local function fresh(seed)
   st = {
-    x = 1209, y = 500, face = "down", walk = 0, moving = false,
-    camx = 0, silver = 0, day = 1, watch = 1, chest = nil, restored = false, restoredAt = nil,
-    menu = nil,        -- the bed's menu: { opts = { "restore", "sleep" }, sel, dir = the push that opened it }
+    x = 1209, y = 500, face = "down", walk = 0, moving = false, pushing = false,
+    camx = 0, silver = 0, day = 1, watch = 1,
+    bed = 0, done = {},  -- the bed's tier; the other restorations done
+    work = nil,        -- { id, at }: the restoration just bought (the hammer works, then the room changes)
+    chest = nil,       -- { at, full } while open today; paid = the last day the pay was taken
+    paid = 0, found = {}, -- found.desk, found.stone: when each hiding place was opened
+    menu = nil,        -- { opts, sel, dir = the push that opened it, target, where, x }
     contact = nil,     -- the thing being walked into this push (a bump fires when a push meets something new)
     nudge = -1, nudgeX = 0, nudgeY = 0,
+    pose = nil,        -- { "reach", at }
+    asleep = nil,      -- time the captain lay down
     line = nil,        -- { text, until }
-    map = nil,         -- { at = time } while the war room's map is open
+    map = nil,         -- { at, closing } while the war room's map is open
     fade = nil,        -- { at, mid = function } while the screen fades (sleep)
     time = 0, input = nil,
     rng = love.math.newRandomGenerator(seed or os.time()),
@@ -152,19 +207,30 @@ local function pass(n)
   st.watch = math.min(4, st.watch + (n or 1))
 end
 
--- The bed's menu: restore, sleep.
+-- The menus' choices.
+local function refuse(s) st.menu.short = st.time; say(s, 3.4) end
 local function restore()
-  if st.silver < QUILT then st.menu.short = st.time; say("Not enough silver."); return end
-  st.silver = st.silver - QUILT; st.restored = true; st.restoredAt = st.time; st.menu = nil
+  local id = st.menu.target
+  local cost = costOf(id)
+  if st.watch >= 4 then return refuse("Too late for work. In the morning.") end
+  if st.silver < cost then return refuse("Not enough silver.") end
+  local R = Q.RESTORE[id]
+  local lvl = level(id) + 1
+  st.silver = st.silver - cost
+  if id == "bed" then st.bed = lvl else st.done[id] = true end
+  st.work = { id = id, at = st.time }
+  st.menu = nil
   local was = WATCHES[st.watch]; pass()
-  say("The winter quilt.   −" .. QUILT .. " silver.   The work takes the " .. was:lower() .. ".", 4.5)
+  say(R.done[lvl] .. "   −" .. cost .. " silver, and the " .. was:lower() .. ".", 4.5)
 end
 local function sleep()
-  if st.day >= st.siege then st.menu.short = st.time; say("The host is at the walls. There is no sleeping tonight.", 4); return end
+  if st.day >= st.siege then return refuse("The host is at the walls. There is no sleeping tonight.") end
   st.menu = nil
-  local cold = not st.restored
-  st.fade = { at = st.time, mid = function()
-    st.day = st.day + 1; st.watch = 1; st.x, st.y, st.face = 1254, 430, "down"; estimate()
+  st.asleep = st.time; st.line = nil
+  local cold = st.bed == 0
+  st.fade = { at = st.time + 0.9, mid = function()
+    st.day = st.day + 1; st.watch = 1; st.asleep = nil; st.chest = nil
+    st.x, st.y, st.face = 1254, 430, "down"; estimate()
     say(st.day >= st.siege and "Morning. Horns on the pass: the host is in sight." or
       (cold and "Morning. A cold night under a torn quilt." or "Morning. You slept warm."), 4)
   end }
@@ -176,43 +242,67 @@ local function wait(how, after)
     say(how .. " through the " .. was:lower() .. "." .. (after or ""), 3.6)
   end
 end
-Q.ACTIONS = { restore = restore, sleep = sleep, rest = wait("You rest"), watch = wait("You watch the pass", " Nothing moves on it.") }
--- while the menu is open the captain stands still: across his push chooses, along it confirms, back leaves.
+local function openMap() st.menu = nil; st.map = { at = st.time } end
+Q.ACTIONS = { restore = restore, sleep = sleep, rest = wait("You rest"), watch = wait("You watch the pass", " Nothing moves on it."),
+  map = openMap }
+local NAMES = { restore = "Restore", rest = "Rest", sleep = "Sleep", watch = "Watch", map = "The map" }
+
+-- while a menu is open the captain stands still: across his push chooses, along it confirms, back leaves.
 -- Each counts once per press. Returns true while the menu holds him.
 local function menuInput(d)
   local m = st.menu
-  local fresh = (d[1] ~= m.last[1] or d[2] ~= m.last[2]) and (d[1] ~= 0 or d[2] ~= 0) and (d[1] == 0 or d[2] == 0)
+  local isFresh = (d[1] ~= m.last[1] or d[2] ~= m.last[2]) and (d[1] ~= 0 or d[2] ~= 0) and (d[1] == 0 or d[2] == 0)
   m.last = { d[1], d[2] }
-  if not fresh then return true end
+  if not isFresh then return true end
   local dir = m.dir
-  if d[1] == dir[1] and d[2] == dir[2] then Q.ACTIONS[m.opts[m.sel]](); return st.menu ~= nil or st.fade ~= nil
+  if d[1] == dir[1] and d[2] == dir[2] then Q.ACTIONS[m.opts[m.sel]](); return st.menu ~= nil or st.fade ~= nil or st.map ~= nil
   elseif d[1] == -dir[1] and d[2] == -dir[2] then st.menu = nil; st.contact = nil; return false end
   local across = dir[2] ~= 0 and d[1] or d[2] -- left/right for a push up or down, up/down for one sideways
   m.sel = math.max(1, math.min(#m.opts, m.sel + across))
   return true
 end
+local function openMenu(opts, target, where, x)
+  st.menu = { opts = opts, sel = 1, target = target, where = where, x = x, at = st.time,
+    dir = { st.nudgeX, st.nudgeY }, last = { st.nudgeX, st.nudgeY } }
+end
 
 -- What bumping each thing does.
+local function find(id, amount, s)
+  if st.found[id] then return false end
+  st.found[id] = st.time; st.silver = st.silver + amount; st.pose = { "reach", st.time }
+  say(s .. "   +" .. amount .. " silver")
+  return true
+end
 local function bump(t)
   if t == "wall" then return end
-  if t.id == "chest" then
-    if not st.chest then st.chest = st.time; st.silver = st.silver + 12; say("Your pay, left in the chest.   +12 silver")
-    else say("The chest is empty.") end
-  elseif t.id == "bed" then
+  local id = t.id
+  if id == "chest" then
+    if st.chest then say("The chest is empty. Your pay comes each morning.")
+    else
+      local full = st.paid < st.day
+      st.chest = { at = st.time, full = full }; st.pose = { "reach", st.time }
+      if full then st.paid = st.day; st.silver = st.silver + PAY; say("Your pay, left in the chest.   +" .. PAY .. " silver")
+      else say("Empty. Your pay comes each morning.") end
+    end
+  elseif id == "desk" then
+    if not find("desk", 6, "In the desk's drawer, a purse no one claimed.") then say(t.line) end
+  elseif id == "stone" then
+    if not find("stone", 9, "Behind a loose stone, an old soldier's savings.") then say(t.line) end
+  elseif id == "bed" then
     local opts = {}
-    if not st.restored then opts[#opts + 1] = "restore" end
+    if st.bed < 3 then opts[#opts + 1] = "restore" end
     if st.watch < 4 then opts[#opts + 1] = "rest" end
     opts[#opts + 1] = "sleep"
-    st.menu = { kind = "bed", title = "Your bed", x = 1452, at = st.time, dir = { st.nudgeX, st.nudgeY },
-      last = { st.nudgeX, st.nudgeY }, sel = 1, opts = opts }
-  elseif t.id == "window" then
-    if st.watch < 4 then
-      local cx = t[1] < W2 and 1080 or (t[1] < W2 + 1000 and W2 + 620 or W2 + 880)
-      st.menu = { kind = "window", title = "The window", x = cx, at = st.time, dir = { st.nudgeX, st.nudgeY },
-        last = { st.nudgeX, st.nudgeY }, sel = 1, opts = { "watch" } }
+    openMenu(opts, "bed", "the bed", 1452)
+  elseif id == "rug" or id == "shelf" or id == "banners" then
+    if level(id) < maxLevel(id) then openMenu({ "restore" }, id, Q.RESTORE[id].where, id == "banners" and W2 + 1452 or 1452)
+    else say(Q.RESTORE[id].line or "") end
+  elseif id == "window" then
+    if st.watch < 4 then openMenu({ "watch" }, nil, "the window", t.card or 960)
     else say("Too dark to see the pass. Time to sleep.") end
-  elseif t.id == "table" then
-    st.map = { at = st.time }
+  elseif id == "table" then
+    if not st.done.passes then openMenu({ "map", "restore" }, "passes", "the table", W2 + 1452)
+    else openMap() end
   elseif t.line then say(t.line) end
 end
 
@@ -229,10 +319,13 @@ local function held()
   end
   return { math.max(-1, math.min(1, dx)), math.max(-1, math.min(1, dy)) }
 end
+local MAP_ANIM = 0.5 -- six frames at twelve a second
+local function closeMap() if st.map and not st.map.closing then st.map.closing = st.time end end
 
 function Q.update(dt)
   dt = math.min(dt, 1 / 20)
   st.time = st.time + dt
+  if st.line and st.time > st.line[2] then st.line = nil end
   if st.fade then
     local a = st.time - st.fade.at
     if a > 0.9 and st.fade.mid then st.fade.mid(); st.fade.mid = nil end
@@ -241,11 +334,16 @@ function Q.update(dt)
   end
   local d = held()
   if st.map then
+    if st.map.closing then
+      if st.time - st.map.closing > MAP_ANIM then st.map = nil; st.contact = nil end
+      return
+    end
     -- a fresh step closes it (not the push that opened it, still held)
     if d[1] == 0 and d[2] == 0 then st.map.released = true
-    elseif st.map.released and st.time - st.map.at > 0.25 then st.map = nil; st.contact = nil end
+    elseif st.map.released and st.time - st.map.at > MAP_ANIM then closeMap() end
     return
   end
+  st.pushing = false
   if st.menu and menuInput(d) then st.moving = false; return end
   local pushed = nil
   st.moving = false
@@ -264,8 +362,9 @@ function Q.update(dt)
         else st.x, st.y = nx, ny; st.moving = true end
       end
     end
-    if st.moving then st.walk = st.walk + dt end
+    if st.moving then st.walk = st.walk + dt; st.pose = nil end
   end
+  st.pushing = pushed and not st.moving
   -- a bump: the push meets something it was not already against
   if pushed and pushed ~= "wall" then
     if st.contact ~= pushed then
@@ -273,7 +372,6 @@ function Q.update(dt)
       bump(pushed)
     end
   elseif not pushed then st.contact = nil end
-  if st.line and st.time > st.line[2] then st.line = nil end
   -- the view: the room the captain is in, panned to when he crosses
   local target = st.x < RW and 0 or RW
   st.camx = st.camx + (target - st.camx) * math.min(1, dt * 5)
@@ -283,244 +381,322 @@ end
 ---------------------------------------------------------------------------
 -- Draw (everything in room pixels, on a 2048 x 821 canvas, then fitted to the window)
 ---------------------------------------------------------------------------
-local ROW = { down = 0, up = 1, right = 2, left = 2 }
-local WALKCYCLE = { 1, 2, 3, 4 }
-local quads = {}
+local STRIP = { down = "front", up = "back", left = "left", right = "right" }
 local function captain()
-  local sheet = img("Actor/captain32.png")
-  local col = st.moving and WALKCYCLE[math.floor(st.walk * 9) % 4 + 1] or 0
-  local row = ROW[st.face]
-  local k = row * 7 + col
-  quads[k] = quads[k] or L.newQuad(col * 32, row * 32, 32, 32, sheet:getDimensions())
+  if st.asleep then return end
+  local dir = STRIP[st.face]
+  local name, i
   local nb = math.max(0, 1 - (st.time - st.nudge) / 0.18)
-  local ox, oy = st.nudgeX * 12 * math.sin(nb * math.pi), st.nudgeY * 12 * math.sin(nb * math.pi)
-  local size = 32 * SCALE
-  local x, y = math.floor(st.x - size / 2 + ox), math.floor(st.y - 31 * SCALE + oy)
-  L.setColor(1, 1, 1, 1)
-  local sk = SCALE / 3 -- the shadow and his glow were made for the 3x captain
-  L.draw(img("Actor/Shadow.png"), math.floor(st.x - 160 * sk + ox), math.floor(st.y - 212 * sk + oy), 0, sk, sk)
-  if st.face == "left" then L.draw(sheet, quads[k], x + size, y, 0, -SCALE, SCALE)
-  else L.draw(sheet, quads[k], x, y, 0, SCALE, SCALE) end
-end
-
--- The chest, opened: a stand-in until the art (the lid lifted from the painting, the inside dark)
-local lidQuad
-local function chestOpen()
-  if not st.chest then return end
-  local room = img("Rooms/Quarters.png")
-  lidQuad = lidQuad or L.newQuad(1346, 268, 80, 34, room:getDimensions())
-  local a = math.min(1, (st.time - st.chest) / 0.25)
-  L.setColor(0.08, 0.05, 0.035, 1); L.rectangle("fill", 1350, 276, 72, 22 * a + 4)
-  L.setColor(0.75, 0.75, 0.75, 1); L.draw(room, lidQuad, 1346, 276 - 30 * a, 0, 1, -0.9 * a + (1 - a), 0, 0)
-  L.setColor(1, 1, 1, 1)
-  local age = st.time - st.chest
-  if age < 1.6 then
-    local m, b = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
-    local f = math.max(0, 1 - age / 1.6)
-    L.setColor(1, 0.85, 0.45, 0.8 * f); L.draw(glow, 1386 - 70, 280 - 70 - age * 30, 0, 140 / 256, 140 / 256)
-    L.setBlendMode(m, b)
-    L.setColor(1, 1, 1, f); L.draw(img("HUD/coin.png"), 1386 - 24, 220 - age * 60, 0, 48 / 72, 48 / 72)
-    L.setColor(1, 1, 1, 1)
+  if st.menu and st.menu.where == "the window" then
+    name, i = "window_back", math.floor(st.time * 0.8) % 2
+  elseif st.pose and st.pose[1] == "reach" and st.time - st.pose[2] < 1.0 and st.face == "up" then
+    name, i = "reach_back", math.min(1, math.floor((st.time - st.pose[2]) * 8))
+  elseif st.moving then
+    name, i = "walk_" .. dir, math.floor(st.walk * 9) % 4
+  elseif st.pushing or nb > 0 or st.menu then
+    name, i = "push_" .. dir, 0
+  else
+    name, i = "idle_" .. dir, math.floor(st.time * 1.25) % 2
   end
+  local ox, oy = st.nudgeX * 12 * math.sin(nb * math.pi), st.nudgeY * 12 * math.sin(nb * math.pi)
+  local fx, fy = math.floor(st.x + ox), math.floor(st.y + oy) -- the feet
+  L.setColor(1, 1, 1, 1)
+  L.draw(img("Actor/Shadow.png"), fx - 64, fy - 24)
+  local h = HALO[st.watch]
+  if h > 0 then
+    local bm, ba = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
+    L.setColor(1, 1, 1, h); L.draw(img("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
+  end
+  cell("Actor/" .. name .. ".png", 32, 32, i, fx - 16 * SCALE, fy - 32 * SCALE, SCALE)
 end
 
--- the light of the watch over the room: the grade, the window beams and glass, the flames
-local function beamMesh(i, b, top, bottom)
-  meshes[i] = meshes[i] or L.newMesh(4, "fan", "dynamic")
-  local m = meshes[i]
-  m:setVertex(1, b[1], b[2], 0, 0, top[1], top[2], top[3], top[4])
-  m:setVertex(2, b[3], b[4], 0, 0, top[1], top[2], top[3], top[4])
-  m:setVertex(3, b[5], b[6], 0, 0, bottom[1], bottom[2], bottom[3], bottom[4])
-  m:setVertex(4, b[7], b[8], 0, 0, bottom[1], bottom[2], bottom[3], bottom[4])
-  return m
+-- the rooms' changing pieces: restorations, the chest, the hiding places
+local function shownLevel(id)
+  local lvl = level(id)
+  if st.work and st.work.id == id and st.time - st.work.at < 0.9 then return lvl - 1, 0 end
+  local a = st.work and st.work.id == id and math.min(1, (st.time - st.work.at - 0.9) / 0.5) or 1
+  return lvl, a
 end
-local function light()
-  local W = LIGHT[st.watch]
-  local x0 = st.camx
+local function pieces(room)
+  if room == 0 then
+    local lvl, a = shownLevel("bed")
+    local function bed(n, alpha)
+      if n < 0 then return end
+      L.setColor(1, 1, 1, alpha); L.draw(img("Restoration/Bed/tier_" .. n .. (st.asleep and "_asleep" or "") .. ".png"), 1168, 173)
+    end
+    if a < 1 then bed(lvl - 1, 1) end
+    bed(lvl, a)
+  end
+  for _, id in ipairs(ORDER) do
+    local p = Q.RESTORE[id].patch
+    if p and (p[2] < W2) == (room == 0) then
+      local lvl, a = shownLevel(id)
+      if lvl >= 1 then L.setColor(1, 1, 1, a); L.draw(img(p[1]), p[2], p[3]) end
+    end
+  end
+  L.setColor(1, 1, 1, 1)
+  if room ~= 0 then return end
+  if st.chest then
+    local f = math.min(4, math.floor((st.time - st.chest.at) * 12))
+    cell(st.chest.full and "Chest/chest_open.png" or "Chest/chest_open_repeat.png", 92, 132, f, 1340, 216)
+  end
+  if st.found.desk then cell("Silver/drawer.png", 68, 56, st.time - st.found.desk > 0.125 and 1 or 0, 684, 260) end
+  if st.found.stone then cell("Silver/loose_stone.png", 64, 72, st.time - st.found.stone > 0.125 and 1 or 0, 552, 268) end
+end
+
+-- snow: flakes over each window's glass and the pines, held to them by the painted masks
+local SNOW = {
+  { 0, "Rooms/Quarters/window/snow_mask.png", 1604, 72, 72, 120, 10 },
+  { W2, "Rooms/War-Room/window_left/snow_mask.png", W2 + 436, 70, 110, 160, 12 },
+  { W2, "Rooms/War-Room/window_right/snow_mask.png", W2 + 1486, 70, 110, 160, 12 },
+  { 0, nil, 0, 0, 144, 821, 46 },
+}
+local function snow(room)
+  for si, s in ipairs(SNOW) do
+    if s[1] == room then
+      L.stencil(function()
+        if s[2] then L.setShader(discard); L.draw(img(s[2]), room, 0); L.setShader()
+        else L.rectangle("fill", s[3], s[4], s[5], s[6]) end
+      end, "replace", 1)
+      L.setStencilTest("greater", 0)
+      L.setColor(1, 1, 1, 0.85)
+      for i = 1, s[7] do
+        local h1, h2, h3 = (i * 0.618 + si * 0.37) % 1, (i * 0.414 + si * 0.21) % 1, (i * 0.732) % 1
+        local fy = s[4] + (h2 * s[6] + st.time * (16 + 18 * h3)) % s[6]
+        local fx = s[3] + (h1 * s[5] + math.sin(st.time * 0.8 + i) * 5) % s[5]
+        L.draw(img("FX/snow.png"), math.floor(fx - 4), math.floor(fy - 4), 0, h3 > 0.6 and 1 or 0.75)
+      end
+      L.setStencilTest()
+    end
+  end
+  L.setColor(1, 1, 1, 1)
+end
+
+-- the room's light for the watch: the grade, the pines at night, the glass, snow, the beams, the light pools
+-- and their flames
+local function light(room)
+  local w = st.watch
+  local base = room == 0 and "Rooms/Quarters/" or "Rooms/War-Room/"
   local bm, ba = L.getBlendMode()
   L.setBlendMode("multiply", "premultiplied")
-  L.setColor(W.grade[1], W.grade[2], W.grade[3], 1); L.rectangle("fill", x0, 0, RW, RH)
-  for i, b in ipairs(Q.BEAMS) do
-    L.setColor(1, 1, 1, 1)
-    L.draw(beamMesh(i, b, { W.beamMul[1], W.beamMul[2], W.beamMul[3], 1 }, { 1, 1, 1, 1 }))
+  if w == 4 then L.setColor(1, 1, 1, 1); L.draw(img(base .. "night_grade.png"), room, 0)
+  else local g = GRADE[w]; L.setColor(g[1], g[2], g[3], 1); L.rectangle("fill", room, 0, RW, RH) end
+  L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
+  if room == 0 and w == 4 then L.draw(img("Rooms/Quarters/pines_dark.png"), 0, 0) end
+  local wname = WATCHES[w]:lower()
+  for _, win in ipairs(WINDOWS) do
+    if win[1] == room then L.draw(img(win[2] .. "glass_" .. wname .. ".png"), room, 0) end
   end
-  for _, g in ipairs(Q.GLASS) do L.setColor(W.glass[1], W.glass[2], W.glass[3], 1); L.rectangle("fill", g[1], g[2], g[3], g[4]) end
+  snow(room)
   L.setBlendMode("add", "alphamultiply")
-  for i, b in ipairs(Q.BEAMS) do
-    local c = W.beamAdd
-    L.setColor(1, 1, 1, 1)
-    L.draw(beamMesh(10 + i, b, { c[1], c[2], c[3], c[4] }, { c[1], c[2], c[3], 0 }))
+  for _, win in ipairs(WINDOWS) do
+    if win[1] == room then L.draw(img(win[2] .. "beam_" .. wname .. ".png"), room, 0) end
   end
-  -- flames: each glow breathes on its own noise
-  for i, f in ipairs(Q.FLAMES) do
-    if f[1] > x0 - 300 and f[1] < x0 + RW + 300 then
-      local n = love.math.noise(st.time * (f[5] and 3.2 or 5.5), i * 7.31)
-      local n2 = love.math.noise(st.time * 13, i * 3.7)
-      local s = f[4] * W.flames * (0.62 + 0.38 * n + 0.12 * (n2 - 0.5))
-      local r = f[3] * (0.94 + 0.08 * n)
-      L.setColor(1, 0.62, 0.28, math.min(1, s)); L.draw(glow, f[1] - r, f[2] - r, 0, 2 * r / 256, 2 * r / 256)
-      L.setColor(1, 0.85, 0.55, math.min(1, s * 0.9)); L.draw(glow, f[1] - r * 0.3, f[2] - r * 0.3, 0, 0.6 * r / 256, 0.6 * r / 256)
+  for i, l in ipairs(LIGHTS) do
+    if l[1] == room then
+      local n = love.math.noise(st.time * (l[3] == "hearth" and 2.4 or 4.5), i * 7.31)
+      L.setColor(1, 1, 1, POOLS[w] * (0.86 + 0.14 * n)); L.draw(img(l[2]), room, 0)
     end
   end
   L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
-end
-
--- the hammer over the bed (art/upper Placement.txt): colour when you can afford the restoration, grey when not
-local function hammer()
-  if st.restored then return end
-  local h = img("HUD/06-Restore-hammer.png")
-  local k = 1
-  local y = 81 + math.floor(math.sin(st.time * 2.6) * 5)
-  local can = st.silver >= QUILT
-  if not can then L.setShader(grey) end
-  L.setColor(1, 1, 1, can and 1 or 0.85)
-  L.draw(h, 1192, y, 0, k, k)
-  L.setShader(); L.setColor(1, 1, 1, 1)
-end
-
-local function panel(x, y, w, h)
-  if UI then UI.panel("panel_navy", x, y, w, h, 0)
-  else L.setColor(0.03, 0.05, 0.12, 0.94); L.rectangle("fill", x, y, w, h, 10); L.setColor(1, 1, 1) end
-end
-
--- the bed's menu, beside the bed
-local function choice(x, y, w, h, on, title, sub, subColor, a, dim)
-  L.setColor(on and 0.16 or 0.05, on and 0.13 or 0.07, on and 0.08 or 0.14, 0.95 * a); L.rectangle("fill", x, y, w, h, 8)
-  L.setLineWidth(on and 3 or 1.5); L.setColor(hex(on and "ffcc82" or "5a5f78", a)); L.rectangle("line", x, y, w, h, 8); L.setLineWidth(1)
-  text(title, x, y + 14, 26, dim and "8a8fa3" or (on and "ffcc82" or "f2eee4"), w, "center", false, a)
-  text(sub, x, y + 52, 20, subColor or "b9bdcc", w, "center", false, a)
-end
-local function optionInfo(id)
-  local nxt = WATCHES[math.min(4, st.watch + 1)]:lower()
-  if id == "restore" then
-    local enough = st.silver >= QUILT
-    return "Restore", QUILT .. " silver  ·  a watch", enough and "f2eee4" or "e0705a", not enough
-  elseif id == "rest" then return "Rest", "until " .. nxt
-  elseif id == "watch" then return "Watch the pass", "until " .. nxt
-  else local siege = st.day >= st.siege; return "Sleep", siege and "not tonight" or "until morning", nil, siege end
-end
-local function menu()
-  local m = st.menu
-  local a = math.min(1, (st.time - m.at) / 0.18)
-  local n = #m.opts
-  local w = n >= 3 and 660 or 540
-  local x, y = math.min(m.x, (m.x < W2 and 0 or W2) + RW - w - 40), 150
-  local shake = m.short and math.max(0, 1 - (st.time - m.short) / 0.4) or 0
-  local sx = math.sin(st.time * 60) * 8 * shake
-  local preview = m.opts[1] == "restore"
-  local h = (preview and 236 or 0) + 322
-  L.push(); L.translate(-math.floor(st.camx), (1 - a) * 12)
-  L.setColor(1, 1, 1, a)
-  panel(x, y, w, h)
-  text(m.title, x, y + 26, 34, "ffcc82", w, "center", true, a)
-  local cy = y + 90
-  if preview then
-    L.setColor(1, 1, 1, a)
-    local px = x + (w - 2 * 158 - 120) / 2
-    L.draw(img("Restoration/Before.png"), px, cy - 6, 0, 0.9, 0.9)
-    L.draw(img("Restoration/After.png"), px + 158 + 120, cy - 6, 0, 0.9, 0.9)
-    L.setColor(hex("ffcc82", a)); local ax, ay = x + w / 2, cy + 94 -- the arrow, before to after
-    L.rectangle("fill", ax - 18, ay - 6, 22, 12); L.polygon("fill", ax + 2, ay - 17, ax + 22, ay, ax + 2, ay + 17)
-    cy = cy + 236
-  end
-  local gap = 20
-  local cw = math.min(250, (w - 48 - gap * (n - 1)) / n)
-  local x0 = x + (w - (cw * n + gap * (n - 1))) / 2
-  for i, id in ipairs(m.opts) do
-    local t, sub, sc, dim = optionInfo(id)
-    choice(x0 + (i - 1) * (cw + gap) + (m.sel == i and sx or 0), cy, cw, 88, m.sel == i, t, sub, sc, a, dim)
-  end
-  if preview or m.kind == "bed" then
-    text("You have " .. st.silver .. " silver.", x, cy + 104, 22, "b9bdcc", w, "center", false, a)
-  end
-  local where = m.kind == "bed" and "the bed" or "the window"
-  text(n > 1 and ("Left and right choose.  Walk into " .. where .. " to confirm.") or ("Walk into " .. where .. " again to confirm."),
-    x, cy + 144, 20, "8bdfbf", w, "center", false, a)
-  text("Step back to leave.", x, cy + 172, 18, "8a8fa3", w, "center", false, a)
-  L.pop(); L.setColor(1, 1, 1, 1)
-end
-
--- the keep's map, open on the war room's table
-local MAPQ = { quarters = { 1140, 351, 78, 120 }, warroom = { 1218, 351, 141, 120 } }
-local function drawMap(sw, sh)
-  local m = img("Map/Keep.png")
-  local a = math.min(1, (st.time - st.map.at) / 0.25)
-  L.setColor(0, 0, 0, 0.8 * a); L.rectangle("fill", 0, 0, sw, sh)
-  local k = math.min(sw / 1440, (sh - 40) / 936) * (0.96 + 0.04 * a)
-  local mx, my = (sw - 1440 * k) / 2, (sh - 936 * k) / 2
-  L.push(); L.translate(mx, my); L.scale(k)
-  L.setColor(1, 1, 1, a); L.draw(m, 0, 0)
-  local pulse = 0.55 + 0.45 * math.sin(st.time * 4)
-  for id, b in pairs(MAPQ) do
-    local here = id == "warroom"
-    if id == "quarters" and st.restored then
-      L.setBlendMode("add"); L.setColor(1, 0.72, 0.35, 0.22 * a); L.rectangle("fill", b[1], b[2], b[3], b[4]); L.setBlendMode("alpha")
+  for i, l in ipairs(LIGHTS) do
+    if l[1] == room then
+      local f = FLAME[l[3]]
+      local fr = math.floor(st.time * f[4] + i * 2.7) % f[3] -- each flame on its own playhead
+      cell("Flames/" .. l[3] .. ".png", f[1], f[2], fr, room + l[4] - f[5], l[5] - f[6])
+      if l[3] == "hearth" then
+        L.setBlendMode("add", "alphamultiply")
+        cell("Flames/embers.png", 128, 160, math.floor(st.time * 12) % 12, room + l[4] - 64, l[5] - 160)
+        L.setBlendMode(bm, ba)
+      end
     end
-    L.setLineWidth(3); L.setColor(1, 0.8, 0.5, (here and pulse or 0.7) * a); L.rectangle("line", b[1], b[2], b[3], b[4])
   end
-  L.pop()
-  L.setLineWidth(1)
-  local function label(s, b, dy)
-    local x, y = mx + (b[1] + b[3] / 2) * k, my + (b[2] + dy) * k
-    L.setFont(font(math.max(12, math.floor(15 * k / 0.7)))); local w = L.getFont():getWidth(s) + 16
-    L.setColor(0.02, 0.03, 0.08, 0.85 * a); L.rectangle("fill", x - w / 2, y - 4, w, L.getFont():getHeight() + 8, 6)
-    L.setColor(1, 0.85, 0.6, a); L.print(s, math.floor(x - w / 2 + 8), math.floor(y))
+end
+
+-- the hammers: over each thing that can be restored; gold when you can afford it, iron when you cannot
+local function marker(id, behind)
+  local R = Q.RESTORE[id]
+  local px, py = R.pin[1], R.pin[2]
+  if (not R.float) ~= (behind ~= nil) then return end
+  if behind ~= nil and behind ~= (py < st.y) then return end
+  local work = st.work and st.work.id == id and st.time - st.work.at
+  local bm, ba = L.getBlendMode()
+  if work and work < 0.9 then
+    cell("Markers/marker_working.png", 100, 102, math.floor(work * 8) % 6, px - 50, py - 102)
+    return
+  elseif work and work < 0.9 + 8 / 12 then
+    L.setBlendMode("add", "alphamultiply")
+    cell("Markers/marker_done.png", 188, 188, math.floor((work - 0.9) * 12), px - 94, py - 142)
+    L.setBlendMode(bm, ba)
   end
-  label("Your quarters", MAPQ.quarters, -36)
-  label("You are here", MAPQ.warroom, MAPQ.warroom[4] + 10)
+  if level(id) >= maxLevel(id) then return end
+  if id == "passes" and st.camx < 1 then return end
+  local y = py + (R.float and math.floor(math.sin(st.time * 2.6 + px) * 4) or 0)
+  if st.silver >= costOf(id) then
+    L.draw(img("Markers/marker_ready.png"), px - 50, y - 102)
+    L.setBlendMode("add", "alphamultiply")
+    cell("Markers/marker_ready_glow.png", 148, 148, math.floor(st.time * 3) % 6, px - 74, y - 126)
+    L.setBlendMode(bm, ba)
+  else
+    L.draw(img("Markers/marker_short.png"), px - 50, y - 102)
+  end
+end
+
+-- the menu's card: the chosen choice's frame (the offer for a restoration, the plain frame for the rest)
+local function card()
+  local m = st.menu
+  local id = m.opts[m.sel]
+  local a = math.min(1, (st.time - m.at) / 0.18)
+  local x, y = math.min(m.x, (m.x < W2 and 0 or W2) + RW - 540 - 40), 150
+  local shake = m.short and math.max(0, 1 - (st.time - m.short) / 0.4) or 0
+  x = x + math.floor(math.sin(st.time * 60) * 8 * shake)
+  y = y + math.floor((1 - a) * 12)
+  L.setColor(1, 1, 1, a)
+  local verb = "Walk into " .. m.where .. " to "
+  local night = st.watch >= 4
+  if id == "restore" then
+    local R = Q.RESTORE[m.target]
+    local n = level(m.target) + 1
+    local cost = costOf(m.target)
+    local enough = st.silver >= cost
+    L.draw(img("Offers/offer_frame.png"), x, y)
+    slot(R.title[n], { 44, 18, 452, 39 }, x, y, 30, "ffcc82", true, a)
+    L.setColor(1, 1, 1, a)
+    L.draw(img("Offers/" .. R.offer[n] .. "/Before.png"), x + 62, y + 84, 0, 158 / 176, 200 / 222)
+    L.draw(img("Offers/" .. R.offer[n] .. "/After.png"), x + 320, y + 84, 0, 158 / 176, 200 / 222)
+    L.draw(img("Offers/arrow.png"), x + 242, y + 170)
+    slot(cost .. " silver      you have " .. st.silver, { 48, 308, 444, 46 }, x, y, 24, enough and "f2eee4" or "e0705a", false, a, "Offers/silver.png")
+    slot(night and "No work at night: in the morning" or "A watch's work", { 48, 354, 444, 46 }, x, y, 24, night and "e0705a" or "f2eee4", false, a, "Offers/watch.png")
+    local hint = not enough and "Look for silver. The chest fills each morning." or (night and "Sleep, and come back in the morning.") or (verb .. "restore it.")
+    slot(hint, { 40, 414, 460, 36 }, x, y, 20, (enough and not night) and "8bdfbf" or "b9bdcc", false, a)
+  else
+    L.draw(img("Offers/sleep_frame.png"), x, y)
+    local nxt = WATCHES[math.min(4, st.watch + 1)]:lower()
+    local title, time, cost, hint, hc = NAMES[id], "Until " .. nxt, "Costs nothing", verb .. id .. ".", "8bdfbf"
+    if id == "sleep" then
+      title, time = "Sleep", "Until morning"
+      cost = st.bed == 0 and "A cold night under a torn quilt" or "A warm night"
+      if st.day >= st.siege then cost, hint, hc = "The host is at the walls", "There is no sleeping tonight.", "e0705a" end
+    elseif id == "watch" then title, hint = "Watch the pass", verb .. "watch."
+    elseif id == "map" then title, time, cost, hint = "The keep's map", "Takes no time", "Every hall, and where you stand", verb .. "read it."
+    end
+    slot(title, { 42, 16, 456, 40 }, x, y, 30, "ffcc82", true, a)
+    slot(time, { 44, 76, 452, 34 }, x, y, 22, "f2eee4", false, a, id ~= "map" and "Offers/watch.png" or nil)
+    slot(cost, { 44, 112, 452, 34 }, x, y, 20, "b9bdcc", false, a)
+    slot(hint, { 44, 165, 452, 35 }, x, y, 20, hc, false, a)
+  end
+  -- the choices, above the card, when there is more than one; and how to leave, below it
+  if #m.opts > 1 then
+    L.setFont(font(22, true))
+    local parts, total = {}, 0
+    for i, o in ipairs(m.opts) do parts[i] = NAMES[o]; total = total + L.getFont():getWidth(NAMES[o]) + (i > 1 and 44 or 0) end
+    local tx = x + (540 - total) / 2
+    L.setColor(0.02, 0.03, 0.08, 0.82 * a); L.rectangle("fill", tx - 70, y - 48, total + 140, 40, 8)
+    for i, p in ipairs(parts) do
+      text(p, tx, y - 42, 22, i == m.sel and "ffcc82" or "8a8fa3", 400, "left", true, a)
+      tx = tx + L.getFont():getWidth(p) + 44
+    end
+    L.setColor(1, 1, 1, m.sel > 1 and a or 0.25 * a); L.draw(img("Offers/arrow.png"), x + (540 - total) / 2 - 22, y - 42, 0, -0.8, 0.8)
+    L.setColor(1, 1, 1, m.sel < #m.opts and a or 0.25 * a); L.draw(img("Offers/arrow.png"), x + (540 + total) / 2 + 22, y - 42, 0, 0.8, 0.8)
+  end
+  local h = id == "restore" and 470 or 220
+  text("Step back to leave.", x, y + h + 8, 18, "8a8fa3", 540, "center", false, a)
+  L.setColor(1, 1, 1, 1)
+end
+
+-- the keep's map, unrolled on the war room's table: the live map drawn inside each frame's open part
+local function mapFrame(name, i)
+  if not mapFrames[name] then
+    local data = love.image.newImageData(ART .. "Map/" .. name .. ".png") -- 8640 wide: cut before upload
+    mapFrames[name] = {}
+    for f = 0, 5 do
+      local d = love.image.newImageData(1440, 936)
+      d:paste(data, 0, 0, f * 1440, 0, 1440, 936)
+      mapFrames[name][f] = L.newImage(d)
+    end
+    data:release()
+  end
+  return mapFrames[name][i]
+end
+local CLIP_UNROLL = { { 720, 0, 0, 936 }, { 615, 0, 210, 936 }, { 419, 0, 602, 936 }, { 227, 0, 986, 936 }, { 65, 0, 1310, 936 }, { 0, 0, 1440, 936 } }
+local function drawMap(sw, sh)
+  local m = st.map
+  local t = m.closing and st.time - m.closing or st.time - m.at
+  local f = math.min(5, math.floor(t * 12))
+  local open = m.closing and 5 - f or f -- how far unrolled
+  local dim = m.closing and math.max(0, 1 - t / MAP_ANIM) or math.min(1, t / 0.2)
+  L.setColor(0, 0, 0, 0.8 * dim); L.rectangle("fill", 0, 0, sw, sh)
+  local k = math.min(sw / 1440, (sh - 40) / 936)
+  local mx, my = (sw - 1440 * k) / 2, (sh - 936 * k) / 2
+  local c = CLIP_UNROLL[open + 1]
+  local done = not m.closing and t >= MAP_ANIM
+  if c[3] > 0 then
+    if not done then L.setScissor(math.floor(mx + c[1] * k), math.floor(my), math.ceil(c[3] * k) + 1, math.ceil(936 * k)) end
+    L.push(); L.translate(mx, my); L.scale(k)
+    L.setColor(1, 1, 1, 1)
+    L.draw(img("Map/Keep.png"), 0, 0)
+    if st.bed >= 1 or st.done.rug or st.done.shelf then L.draw(img("Map/quarters_restored.png"), 1140, 351) end
+    L.draw(img("Map/war_room_frame.png"), 0, 0)
+    local bob = math.floor(math.sin(st.time * 3) * 4)
+    L.draw(img("Map/you_are_here.png"), 1288 - 37, 361 - 90 + bob)
+    L.pop()
+    L.setScissor()
+  end
+  if not done then
+    L.push(); L.translate(mx, my); L.scale(k)
+    L.setColor(1, 1, 1, 1)
+    L.draw(mapFrame(m.closing and "roll_up_edges" or "unroll_edges", f), 0, 0)
+    L.pop()
+  end
   L.setColor(1, 1, 1, 1)
 end
 
 local NUM = { "one", "two", "three", "four", "five", "six" }
 function Q.siegeText()
   local left = st.siege - st.day
-  if left <= 0 then return "Siege tonight", true end
-  if st.guess <= 1 then return "Siege any day now", true end
-  return "Siege in about " .. (NUM[st.guess] or st.guess) .. " days", false
+  if left <= 0 then return "Siege tonight", "tonight" end
+  if st.guess <= 1 then return "Siege any day now", "close" end
+  return "Siege in about " .. (NUM[st.guess] or st.guess) .. " days", st.guess <= 2 and "close" or "calm"
+end
+
+local function room(r)
+  L.setColor(1, 1, 1, 1)
+  L.draw(img(r == 0 and "Rooms/Quarters/room_unlit.png" or "Rooms/War-Room/room_unlit.png"), r, 0)
+  pieces(r)
+  light(r)
 end
 
 function Q.draw()
   local sw, sh = L.getDimensions()
-  L.setCanvas({ canvas, stencil = false }); L.clear(0, 0, 0, 1)
+  L.setCanvas({ canvas, stencil = true }); L.clear(0, 0, 0, 1)
   L.push(); L.translate(-math.floor(st.camx), 0)
-  L.setColor(1, 1, 1, 1)
-  if st.camx < RW - 1 then
-    L.draw(img("Rooms/Quarters.png"), 0, 0)
-    if st.restored then
-      L.setColor(1, 1, 1, math.min(1, (st.time - st.restoredAt) / 1.1)); L.draw(img("Rooms/Quarters-restored.png"), 0, 0)
-      L.setColor(1, 1, 1, 1)
-    end
-    chestOpen()
-  end
-  if st.camx > 1 then L.draw(img("Rooms/War-Room.png"), RW, 0) end
+  if st.camx < RW - 1 then room(0) end
+  if st.camx > 1 then room(W2) end
+  marker("rug", true)
   captain()
-  light()
-  if st.camx < RW - 1 then
-    hammer()
-    if st.restored and UI and st.time - st.restoredAt < 1.2 then
-      local m, b = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
-      UI.draw("moment_sparks", st.time - st.restoredAt, 1254 - 480, 280 - 240); L.setBlendMode(m, b)
-    end
-  end
+  marker("rug", false)
+  for _, id in ipairs(ORDER) do marker(id) end
   if st.line then
     local fa = math.min(1, (st.line[2] - st.time) / 0.4)
     L.setFont(font(26)); local w = L.getFont():getWidth(st.line[1]) + 40
     local cx = math.max(w / 2 + 10 + st.camx, math.min(st.camx + RW - w / 2 - 10, st.x))
-    local y = st.y - 32 * SCALE - 60
+    local y = math.max(120, st.y - 32 * SCALE - 60)
     L.setColor(0.02, 0.03, 0.08, 0.82 * fa); L.rectangle("fill", cx - w / 2, y, w, 46, 10)
     text(st.line[1], cx - w / 2, y + 9, 26, "f2eee4", w, "center", false, fa)
   end
+  if st.menu then card() end
   L.pop()
-  if st.menu then menu() end
   -- the HUD: the day and its watch, and the scouts' guess at the siege; nothing else
-  L.setColor(1, 1, 1, 1); L.draw(img("HUD/No-text.png"), 0, 0)
-  text("Day " .. st.day, 0, 22, 25, "f2eee4", 158, "right", true)
-  text(WATCHES[st.watch], 192, 22, 25, "ffcc82", 300, "left", true)
-  local siege, close = Q.siegeText()
-  text(siege, 1300, 22, 25, close and "ffcc82" or "f2eee4", 661, "right", true)
+  L.setColor(1, 1, 1, 1); L.draw(img("HUD/strip_blank.png"), 0, 0)
+  L.draw(img("HUD/" .. WATCHES[st.watch]:lower() .. ".png"), 24, 14, 0, 56 / 38, 56 / 38)
+  local siege, mood = Q.siegeText()
+  L.draw(img("HUD/siege_" .. mood .. ".png"), 1971, 19, 0, 45 / 72, 45 / 72)
+  slot("Day " .. st.day, { 90, 22, 77, 32 }, 0, 0, 25, "f2eee4", true)
+  text(WATCHES[st.watch], 194, 23, 25, "ffcc82", 160, "left", true)
+  text(siege, 1437, 21, 25, mood == "calm" and "f2eee4" or "ffcc82", 520, "right", true)
   if st.fade then
     local a = st.time - st.fade.at
-    L.setColor(0, 0, 0, a < 0.9 and a / 0.9 or math.max(0, 1 - (a - 0.9) / 0.9)); L.rectangle("fill", 0, 0, RW, RH)
+    L.setColor(0, 0, 0, a < 0 and 0 or (a < 0.9 and a / 0.9 or math.max(0, 1 - (a - 0.9) / 0.9))); L.rectangle("fill", 0, 0, RW, RH)
   end
   L.setCanvas()
   -- fitted to the window, letterboxed
@@ -561,12 +737,16 @@ local function check()
     st.input = { 0, 0 }; Q.update(1 / 60)
     assert(math.abs(st.x - x) < 12 and math.abs(st.y - y) < 12, ("walk to %d,%d stopped at %d,%d"):format(x, y, st.x, st.y))
   end
+  local UP, DOWN, LEFT, RIGHT = { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 }
   local function push(dir) frames(30, dir) end
-  local function last() for _ = 1, 3 do frames(4, { 1, 0 }) end end -- choose the menu's last option (Sleep)
+  local function tap(dir, n) for _ = 1, n or 1 do frames(4, dir) end end
+  local function sleepNow() -- from the bed's front: the menu, its last choice, confirm, the night
+    walkTo(1254, 440); push(UP); tap(RIGHT, 3); push(UP); idle(180)
+  end
   fresh(7)
   idle(20); shot("q_start")
   -- walls hold
-  frames(120, { 0, 1 }); assert(st.y <= 762 and st.y > 700, "the south wall holds: " .. st.y)
+  frames(120, DOWN); assert(st.y <= 762 and st.y > 700, "the south wall holds: " .. st.y)
   log("Walls hold")
   -- the siege is a guess, a day out either way
   for seed = 1, 40 do
@@ -575,61 +755,82 @@ local function check()
   end
   fresh(7)
   log("The siege is a guess: day " .. st.siege .. ", guessed " .. Q.siegeText())
-  -- the bed: one menu, restore or sleep; left and right choose, the bed confirms, a step back leaves
-  local UP = { 0, -1 }
+  -- the bed: one menu; left and right choose, the bed confirms, a step back leaves
   walkTo(1254, 440); push(UP)
   assert(st.menu and #st.menu.opts == 3 and st.menu.sel == 1, "the bed opens its menu: Restore, Rest, Sleep"); shot("q_menu")
-  push(UP); assert(not st.restored and st.silver == 0 and st.menu, "no silver, no quilt; the menu stays")
-  frames(4, { 1, 0 }); frames(4, { 1, 0 }); frames(4, { 1, 0 }); assert(st.menu.sel == 3, "right walks to Sleep, and stops")
-  shot("q_menu_sleep")
-  frames(4, { -1, 0 }); frames(4, { -1, 0 }); assert(st.menu.sel == 1, "left walks back to Restore")
-  local y0 = st.y; frames(12, { 0, 1 }); assert(not st.menu and st.y > y0, "a step back leaves the menu")
-  log("The bed's menu: Restore or Sleep; without silver nothing is bought; a step back leaves")
-  -- the chest opens and pays once
-  walkTo(1386, 440); push(UP); assert(st.silver == 12 and st.chest, "the chest opens and pays 12: " .. st.silver)
-  shot("q_chest")
-  push(UP); assert(st.silver == 12, "the chest pays once")
-  log("The chest opens and pays once")
-  -- the quilt: Restore, confirmed by walking into the bed; it takes a watch
+  push(UP); assert(st.bed == 0 and st.silver == 0 and st.menu, "no silver, no quilt; the menu stays")
+  tap(RIGHT, 3); assert(st.menu.sel == 3, "right walks to Sleep, and stops"); shot("q_menu_sleep")
+  tap(LEFT, 2); assert(st.menu.sel == 1, "left walks back to Restore")
+  local y0 = st.y; frames(12, DOWN); assert(not st.menu and st.y > y0, "a step back leaves the menu")
+  log("The bed's menu: Restore, Rest, Sleep; without silver nothing is bought; a step back leaves")
+  -- the chest: the day's pay, once
+  walkTo(1386, 440); push(UP); assert(st.silver == PAY and st.chest and st.chest.full, "the chest pays: " .. st.silver)
+  idle(4); shot("q_chest")
+  frames(10, DOWN); push(UP); assert(st.silver == PAY, "the chest pays once a day")
+  log("The chest opens and pays " .. PAY .. ", once a day")
+  -- the quilt: Restore, confirmed by walking into the bed; the hammer works a moment, then the room changes
   walkTo(1254, 440); push(UP); assert(st.menu and st.menu.sel == 1); push(UP)
-  assert(st.restored and st.silver == 12 - QUILT and st.watch == 2 and not st.menu, "confirming restores the quilt in a watch")
-  idle(30); shot("q_sparks"); idle(80); walkTo(1080, 560); shot("q_restored")
-  log("Restoring the quilt from the bed's menu: " .. st.silver .. " silver left, midday")
-  -- the window passes the watches; the light follows
-  walkTo(1648, 400); push(UP); assert(st.menu and st.menu.kind == "window" and st.watch == 2, "the window asks; no time passes")
+  assert(st.bed == 1 and st.silver == PAY - 7 and st.watch == 2 and not st.menu, "confirming restores the quilt in a watch")
+  idle(10); shot("q_work"); idle(90); frames(20, DOWN); shot("q_restored")
+  log("The quilt restored from the bed's menu: " .. st.silver .. " silver left, midday")
+  -- hidden silver: the desk's drawer and the loose stone, once each
+  walkTo(830, 400); push(UP); assert(st.silver == 5 + 6 and st.found.desk, "the drawer: " .. st.silver)
+  walkTo(584, 400); push(UP); assert(st.silver == 20 and st.found.stone, "the stone: " .. st.silver); idle(10); shot("q_found")
+  frames(10, DOWN); push(UP); assert(st.silver == 20, "the stone pays once")
+  log("The desk's drawer and the loose stone: " .. st.silver .. " silver")
+  -- the rug: its hammer stands on it
+  walkTo(1008, 420); push(UP); assert(st.menu and st.menu.target == "rug", "the rug's hammer opens its offer"); shot("q_rug_offer")
+  push(UP); assert(st.done.rug and st.silver == 11 and st.watch == 3, "the rug restored"); idle(120); frames(20, DOWN); shot("q_rug")
+  log("The rug, by walking into its hammer: evening, " .. st.silver .. " silver")
+  -- the window: asks first; stepping back costs nothing
+  walkTo(1648, 400); push(UP); assert(st.menu and st.menu.where == "the window" and st.watch == 3, "the window asks; no time passes")
   shot("q_window")
-  frames(12, { 0, 1 }); assert(not st.menu and st.watch == 2, "stepping back from the window loses nothing")
-  push(UP); push(UP); assert(st.watch == 3, "watching the pass passes a watch"); idle(10); shot("q_evening")
-  walkTo(1254, 440); push(UP); assert(st.menu.opts[1] == "rest" and st.menu.opts[2] == "sleep", "restored: Rest, Sleep"); shot("q_menu_rest"); push(UP)
-  assert(st.watch == 4 and not st.menu, "resting at the bed passes a watch"); idle(10); walkTo(1500, 520); shot("q_night")
-  walkTo(1648, 400); push(UP); assert(not st.menu and st.watch == 4, "night is the last watch")
-  log("Time passes only when chosen: watching from the window, resting at the bed")
-  -- sleep: the menu holds only Sleep now; walk in again, a new morning and a new guess
-  walkTo(1254, 440); push(UP); assert(st.menu and #st.menu.opts == 1 and st.menu.opts[1] == "sleep", "at night only Sleep is left")
-  shot("q_sleep"); push(UP); idle(130)
-  assert(st.day == 2 and st.watch == 1 and not st.fade, "sleeping brings the morning of day 2: " .. st.day)
-  log("The bed sleeps you to day 2: " .. Q.siegeText())
-  -- a flavour line
-  walkTo(420, 420); push({ 0, -1 }); assert(st.line and st.line[1]:find("fire"), "the fire has a line"); shot("q_line")
+  frames(12, DOWN); assert(not st.menu and st.watch == 3, "stepping back from the window loses nothing")
+  push(UP); push(UP); assert(st.watch == 4, "watching the pass passes a watch"); idle(10); frames(20, DOWN); shot("q_night")
+  log("Time passes only when chosen: the window asks")
+  -- at night: no work; the bed's menu holds Restore (refused) and Sleep
+  walkTo(1254, 440); push(UP); assert(#st.menu.opts == 2 and st.menu.opts[2] == "sleep", "at night: Restore, Sleep")
+  push(UP); assert(st.bed == 1 and st.menu and st.silver == 11, "no work at night"); shot("q_night_menu")
+  tap(RIGHT); push(UP); idle(30); shot("q_asleep"); idle(150)
+  assert(st.day == 2 and st.watch == 1 and not st.fade and not st.chest, "sleeping brings the morning of day 2: " .. st.day)
+  log("No work at night; the bed sleeps you to day 2: " .. Q.siegeText())
+  -- a new morning, new pay; the bookshelf
+  walkTo(1386, 440); push(UP); assert(st.silver == 11 + PAY, "the chest refills each morning: " .. st.silver)
+  walkTo(1386, 480)
+  walkTo(300, 520); push(DOWN); assert(st.menu and st.menu.target == "shelf", "the shelf's offer")
+  push(DOWN); assert(st.done.shelf and st.silver == 15 and st.watch == 2, "the shelf restored: " .. st.silver)
+  idle(120); walkTo(560, 470); shot("q_shelf")
+  log("Day 2: the chest refilled; the bookshelf restored: " .. st.silver .. " silver")
+  walkTo(420, 420); push(UP); assert(st.line and st.line[1]:find("fire"), "the fire has a line"); shot("q_line")
   -- east through the passage to the war room
   walkTo(1700, 456); walkTo(2300, 456)
   idle(90)
   assert(st.camx == RW, "the view moves to the war room: " .. st.camx); shot("q_warroom")
   log("East through the passage to the war room")
-  -- the map, on the table; a fresh step closes it
-  walkTo(W2 + 1030, 730); push({ 0, -1 }); assert(st.map, "the table opens the map")
-  idle(30); shot("q_map")
-  frames(10, { 0, 1 }); assert(not st.map, "a step closes the map")
-  log("The table opens the map; a step closes it")
-  walkTo(W2 + 600, 730); walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
+  -- the table: its menu (the map, the passes); the map unrolls, a fresh step rolls it up
+  walkTo(W2 + 1030, 680); push(UP); assert(st.menu and st.menu.opts[1] == "map", "the table's menu: the map, the passes")
+  shot("q_table")
+  tap(UP); assert(st.map and not st.menu, "the table opens the map"); shot("q_map_unroll"); idle(40); shot("q_map")
+  frames(10, DOWN); assert(st.map and st.map.closing, "a step rolls the map up"); shot("q_map_rollup"); idle(40); assert(not st.map, "the map is put away")
+  log("The table opens the map; it unrolls, and a step rolls it up")
+  push(UP); tap(RIGHT); assert(st.menu.opts[st.menu.sel] == "restore"); push(UP)
+  assert(st.done.passes and st.silver == 5, "the passes marked: " .. st.silver); idle(120); frames(20, DOWN); shot("q_passes")
+  push(UP); assert(st.map and not st.menu, "once the passes are marked the table opens the map at once"); idle(40)
+  frames(10, DOWN); idle(40); assert(not st.map)
+  log("The passes marked on the war map; the table now opens the map at once")
+  -- the banners: an offer you cannot yet afford
+  walkTo(W2 + 1030, 700); walkTo(W2 + 700, 700); walkTo(W2 + 700, 360); walkTo(W2 + 830, 360)
+  push(UP); assert(st.menu and st.menu.target == "banners", "the banners' offer")
+  push(UP); assert(not st.done.banners and st.silver == 5, "not enough silver for the banners"); shot("q_banners")
+  frames(12, DOWN); assert(not st.menu)
+  log("The banners: offered, and refused without the silver")
+  walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
   idle(90)
   assert(st.camx == 0, "back to the quarters")
   -- to the siege: no sleeping on the night the host arrives
-  while st.day < st.siege do
-    walkTo(1254, 440); push(UP); last(); push(UP); idle(130); walkTo(1254, 560)
-  end
+  while st.day < st.siege do sleepNow(); walkTo(1254, 560) end
   assert(Q.siegeText() == "Siege tonight", Q.siegeText())
-  walkTo(1254, 440); push(UP); last(); push(UP); assert(st.menu and not st.fade and st.day == st.siege, "no sleep on the siege's night")
+  walkTo(1254, 440); push(UP); tap(RIGHT, 3); push(UP); assert(st.menu and not st.fade and st.day == st.siege, "no sleep on the siege's night")
   shot("q_siege")
   log("On the siege's day the HUD is certain and the bed refuses")
   log("PASS")
@@ -642,22 +843,12 @@ function Q.start(args, onBack)
     saved[k] = love[k] or false
   end
   canvas = canvas or L.newCanvas(RW, RH)
-  grey = grey or L.newShader([[
+  discard = discard or L.newShader([[
     vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) {
-      vec4 p = Texel(t, uv) * c;
-      float g = dot(p.rgb, vec3(0.3, 0.59, 0.11));
-      return vec4(vec3(g * 0.72), p.a);
+      vec4 p = Texel(t, uv);
+      if (p.a < 0.5) discard;
+      return p * c;
     }]])
-  if not glow then -- a soft round light, for flames
-    local d = love.image.newImageData(256, 256)
-    d:mapPixel(function(x, y)
-      local r = math.sqrt((x - 127.5) ^ 2 + (y - 127.5) ^ 2) / 128
-      local a = math.max(0, 1 - r); return 1, 1, 1, a * a
-    end)
-    glow = L.newImage(d); glow:setFilter("linear", "linear")
-  end
-  local ok, pack = pcall(require, "art.keep8ui.keep8ui")
-  if ok and pcall(pack.configure) then UI = pack end
   fresh()
   local runCheck
   for _, a in ipairs(args or {}) do if a == "--quarters-check" then runCheck = true end end
@@ -672,7 +863,7 @@ function Q.start(args, onBack)
   love.draw = Q.draw
   love.keypressed = function(k)
     if k == "escape" then
-      if st.map then st.map = nil else Q.leave() end
+      if st.map then closeMap() else Q.leave() end
     end
   end
   love.mousepressed, love.mousereleased, love.mousemoved, love.wheelmoved, love.textinput = nil, nil, nil, nil, nil

@@ -1,0 +1,2542 @@
+{
+  "version": 9,
+  "unit": "canvas px",
+  "origin": "top left",
+  "room": [
+    2048,
+    821
+  ],
+  "grid": [
+    512,
+    205
+  ],
+  "scale": 4,
+  "edge": "repeat last scanline",
+  "map": [
+    1440,
+    936
+  ],
+  "color": "sRGB, straight RGBA8",
+  "coordinates": "Absolute x,y. Rectangles are x,y,width,height. Animations are horizontal and numbered from 0. Anchor in source cell pixels. Target in room coordinates unless marked map or moving.",
+  "watches": [
+    "morning",
+    "midday",
+    "evening",
+    "night"
+  ],
+  "order": [
+    "room_unlit",
+    "restorations",
+    "container states",
+    "night_grade if needed",
+    "exterior",
+    "glass",
+    "snow",
+    "beam",
+    "Light",
+    "Flames",
+    "actor foot shadow",
+    "actor halo",
+    "actor or sleep patch",
+    "marker",
+    "HUD",
+    "offers"
+  ],
+  "interaction": {
+    "bed": {
+      "tierPatch": [
+        1168,
+        173,
+        176,
+        222
+      ],
+      "hammer": [
+        1136,
+        377
+      ]
+    },
+    "chest": [
+      1340,
+      262,
+      92,
+      86
+    ],
+    "table": [
+      840,
+      400,
+      400,
+      212
+    ],
+    "drawer": [
+      684,
+      260,
+      68,
+      56
+    ],
+    "looseStone": [
+      552,
+      268,
+      64,
+      72
+    ],
+    "mapPin": {
+      "quarters": [
+        1179,
+        361
+      ],
+      "warRoom": [
+        1288,
+        361
+      ]
+    }
+  },
+  "files": {
+    "Actor/Halo.png": {
+      "size": [
+        368,
+        336
+      ],
+      "blend": "add",
+      "anchor": [
+        184,
+        232
+      ]
+    },
+    "Actor/Shadow.png": {
+      "size": [
+        128,
+        48
+      ],
+      "blend": "alpha",
+      "anchor": [
+        64,
+        24
+      ]
+    },
+    "Actor/captain32.png": {
+      "size": [
+        224,
+        128
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "type": "atlas",
+      "columns": 7,
+      "rows": [
+        "front",
+        "back",
+        "right",
+        "left"
+      ],
+      "anchor": [
+        16,
+        32
+      ],
+      "walk": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "walkFps": 9,
+      "idle": 0,
+      "scale": 4
+    },
+    "Actor/idle_back.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 1.25,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/idle_front.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 1.25,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/idle_left.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 1.25,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/idle_right.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 1.25,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/push_back.png": {
+      "size": [
+        32,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "fps": 10,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/push_front.png": {
+      "size": [
+        32,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "fps": 10,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/push_left.png": {
+      "size": [
+        32,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "fps": 10,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/push_right.png": {
+      "size": [
+        32,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "fps": 10,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/reach_back.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 8,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/walk_back.png": {
+      "size": [
+        128,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "fps": 9,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/walk_front.png": {
+      "size": [
+        128,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "fps": 9,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/walk_left.png": {
+      "size": [
+        128,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "fps": 9,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/walk_right.png": {
+      "size": [
+        128,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "fps": 9,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Actor/window_back.png": {
+      "size": [
+        64,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        32,
+        32
+      ],
+      "frames": 2,
+      "fps": 0.8,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        16,
+        32
+      ],
+      "scale": 4
+    },
+    "Chest/chest_open.png": {
+      "size": [
+        460,
+        132
+      ],
+      "blend": "alpha",
+      "cell": [
+        92,
+        132
+      ],
+      "frames": 5,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        0,
+        46
+      ],
+      "at": [
+        1340,
+        262
+      ],
+      "topLeft": [
+        1340,
+        216
+      ]
+    },
+    "Chest/chest_open_repeat.png": {
+      "size": [
+        460,
+        132
+      ],
+      "blend": "alpha",
+      "cell": [
+        92,
+        132
+      ],
+      "frames": 5,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        0,
+        46
+      ],
+      "at": [
+        1340,
+        262
+      ],
+      "topLeft": [
+        1340,
+        216
+      ]
+    },
+    "Chest/coin_glint.png": {
+      "size": [
+        576,
+        128
+      ],
+      "blend": "add",
+      "cell": [
+        96,
+        128
+      ],
+      "frames": 6,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        48,
+        120
+      ],
+      "at": [
+        1386,
+        294
+      ]
+    },
+    "FX/mote.png": {
+      "size": [
+        4,
+        4
+      ],
+      "blend": "add",
+      "anchor": [
+        2,
+        2
+      ]
+    },
+    "FX/snow.png": {
+      "size": [
+        8,
+        8
+      ],
+      "blend": "alpha",
+      "anchor": [
+        4,
+        4
+      ]
+    },
+    "Flames/candle.png": {
+      "size": [
+        96,
+        24
+      ],
+      "blend": "alpha",
+      "cell": [
+        16,
+        24
+      ],
+      "frames": 6,
+      "fps": 9,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        8,
+        24
+      ],
+      "Quarters": [
+        [
+          1158,
+          214
+        ]
+      ],
+      "WarRoom": [
+        [
+          826,
+          400
+        ],
+        [
+          1252,
+          400
+        ]
+      ]
+    },
+    "Flames/embers.png": {
+      "size": [
+        1536,
+        160
+      ],
+      "blend": "add",
+      "cell": [
+        128,
+        160
+      ],
+      "frames": 12,
+      "fps": 12,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        64,
+        160
+      ],
+      "Quarters": [
+        [
+          422,
+          308
+        ]
+      ]
+    },
+    "Flames/hearth.png": {
+      "size": [
+        1024,
+        96
+      ],
+      "blend": "alpha",
+      "cell": [
+        128,
+        96
+      ],
+      "frames": 8,
+      "fps": 10,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        64,
+        96
+      ],
+      "Quarters": [
+        [
+          422,
+          308
+        ]
+      ]
+    },
+    "Flames/lantern.png": {
+      "size": [
+        144,
+        32
+      ],
+      "blend": "alpha",
+      "cell": [
+        24,
+        32
+      ],
+      "frames": 6,
+      "fps": 8,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        12,
+        28
+      ],
+      "Quarters": [
+        [
+          407,
+          688
+        ]
+      ],
+      "WarRoom": [
+        [
+          1715,
+          664
+        ]
+      ]
+    },
+    "Flames/torch.png": {
+      "size": [
+        384,
+        72
+      ],
+      "blend": "alpha",
+      "cell": [
+        48,
+        72
+      ],
+      "frames": 8,
+      "fps": 10,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        24,
+        72
+      ],
+      "Quarters": [
+        [
+          902,
+          112
+        ],
+        [
+          1500,
+          112
+        ]
+      ],
+      "WarRoom": [
+        [
+          676,
+          116
+        ],
+        [
+          1380,
+          116
+        ]
+      ]
+    },
+    "HUD/evening.png": {
+      "size": [
+        38,
+        38
+      ],
+      "blend": "alpha"
+    },
+    "HUD/hud_layer.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "HUD/midday.png": {
+      "size": [
+        38,
+        38
+      ],
+      "blend": "alpha"
+    },
+    "HUD/morning.png": {
+      "size": [
+        38,
+        38
+      ],
+      "blend": "alpha"
+    },
+    "HUD/night.png": {
+      "size": [
+        38,
+        38
+      ],
+      "blend": "alpha"
+    },
+    "HUD/siege_calm.png": {
+      "size": [
+        72,
+        72
+      ],
+      "blend": "alpha"
+    },
+    "HUD/siege_close.png": {
+      "size": [
+        72,
+        72
+      ],
+      "blend": "alpha"
+    },
+    "HUD/siege_tonight.png": {
+      "size": [
+        72,
+        72
+      ],
+      "blend": "alpha"
+    },
+    "HUD/strip_blank.png": {
+      "size": [
+        2048,
+        110
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "rule": [
+        1437,
+        59,
+        520
+      ],
+      "day": [
+        90,
+        22,
+        77,
+        32
+      ],
+      "watch": [
+        194,
+        22,
+        160,
+        32
+      ],
+      "guess": [
+        1437,
+        20,
+        520,
+        35
+      ],
+      "sun": [
+        24,
+        14,
+        56,
+        56
+      ],
+      "siege": [
+        1971,
+        19,
+        45,
+        45
+      ]
+    },
+    "HUD/strip_evening.png": {
+      "size": [
+        2048,
+        110
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "HUD/strip_midday.png": {
+      "size": [
+        2048,
+        110
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "HUD/strip_morning.png": {
+      "size": [
+        2048,
+        110
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "HUD/strip_night.png": {
+      "size": [
+        2048,
+        110
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Map/Keep.png": {
+      "size": [
+        1440,
+        936
+      ],
+      "blend": "alpha"
+    },
+    "Map/quarters.png": {
+      "size": [
+        78,
+        120
+      ],
+      "blend": "alpha",
+      "at": [
+        1140,
+        351
+      ]
+    },
+    "Map/quarters_frame.png": {
+      "size": [
+        1440,
+        936
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "box": [
+        1140,
+        351,
+        78,
+        120
+      ]
+    },
+    "Map/quarters_restored.png": {
+      "size": [
+        78,
+        120
+      ],
+      "blend": "alpha",
+      "at": [
+        1140,
+        351
+      ]
+    },
+    "Map/roll_up.png": {
+      "size": [
+        8640,
+        936
+      ],
+      "blend": "alpha",
+      "cell": [
+        1440,
+        936
+      ],
+      "frames": 6,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        0,
+        0
+      ],
+      "clip": [
+        [
+          0,
+          0,
+          1440,
+          936
+        ],
+        [
+          65,
+          0,
+          1310,
+          936
+        ],
+        [
+          227,
+          0,
+          986,
+          936
+        ],
+        [
+          419,
+          0,
+          602,
+          936
+        ],
+        [
+          615,
+          0,
+          210,
+          936
+        ],
+        [
+          720,
+          0,
+          0,
+          936
+        ]
+      ]
+    },
+    "Map/roll_up_edges.png": {
+      "size": [
+        8640,
+        936
+      ],
+      "blend": "alpha",
+      "cell": [
+        1440,
+        936
+      ],
+      "frames": 6,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        0,
+        0
+      ],
+      "clip": [
+        [
+          0,
+          0,
+          1440,
+          936
+        ],
+        [
+          65,
+          0,
+          1310,
+          936
+        ],
+        [
+          227,
+          0,
+          986,
+          936
+        ],
+        [
+          419,
+          0,
+          602,
+          936
+        ],
+        [
+          615,
+          0,
+          210,
+          936
+        ],
+        [
+          720,
+          0,
+          0,
+          936
+        ]
+      ]
+    },
+    "Map/unroll.png": {
+      "size": [
+        8640,
+        936
+      ],
+      "blend": "alpha",
+      "cell": [
+        1440,
+        936
+      ],
+      "frames": 6,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        0,
+        0
+      ],
+      "clip": [
+        [
+          720,
+          0,
+          0,
+          936
+        ],
+        [
+          615,
+          0,
+          210,
+          936
+        ],
+        [
+          419,
+          0,
+          602,
+          936
+        ],
+        [
+          227,
+          0,
+          986,
+          936
+        ],
+        [
+          65,
+          0,
+          1310,
+          936
+        ],
+        [
+          0,
+          0,
+          1440,
+          936
+        ]
+      ]
+    },
+    "Map/unroll_edges.png": {
+      "size": [
+        8640,
+        936
+      ],
+      "blend": "alpha",
+      "cell": [
+        1440,
+        936
+      ],
+      "frames": 6,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        0,
+        0
+      ],
+      "clip": [
+        [
+          720,
+          0,
+          0,
+          936
+        ],
+        [
+          615,
+          0,
+          210,
+          936
+        ],
+        [
+          419,
+          0,
+          602,
+          936
+        ],
+        [
+          227,
+          0,
+          986,
+          936
+        ],
+        [
+          65,
+          0,
+          1310,
+          936
+        ],
+        [
+          0,
+          0,
+          1440,
+          936
+        ]
+      ]
+    },
+    "Map/war_room_frame.png": {
+      "size": [
+        1440,
+        936
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "box": [
+        1218,
+        351,
+        141,
+        120
+      ]
+    },
+    "Map/you_are_here.png": {
+      "size": [
+        72,
+        90
+      ],
+      "blend": "alpha",
+      "anchor": [
+        37,
+        90
+      ],
+      "Quarters": [
+        1179,
+        361
+      ],
+      "WarRoom": [
+        1288,
+        361
+      ]
+    },
+    "Markers/marker_done.png": {
+      "size": [
+        1504,
+        188
+      ],
+      "blend": "add",
+      "cell": [
+        188,
+        188
+      ],
+      "frames": 8,
+      "fps": 12,
+      "mode": "once",
+      "holdLast": false,
+      "anchor": [
+        94,
+        142
+      ]
+    },
+    "Markers/marker_ready.png": {
+      "size": [
+        100,
+        102
+      ],
+      "blend": "alpha",
+      "anchor": [
+        50,
+        102
+      ],
+      "suggestedPin": [
+        1136,
+        377
+      ]
+    },
+    "Markers/marker_ready_glow.png": {
+      "size": [
+        888,
+        148
+      ],
+      "blend": "add",
+      "cell": [
+        148,
+        148
+      ],
+      "frames": 6,
+      "fps": 3,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        74,
+        126
+      ],
+      "partner": "Markers/marker_ready.png"
+    },
+    "Markers/marker_short.png": {
+      "size": [
+        100,
+        102
+      ],
+      "blend": "alpha",
+      "anchor": [
+        50,
+        102
+      ],
+      "suggestedPin": [
+        1136,
+        377
+      ]
+    },
+    "Markers/marker_working.png": {
+      "size": [
+        600,
+        102
+      ],
+      "blend": "alpha",
+      "cell": [
+        100,
+        102
+      ],
+      "frames": 6,
+      "fps": 8,
+      "mode": "loop",
+      "holdLast": false,
+      "anchor": [
+        50,
+        102
+      ]
+    },
+    "Offers/Banners/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Banners/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-1/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-1/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-2/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-2/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-3/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bed-3/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bookshelf/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Bookshelf/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Passes/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Passes/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Rug/After.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/Rug/Before.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha"
+    },
+    "Offers/arrow.png": {
+      "size": [
+        56,
+        28
+      ],
+      "blend": "alpha"
+    },
+    "Offers/offer_frame.png": {
+      "size": [
+        540,
+        470
+      ],
+      "blend": "alpha",
+      "at": [
+        1452,
+        150
+      ],
+      "title": [
+        44,
+        18,
+        452,
+        39
+      ],
+      "before": [
+        62,
+        84,
+        158,
+        200
+      ],
+      "after": [
+        320,
+        84,
+        158,
+        200
+      ],
+      "arrow": [
+        242,
+        170,
+        56,
+        28
+      ],
+      "cost": [
+        48,
+        308,
+        444,
+        46
+      ],
+      "time": [
+        48,
+        354,
+        444,
+        46
+      ],
+      "hint": [
+        40,
+        414,
+        460,
+        36
+      ]
+    },
+    "Offers/silver.png": {
+      "size": [
+        48,
+        48
+      ],
+      "blend": "alpha"
+    },
+    "Offers/sleep_compare.png": {
+      "size": [
+        540,
+        220
+      ],
+      "blend": "alpha",
+      "at": [
+        1452,
+        150
+      ],
+      "before": [
+        18,
+        10,
+        158,
+        200
+      ],
+      "after": [
+        226,
+        10,
+        158,
+        200
+      ],
+      "arrow": [
+        179,
+        99,
+        44,
+        22
+      ],
+      "cost": [
+        392,
+        32,
+        130,
+        38
+      ],
+      "time": [
+        392,
+        91,
+        130,
+        38
+      ],
+      "hint": [
+        392,
+        147,
+        130,
+        50
+      ]
+    },
+    "Offers/sleep_frame.png": {
+      "size": [
+        540,
+        220
+      ],
+      "blend": "alpha",
+      "at": [
+        1452,
+        150
+      ],
+      "title": [
+        42,
+        16,
+        456,
+        40
+      ],
+      "time": [
+        44,
+        76,
+        452,
+        34
+      ],
+      "cost": [
+        44,
+        112,
+        452,
+        34
+      ],
+      "hint": [
+        44,
+        165,
+        452,
+        35
+      ]
+    },
+    "Offers/watch.png": {
+      "size": [
+        48,
+        48
+      ],
+      "blend": "alpha"
+    },
+    "Restoration/Banners/After.png": {
+      "size": [
+        532,
+        228
+      ],
+      "blend": "alpha",
+      "at": [
+        764,
+        24
+      ]
+    },
+    "Restoration/Banners/Before.png": {
+      "size": [
+        532,
+        228
+      ],
+      "blend": "alpha",
+      "at": [
+        764,
+        24
+      ]
+    },
+    "Restoration/Bed/tier_0.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_0_asleep.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_1.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_1_asleep.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_2.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_2_asleep.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_3.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bed/tier_3_asleep.png": {
+      "size": [
+        176,
+        222
+      ],
+      "blend": "alpha",
+      "at": [
+        1168,
+        173
+      ]
+    },
+    "Restoration/Bookshelf/After.png": {
+      "size": [
+        292,
+        204
+      ],
+      "blend": "alpha",
+      "at": [
+        212,
+        560
+      ]
+    },
+    "Restoration/Bookshelf/Before.png": {
+      "size": [
+        292,
+        204
+      ],
+      "blend": "alpha",
+      "at": [
+        212,
+        560
+      ]
+    },
+    "Restoration/Passes/After.png": {
+      "size": [
+        400,
+        212
+      ],
+      "blend": "alpha",
+      "at": [
+        840,
+        400
+      ]
+    },
+    "Restoration/Passes/Before.png": {
+      "size": [
+        400,
+        212
+      ],
+      "blend": "alpha",
+      "at": [
+        840,
+        400
+      ]
+    },
+    "Restoration/Rug/After.png": {
+      "size": [
+        248,
+        452
+      ],
+      "blend": "alpha",
+      "at": [
+        884,
+        304
+      ]
+    },
+    "Restoration/Rug/Before.png": {
+      "size": [
+        248,
+        452
+      ],
+      "blend": "alpha",
+      "at": [
+        884,
+        304
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_0.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_0_asleep.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_1.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_1_asleep.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_2.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_2_asleep.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_3.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Bed/tier_3_asleep.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Chest/chest_open_empty.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Chest/chest_open_full.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Light/hearth.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        422,
+        308
+      ]
+    },
+    "Rooms/Quarters/Light/lantern.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        407,
+        688
+      ]
+    },
+    "Rooms/Quarters/Light/nightstand.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        1158,
+        214
+      ]
+    },
+    "Rooms/Quarters/Light/torch_left.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        902,
+        112
+      ]
+    },
+    "Rooms/Quarters/Light/torch_right.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        1500,
+        112
+      ]
+    },
+    "Rooms/Quarters/Restore/Bookshelf_after.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        212,
+        560,
+        292,
+        204
+      ]
+    },
+    "Rooms/Quarters/Restore/Bookshelf_before.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        212,
+        560,
+        292,
+        204
+      ]
+    },
+    "Rooms/Quarters/Restore/Rug_after.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        884,
+        304,
+        248,
+        452
+      ]
+    },
+    "Rooms/Quarters/Restore/Rug_before.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        884,
+        304,
+        248,
+        452
+      ]
+    },
+    "Rooms/Quarters/Silver/drawer_closed.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Silver/drawer_open.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Silver/loose_stone_closed.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/Silver/loose_stone_open.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/captain_halo.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/captain_shadow.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/night_grade.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "multiply",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/pines_dark.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/pines_snowlit.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/room_unlit.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "role": "base"
+    },
+    "Rooms/Quarters/window/beam_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/beam_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/beam_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/beam_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/glass_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/glass_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/glass_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/glass_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/Quarters/window/snow_mask.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "mask",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/Light/candle_left.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        826,
+        400
+      ]
+    },
+    "Rooms/War-Room/Light/candle_right.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        1252,
+        400
+      ]
+    },
+    "Rooms/War-Room/Light/lantern.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        1715,
+        664
+      ]
+    },
+    "Rooms/War-Room/Light/torch_left.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        676,
+        116
+      ]
+    },
+    "Rooms/War-Room/Light/torch_right.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ],
+      "source": [
+        1380,
+        116
+      ]
+    },
+    "Rooms/War-Room/Restore/Banners_after.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        764,
+        24,
+        532,
+        228
+      ]
+    },
+    "Rooms/War-Room/Restore/Banners_before.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        764,
+        24,
+        532,
+        228
+      ]
+    },
+    "Rooms/War-Room/Restore/Passes_after.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        840,
+        400,
+        400,
+        212
+      ]
+    },
+    "Rooms/War-Room/Restore/Passes_before.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "bounds": [
+        840,
+        400,
+        400,
+        212
+      ]
+    },
+    "Rooms/War-Room/night_grade.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "multiply",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/room_unlit.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ],
+      "role": "base"
+    },
+    "Rooms/War-Room/window_left/beam_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/beam_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/beam_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/beam_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/glass_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/glass_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/glass_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/glass_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_left/snow_mask.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "mask",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/beam_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/beam_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/beam_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/beam_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "add",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/glass_evening.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/glass_midday.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/glass_morning.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/glass_night.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "alpha",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Rooms/War-Room/window_right/snow_mask.png": {
+      "size": [
+        2048,
+        821
+      ],
+      "blend": "mask",
+      "at": [
+        0,
+        0
+      ]
+    },
+    "Silver/drawer.png": {
+      "size": [
+        136,
+        56
+      ],
+      "blend": "alpha",
+      "cell": [
+        68,
+        56
+      ],
+      "frames": 2,
+      "fps": 8,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        0,
+        0
+      ],
+      "at": [
+        684,
+        260
+      ],
+      "states": [
+        "closed",
+        "open"
+      ]
+    },
+    "Silver/loose_stone.png": {
+      "size": [
+        128,
+        72
+      ],
+      "blend": "alpha",
+      "cell": [
+        64,
+        72
+      ],
+      "frames": 2,
+      "fps": 8,
+      "mode": "once",
+      "holdLast": true,
+      "anchor": [
+        0,
+        0
+      ],
+      "at": [
+        552,
+        268
+      ],
+      "states": [
+        "closed",
+        "open"
+      ]
+    }
+  }
+}

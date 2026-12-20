@@ -1,0 +1,30 @@
+SCYLD  /  Upper rooms
+Canvas 2048 × 821. All positions below give the top left in pixels.
+
+The two rooms are complete paintings. The north wall, fireplace, window,
+torches and furniture are part of the background. The east passage from
+the quarters meets the west passage of the war room.
+
+Quarters mockup, in draw order
+    0    0   Rooms/Quarters.png
+ 1049  219   Actor/Shadow.png
+ 1161  385   Actor/Captain.png
+    0    0   HUD/04-Morning.png
+ 1648    0   HUD/05-Next-siege.png
+ 1192   81   HUD/06-Restore-hammer.png
+
+HUD/Day-1.png combines both top corners. HUD/No-text.png is the
+same strip ready for live text. Use either at 0,0 instead of the two
+corner layers. The hammer is a separate in-room indicator.
+Game fonts used in the HUD are Cinzel Bold at 23–25 px.
+Actor/captain32.png is a transparent sheet with 32 × 32 cells, 7 across.
+The still uses the first frame at 3×.
+
+Contact with the bed opens restoration. The winter quilt costs 7 silver.
+For the repaired state, hide the hammer and use Quarters-restored.png.
+Alternatively, draw Quilt-patch.png at 1168,173 over Quarters.png.
+Before.png and After.png are matching opaque crops, 176 × 222.
+
+Contact with the war room table opens Map/Keep.png.
+Map size 1440 × 936. Quarters occupy 1140,351 at 78 × 120.
+The war room occupies 1218,351 at 141 × 120.
