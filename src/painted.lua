@@ -135,6 +135,16 @@ end
 local function hex(c, a)
   return tonumber(c:sub(1, 2), 16) / 255, tonumber(c:sub(3, 4), 16) / 255, tonumber(c:sub(5, 6), 16) / 255, a or 1
 end
+-- a long line is shown three lines at a time; moving turns the page, and closes the box after the last
+local TALK_W = VW - 360 - 140
+local function talkPages(t)
+  if t.pages then return t.pages end
+  local _, wrapped = font(28):getWrap(t.line, TALK_W)
+  t.pages, t.page = {}, 1
+  for i = 1, #wrapped, 3 do t.pages[#t.pages + 1] = table.concat(wrapped, " ", i, math.min(#wrapped, i + 2)) end
+  if #t.pages == 0 then t.pages[1] = t.line end
+  return t.pages
+end
 local function text(s, x, y, size, color, w, align, display, alpha)
   L.setFont(font(size, display))
   L.setColor(0, 0, 0, 0.55 * (alpha or 1)); L.printf(s, x + 2, y + 2, w or 2000, align or "left")
@@ -1280,7 +1290,8 @@ function P.update(dt)
   end
   local d = held()
   if st.report then
-    if (d[1] ~= 0 or d[2] ~= 0) and st.time - st.report.at > 0.6 then st.report = nil; st.contact = "report" end
+    if d[1] == 0 and d[2] == 0 then st.report.armed = true
+    elseif st.report.armed and st.time - st.report.at > 0.3 then st.report = nil; st.contact = "report"; play("ui_tick", 0.4); st.moving = false; return end
     if st.report then return end
   end
   refreshPeople()
@@ -1295,6 +1306,22 @@ function P.update(dt)
     return
   end
   st.pushing = false
+  if st.talk and not st.menu then
+    local t = st.talk
+    if d[1] == 0 and d[2] == 0 then t.armed = true
+    elseif t.armed and st.time - t.at > 0.15 then
+      t.armed = false
+      local pages = talkPages(t)
+      if t.page < #pages then t.page = t.page + 1; t.turned = st.time; play("ui_tick", 0.4)
+      else
+        st.talk = nil
+        st.contact = t.s and ("k:" .. (t.s.keeper or t.s.name or "")) or "talk"
+        play("ui_tick", 0.3)
+      end
+    end
+    st.moving = false
+    return
+  end
   if st.menu and menuInput(d) then st.moving = false; return end
   local p = place()
   local pushed
@@ -1731,7 +1758,14 @@ local function talkBox(t)
   text(t.name, tx, top + 22, 38, "ffcc82", tw, "left", true, a)
   if t.role then text(t.role, tx, top + 70, 22, "b9a98a", tw, "left", true, a) end
   L.setColor(hex("d6a664", 0.45 * a)); L.rectangle("fill", tx, top + 104, tw, 2)
-  text(t.line, tx, top + 124, 28, "f2eee4", tw, "left", false, a)
+  local pages = talkPages(t)
+  local pa = t.turned and math.min(1, (st.time - t.turned) / 0.15) or 1
+  text(pages[t.page] or t.line, tx, top + 124, 28, "f2eee4", tw, "left", false, a * pa)
+  if t.page < #pages then
+    -- more to come: a small gold arrow at the bottom right, bobbing
+    local bx, by = tx + tw + 50, VH - 40 + math.floor(math.sin(st.time * 6) * 3)
+    L.setColor(hex("d6a664", a)); L.polygon("fill", bx - 9, by - 6, bx + 9, by - 6, bx, by + 5)
+  end
   L.setColor(1, 1, 1, 1)
 end
 
@@ -2111,6 +2145,24 @@ local function check()
   assert(st.talk and st.talk.name == "Osric" and not st.menu, "Osric speaks with his portrait")
   idle(20); shot("q_talk")
   push(RIGHT, 45); assert(not st.talk and st.scene == "keep_hall", "walking away ends the talk: " .. st.scene .. " " .. st.y)
+  -- moving turns the page of a long line, and closes the box after the last; holding never does
+  local long = string.rep("The roof leaks over the high table and the rafters groan in the wind every night. ", 6)
+  st.input = LEFT
+  st.talk = { name = "Osric", role = "the steward", line = long, face = "art/keep5/people/osric/portrait.png", at = st.time, s = { feet = { st.x, st.y }, keeper = "osric" } }
+  local x0 = st.x
+  idle(40)
+  assert(st.talk and st.talk.page == 1 and st.x == x0, "holding a direction neither turns the page nor walks")
+  st.input = { 0, 0 }; idle(2)
+  assert(#talkPages(st.talk) >= 2, "a long line is split into pages: " .. #talkPages(st.talk))
+  shot("q_talk_pages")
+  local pages = #st.talk.pages
+  for i = 2, pages do tap(LEFT); assert(st.talk and st.talk.page == i, "a press turns to page " .. i) end
+  tap(LEFT); assert(not st.talk and st.x == x0, "a press on the last page closes the box, and the captain stays put")
+  report("Test", { "One line." }); st.input = DOWN; idle(60)
+  assert(st.report, "a held direction does not close a report")
+  st.input = { 0, 0 }; idle(2); tap(DOWN)
+  assert(not st.report, "a fresh press closes it")
+  log("Dialogue: " .. pages .. " pages turned by moving; holding never skips; reports the same")
   log("Osric moved into the hall and spoke from a portrait box")
   at(2048, 470); push(UP)
   assert(st.menu and st.menu.info.hall == "hall", ("the high table's menu: at %d,%d contact %s line %s"):format(st.x, st.y, tostring(st.contact), tostring(st.line and st.line[1])))
