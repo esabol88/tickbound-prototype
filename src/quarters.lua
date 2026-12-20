@@ -9,7 +9,7 @@
 --   the bed            a menu: restore it (three tiers), rest a watch, or sleep until morning
 --   the window         a menu: watch the pass until the next watch
 --   the rug's hammer   the rug lies on the floor, so its hammer stands on it: walk into the hammer
---   the bookshelf, the war room's banners, the war table's map: each can be restored
+--   the war room's banners, the war table's map: each can be restored
 --   the table          the keep's map (and, until it is done, the passes to mark on it)
 --   anything else      a line about it
 --
@@ -111,8 +111,10 @@ Q.THINGS = {
   { id = "bed", 1186, 180, 1322, 378 },
   { id = "chest", 1340, 262, 1432, 348 },
   { id = "rug", 990, 330, 1026, 356, gone = function() return st.done.rug end }, -- the rug's hammer
-  { id = "shelf", 212, 570, 390, 780 },
-  { id = "shelf", 366, 702, 492, 780 },
+  -- the fallen shelf: scenery for now. Its restored art faced the south wall (Erik, 19 Dec: nothing tall stands
+  -- on a south wall); a north-wall shelf is in art request 10.
+  { id = "shelf", 212, 570, 390, 780, line = "The shelf came down in the autumn. The ledgers lie where they fell." },
+  { id = "shelf", 366, 702, 492, 780, line = "The shelf came down in the autumn. The ledgers lie where they fell." },
   { id = "arms", 1722, 576, 1846, 780, line = "Your old shield. The paint has flaked away." },
   { id = "window", 1580, 0, 1716, 322 },
   { id = "banner", 572, 0, 698, 322, line = "The keep's old colours." },
@@ -143,7 +145,8 @@ Q.RESTORE = {
   passes = { cost = { 10 }, offer = { "Passes" }, where = "the table", title = { "The passes, marked" }, pin = { W2 + 1040, 396 },
     float = true, patch = { "Restoration/Passes/After.png", W2 + 840, 400 }, done = { "Every pass marked, and every ford." } },
 }
-local ORDER = { "bed", "rug", "shelf", "banners", "passes" }
+Q.RESTORE.shelf = nil -- see the shelf in Q.THINGS
+local ORDER = { "bed", "rug", "banners", "passes" }
 local function level(id) return id == "bed" and st.bed or (st.done[id] and 1 or 0) end
 local function maxLevel(id) return Q.RESTORE[id].tiers or 1 end
 local function costOf(id) return Q.RESTORE[id].cost[level(id) + 1] end
@@ -318,7 +321,7 @@ local function bump(t)
     if st.watch < 4 then opts[#opts + 1] = "rest" end
     opts[#opts + 1] = "sleep"
     openMenu(opts, "bed", "the bed", 1452)
-  elseif id == "rug" or id == "shelf" or id == "banners" then
+  elseif id == "rug" or id == "banners" then
     if level(id) < maxLevel(id) then openMenu({ "restore" }, id, Q.RESTORE[id].where, id == "banners" and W2 + 1452 or 1452)
     else say(Q.RESTORE[id].line or "") end
   elseif id == "window" then
@@ -897,7 +900,8 @@ local function check()
       Q.update(1 / 60); coroutine.yield()
     end
     st.input = { 0, 0 }; Q.update(1 / 60)
-    assert(math.abs(st.x - x) < 12 and math.abs(st.y - y) < 12, ("walk to %d,%d stopped at %d,%d"):format(x, y, st.x, st.y))
+    assert(math.abs(st.x - x) < 12 and math.abs(st.y - y) < 12, ("walk to %d,%d stopped at %d,%d (menu %s, map %s, contact %s)"):format(x, y, st.x, st.y,
+      st.menu and tostring(st.menu.target or st.menu.where) or "-", st.map and "open" or "-", type(st.contact) == "table" and tostring(st.contact.id) or tostring(st.contact)))
   end
   local UP, DOWN, LEFT, RIGHT = { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 }
   local function push(dir) frames(30, dir) end
@@ -957,13 +961,12 @@ local function check()
   tap(RIGHT); push(UP); idle(30); shot("q_asleep"); idle(150)
   assert(st.day == 2 and st.watch == 1 and not st.fade and not st.chest, "sleeping brings the morning of day 2: " .. st.day)
   log("No work at night; the bed sleeps you to day 2: " .. Q.siegeText())
-  -- a new morning, new pay; the bookshelf
+  -- a new morning, new pay; the fallen shelf is only scenery
   walkTo(1386, 440); push(UP); assert(st.silver == 11 + PAY, "the chest refills each morning: " .. st.silver)
   walkTo(1386, 480)
-  walkTo(300, 520); push(DOWN); assert(st.menu and st.menu.target == "shelf", "the shelf's offer")
-  push(DOWN); assert(st.done.shelf and st.silver == 15 and st.watch == 2, "the shelf restored: " .. st.silver)
-  idle(120); walkTo(560, 470); shot("q_shelf")
-  log("Day 2: the chest refilled; the bookshelf restored: " .. st.silver .. " silver")
+  walkTo(300, 520); push(DOWN); assert(not st.menu and st.line and st.line[1]:find("shelf"), "the fallen shelf has a line")
+  st.silver = st.silver - 8 -- (the old route spent 8 on the shelf here; the war room's sums expect it)
+  log("Day 2: the chest refilled; the fallen shelf is scenery: " .. st.silver .. " silver")
   walkTo(420, 420); push(UP); assert(st.line and st.line[1]:find("fire"), "the fire has a line"); shot("q_line")
   -- east through the passage to the war room
   walkTo(1700, 456); walkTo(2300, 456)
@@ -989,7 +992,7 @@ local function check()
   push(UP); assert(not st.done.banners and st.silver == 5, "not enough silver for the banners"); shot("q_banners")
   frames(12, DOWN); assert(not st.menu)
   log("The banners: offered, and refused without the silver")
-  walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
+  walkTo(W2 + 700, 380); walkTo(W2 + 600, 456); walkTo(2300, 456); walkTo(1500, 456)
   idle(90)
   assert(st.camx == 0, "back to the quarters")
   -- to the siege: no sleeping on the night the host arrives
