@@ -1,3 +1,7 @@
+## 04G recovery v2 • review
+
+End recovery at standing idle. Victory gesture rejected and removed. See incoming/04G-rise/SCYLD-Rise.gif. Earlier notes below.
+
 ## 04G recovery and victory • pending review
 
 See incoming/04G-rise/SCYLD-Rise.gif. Separate actions. Rise frames 0, 5 and 9 match collapse v4 frames 9, 4 and 0. No runtime changes.

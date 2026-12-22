@@ -66,10 +66,12 @@ for(let [i,n] of names.entries()){
  if(k>=6){for(let x=-12;x<=5;x++){let top=([39,38,37,36,35,34,33,32,32,31,30,30,29,29,29,29,29,29][x+12])-Math.round((9-k)*Math.min(1,(x+12)/10));for(let y=-15;y<top;y++)dot(x,y,0);dot(x,top,D);for(let y=top+1;y<=35;y++)if(!b.data[4*((y+16)*96+48+s*x)+3])dot(x,y,cloth)}}
  if(k>=6)for(let x=6;x<=10;x++){let top=20+k-x+5-Math.floor((x-5)**2/3);for(let y=-15;y<top;y++)dot(x,y,0);if(b.data[4*((top+16)*96+48+s*x)+3])dot(x,top,D)}
  let ax=px+8*Math.sin(t),ay=py-8*Math.cos(t)+(k>=7?3:0),hand=[0,3,6,7,6,10,12,13,15,18][k],bottom=[0,35,37,40,43,43,43,43,43,43][k],ex=k>=6?hand-5:hand-6,ey=Math.min(43,ay+7)
+ if(i===4&&k<=3){hand=[0,r?4:-1,r?6:2,6][k];bottom=[0,34,37,40][k];ex=hand-3}
  if(!i){let angle=[0,12,30,52,68,78,86,90,90,90][k]*rad,dx=Math.sin(angle),dy=-Math.cos(angle),yy=Math.min(bottom,45-10*Math.cos(angle)),xx=hand-Math.min(8,Math.max(0,k-4)*2)
  line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,1,D);line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,0,trim)
  line(xx+24*dx,yy+24*dy,xx+27*dx,yy+27*dy,2,D);line(xx+24*dx,yy+24*dy,xx+28*dx,yy+28*dy,1,'d8c7ae');bottom=Math.round(yy)}
  for(let [w,col] of [[3,D],[2,cloth],[1,trim]]){line(ax,ay,ex,ey,w,col);line(ex,ey,hand,bottom,w,col)}
+ if(i===4&&k<=3){let tip=[0,r?18:12,14,12][k];for(let [w,c] of [[2,D],[1,"bdb4ba"],[0,"fff0d5"]])line(hand+1,bottom,tip,42,w,c)}
  line(hand-1,bottom,hand+2,bottom,2,D);line(hand-1,bottom,hand+2,bottom,1,skin);dot(hand,bottom-1,'ffe3ad')
  }
  if([0,4,9].includes(k))b=cut(read('../04G-collapse/sheets/'+n+'.png'),k*96,r*64,96,64);let g=groups(b);for(let z of g.slice(1)){assert(z.ps.length<9,[n,k,z.ps.length].join());for(let j of z.ps)b.data.writeUInt32BE(0,j*4)}
