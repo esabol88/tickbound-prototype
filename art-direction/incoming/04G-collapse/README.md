@@ -9,3 +9,6 @@ Rebuild from this directory in the repository with node build.cjs and node previ
 
 ## Revision 2
 Rear heel planted at local x = ±12 from kneeling onward. The hips move forward over tucked knees. Timing, anchor and cell dimensions are unchanged. Run node test.cjs for the export checks.
+
+## Revision 3
+Frames 6–9 use a continuous folded garment and tucked legs. See fold.cjs for the custom pixel pattern and character palettes. First six frames, timing and dimensions unchanged.

@@ -23,13 +23,14 @@ for(let [i,n] of names.entries()){
  let z=get(X,Y)
  if(!(z&255))continue
  if(!head&&Y>=31&&q>=-7&&q<6&&(z>>>24)>165&&((z>>>16)&255)>82)z=0x583324ff
- art.push([x,y,z]);low=Math.max(low,y)
+ art.push([x,y,z,head]);low=Math.max(low,y)
  }}
  let shift=Math.min(0,46-low)
  if(k>=8)shift=46-low
  py+=shift;hy+=shift
  if(k===0)put(b,a,24,16)
  else{
+ if(k<6){
  // The trailing boot plants on the kneel and stays there as the torso falls forward.
  const rear=[0,-5,-8,-10,-12,-12,-12,-12,-12,-12][k]
  const knee=[0,5,6,6,6,5,3,1,-1,-2][k]
@@ -44,8 +45,10 @@ for(let [i,n] of names.entries()){
  line(rear,43,rear+toe,40,2,D);line(rear,43,rear+toe,40,1,leather)
  line(rear+toe,40,rear+toe,41,0,trim)
  line(rear-1,45,joint,45,0,'362028')
- if(k>=6){for(let [w,col] of [[4,D],[3,cloth],[2,leather]])line(-4,42,px+5,42,w,col)}
- for(let [x,y,c] of art)dot(x,y+shift,c)
+ }else require("./fold.cjs")(i,k,dot)
+ for(let [x,y,c,head] of art)if(k<6||head||x>=(k===6?2:6)||y+shift<31&&x>=Math.max(-7,Math.min(7,25-(y+shift))))dot(x,y+shift,c)
+ if(k>=6){const top=[27,28,29,30][k-6];for(let x=-9;x<=6;x++){let y=top+Math.round((x-4)**2/19);for(let j=y;j<=36;j++){const q=4*((j+16)*96+48+s*x);if(!b.data[q+3]||j>=31&&j<=33&&x>-5)dot(x,j,j===y?D:cloth)}}}
+ if(k>=6)for(let x=-10;x<=6;x++){let start=false;for(let j=19;j<=42;j++){let q=4*((j+16)*96+48+s*x);if(b.data[q+3])start=true;else if(start)dot(x,j,cloth)}}
  let ax=px+8*Math.sin(t),ay=py-8*Math.cos(t)+(k>=7?3:0),hand=[0,2,4,6,6,9,14,17,18,18][k],bottom=[0,37,40,43,43,43,43,43,43,43][k],ex=k>=7?hand-8:hand-7,ey=Math.min(43,ay+7)
  if(!i){let angle=[0,12,30,52,68,78,86,90,90,90][k]*rad,dx=Math.sin(angle),dy=-Math.cos(angle),yy=Math.min(bottom,45-10*Math.cos(angle)),xx=hand-Math.min(8,Math.max(0,k-4)*2)
  line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,1,D);line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,0,trim)
