@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scyld • Motion review</title>
+<style>
+*{box-sizing:border-box}body{background:#100f18;color:#f6e7d1;margin:0 auto;padding:4vw;max-width:990px;font:16px system-ui}small,b{color:#f5c87c;letter-spacing:.14em;font: bold 12px system-ui;letter-spacing:.14em}h1{font:36px Georgia;margin:8px 0 20px}section{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}select,button{background:#272335;border:1px solid #565066;color:inherit;padding:10px;border-radius:5px;font:inherit;cursor:pointer}#toggle{color:#241b21;background:#f6ce87;min-width:85px}main{position:relative;overflow:auto;background:radial-gradient(ellipse at center,#494158,#211f31);border-block:1px solid #866143}canvas{display:block;margin:auto;image-rendering:pixelated}input{width:100%;accent-color:#f6ce87}output{font:15px monospace;color:#ffe4af;margin-left:auto}p{color:#bfb6cb;font-size:14px}select{max-width:100%}
+</style>
+<small>SCYLD　 /　 04G</small><h1>Motion review</h1>
+<section><select id=actor aria-label=Character></select><select id=mode aria-label=Sequence></select><select id=side aria-label=Facing><option>Right</option><option>Left</option></select><select id=zoom aria-label=Scale><option>1×</option><option>2×</option><option selected>3×</option><option>4×</option><option>6×</option></select></section>
+<main><canvas id=stage></canvas></main>
+<section><b id=status></b><output id=info></output></section>
+<input type=range min=0 value=0 id=seek aria-label=Timeline>
+<section><button id=toggle>Pause</button><button id=prev>←</button><button id=next>→</button><select id=speed aria-label=Speed><option>1×</option><option>0.5×</option><option>0.25×</option></select><label><input type=checkbox id=guide> Foot anchor</label></section>
+<p>Space pauses playback. Arrow keys step through the timing, including held frames. Attacks use a separate equipped stance. This preview plays actions in place.</p>
+<script>
+const {names,defs,data}=/*PACK*/, $=id=>document.getElementById(id),images={}
+for(let key in data){let a=images[key]=new Image();a.src='data:image/png;base64,'+data[key]}
+for(let n of names)$('actor').add(new Option(n.replaceAll('-',' '),n))
+for(let n of ['Full sequence','Walk','Brace','Hit','Attack','Collapse','Rise','Front idle','Back walk','Front walk'])$('mode').add(new Option(n))
+let seq=[],tick=0,playing=true,last=0
+const range=n=>Array.from({length:n},(_,i)=>i),hold=(k,n)=>Array(n).fill(k)
+function setup(){
+seq=[];tick=0;let mode=$('mode').selectedIndex
+function add(index,id,cols,rate,face){if(!mode&&index<8||mode===index)for(let col of cols)for(let j=0;j<24/rate;j++)seq.push({id,col,face})}
+let idle=()=>{if(!mode)add(1,'directions',[0,0,0],8)}
+idle();add(1,'directions',defs.directions.walk,8);idle();add(2,'brace',defs.brace.sequence,6);add(4,'attack',defs.attack.sequence,12);idle();add(3,'hit',defs.hit.sequence,12);add(5,'collapse',[0,1,2,3,...hold(4,5),5,6,7,8,...hold(9,9)],12);add(6,'rise',[...defs.rise.rise.fromDown,...hold(9,6)],12);add(7,'front',range(16),8,0);add(8,'directions',defs.directions.walk,8,2);add(9,'directions',defs.directions.walk,8,0)
+$('seek').max=seq.length-1;draw()}
+function draw(){
+let {id,col,face}=seq[tick],m=defs[id],row=face??m.rows.indexOf($('side').value.toLowerCase()),[w,h]=m.frame||m.cell,[x,y]=m.anchor||m.footAnchor,z=parseInt($('zoom').value),a=images[id+$('actor').value],c=$('stage'),g=c.getContext('2d')
+c.width=112*z;c.height=80*z;g.imageSmoothingEnabled=false;g.scale(z,z);g.fillStyle='#181322';g.fillRect(0,70,112,10);g.fillStyle='#090912';g.fillRect(39,69,34,2)
+g.drawImage(a,col*w,row*h,w,h,56-x,70-y,w,h)
+if($('guide').checked){g.fillStyle='#77ffe5';g.fillRect(56,70,1,5);g.fillRect(1,70,110,1)}
+$('status').textContent=(id+' / '+m.rows[row]).toUpperCase();$('info').textContent='Column '+col+' · '+w+'×'+h;$('seek').value=tick}
+function play(p){playing=p;$('toggle').textContent=p?'Pause':'Play';last=performance.now()}
+function step(d){play(false);tick=(tick+d+seq.length)%seq.length;draw()}
+$('toggle').onclick=()=>play(!playing);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('seek').oninput=()=>{play(false);tick=+$('seek').value;draw()}
+for(let id of ['actor','mode','side','zoom','guide'])$(id).onchange=()=>id==='mode'?setup():draw()
+document.onkeydown=e=>{if(e.target.matches('select,input'))return;if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.preventDefault();e.key===' '?play(!playing):step(e.key==='ArrowRight'?1:-1)}}
+function loop(t){if(playing&&t-last>=1000/24/parseFloat($('speed').value)){tick=(tick+1)%seq.length;last=t-(t-last)%(1000/24/parseFloat($('speed').value));draw()}requestAnimationFrame(loop)}
+Promise.all(Object.values(images).map(x=>x.decode())).then(()=>{setup();requestAnimationFrame(loop)})
+</script>

@@ -1,3 +1,7 @@
+## Recovery v2 accepted for now • 04G review kit
+
+Preserve rise v2 timing and poses. Sleeve mismatch with standing idle deferred. No raised arms. Run node pack.cjs in incoming/04G-review to build the offline review and sprite folders, then sha256sum -c sheets.sha256. Review equipped stance transitions and runtime scale before integration. Earlier notes below.
+
 ## 04G recovery v2 • review
 
 End recovery at standing idle. Victory gesture rejected and removed. See incoming/04G-rise/SCYLD-Rise.gif. Earlier notes below.
