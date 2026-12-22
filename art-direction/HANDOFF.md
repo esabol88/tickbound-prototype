@@ -1,3 +1,7 @@
+## 04G front motion B • Awaiting review
+
+Wenna, Hrefna, Brand, Halvar and Garmund now have front idle, march and brace candidates in incoming/04G-motion-B. See README.md, Proof.png and SCYLD-Motion-B.gif. Base c3ad49b. All ten stances remain approved. Motion in both groups and runtime scale await review. Next check the short stride, blink and guarded posture with Erik before directional cycles. No production edits.
+
 ## 04G standing approval • 2026-12-22
 
 Erik approved Wenna, Hrefna, Brand, Halvar and Garmund at d0625c8. Preserve these five 48×48 stances alongside the original five. Verify approved.sha256 in each of 04G-study and 04G-roster. Next prepare motion tests using the new five. March v4, runtime scale and integration remain pending. Earlier review requests below are historical.
