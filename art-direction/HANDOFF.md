@@ -1,3 +1,7 @@
+## 04G side attack review
+
+See incoming/04G-attack/SCYLD-Attack.gif. Ten characters, two profiles. Equipment provisional. 96×64 action cells, unchanged actor scale. No runtime changes.
+
 ## 04G hit and recovery • review pending
 
 See incoming/04G-hit/SCYLD-Hit.gif. Ten characters, four directions, one baked tint frame. No runtime changes.
