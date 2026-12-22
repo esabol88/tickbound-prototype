@@ -1,3 +1,7 @@
+## 04G collapse • pending review
+
+See incoming/04G-collapse/SCYLD-Collapse.gif. Ten side profile pairs, hold 4 kneeling and 9 down. Starts at directions idle. No runtime changes.
+
 ## 04G sword and axe recovery approved • 2026-12-22
 
 Erik approved the revised profiles for Captain, Beorn, Clan Sword Guard and Halvar at fe7d259. Verify with `sha256sum -c approved-blades.sha256` inside incoming/04G-attack. Next up are collapse, kneeling and incapacitation poses. Earlier notes below.
