@@ -37,3 +37,6 @@ Branch art/production-04 from 1aa7b06. New paths under art-direction/incoming ar
 
 ## 04B • art/production-04 • supersedes earlier compact, cheers and faction pilot
 Erik flagged Beorn’s eye and patch, broken cheers and the mismatch across modes. Review incoming/revision/boards and incoming/revision/README.md. Exact 23 candidate paths and production mappings in incoming/revision/targets.txt. 92 revised cells passed coverage, connectivity, margins and row 30 checks. No game captures yet. Next obtain Erik’s review of face, cheers and pilot motion before migration. Older 04 integration mapping yields to 04B where targets overlap.
+
+## 04C • current on art/production-04
+Erik rejected long raised arms. Prior 04B cheer and faction sheets superseded. Review incoming/04C/SCYLD-Scale.png and SCYLD-Standing.png. Exact 103 candidate paths, base paths and hashes in incoming/04C/manifest.tsv. 101 idle substitutions verified, two original pilots byte matched. Three 32 px studies under incoming/04C/study are exploratory only. Next Erik selects proportions before animation. No runtime checks or production changes.
