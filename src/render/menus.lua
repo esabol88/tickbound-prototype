@@ -473,20 +473,19 @@ function Render:drawOverlay(ui)
       if e.ran then -- the prologue's hidden ending: no fortress, only a name
         lines[#lines + 1] = ("{quiet}%s ran south on the second night. The fortress held without him.{white}"):format(e.name or "A captain")
           .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
-        goto continue
+      else -- no goto here: the web build runs Lua 5.1
+        lines[#lines + 1] = (e.held and "{c2}Held{white}" or "{warn}Fell{white}")
+          .. (" in siege %d of %d, on day %d"):format(e.siege or 0, e.sieges or 0, e.days or 0)
+          .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
+        if e.epitaph then lines[#lines + 1] = e.epitaph end
+        local built = {}
+        for _, b in ipairs(e.built or {}) do built[#built + 1] = ("%s (%s, day %d)"):format(b.room:gsub("^The ", ""), b.by, b.day) end
+        lines[#lines + 1] = "{quiet}Built:{white} " .. (#built > 0 and table.concat(built, "; ") or "nothing")
+        local fallen = {}
+        for _, f in ipairs(e.fallen or {}) do fallen[#fallen + 1] = f.name end
+        lines[#lines + 1] = "{quiet}Fallen:{white} " .. (#fallen > 0 and table.concat(fallen, ", ") or "no one")
+        lines[#lines + 1] = ""
       end
-      lines[#lines + 1] = (e.held and "{c2}Held{white}" or "{warn}Fell{white}")
-        .. (" in siege %d of %d, on day %d"):format(e.siege or 0, e.sieges or 0, e.days or 0)
-        .. (e.when and ("{quiet}  (" .. e.when .. "){white}") or "")
-      if e.epitaph then lines[#lines + 1] = e.epitaph end
-      local built = {}
-      for _, b in ipairs(e.built or {}) do built[#built + 1] = ("%s (%s, day %d)"):format(b.room:gsub("^The ", ""), b.by, b.day) end
-      lines[#lines + 1] = "{quiet}Built:{white} " .. (#built > 0 and table.concat(built, "; ") or "nothing")
-      local fallen = {}
-      for _, f in ipairs(e.fallen or {}) do fallen[#fallen + 1] = f.name end
-      lines[#lines + 1] = "{quiet}Fallen:{white} " .. (#fallen > 0 and table.concat(fallen, ", ") or "no one")
-      lines[#lines + 1] = ""
-      ::continue::
     end
     lines[#lines + 1] = "{quiet}Esc back"
     love.graphics.setFont(self.smallFont)

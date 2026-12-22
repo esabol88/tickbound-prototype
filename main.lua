@@ -50,7 +50,7 @@ local TITLE_MENU = {
   { key = "b", name = "Back", page = "campaign", icon = "back", sub = "To the main menu", heading = "Back", text = { "Back to the main menu." }, act = "back" },
   -- (Erik, 2026-12-18: the menu cut to the campaign and the siege. The chronicle, the crypt, the arena, the siege on
   -- foot, the war board and the 32px room are off it; their modes are still in the game for the tests.)
-  { key = "q", name = "The painted fortress", icon = "campaign", sub = "A prototype of the restoration", heading = "The painted fortress",
+  { key = "n", name = "The painted fortress", icon = "campaign", sub = "A prototype of the restoration", heading = "The painted fortress",
     text = { "Every room and yard of the fortress, from your quarters to the gaol beyond the last gate. Walk into things: that is the only way to do anything.",
              "Restore the halls one watch at a time, fit them out, and find the keep's map on the war room's table. Esc returns here." },
     act = "painted" },
