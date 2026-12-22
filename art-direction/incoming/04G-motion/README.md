@@ -10,3 +10,5 @@ Each transparent sheet uses 48×48 cells. Foot anchor (24,47). Rows from top, ze
 - Remaining cells are blank. Repeated frames hold poses. Watch the sword overlap, boots and cloak edges before extending to other directions.
 
 Run build.py from the parent of a checkout named repo with Python, Pillow, DejaVu fonts, ffmpeg and writable /mnt/data to reproduce the preview.
+
+Revision 2 fixes the boot seams. All 160 frames preserve the approved cuff pixels in rows 38–40. March lifts the soles by up to two pixels. Spear and sword hands stay planted relative to the body origin.

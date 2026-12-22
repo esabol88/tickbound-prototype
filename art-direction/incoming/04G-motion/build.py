@@ -42,23 +42,32 @@ def frame(i,act,k):
    if orig.getpixel((x,y))[3] and not a.getpixel((x,y))[3] and (i!=0 or x>=15):
     a.putpixel((x,y),(45,23,17,255))
  def put(im,x,y):b.alpha_composite(im,(x,y))
- for index,(x1,x2) in enumerate([(0,split-1),(split,47)]):
-  foot=cut([(x1,39),(x2,39),(x2,47),(x1,47)])
-  h=max(0,lift if index==0 else -lift)
-  if h:foot=foot.crop((0,39,48,47)).resize((48,8-h),0);put(foot,0,39)
-  else:put(foot,0,0)
- # Dark inner layers behind cuffs, tunic and boots
+ # Keep the hem and cuffs on the approved pixel grid. Move the
+ # toe and sole together, shortening only the plain shaft above them.
+ base=orig.copy()
+ bounds=[((16,24),(26,37)),((15,24),(26,37)),((16,26),(28,40)),((14,23),(25,36)),((13,22),(28,39))]
+ if lift:
+  x0,x1=bounds[i][int(lift<0)]
+  h=abs(lift)//2
+  sole=base.crop((x0,43,x1,47))
+  base.paste((0,0,0,0),(x0,43-h,x1,47))
+  base.paste(sole,(x0,43-h))
+  if i==4:base.paste(l,mask=l)
  d=D.Draw(b)
- for p,q in [(split-8,split-3),(split+2,split+7)]:d.rectangle((p,36,q,40),fill='#281512')
- if i==4:d.polygon([(16,34),(21,34),(24,40),(21,43),(16,37)],'#251611')
  for x in [left[1][0]-2,right[0][0]]:
   d.rectangle((x+dx,30+dy,x+2+dx,35+dy),'#311c17')
  head=cut([(0,0),(47,0),(47,neck),(0,neck)])
- if dy<0:put(a.crop((0,37,48,39)),dx,37)
- put(a,dx,dy)
+ # Ease the torso offset out above the belt.
+ for y in range(neck+1+dy,38):
+  weight=min(1,(37-y)/8)
+  sy=y-round(dy*weight)
+  put(a.crop((0,sy,48,sy+1)),round(dx*weight),y)
  put(head,dx+tilt,dy)
- put(l,dx+(-1 if arm>0 and i!=0 else 0),min(0,dy) if i==0 else min(0,dy+arm) if i==4 else dy+arm)
- put(r,dx+(1 if arm<0 else 0),dy-arm if act!=2 else dy+arm)
+ if i in (0,4):put(l,0,0)
+ else:put(l,dx-int(arm>0),min(1,dy+arm))
+ put(r,dx+(1 if arm<0 else 0),min(1,dy-arm if act!=2 else dy+arm))
+ b.paste(base.crop((0,38,48,48)),(0,38))
+ assert b.crop((0,38,48,41)).tobytes()==orig.crop((0,38,48,41)).tobytes()
  return b
 frames={}
 for i,name in enumerate(names):
@@ -74,7 +83,7 @@ for i in range(5):
   f=frames[i,j,k];proof.paste(f,(i*48,y*48),f)
 proof.resize((960,768),0).save('/tmp/check.png')
 scene=I.open('repo/art/painted/Scenes/town_square/base_sound.png').convert('RGB').crop((1450,0,2890,810))
-ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','24','-i','-','-c:v','libx264','-threads','4','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','/mnt/data/SCYLD-04G-Motion.mp4'],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','24','-i','-','-c:v','libx264','-threads','4','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','/mnt/data/SCYLD-04G-Motion-v2.mp4'],stdin=subprocess.PIPE)
 for t in range(288):
  j=t//96;u=t%96
  c=scene.copy()
@@ -88,7 +97,7 @@ for t in range(288):
  txt(720,54,['01    Idle & blink','02    Forward march','03    Brace & recover'][j],34,ser=True)
  txt(1245,54,'04G    /    48 px at 4×',23)
  for i,name in enumerate(names):
-  x=156+282*i;y=495+int(128*u/96) if j==1 else 495 if j==0 else 623
+  x=156+282*i;y=495+4*(u//3) if j==1 else 495 if j==0 else 623
   k=[(u//3+3*i)%16,(u//3)%8,[0,0,1,2,3,4,4,4,4,5,6,7][(u//4)%12]][j]
   a=frames[i,j,k].resize((192,192),0)
   d.ellipse((x-71,y-12,x+71,y+9),(4,6,14,140))
