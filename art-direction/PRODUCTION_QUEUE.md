@@ -1,3 +1,7 @@
+## 04G hit and recovery • review pending
+
+See incoming/04G-hit/SCYLD-Hit.gif. Ten characters, four directions, one baked tint frame. No runtime changes.
+
 ## 04G four-way brace • review pending
 
 See incoming/04G-brace/SCYLD-Brace.gif. Ten characters, front brace preserved, hip carry v3 retained following feedback. No production changes. Prior notes below.
