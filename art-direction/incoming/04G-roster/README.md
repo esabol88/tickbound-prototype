@@ -1,6 +1,10 @@
+## 04G standing approval • 2026-12-22
+
+Erik approved Wenna, Hrefna, Brand, Halvar and Garmund at d0625c8. Preserve these five 48×48 stances alongside the original five. Verify approved.sha256 in each of 04G-study and 04G-roster. Next prepare motion tests using the new five. March v4, runtime scale and integration remain pending. Earlier review requests below are historical.
+
 # SCYLD • Winter roster • 04G
 
-Review Board.png, then Native.png. The top row is locked. The lower row is for Erik to review. Keep Hall is a composite with the existing sound-state backdrop. Motion.gif and Motion.mp4 compare the **original five only**, using the unchanged March v4 sheets. The forward motion resets between excerpts. This is an art test, not a game capture.
+Review Board.png, then Native.png. The top row is locked. The lower row is approved. Keep Hall is a composite with the existing sound-state backdrop. Motion.gif and Motion.mp4 compare the **original five only**, using the unchanged March v4 sheets. The forward motion resets between excerpts. This is an art test, not a game capture.
 
 ## Candidates in reading order
 

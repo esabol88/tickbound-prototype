@@ -1,3 +1,7 @@
+## 04G standing approval • 2026-12-22
+
+Erik approved Wenna, Hrefna, Brand, Halvar and Garmund at d0625c8. Preserve these five 48×48 stances alongside the original five. Verify approved.sha256 in each of 04G-study and 04G-roster. Next prepare motion tests using the new five. March v4, runtime scale and integration remain pending. Earlier review requests below are historical.
+
 ## 04G roster • review pending
 
 Read incoming/04G-roster/README.md and Board.png first. Base 31bb48e verified upstream. Five approved stances unchanged. Wenna, Hrefna, Brand, Halvar and Garmund are new 48×48 standing candidates. See roles.csv for mode-specific mappings. Motion preview covers the original five only. Next collect Erik's stance and March v4 feedback separately. Resolve the four siege substitutes before wiring new side views. No production changes or automatic approvals. Earlier transfer notes below are historical.

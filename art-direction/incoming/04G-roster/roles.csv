@@ -4,11 +4,11 @@ Bells,H,Sixfingers,host,src/bells/scenebook.lua FOES + siege2/company,art/bells/
 Bells,a,Axes,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/axes/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
 Bells,b,Bows,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/bows/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
 Bells,c,Cuthred,core defender,art/people32/cuthred.png,art/bells/06.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
-Bells,d,Wenna,core defender,art/crowd/Man-Crofter.png,art/bells/42.png,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,d,Wenna,core defender,art/crowd/Man-Crofter.png,art/bells/42.png,standing approved / motion pending,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
 Bells,e,Ealhstan,core defender,art/people32/old_ealhstan.png,art/bells/faces.png #1,needs 04G,data/bells.lua + src/bells/scenebook.lua,
-Bells,f,Hrefna,core defender,art/crowd/Bow-Scout.png,art/bells/faces.png #0,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
-Bells,g,Garmund,core defender,art/people32/garmund.png,art/bells/faces.png #2,standing candidate,data/bells.lua + src/bells/scenebook.lua,
-Bells,k,Halvar,core defender,art/crowd/Sword-Captain.png,art/bells/07.png,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,f,Hrefna,core defender,art/crowd/Bow-Scout.png,art/bells/faces.png #0,standing approved / motion pending,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,g,Garmund,core defender,art/people32/garmund.png,art/bells/faces.png #2,standing approved / motion pending,data/bells.lua + src/bells/scenebook.lua,
+Bells,k,Halvar,core defender,art/crowd/Sword-Captain.png,art/bells/07.png,standing approved / motion pending,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
 Bells,m,Beorn,core defender,art/crowd/Axe-Forester.png,art/bells/71.png,standing approved / front motion test,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
 Bells,o,Osric,core defender,art/people32/osric.png,art/bells/faces.png #3,standing approved / front motion test,data/bells.lua + src/bells/scenebook.lua,
 Bells,r,Berserkers,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/berserkers/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
@@ -131,7 +131,7 @@ actors,marsh_rat,marsh rat,enemy,rat,,needs 04G,data/actors.lua,
 actors,marsh_spitter,marsh spitter,enemy,spitter,,needs 04G,data/actors.lua,
 actors,militia_company,militia,ally,soldier,,needs 04G,data/actors.lua,
 actors,player,you,player,player,,standing approved / front motion test,data/actors.lua,
-actors,pro_duelist,Garmund,neutral,soldier,,standing candidate,data/actors.lua,
+actors,pro_duelist,Garmund,neutral,soldier,,standing approved / motion pending,data/actors.lua,
 actors,pro_rider,Freawyn,ally,bowman,,needs 04G,data/actors.lua,
 actors,ruk_alone,Eormen,ally,sentry,,needs 04G,data/actors.lua,
 actors,stone_sentry,stone sentry,enemy,sentry,,needs 04G,data/actors.lua,
@@ -179,20 +179,20 @@ crowd,Woman-Weaver,Woman-Weaver,Villagers,art/crowd/Woman-Weaver.png,,needs 04G,
 folk,corran,Heregar,an old sergeant,art/roster/13.png,portrait_corran,needs 04G,data/folk.lua,
 folk,hild,Hild,a smith without a forge,art/people8/sheets/11.png,portrait_hild,needs 04G,data/folk.lua,
 folk,wenna,Leofgyth,herbwoman of the pine wood,art/people8/sheets/12.png,portrait_wenna,needs 04G,data/folk.lua,
-home,archer,Hrefna,,art/keep5/residents/archer.png,,standing candidate,data/home.lua,legacy figure 42
+home,archer,Hrefna,,art/keep5/residents/archer.png,,standing approved / motion pending,data/home.lua,legacy figure 42
 home,asta,Asta,,art/keep5/residents/asta.png,,needs 04G,data/home.lua,legacy figure 72
 home,axe,Beorn,,art/keep5/residents/axe.png,,standing approved / front motion test,data/home.lua,legacy figure 71
 home,bram,Bram,,art/keep5/residents/bram.png,,needs 04G,data/home.lua,legacy figure 07
 home,cuth,Cuthred,,art/keep5/residents/cuth.png,,needs 04G,data/home.lua,legacy figure 35
-home,garm,Garmund,,art/keep5/residents/garm.png,,standing candidate,data/home.lua,legacy figure 06
-home,hal,Halvar,,art/keep5/residents/hal.png,,standing candidate,data/home.lua,legacy figure 39
+home,garm,Garmund,,art/keep5/residents/garm.png,,standing approved / motion pending,data/home.lua,legacy figure 06
+home,hal,Halvar,,art/keep5/residents/hal.png,,standing approved / motion pending,data/home.lua,legacy figure 39
 home,hanna,Hanna,,art/keep5/residents/hanna.png,,needs 04G,data/home.lua,legacy figure 04
 home,hild,Hild,,art/keep5/residents/hild.png,,needs 04G,data/home.lua,legacy figure 22
 home,old,Ealhstan,,art/keep5/residents/old.png,,needs 04G,data/home.lua,legacy figure 13
 home,osric,Osric,,art/keep5/residents/osric.png,,standing approved / front motion test,data/home.lua,legacy figure 16
 home,pell,Pell,,art/keep5/residents/pell.png,,needs 04G,data/home.lua,legacy figure 20
 home,rusk,Old Rusk,,art/keep5/residents/rusk.png,,needs 04G,data/home.lua,legacy figure 19
-home,wenna,Wenna,,art/keep5/residents/wenna.png,,standing candidate,data/home.lua,legacy figure 10
+home,wenna,Wenna,,art/keep5/residents/wenna.png,,standing approved / motion pending,data/home.lua,legacy figure 10
 joiners,1,Dunstan,,art/crowd/Axe-Sergeant.png,,needs 04G,data/painted_life.lua,
 joiners,2,Tondbert,,art/crowd/Sword-Captain.png,,needs 04G,data/painted_life.lua,
 joiners,3,Cyneburh,,art/crowd/Spear-Watch.png,,needs 04G,data/painted_life.lua,
@@ -204,28 +204,28 @@ keepers,beorn,Beorn,the beacon-keeper,art/keep5/people/axe/sheet.png,,standing a
 keepers,bram,Bram,the joiner,art/keep5/people/bram/sheet.png,,needs 04G,data/painted_life.lua,
 keepers,cuthred,Cuthred,the drill-master,art/keep5/people/cuth/sheet.png,,needs 04G,data/painted_life.lua,
 keepers,ealhstan,Ealhstan,the old bell-ringer,art/keep5/people/old/sheet.png,,needs 04G,data/painted_life.lua,
-keepers,garmund,Garmund,the sergeant,art/keep5/people/garm/sheet.png,,standing candidate,data/painted_life.lua,
-keepers,halvar,Halvar,the gatekeeper,art/keep5/people/hal/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,garmund,Garmund,the sergeant,art/keep5/people/garm/sheet.png,,standing approved / motion pending,data/painted_life.lua,
+keepers,halvar,Halvar,the gatekeeper,art/keep5/people/hal/sheet.png,,standing approved / motion pending,data/painted_life.lua,
 keepers,hanna,Hanna,the cook,art/keep5/people/hanna/sheet.png,,needs 04G,data/painted_life.lua,
 keepers,hild,Hild,the smith,art/keep5/people/hild/sheet.png,,needs 04G,data/painted_life.lua,
-keepers,hrefna,Hrefna,the bow-captain,art/keep5/people/archer/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,hrefna,Hrefna,the bow-captain,art/keep5/people/archer/sheet.png,,standing approved / motion pending,data/painted_life.lua,
 keepers,osric,Osric,the steward,art/keep5/people/osric/sheet.png,,standing approved / front motion test,data/painted_life.lua,
 keepers,pell,Pell,the lift-wright,art/keep5/people/pell/sheet.png,,needs 04G,data/painted_life.lua,
 keepers,rusk,Rusk,the gardener,art/keep5/people/rusk/sheet.png,,needs 04G,data/painted_life.lua,
-keepers,wenna,Wenna,the herbwoman,art/keep5/people/wenna/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,wenna,Wenna,the herbwoman,art/keep5/people/wenna/sheet.png,,standing approved / motion pending,data/painted_life.lua,
 market,coal,Osmund,Charcoal burner,art/roster/62.png,,needs 04G,data/market.lua,
 market,dyer,Eadric,,art/roster/69.png,,needs 04G,data/market.lua,
 market,grain,Wulfstan,Miller,art/roster/55.png,,needs 04G,data/market.lua,
 market,saw,Aldred,Sawyer,art/roster/66.png,,needs 04G,data/market.lua,
-recruits,aldo,Garmund,captain of spears,art/people32/garmund.png,portrait_aldo,standing candidate,data/recruits.lua,
+recruits,aldo,Garmund,captain of spears,art/people32/garmund.png,portrait_aldo,standing approved / motion pending,data/recruits.lua,
 recruits,bram,Beorn,woodcutter of the hill farms,art/people8/sheets/08.png,portrait_bram,standing approved / front motion test,data/recruits.lua,
 recruits,cuthred,Cuthred,who looked for you at the ford,art/people32/cuthred.png,,needs 04G,data/recruits.lua,
-recruits,dell,Brand,a man from a burned village,art/people8/sheets/10.png,portrait_dell,standing candidate,data/recruits.lua,
+recruits,dell,Brand,a man from a burned village,art/people8/sheets/10.png,portrait_dell,standing approved / motion pending,data/recruits.lua,
 recruits,hanna,Eadburh,a baker from the valley farms,art/roster/48.png,portrait_hanna,needs 04G,data/recruits.lua,
 recruits,hesk,Old Ealhstan,keeper of the guard,art/people32/old_ealhstan.png,portrait_hesk,needs 04G,data/recruits.lua,
 recruits,mirel,Freawyn,master of bows,art/people32/freawyn.png,portrait_mirel,needs 04G,data/recruits.lua,
 recruits,ruk,Eormen,from under the mine,art/people16/ruk.png,portrait_ruk,needs 04G,data/recruits.lua,
-recruits,sella,Hrefna,hunter of the high passes,art/people8/sheets/09.png,portrait_sella,standing candidate,data/recruits.lua,
+recruits,sella,Hrefna,hunter of the high passes,art/people8/sheets/09.png,portrait_sella,standing approved / motion pending,data/recruits.lua,
 recruits,tam,Osric,farmer with a pike,art/people32/osric.png,portrait_tam,standing approved / front motion test,data/recruits.lua,
 recruits,toy_bows,The green bows,pegs painted green,,,needs 04G,data/recruits.lua,
 recruits,toy_pikes,The white pikes,pegs painted white,,,needs 04G,data/recruits.lua,
