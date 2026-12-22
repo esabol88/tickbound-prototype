@@ -1,3 +1,7 @@
+## Four-way movement candidates • 04G
+
+Review incoming/04G-directions/SCYLD-Directions.gif and SCYLD-Turns.png. All ten sheets pass 360 cell checks. Separate left and right art. Original front pixels retained. See manifest.json and README.md. Next get Erik's feedback on the directional walk before expanding actions. Runtime scale and engine integration still pending. No production changes.
+
 ## Front motion B approved • 2026-12-22
 
 Erik approved the idle, blink, forward march and brace cycles for Brand, Garmund, Halvar, Hrefna and Wenna at adb3bd8. Verify incoming/04G-motion-B/approved.sha256 in that directory. Preserve the approved frames. Next plan directional movement across the ten characters. Original five motion and runtime scale remain separate decisions. Earlier status notes below are historical.
