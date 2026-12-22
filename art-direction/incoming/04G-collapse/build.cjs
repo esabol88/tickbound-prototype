@@ -15,7 +15,7 @@ for(let [i,n] of names.entries()){
  let theta=head?h:t,c=Math.cos(theta),d=Math.sin(theta)
  for(let y=-10;y<65;y++)for(let x=-40;x<45;x++){
  let u=x-(head?hx:px),v=y-(head?hy:py),X=Math.round(24+s*(u*c+v*d)),Y=Math.round((head?24:35)-u*d+v*c)
- if(head?Y>24:Y<23||Y>38+Math.max(0,Math.min(5,k-4)-Math.floor(Math.abs(X-24)/3)))continue
+ if(head?Y>(k>=6?28-Math.max(0,Math.abs(X-24)-5):24):Y<23||Y>38+Math.max(0,Math.min(5,k-4)-Math.floor(Math.abs(X-24)/3)))continue
  let q=s*(X-24)
  if(!i&&Math.abs(q)<(Y<14?4:2))X=Y<6?-1:24+s*(q<0?-4:4)
  if(i===4&&Y>32&&q>4)continue
@@ -46,9 +46,25 @@ for(let [i,n] of names.entries()){
  line(rear+toe,40,rear+toe,41,0,trim)
  line(rear-1,45,joint,45,0,'362028')
  }else require("./fold.cjs")(i,k,dot)
- for(let [x,y,c,head] of art)if(k<6||head||x>=(k===6?2:6)||y+shift<31&&x>=Math.max(-7,Math.min(7,25-(y+shift))))dot(x,y+shift,c)
- if(k>=6){const top=[27,28,29,30][k-6];for(let x=-9;x<=6;x++){let y=top+Math.round((x-4)**2/19);for(let j=y;j<=36;j++){const q=4*((j+16)*96+48+s*x);if(!b.data[q+3]||j>=31&&j<=33&&x>-5)dot(x,j,j===y?D:cloth)}}}
- if(k>=6)for(let x=-10;x<=6;x++){let start=false;for(let j=19;j<=42;j++){let q=4*((j+16)*96+48+s*x);if(b.data[q+3])start=true;else if(start)dot(x,j,cloth)}}
+ if(k<6)for(let [x,y,c] of art)dot(x,y+shift,c)
+ else {
+ // Profile from the rear hem to the collar. Lower one row at a time on landing.
+ const edge=[42,41,39,38,37,36,35,34,33,32,32,31,30,30,29,29,29,29,29,30,30,31,32]
+ const highlight=['88737a','cf393c','985534','bf4533','805140','877343','756945','b97338','915032','bf322c'][i]
+ for(let x=-15;x<=7;x++){
+ let y=edge[x+15]-Math.round([3,2,1,0][k-6]*Math.min(1,(x+15)/13))
+ for(let j=y;j<=41;j++){
+ const q=4*((j+16)*96+48+s*x)
+ if(j===y)dot(x,j,D)
+ else if(j===y+1&&x>=-9)dot(x,j,highlight)
+ else if(!b.data[q+3]||j<=y+2)dot(x,j,cloth)
+ }
+ }
+ for(let x=-3;x<=8;x++){const top=25+Math.round((x-6)**2/15)+k-6;for(let y=top;y<=36;y++){if(!b.data[4*((y+16)*96+48+s*x)+3])dot(x,y,y===top?D:cloth)}}
+ for(let [x,y,c,head] of art)if(head||x>7)dot(x,y+shift,c)
+ }
+ if(k>=6){for(let x=-12;x<=5;x++){let top=([39,38,37,36,35,34,33,32,32,31,30,30,29,29,29,29,29,29][x+12])-Math.round((9-k)*Math.min(1,(x+12)/10));for(let y=-15;y<top;y++)dot(x,y,0);dot(x,top,D);for(let y=top+1;y<=35;y++)if(!b.data[4*((y+16)*96+48+s*x)+3])dot(x,y,cloth)}}
+ if(k>=6)for(let x=6;x<=10;x++){let top=20+k-x+5-Math.floor((x-5)**2/3);for(let y=-15;y<top;y++)dot(x,y,0);if(b.data[4*((top+16)*96+48+s*x)+3])dot(x,top,D)}
  let ax=px+8*Math.sin(t),ay=py-8*Math.cos(t)+(k>=7?3:0),hand=[0,2,4,6,6,9,14,17,18,18][k],bottom=[0,37,40,43,43,43,43,43,43,43][k],ex=k>=7?hand-8:hand-7,ey=Math.min(43,ay+7)
  if(!i){let angle=[0,12,30,52,68,78,86,90,90,90][k]*rad,dx=Math.sin(angle),dy=-Math.cos(angle),yy=Math.min(bottom,45-10*Math.cos(angle)),xx=hand-Math.min(8,Math.max(0,k-4)*2)
  line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,1,D);line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,0,trim)

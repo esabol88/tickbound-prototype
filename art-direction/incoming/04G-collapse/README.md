@@ -12,3 +12,6 @@ Rear heel planted at local x = ±12 from kneeling onward. The hips move forward 
 
 ## Revision 3
 Frames 6–9 use a continuous folded garment and tucked legs. See fold.cjs for the custom pixel pattern and character palettes. First six frames, timing and dimensions unchanged.
+
+## Revision 4
+Controlled back contour through frames 6–9. Run node profile.cjs sheets for a check of the upper silhouette at local x -12 through +5 in both orientations. No timing changes.
