@@ -3,7 +3,7 @@ Candidate files only. Erik approves art. Claude Code handles engine integration.
  
 01 Brand, 02 Wenna, 03 Hrefna, 04 Beorn, 05 Halvar, 06 Osric painted portraits ready for review. Single transparent 1254×1254 originals inspected together at 112 px. Brand age and coloring proposed. Check Wenna needle scale and Osric stubble/age. Hrefna's bow visible, arm outside crop. Some silhouettes reach canvas edges.
  
-04 Beorn sheet outstanding. 06 Osric compact outstanding. 07 Garmund compact and sheet outstanding. 08 faction pilot only outstanding. 09 work strips ready for review, 50% alpha threshold, 64×32 with binary alpha verified.
+04, 06, 07 and 08 now staged for review. 09 strips retain binary alpha. See the batch record below.
  
 ## Candidate files and Git blob IDs
 - art-direction/incoming/brand/painted.png 17e48a1d95d8b2a6f12eeb4ab69effc6e95a4fa3
@@ -17,3 +17,20 @@ Candidate files only. Erik approves art. Claude Code handles engine integration.
 - art-direction/incoming/people8/31-work.png db60a54048c09f2a2fc70dedd3fe524b6a8f5cac
 
 05 Halvar v2 replaces the pipe-like horn from 84ab088. Original keep reference A0212 carried that shape. At full resolution two rings support a tapered ox horn on a leather sling. Bell and taper read at 360 and 112 px on dark ground. Mouthpiece bore is not visible. Transparent 1254×1254. Pending Erik's review, no engine test.
+
+## Production 04 • second batch, pending Erik
+
+Branch art/production-04 from 1aa7b06. New paths under art-direction/incoming are beorn/compact.png, beorn/sheet.png, osric/compact.png, garmund/compact.png, garmund/sheet.png, factions/Spear-Watch.png and factions/Clan-Sword-Guard.png. See review/Integration.md for all targets and review/checks.txt for SHA-256 and cell results. Review boards are faces.png, compact.png, world.png, pilot.png and work.png in review/.
+
+- Six paintings retained. Cuthred A4703 and Garmund A4875 anchor the set. Brand’s frayed collar and hollow face suit the survivor. Proposed brown hair and stubble remain open. Alternatives if rejected are an older greying father or a younger clean-shaven father. Wenna’s two long needles sit in a stitched loop but the tips are exposed. Hrefna’s string meets the limb and the quiver sits behind her shoulder. Grip and Beorn’s axe suspension are off crop. His axe head meets the haft. Halvar v2 has rings and a hollow bell. Osric’s stubble may read older at card size. No obvious reason to repaint.
+- Beorn and Osric use painting-derived pixel clusters with palette and feature edits. Beorn’s patch is on viewer right frontally. Right-side profiles keep his visible eye. Garmund retains the keep pose as requested, facing opposite the painting. Beard shadows follow A4875. Discarded the first faction mask because helmet steel picked up red. Final pilot retains helmet, fur and source poses. Green recedes on stone. No faction expansion.
+- 104 cells preserve masks. Both faction sheets ground at 30. Source exceptions in checks.txt retained for face-only work. Production artcheck measured 5628 files, zero new hard issues, 50 existing. Incoming checks separate. No game captures or approval yet.
+- Next obtain Erik’s decisions on the five boards. Keep Captain on hold. Claude Code receives only approved paths. Compare matched captures using review/Compare.html.
+
+## Subsequent queue
+
+6A • After height guide approval, pilot one stool and barrel beside A5402. Furnishings.png cells (5,2) and (4,3) currently 1.07 and 1.10 captain heights. Test 12–20 px seating and 17–23 px barrels. Preserve contact points and perspective. Then table (14,3), crate (7,3) and sword (8,10). Compare beds 208–211 at 29–38 px long, doors 44–58 px clear opening and stair landings against actor feet. Check inn circulation, quarters, fortress work areas and restored states. Keep walkable surfaces at captain density. Preserve distant vistas.
+
+7A • Test D12 on real scenes first. Minimal upper-left HUD, low contextual messages, dialogue fade, thin gold on navy. Resolve nine-slices and watch aspect before redesign. Compare schematic upgrades and fallen walls using shape cues. Then roster, deployment, reports, company and champion cut-ins, wall collapse, menus and ceremonial title. No duel.
+
+8 • Expand only after pilot approval and matched runtime review. Derivatives first, then named roster, inhabitants, troops, enemies, rooms, restoration and UI in independently reviewed batches.

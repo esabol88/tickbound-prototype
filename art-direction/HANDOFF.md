@@ -1,4 +1,4 @@
-# Resume on art/production-04
-Read PRODUCTION_QUEUE.md here. Next read validation/requests/04-beorn.md and inspect its three sources. Create only the missing sheet. Patch covers his anatomical LEFT eye, viewer right frontally. Never mirror it. Then finish 06 compact, 07, 08. Leave Captain pending Erik's brief. ChatGPT creates art. No approvals or in-game tests yet. Keep production untouched. Commit incoming candidates and update these records together with [skip ci].
+# SCYLD • art/production-04
+Resume from the candidate batch based on 1aa7b06. Check PRODUCTION_QUEUE.md and incoming/review/Integration.md for filenames, source IDs, issues and approval gates. All 16 PNG candidates await Erik. Review five boards before integrating. Preserve Halvar v2 and Beorn’s anatomical left patch. See incoming/review/checks.txt for hashes and retained row 31 exceptions. No production edits. No runtime review yet.
 
-Read standards/portraits.md before portrait work. Use Halvar v2 in incoming for horn shape, not A0212. Check gear geometry and support before submission.
+This batch was prepared locally without GitHub push credentials. If missing upstream, apply the supplied Git bundle on the matching base before resuming. Verify remote history first. Next collect Erik’s per-file decisions, then Claude Code integrates approved paths only. Review paired captures using incoming/review/Compare.html. Captain awaits brief, prop heights await approval. Do not repeat Sprint 1–3.

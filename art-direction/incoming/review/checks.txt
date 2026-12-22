@@ -1,0 +1,20 @@
+A0193 | incoming/beorn/sheet.png | (128, 128) | 16 cells | identical silhouette | row 31 in zero-based cells [7, 15] | 49 changed pixels
+A0208 | incoming/garmund/sheet.png | (128, 128) | 16 cells | identical silhouette | row 31 in zero-based cells [7] | 126 changed pixels
+A0046 | incoming/factions/Spear-Watch.png | (128, 288) | 36 cells | identical silhouette | row 31 in zero-based cells [] | 893 changed pixels
+A0036 | incoming/factions/Clan-Sword-Guard.png | (128, 288) | 36 cells | identical silhouette | row 31 in zero-based cells [] | 1895 changed pixels
+incoming/beorn/compact.png 512x512 SHA256 ba6dbd5e722b16205cb1a99c3a882224f16ae88a869fbff4cee22ba0650c6ea3
+incoming/beorn/painted.png 1254x1254 SHA256 0a856ec390d074194d87e99f87dca2a9c0e2f0d59af1e49ac45cbcd5fce56bf3
+incoming/beorn/sheet.png 128x128 SHA256 69cea3eec86d8f4faea7cca24257324e167327a3b849c1579fe2b202c24ed84d
+incoming/brand/painted.png 1254x1254 SHA256 0328341361d2c59e34afe71f3fc89c11e879cfd695e0942cb0e9ada8632a6c20
+incoming/factions/Clan-Sword-Guard.png 128x288 SHA256 a4a7b71fb39faa0e32aa85154847c94e8223879ebff21ebc6eaa8769035e75e7
+incoming/factions/Spear-Watch.png 128x288 SHA256 0967d5ab3979b410639d27d1ba1b060727705504b83c14993ff242155600cccf
+incoming/garmund/compact.png 512x512 SHA256 eff76cf833fac796a43eaa26007770af04e46e5d826a95ec9ce580c39cb322ef
+incoming/garmund/sheet.png 128x128 SHA256 6d1a867a9061c1aea50ef5a611ee33506abc9acccfb6d08724212c92bb14cdb1
+incoming/halvar/painted.png 1254x1254 SHA256 8e589c7878768af3d54e43cb8e2aca6b4e11fb58668bcc62e8bd54e3112478b5
+incoming/hrefna/painted.png 1254x1254 SHA256 869a98a0408e63e07c43e3f4fc4fe131a72740bc0e6ff861dc4d549b572d2ac1
+incoming/osric/compact.png 512x512 SHA256 538c62acb8b89850eecaea332ab7098db63dc0c8271c90984ba846f6b2697d70
+incoming/osric/painted.png 1254x1254 SHA256 58c2fdd38c26710d60ed7b19562fbb2f7e10e6e458c659eb20084c3e3430795b
+incoming/people8/23-work.png 64x32 SHA256 b5736880812c9b7a295cac2030b231008636faa361d615ce4364c643bd66e433
+incoming/people8/30-work.png 64x32 SHA256 a878d774f1fddfefbe30270f96d51c1bf0fae6b22eaf788b4aa829acedac4c55
+incoming/people8/31-work.png 64x32 SHA256 c2287040a5aa191b02a9d533ba40e9882b782192797dcac3060fe5f7ccf75339
+incoming/wenna/painted.png 1254x1254 SHA256 a4078e520ce9ca347abd14b605ea765dabb43d085f03e2b0f805404f729cceaa

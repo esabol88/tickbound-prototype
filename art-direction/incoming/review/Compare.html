@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>SCYLD • Capture comparison</title>
+<style>body{background:#112033;color:#eee;font:17px system-ui;margin:4%}h1,label{color:#ebc488}div{position:relative}img{width:100%;display:block}#after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}input[type=range],textarea{width:100%}textarea{background:#192b42;color:white;padding:10px}</style>
+<h1>SCYLD / Scene comparison</h1>Load two same-size captures locally. Drag the divider to inspect movement and edges.<p>
+<label>Before <input type=file accept="image/*"></label><label>After <input type=file accept="image/*"></label>
+<p id=status></p><input type=range aria-label="Divider" oninput="after.style.clipPath='inset(0 0 0 '+value+'%)'"><div><img id=before><img id=after></div>
+<textarea rows=5>Scene / build pair / resolution / frame
+Source file and character
+Source art / lookup / transform / animation
+Finding and severity
+Decision and owner</textarea><button onclick="let a=document.createElement('a');a.download='comparison.txt';a.href=URL.createObjectURL(new Blob([document.querySelector('textarea').value]));a.click()">Save notes</button>
+<script>const pics=[before,after];document.querySelectorAll('input[type=file]').forEach((el,i)=>el.onchange=()=>{if(!el.files.length)return;let p=pics[i];p.onload=()=>{if(pics.every(x=>x.naturalWidth)){let ok=before.naturalWidth===after.naturalWidth&&before.naturalHeight===after.naturalHeight;after.hidden=!ok;after.style.display=ok?'block':'none';document.querySelector('#status').textContent=ok?'Matched dimensions':'Size mismatch. Load matching captures.'}};p.src=URL.createObjectURL(el.files[0])})</script>
