@@ -49,3 +49,7 @@ Erik flagged heavy 04D center sprites. Pending comparison of incoming/04E/Captai
 
 ## 04F • art/production-04 • ready for pilot review
 04E proportions carried forward. 30 sheets and exact paths under incoming/04F/manifest.csv, 359 slots verified. See README.md for rejected artifacts and seven open contrast checks. Captain, Beorn and Osric only. No raised arms. Next Erik reviews 04F and Claude Code integrates approved files per SCYLD-Integration-04F.md. Review matched captures before 4G.
+
+## 04G character study
+
+Review only. Five standing designs in incoming/04G-study compare 32 and 48 px cells against archived 04F. Awaiting Erik’s choice before animation or integration. No raised arms. Test 48 px at integer scale before adoption. Runtime unchanged.
