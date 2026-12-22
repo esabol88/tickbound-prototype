@@ -20,6 +20,7 @@ for(let [i,n] of names.entries()){
  }
  const arm=(x,y,far=false)=>{
  let tx=lean+1,ty=27+dip,ex=(x+tx)/2-2,ey=(y+ty)/2+3
+ if((type==="axe"||type==="sword")&&k>=5&&k<9){ex=tx+(x-tx)*.42-1;ey=y-[1,2,2,1,0][k-5]}
  let cloth=['675860','992534','733c29','933128','48323a','635535','55472d','a7602d','653c32','992534'][i]
  for(let [w,c] of [[3,D],[2,cloth],[1,far?B:'a87653']]){line(tx,ty,ex,ey,w,c);line(ex,ey,x,y,w,c)}
  }
@@ -46,8 +47,10 @@ for(let [i,n] of names.entries()){
  fist(X,Y);arm(X-pull-(k===5?13:0),Y);fist(X-pull-(k===5?13:0),Y)
  if(k<6||k===9){let z=k===5?20:X-pull;line(z,Y,z+23,Y,1,D);line(z,Y,z+23,Y,0,L);line(z+21,Y-1,z+21,Y+1,0,M)}
  }else{
- if(type==="axe")y=Math.min(k===5?31:26,y)
- let t=(type==='staff'?[-80,-76,-62,-44,-30,-8,4,15,-40,-80]:[24,-28,-102,-128,-68,-10,24,29,32,24])[k]*Math.PI/180
+ const blade=type==="sword"||type==="axe"
+ if(blade){x=[3,2,0,1,6,17,16,11,6,3][k];y=[33,31,27,23,25,31,33,34,34,33][k]}
+ const angles=type==="staff"?[-80,-76,-62,-44,-30,-8,4,15,-40,-80]:type==="axe"?[14,-28,-102,-128,-68,-10,7,13,14,14]:[24,-28,-102,-128,-68,-10,12,21,24,24]
+ let t=angles[k]*Math.PI/180
  let dx=Math.cos(t),dy=Math.sin(t)
  function stroke(p,q,a,b,w,c){line(x+p*dx-a*dy,y+p*dy+a*dx,x+q*dx-b*dy,y+q*dy+b*dx,w,c)}
  arm(x,y)

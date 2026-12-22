@@ -8,3 +8,6 @@ Wenna shove, Hrefna bow shot, Brand shove, Halvar slash, Garmund thrust.
 Equipment is provisional. Garmund uses a spear without a separate shield layer. Osric's staff and both shoves are design proposals.
 
 Run node build.cjs then node preview.cjs in this repository with pngjs, ImageMagick and ffmpeg. Uses sibling 04G-directions and town_square. Review Contact.png at column 5 and Gameplay-1x.gif at native scale.
+
+## Revision 2
+Captain, Clan Sword Guard and Halvar ease into the sword ready angle. Beorn has a lower axe ready pose and continuous recovery. Blade-Review.gif shows these four at 3×. No timing changes in the manifest.
