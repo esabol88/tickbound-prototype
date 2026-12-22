@@ -155,7 +155,15 @@
     setStatus: function (text) {
       var m = text && text.match(/\((\d+(?:\.\d+)?)\/(\d+)\)/);
       if (m) document.querySelector('#bar i').style.width = (100 * m[1] / m[2]) + '%';
-      if (text) { document.getElementById('status').textContent = text.replace(/\s*\(.*\)$/, '…'); return; }
+      if (text) {
+        // love.js can report "ready" before it has asked for the game data, so bring the bar back until it runs.
+        if (!Module.calledRun) document.getElementById('loading').style.display = 'flex';
+        var mb = text.match(/^Downloading data.*\((\d+)\/(\d+)\)/);
+        document.getElementById('status').textContent = mb
+          ? 'Downloading… ' + Math.round(mb[1] / 1048576) + ' of ' + Math.round(mb[2] / 1048576) + ' MB'
+          : text.replace(/\s*\(.*\)$/, '…');
+        return;
+      }
       if (Module.remainingDependencies === 0) {
         loveStarted = true;
         document.getElementById('loading').style.display = 'none';
