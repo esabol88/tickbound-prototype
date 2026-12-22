@@ -10,8 +10,10 @@ Candidate files only. Erik approves art. Claude Code handles engine integration.
 - art-direction/incoming/wenna/painted.png 06a20c473f80c3e3a1e6cef27a76bf16da92a0ed
 - art-direction/incoming/hrefna/painted.png fe41a29ce2afdef00e8d95b6fb256b45a4a8f29d
 - art-direction/incoming/beorn/painted.png 84c367b1c3341e19a4e964212adbc81209368852
-- art-direction/incoming/halvar/painted.png f1dde86d9ea9a09c62a3a77774ac328180e25196
+- art-direction/incoming/halvar/painted.png 77bb12f1a904704927f713936ab3c67e921a4e3b
 - art-direction/incoming/osric/painted.png 9e8c6f0e5d5c4851c847bd7f0697b35454638246
 - art-direction/incoming/people8/23-work.png edb97f55a9293b90e6a439b6e2294d250fc12f71
 - art-direction/incoming/people8/30-work.png 7e2cf901b2c177370a7d5e549799f3b4651ab67c
 - art-direction/incoming/people8/31-work.png db60a54048c09f2a2fc70dedd3fe524b6a8f5cac
+
+05 Halvar v2 replaces the pipe-like horn from 84ab088. Original keep reference A0212 carried that shape. At full resolution two rings support a tapered ox horn on a leather sling. Bell and taper read at 360 and 112 px on dark ground. Mouthpiece bore is not visible. Transparent 1254×1254. Pending Erik's review, no engine test.

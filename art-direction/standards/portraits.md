@@ -26,3 +26,13 @@ and the captain have no painting of the proposed identity.
 - **[DIRECTED D15]** One identity per named character; a story character's face is not shared.
 
 Where an older [PROPOSED] line above disagrees, this section holds.
+
+
+## Prop review before submitting a portrait
+
+1. Separate identity cues from reference defects. For each prominent object, describe its function, defining shape, material, scale and how it is held or carried. Pass those details to the artist.
+2. Inspect the full-size crop. Follow each strap, hand or fastening to its contact point. Check taper, overlaps and shadows. Flag objects that float, merge into clothing or have implausible geometry.
+3. View the portrait at the target size and as a 112 px card without the brief. Name the object from its silhouette. If it reads as something else, revise or flag it before handoff.
+4. Record the actual observations in the queue separately from PNG checks. This is manual visual review. Erik retains final approval.
+
+For Halvar, use the keep portrait for likeness only. The signal horn should have a wide hollow bell, smoothly tapering natural ox horn, narrow mouthpiece, brass fittings and visible leather support. Avoid copying the segmented tube in A0212.
