@@ -1,0 +1,4 @@
+# 04E • Wall Watch proportion review
+Captain.png, Beorn.png and Osric.png are comparison masters only. All use 128×288 RGBA, four columns of 32 px. Walk front/right/back/left in rows 0–3, run in 4–7, idle directions across row 8. Source movement from art/crowd/Sword-Recruit.png, Clan-Sword-Guard.png and Man-Crofter.png respectively. Head, clothing and equipment edited for identity. Flanking 04 pilots untouched. Do not drop these sheets into 04D slots.
+
+Front idle occupied pixels at equal 29 px height: references 334 and 321, 04D pilots 424/457/419, 04E 294/351/314. Axe contributes extra width. 108 frames checked for row 30, one connected mask and binary transparency. Earlier attempts had hair remnants. No in-engine tests. Judge Captain's narrow stance, Beorn's axe and patch, and Osric's brim in motion. If accepted, adapt this construction to 04D engine layouts and remaining actions before expanding. Keep 04C neutral poses.

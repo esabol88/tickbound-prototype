@@ -43,3 +43,6 @@ Erik rejected long raised arms. Prior 04B cheer and faction sheets superseded. R
 
 ## 04D • art/production-04 • movement pilot pending review
 Erik authorized the slimmer Wall Watch trial. Captain, Beorn and Osric sheets and exact hashes in incoming/04D/manifest.csv. Open incoming/04D/SCYLD-Frame-Review.html and see README.md. 290 frame slots verified including study sheets. Rejected clipping, detached prone head and row 31 variants corrected. Verify eye readability, grip, contact and runtime pacing. Additional left/axe strips need lookup support. No expansion until review. 04C neutral poses and original guards remain current elsewhere.
+
+## 04E • art/production-04 • proportions
+Erik flagged heavy 04D center sprites. Pending comparison of incoming/04E/Captain.png, Beorn.png and Osric.png with untouched guard pair. See incoming/04E/README.md for counts, verification and next work. Comparison sheets only. No runtime approvals.
