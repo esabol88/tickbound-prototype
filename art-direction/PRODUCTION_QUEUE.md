@@ -1,3 +1,7 @@
+## 04G four-way brace • review pending
+
+See incoming/04G-brace/SCYLD-Brace.gif. Ten characters, front brace preserved, hip carry v3 retained following feedback. No production changes. Prior notes below.
+
 ## Spear Watch profile correction • review pending
 
 Forward grip rejected. Both side grips now at hip level with upright shaft centered over hip. See incoming/04G-directions/Spear-Watch.gif. Front, back and nine other sheets unchanged.
