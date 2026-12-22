@@ -30,6 +30,98 @@
    "note": "Current art does not match (decision D8)."
   }
  ],
+ "approved_directions": [
+  {
+   "id": "D1",
+   "statement": "Painted portraits define faces (soft painted rendering).",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D2",
+   "statement": "Garmund keeps the dark beard.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D3",
+   "statement": "Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D4",
+   "statement": "Wenna is the herbwoman.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D5",
+   "statement": "Halvar uses the hooded gatekeeper design.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D6",
+   "statement": "Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D7",
+   "statement": "Brand needs a portrait of his own matching his written role.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D8",
+   "statement": "Crimson defenders and near-black green clans, through markings, silhouettes and heraldry; individual clothing stays; no blanket tint.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D9",
+   "statement": "The captain / keepers construction is shared.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D10",
+   "statement": "Zero-based foot row 30 for grounded human frames. Test a reversible 1 px render offset before any migration; airborne and prone art is not shifted mechanically.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D11",
+   "statement": "The painted fortress sets the immediate environment's pixel density; distant painted vistas are preserved.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D12",
+   "statement": "Option 2, thin gold rules on deep navy, for ordinary play; option 1 ornament only for ceremonial moments; option 3's restrained portrait fade allowed in dialogue. Strategic states legible without hue. Test real scenes before rebuilding UI.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D13",
+   "statement": "Filtering by asset class; report final transforms including off-screen canvases; fractional scale is reported separately from distortion; documented nine-slices, transient effects and intentional perspective are exempt; no automatic resampling.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D14",
+   "statement": "The plain-caped in-game captain is the construction reference.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D15",
+   "statement": "One identity per named character; a story character's face is not shared.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
+  }
+ ],
  "approved_files": [],
  "proposed_general": [
   {

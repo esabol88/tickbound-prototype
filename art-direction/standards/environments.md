@@ -22,3 +22,9 @@ Env32 furnishings are close to one tile whatever the object is, which is the mai
 
 - **[PROPOSED]** New objects are checked on a board beside the captain before they are accepted.
 - **[PROPOSED]** One stone treatment per building. Today six appear (`style-architecture.jpg`).
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D11]** The painted fortress sets the immediate environment's pixel density; distant painted vistas are preserved.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

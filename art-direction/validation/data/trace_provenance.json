@@ -1,0 +1,6 @@
+{
+ "capture_tool": "art-direction/tools/capture.py",
+ "captured_at_commit": "71ef99a",
+ "code_sha256": "a7baa8ab8853e138c16205c7adedbdb7f5ba62d9bfc17ac502c6ef937daaefde",
+ "platform": "Linux, software GL, 1280x720 unless the run name says otherwise"
+}

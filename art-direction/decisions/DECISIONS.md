@@ -1,6 +1,9 @@
-# Open decisions
+# Decisions
 
-None of these has been taken. Each has a board with numbered options in `../sprint2/boards/decisions/`.
+**All fifteen were answered on 2026-12-22** (D1:1 D2:1 D3:2 D4:1 D5:1 D6:1 D7:1 D8:2 D9:1 D10:1 D11:1 D12:2
+D13:1 D14:1 D15:1, with qualifications in `LOG.md`). The table below is the question record.
+
+Each had a board with numbered options in `../sprint2/boards/decisions/`.
 Answer in the form "D1:1, D2:2, ...".
 
 | # | question | options | recommended | why |
@@ -20,6 +23,12 @@ Answer in the form "D1:1, D2:2, ...".
 | D13 | Large-source art | 1 filter backgrounds and re-export the rest, 2 re-author, 3 leave | 1 | Removes the visible faults for the least work. |
 | D14 | Master captain file | 1 game sprite, 2 source sheet with gold tower | 1 | It is what the game has shown; say 2 if the tower belongs on the cape. |
 | D15 | Shared faces | 1 exclusive, 2 shared allowed | 1 | One name, one face. |
+
+## Still open
+
+- Which eye Beorn's patch covers (the only source, `art/bells/71.png`, shows his left).
+- The captain's painted portrait: awaits Erik's brief.
+- Prop height guide: proposed only.
 
 ## Smaller questions, no board
 

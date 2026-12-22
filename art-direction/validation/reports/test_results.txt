@@ -1,0 +1,57 @@
+test_broken_tool_returns_2 (test_rules.Behaviour.test_broken_tool_returns_2) ... ok
+test_cache_follows_file_and_profile (test_rules.Behaviour.test_cache_follows_file_and_profile) ... ok
+test_exit_codes (test_rules.Behaviour.test_exit_codes) ... ok
+test_output_is_deterministic (test_rules.Behaviour.test_output_is_deterministic) ... /home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpix_k3118/art-direction/validation/reports/findings.json'>
+  read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpix_k3118/art-direction/validation/reports/summary.json'>
+  read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpix_k3118/art-direction/validation/reports/transforms.json'>
+  read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmpix_k3118/art-direction/validation/reports/REPORT.md'>
+  read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_render_code_change_marks_traces_stale (test_rules.Behaviour.test_render_code_change_marks_traces_stale) ... ok
+test_unseen_is_not_unused (test_rules.Behaviour.test_unseen_is_not_unused) ... ok
+test_controls_raise_nothing (test_rules.Controls.test_controls_raise_nothing) ... ok
+test_patch_sites_match_current_source (test_rules.FootOffsetExperiment.test_patch_sites_match_current_source) ... ok
+test_alias_collision_fails (test_rules.HardRules.test_alias_collision_fails) ... ok
+test_alias_collision_passes (test_rules.HardRules.test_alias_collision_passes) ... ok
+test_alpha_fails (test_rules.HardRules.test_alpha_fails) ... ok
+test_alpha_passes (test_rules.HardRules.test_alpha_passes) ... ok
+test_aspect_distortion_fails (test_rules.HardRules.test_aspect_distortion_fails) ... ok
+test_aspect_distortion_passes (test_rules.HardRules.test_aspect_distortion_passes) ... ok
+test_clipped_quad_fails (test_rules.HardRules.test_clipped_quad_fails) ... ok
+test_clipped_quad_passes (test_rules.HardRules.test_clipped_quad_passes) ... ok
+test_decode_fails (test_rules.HardRules.test_decode_fails) ... ok
+test_decode_passes (test_rules.HardRules.test_decode_passes) ... ok
+test_dimensions_fails (test_rules.HardRules.test_dimensions_fails) ... ok
+test_dimensions_passes (test_rules.HardRules.test_dimensions_passes) ... ok
+test_empty_pose_fails (test_rules.HardRules.test_empty_pose_fails) ... ok
+test_empty_pose_passes (test_rules.HardRules.test_empty_pose_passes) ... ok
+test_frame_count_fails (test_rules.HardRules.test_frame_count_fails) ... ok
+test_frame_count_passes (test_rules.HardRules.test_frame_count_passes) ... ok
+test_locked_palette_fails (test_rules.HardRules.test_locked_palette_fails) ... ok
+test_locked_palette_passes (test_rules.HardRules.test_locked_palette_passes) ... ok
+test_reference_fails (test_rules.HardRules.test_reference_fails) ... ok
+test_reference_passes (test_rules.HardRules.test_reference_passes) ... ok
+test_shared_face_fails (test_rules.HardRules.test_shared_face_fails) ... ok
+test_shared_face_passes (test_rules.HardRules.test_shared_face_passes) ... ok
+test_superseded_identity_fails (test_rules.HardRules.test_superseded_identity_fails) ... ok
+test_superseded_identity_passes (test_rules.HardRules.test_superseded_identity_passes) ... ok
+test_baseline (test_rules.ReviewRules.test_baseline) ... ok
+test_edge_sliver (test_rules.ReviewRules.test_edge_sliver) ... ok
+test_fractional_scale_is_not_distortion (test_rules.ReviewRules.test_fractional_scale_is_not_distortion) ... ok
+test_jitter (test_rules.ReviewRules.test_jitter) ... ok
+test_palette_drift (test_rules.ReviewRules.test_palette_drift) ... ok
+test_placeholder_name (test_rules.ReviewRules.test_placeholder_name) ... ok
+test_proportion (test_rules.ReviewRules.test_proportion) ... ok
+test_repeated_steps (test_rules.ReviewRules.test_repeated_steps) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.492s
+
+OK

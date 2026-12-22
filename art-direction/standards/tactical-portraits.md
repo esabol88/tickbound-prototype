@@ -10,3 +10,11 @@
   Which colours are used follows the faction decision (D8).
 - 16 px faces cannot carry identity beyond hair, hat and one colour. Treat them as map markers, and keep
   those traits correct (today Freawyn's and Hild's 16 px hair colours disagree with their portraits).
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D1]** Painted portraits define faces (soft painted rendering).
+- **[DIRECTED D2]** Garmund keeps the dark beard.
+- **[DIRECTED D3]** Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

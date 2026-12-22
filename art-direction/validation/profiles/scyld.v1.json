@@ -1,0 +1,884 @@
+{
+ "profile": "scyld",
+ "version": 1,
+ "approved_foot_row": 30,
+ "captain": {
+  "sheet": "art/upper/Actor/captain32.png",
+  "audit_id": "A5402",
+  "visible_height_px": 29
+ },
+ "production": {
+  "include": [
+   "art/**"
+  ],
+  "extensions": [
+   ".png",
+   ".jpg",
+   ".jpeg"
+  ]
+ },
+ "allowed_alpha": [
+  {
+   "class": "world-sprite",
+   "rule": "binary",
+   "globs": [
+    "art/hero/*",
+    "art/people32/*",
+    "art/people16/*",
+    "art/roster/*.png",
+    "art/crowd/*",
+    "art/upper/Actor/captain32.png",
+    "art/upper/Actor/*_*.png",
+    "art/keep5/people/*/sheet.png",
+    "art/keep5/people/*/walk.png",
+    "art/keep5/people/*/jog.png",
+    "art/keep5/people/*/work.png",
+    "art/keep5/residents/*",
+    "art/keep7/people/*/sheet.png",
+    "art/keep7/people/*/walk.png",
+    "art/keep7/people/*/jog.png",
+    "art/keep7/people/*/work.png",
+    "art/people8/people/*/jog.png",
+    "art/people8/people/*/work.png",
+    "art/siege6/units/*/crowd.png",
+    "art/beasts16/*",
+    "art/folk16/*"
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "glob": "art/hero/captain32.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    7,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walk_cols": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-human",
+   "source": "tools/cuthero32.py; src/render.lua Render:heroTile"
+  },
+  {
+   "glob": "art/hero/captain_carry32.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    7,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walk_cols": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-human",
+   "source": "data/tiles.lua captain_carry"
+  },
+  {
+   "glob": "art/hero/captain_wounded32.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pose": "prone-or-seated",
+   "source": "data/tiles.lua captain_slumped; tools/cutpeople32.py cut_wounded"
+  },
+  {
+   "glob": "art/hero/captain16.png",
+   "cell": [
+    16,
+    16
+   ],
+   "grid": [
+    7,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walk_cols": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-16",
+   "source": "src/render.lua Render:heroTile"
+  },
+  {
+   "glob": "art/hero/captain.png",
+   "cell": [
+    8,
+    8
+   ],
+   "grid": [
+    8,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pose": "legacy-8",
+   "source": "tools/drawhero.py"
+  },
+  {
+   "glob": "art/upper/Actor/captain32.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    7,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "walk_cols": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-human",
+   "source": "src/painted.lua captain()"
+  },
+  {
+   "glob": "art/upper/Actor/walk_*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    1
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pose": "grounded-human",
+   "source": "src/quarters.lua captain()"
+  },
+  {
+   "glob": "art/upper/Actor/idle_*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    2,
+    1
+   ],
+   "required_cols": [
+    0,
+    1
+   ],
+   "stand_cols": [
+    0,
+    1
+   ],
+   "pose": "grounded-human",
+   "source": "src/quarters.lua captain()"
+  },
+  {
+   "glob": "art/upper/Actor/push_*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    1,
+    1
+   ],
+   "required_cols": [
+    0
+   ],
+   "pose": "grounded-action",
+   "source": "src/quarters.lua captain()"
+  },
+  {
+   "glob": "art/upper/Actor/reach_back.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    2,
+    1
+   ],
+   "required_cols": [
+    0,
+    1
+   ],
+   "pose": "grounded-action",
+   "source": "src/quarters.lua captain()"
+  },
+  {
+   "glob": "art/upper/Actor/window_back.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    2,
+    1
+   ],
+   "required_cols": [
+    0,
+    1
+   ],
+   "stand_cols": [
+    0,
+    1
+   ],
+   "pose": "grounded-human",
+   "source": "src/quarters.lua captain()"
+  },
+  {
+   "glob": "art/people32/*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-human",
+   "source": "data/tiles.lua; capture traces (rows front, side, back; column 3 kneel; row 3 special poses, not judged)",
+   "required_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2
+   ],
+   "stand_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_cols": [
+    1,
+    2
+   ]
+  },
+  {
+   "glob": "art/keep5/people/*/sheet.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "stand_cols": [
+    0
+   ],
+   "pose": "grounded-human",
+   "source": "art/keep5/manifest.json; src/painted.lua keeper() (rows front, side, back; column 3 kneel; row 3 special poses, not judged)",
+   "required_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2
+   ],
+   "stand_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_cols": [
+    1,
+    2
+   ]
+  },
+  {
+   "glob": "art/keep5/people/*/walk.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    8,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pose": "grounded-human",
+   "source": "art/keep5/manifest.json"
+  },
+  {
+   "glob": "art/keep5/people/*/jog.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    1
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pose": "grounded-run",
+   "source": "art/keep5/manifest.json"
+  },
+  {
+   "glob": "art/crowd/*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    9
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "stand_rows": [
+    8
+   ],
+   "pose": "grounded-human",
+   "source": "tools/importcrowd.py; src/render.lua Render:heroTile"
+  },
+  {
+   "glob": "art/keep7/people/*/sheet.png",
+   "cell": null,
+   "source": "art/keep7/manifest.json",
+   "grid": [
+    4,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pose": "grounded-human",
+   "required_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2
+   ],
+   "stand_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_cols": [
+    1,
+    2
+   ],
+   "stand_cols": [
+    0
+   ]
+  },
+  {
+   "glob": "art/keep7/people/*/walk.png",
+   "cell": null,
+   "source": "art/keep7/manifest.json",
+   "grid": [
+    8,
+    3
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "pose": "grounded-human"
+  },
+  {
+   "glob": "art/keep7/people/*/jog.png",
+   "cell": null,
+   "source": "art/keep7/manifest.json",
+   "grid": [
+    4,
+    1
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "pose": "grounded-run"
+  },
+  {
+   "glob": "art/roster/*.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    4
+   ],
+   "required_cols": [
+    0,
+    1,
+    2
+   ],
+   "required_rows": [
+    0,
+    1,
+    2
+   ],
+   "walk_cols": [
+    1,
+    2
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2
+   ],
+   "stand_cols": [
+    0
+   ],
+   "stand_rows": [
+    0,
+    1,
+    2
+   ],
+   "pose": "grounded-human",
+   "source": "data/roster.lua; src/render.lua Render:heroTile (layout roster)"
+  },
+  {
+   "glob": "art/siege6/units/*/crowd.png",
+   "cell": [
+    32,
+    32
+   ],
+   "grid": [
+    4,
+    9
+   ],
+   "required_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_cols": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "walk_rows": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "required_rows": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "stand_rows": [
+    8
+   ],
+   "pose": "grounded-human",
+   "source": "art/siege6/manifest.json; same layout as art/crowd"
+  }
+ ],
+ "exemptions": {
+  "empty_frames": [
+   {
+    "glob": "art/painted/Shared/**",
+    "reason": "transient effects"
+   },
+   {
+    "glob": "art/**/fx/**",
+    "reason": "transient effects"
+   },
+   {
+    "glob": "art/**/effects/**",
+    "reason": "transient effects"
+   }
+  ],
+  "bitmap_fonts": [
+   "art/**/font*.png",
+   "art/**/glyph*.png"
+  ],
+  "transform": [
+   {
+    "glob": "art/dialogue/Panel.png",
+    "kind": "aspect",
+    "reason": "plain gradient stretched by design"
+   },
+   {
+    "glob": "art/**/*fog*.png",
+    "kind": "aspect",
+    "reason": "transient atmosphere"
+   },
+   {
+    "glob": "art/**/*glow*.png",
+    "kind": "aspect",
+    "reason": "transient glow"
+   },
+   {
+    "glob": "art/**/*slash*.png",
+    "kind": "aspect",
+    "reason": "squash-and-stretch animation"
+   },
+   {
+    "glob": "art/**/*shadow*.png",
+    "kind": "aspect",
+    "reason": "ground shadow, intentional perspective"
+   }
+  ],
+  "nine_slice_manifests": [
+   "art/*/manifest.json"
+  ],
+  "proportion": [
+   {
+    "glob": "art/crowd/Boy-*.png",
+    "reason": "child"
+   },
+   {
+    "glob": "art/crowd/Girl-*.png",
+    "reason": "child"
+   }
+  ]
+ },
+ "thresholds": {
+  "aspect_tolerance": 0.005,
+  "integer_tolerance": 0.001,
+  "bleed_min_pixels": 2,
+  "height_range_px": [
+   28,
+   30
+  ],
+  "jitter_px": 2.0,
+  "palette_distance": 40,
+  "palette_new_share": 0.15,
+  "contrast_min_ratio": 1.25
+ },
+ "locked_palettes": [],
+ "floor_reference": "art/painted/Scenes/keep_hall/base_sound.png",
+ "factions": [
+  {
+   "name": "defender",
+   "globs": [
+    "art/crowd/Spear-*.png",
+    "art/crowd/Shield-*.png",
+    "art/crowd/Bow-*.png"
+   ],
+   "expect_hue": "crimson"
+  },
+  {
+   "name": "clans",
+   "globs": [
+    "art/crowd/Clan-*.png",
+    "art/siege6/units/*/crowd.png"
+   ],
+   "expect_hue": "near-black green"
+  }
+ ],
+ "chroma_key": {
+  "globs": [
+   "art/keep5/**",
+   "art/keep7/**",
+   "art/siege6/**"
+  ],
+  "rule": "g > 0.9 and r < 0.15 and b < 0.15 becomes transparent",
+  "source": "src/painted.lua art(); art/keep5/keep5.lua; art/siege6/siege6.lua"
+ },
+ "props": {
+  "captain_px_tile": 29,
+  "captain_px_painted": 116,
+  "height_guide": {
+   "stool": [
+    0.4,
+    0.7
+   ],
+   "seat": [
+    0.4,
+    1.0
+   ],
+   "chair": [
+    0.6,
+    1.0
+   ],
+   "table": [
+    0.4,
+    0.7
+   ],
+   "bench": [
+    0.3,
+    0.6
+   ],
+   "barrel": [
+    0.6,
+    0.8
+   ],
+   "barrels": [
+    0.6,
+    0.8
+   ],
+   "crate": [
+    0.6,
+    0.8
+   ],
+   "crates": [
+    0.6,
+    0.8
+   ],
+   "chest": [
+    0.4,
+    0.6
+   ],
+   "sword": [
+    0.6,
+    0.8
+   ]
+  },
+  "guide_status": "proposed (art-direction/standards/environments.md), not approved",
+  "tile_cells": [
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     4,
+     3
+    ],
+    "name": "barrels"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     7,
+     3
+    ],
+    "name": "crate"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     5,
+     2
+    ],
+    "name": "stool"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     14,
+     3
+    ],
+    "name": "table"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     12,
+     13
+    ],
+    "name": "chest"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     8,
+     10
+    ],
+    "name": "sword"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     10,
+     13
+    ],
+    "name": "wardrobe"
+   },
+   {
+    "sheet": "art/env32/Furnishings.png",
+    "cell": [
+     4,
+     13
+    ],
+    "name": "bookcase"
+   }
+  ]
+ }
+}

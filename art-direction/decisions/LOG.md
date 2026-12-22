@@ -13,3 +13,19 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 | 2026-12-22 | A5 | directed | Pixel tactical portraits allowed if faithful; one construction system; selective use of painted portraits; detailed distant backgrounds, coherent density up close; preserve aspect ratios. |
 | 2026-12-22 | A6 | directed | No production art replaced during Sprint 2. |
 | 2026-12-22 | D1-D15 | open | See DECISIONS.md. Recommendations recorded there are `proposed` only. |
+| 2026-12-22 | D1 | directed | Painted portraits define faces (soft painted rendering). Supersedes `open`. No file approved. |
+| 2026-12-22 | D2 | directed | Garmund keeps the dark beard. Supersedes `open`. No file approved. |
+| 2026-12-22 | D3 | directed | Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell. Supersedes `open`. No file approved. |
+| 2026-12-22 | D4 | directed | Wenna is the herbwoman. Supersedes `open`. No file approved. |
+| 2026-12-22 | D5 | directed | Halvar uses the hooded gatekeeper design. Supersedes `open`. No file approved. |
+| 2026-12-22 | D6 | directed | Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed. Supersedes `open`. No file approved. |
+| 2026-12-22 | D7 | directed | Brand needs a portrait of his own matching his written role. Supersedes `open`. No file approved. |
+| 2026-12-22 | D8 | directed | Crimson defenders and near-black green clans, through markings, silhouettes and heraldry; individual clothing stays; no blanket tint. Supersedes `open`. No file approved. |
+| 2026-12-22 | D9 | directed | The captain / keepers construction is shared. Supersedes `open`. No file approved. |
+| 2026-12-22 | D10 | directed | Zero-based foot row 30 for grounded human frames. Test a reversible 1 px render offset before any migration; airborne and prone art is not shifted mechanically. Supersedes `open`. No file approved. |
+| 2026-12-22 | D11 | directed | The painted fortress sets the immediate environment's pixel density; distant painted vistas are preserved. Supersedes `open`. No file approved. |
+| 2026-12-22 | D12 | directed | Option 2, thin gold rules on deep navy, for ordinary play; option 1 ornament only for ceremonial moments; option 3's restrained portrait fade allowed in dialogue. Strategic states legible without hue. Test real scenes before rebuilding UI. Supersedes `open`. No file approved. |
+| 2026-12-22 | D13 | directed | Filtering by asset class; report final transforms including off-screen canvases; fractional scale is reported separately from distortion; documented nine-slices, transient effects and intentional perspective are exempt; no automatic resampling. Supersedes `open`. No file approved. |
+| 2026-12-22 | D14 | directed | The plain-caped in-game captain is the construction reference. Supersedes `open`. No file approved. |
+| 2026-12-22 | D15 | directed | One identity per named character; a story character's face is not shared. Supersedes `open`. No file approved. |
+| 2026-12-22 | A7 | directed | Erik approves; ChatGPT creates art; Claude Code tools, packages, implements and tests. |

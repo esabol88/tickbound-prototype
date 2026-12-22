@@ -1,0 +1,128 @@
+{
+ "art/hero/captain32.png": {
+  "frames": 21,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/hero/captain_carry32.png": {
+  "frames": 21,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/hero/captain_wounded32.png": {
+  "frames": 16,
+  "min_top_row": 1,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/captain32.png": {
+  "frames": 28,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/idle_back.png": {
+  "frames": 2,
+  "min_top_row": 1,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/idle_front.png": {
+  "frames": 2,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/idle_left.png": {
+  "frames": 2,
+  "min_top_row": 1,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/idle_right.png": {
+  "frames": 2,
+  "min_top_row": 1,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/push_back.png": {
+  "frames": 1,
+  "min_top_row": 3,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/push_front.png": {
+  "frames": 1,
+  "min_top_row": 5,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/push_left.png": {
+  "frames": 1,
+  "min_top_row": 3,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/push_right.png": {
+  "frames": 1,
+  "min_top_row": 3,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/reach_back.png": {
+  "frames": 2,
+  "min_top_row": 3,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/walk_back.png": {
+  "frames": 4,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/walk_front.png": {
+  "frames": 4,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/walk_left.png": {
+  "frames": 4,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/walk_right.png": {
+  "frames": 4,
+  "min_top_row": 2,
+  "foot_rows": [
+   31
+  ]
+ },
+ "art/upper/Actor/window_back.png": {
+  "frames": 2,
+  "min_top_row": 1,
+  "foot_rows": [
+   31
+  ]
+ }
+}

@@ -13,3 +13,16 @@
 
 Gaps: Hrefna, Beorn (hooded), Wenna (herbwoman), Halvar (gatekeeper), the other keep residents, the Unsung
 and the captain have no painting of the proposed identity.
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D1]** Painted portraits define faces (soft painted rendering).
+- **[DIRECTED D2]** Garmund keeps the dark beard.
+- **[DIRECTED D3]** Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.
+- **[DIRECTED D4]** Wenna is the herbwoman.
+- **[DIRECTED D5]** Halvar uses the hooded gatekeeper design.
+- **[DIRECTED D6]** Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed.
+- **[DIRECTED D7]** Brand needs a portrait of his own matching his written role.
+- **[DIRECTED D15]** One identity per named character; a story character's face is not shared.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

@@ -1,13 +1,15 @@
 # Character identity registry
 
 Descriptions are visual judgements from the current art. Ages are apparent ages, not story facts.
-Where pictures disagree the conflict is listed; no identity has been chosen on your behalf.
+Where pictures disagree the conflict is listed. Approved directions (Sprint 3) are marked; no file is approved.
 
 Characters with a major conflict (5): Hrefna, Beorn, Wenna, Halvar, Brand.
 
 ## The captain (player; default name Ecgwulf)
 
 `data/tiles.lua hero*` · board: `../sprint2/boards/characters/captain.jpg` · decision D14
+
+**Approved direction (no file approved):** Plain-caped in-game captain is the construction reference (D14). Portrait awaits Erik's brief.
 
 | trait | description |
 |---|---|
@@ -32,6 +34,8 @@ Proposed (not approved): sprite `A5402` art/upper/Actor/captain32.png
 
 `recruit id aldo` · board: `../sprint2/boards/characters/garmund.jpg` · decision D2
 
+**Approved direction (no file approved):** Dark beard (D2).
+
 | trait | description |
 |---|---|
 | apparent age | 40s-50s |
@@ -54,6 +58,8 @@ Proposed (not approved): painted `A4875` art/siege/heroes/Garmund.png, sprite `A
 
 `recruit id tam` · board: `../sprint2/boards/characters/osric.jpg` · decision D3
 
+**Approved direction (no file approved):** Young adult farmer, straw hat, understated smile; painting is a likeness reference (D3).
+
 | trait | description |
 |---|---|
 | apparent age | painting: 30s; pixel: late teens-20s |
@@ -74,6 +80,8 @@ Proposed (not approved): painted `A4876` art/siege/heroes/Osric.png, sprite `A46
 ## Freawyn
 
 `recruit id mirel` · board: `../sprint2/boards/characters/freawyn.jpg` · decision D15
+
+**Approved direction (no file approved):** A separate archer from Hrefna; olive cloak, distinct silhouette.
 
 | trait | description |
 |---|---|
@@ -144,6 +152,8 @@ Proposed (not approved): painted `A4836` art/roster/portraits/62.png, sprite `A4
 
 `recruit id sella; keep sheet 'archer'` · board: `../sprint2/boards/characters/hrefna.jpg` · decision D6
 
+**Approved direction (no file approved):** Keep identity; a separate archer from Freawyn; olive cloak, distinct silhouette (D6).
+
 | trait | description |
 |---|---|
 | apparent age | 20s (keep art) |
@@ -166,6 +176,8 @@ Proposed (not approved): pixel `A0182` art/keep5/people/archer/portrait.png, spr
 ## Beorn  (MAJOR CONFLICT)
 
 `recruit id bram; keep sheet 'axe'` · board: `../sprint2/boards/characters/beorn.jpg` · decision D6
+
+**Approved direction (no file approved):** Keep identity; eyepatch once its side is confirmed (D6).
 
 | trait | description |
 |---|---|
@@ -190,6 +202,8 @@ Proposed (not approved): pixel `A0192` art/keep5/people/axe/portrait.png, sprite
 
 `keep sheet 'wenna'` · board: `../sprint2/boards/characters/wenna.jpg` · decision D4
 
+**Approved direction (no file approved):** The herbwoman (D4).
+
 | trait | description |
 |---|---|
 | apparent age | keep: 30s; siege painting: 50s-60s |
@@ -212,6 +226,8 @@ Proposed (not approved): nothing until the decision is made
 ## Halvar  (MAJOR CONFLICT)
 
 `keep sheet 'hal'` · board: `../sprint2/boards/characters/halvar.jpg` · decision D5
+
+**Approved direction (no file approved):** The hooded gatekeeper (D5).
 
 | trait | description |
 |---|---|
@@ -443,6 +459,8 @@ Proposed (not approved): sprite `A4620` art/people32/hildeburh.png
 ## Brand  (MAJOR CONFLICT)
 
 `war board recruit id dell` · board: `../sprint2/boards/characters/brand.jpg` · decision D7
+
+**Approved direction (no file approved):** Own portrait matching the written role (D7).
 
 | trait | description |
 |---|---|

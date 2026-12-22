@@ -21,3 +21,9 @@ A dash means the figure was not recorded, not that it is zero.
   cloak), so the reading does not rest on hue alone.
 - **[PROPOSED]** A named character may keep a personal colour (Freawyn's and Hrefna's green cloaks) only if
   it cannot be mistaken for the attackers' near-black green. This needs a yes or no when D8 is taken.
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D8]** Crimson defenders and near-black green clans, through markings, silhouettes and heraldry; individual clothing stays; no blanket tint.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

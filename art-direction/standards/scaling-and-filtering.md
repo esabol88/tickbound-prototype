@@ -21,3 +21,9 @@
 Whether any distortion is intended cannot be told from code; none has a comment saying so.
 Nine-slice stretching, the dialogue gradient, fog, glows and the damage-number slash are deliberate and
 left out. Every draw with its scale and filter: `../inventory/draws.csv`.
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D13]** Filtering by asset class; report final transforms including off-screen canvases; fractional scale is reported separately from distortion; documented nine-slices, transient effects and intentional perspective are exempt; no automatic resampling.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

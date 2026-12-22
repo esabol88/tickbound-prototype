@@ -37,3 +37,11 @@ Full tables: `../sprint2/measurements/`.
 | keep7 Unsung (7) | 28-30 | 0.50-0.88 | close in height, outline less closed |
 | crowd (4 sampled) | 29, 14-16 wide | 0.68-0.86 | same height, much slimmer, smaller head |
 | roster (5 sampled) | 30 | 1.00 | same head share, flat, 15-22 colours |
+
+## Approved direction (2026-12-22)
+
+- **[DIRECTED D9]** The captain / keepers construction is shared.
+- **[DIRECTED D10]** Zero-based foot row 30 for grounded human frames. Test a reversible 1 px render offset before any migration; airborne and prone art is not shifted mechanically.
+- **[DIRECTED D14]** The plain-caped in-game captain is the construction reference.
+
+Where an older [PROPOSED] line above disagrees, this section holds.

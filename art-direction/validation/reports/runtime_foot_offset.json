@@ -1,0 +1,1626 @@
+{
+ "painted": {
+  "changed": [
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_entrance_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_entrance_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_entrance_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_entrance_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_hall_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_hall_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_hall_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_hall_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_kitchen_0.png",
+    "pixels": 3073
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_kitchen_0_view.png",
+    "pixels": 7696
+   },
+   {
+    "box": [
+     612,
+     398,
+     665,
+     473
+    ],
+    "frame": "p_keep_kitchen_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     472,
+     1064,
+     592
+    ],
+    "frame": "p_keep_kitchen_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     398,
+     665,
+     473
+    ],
+    "frame": "p_keep_library_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     472,
+     1064,
+     592
+    ],
+    "frame": "p_keep_library_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     398,
+     665,
+     473
+    ],
+    "frame": "p_keep_library_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     472,
+     1064,
+     592
+    ],
+    "frame": "p_keep_library_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_quarters_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_quarters_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_quarters_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_quarters_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_roof_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_roof_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_keep_roof_3.png",
+    "pixels": 3187
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_keep_roof_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     418,
+     665,
+     493
+    ],
+    "frame": "p_keep_tower_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     504,
+     1064,
+     624
+    ],
+    "frame": "p_keep_tower_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     630,
+     378,
+     670,
+     453
+    ],
+    "frame": "p_keep_tower_3.png",
+    "pixels": 2716
+   },
+   {
+    "box": [
+     1008,
+     440,
+     1072,
+     560
+    ],
+    "frame": "p_keep_tower_3_view.png",
+    "pixels": 6864
+   },
+   {
+    "box": [
+     612,
+     423,
+     665,
+     498
+    ],
+    "frame": "p_keep_warroom_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     512,
+     1064,
+     632
+    ],
+    "frame": "p_keep_warroom_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     423,
+     665,
+     498
+    ],
+    "frame": "p_keep_warroom_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     512,
+     1064,
+     632
+    ],
+    "frame": "p_keep_warroom_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_barracks_0.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_barracks_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_barracks_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_barracks_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_belfry_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_belfry_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_belfry_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_belfry_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_chapel_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_chapel_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_chapel_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_chapel_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_forge_0.png",
+    "pixels": 3191
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_forge_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_forge_3.png",
+    "pixels": 3189
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_forge_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     663,
+     453
+    ],
+    "frame": "p_town_infirmary_0.png",
+    "pixels": 2589
+   },
+   {
+    "box": [
+     980,
+     440,
+     1060,
+     560
+    ],
+    "frame": "p_town_infirmary_0_view.png",
+    "pixels": 6464
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_infirmary_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_infirmary_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_joinery_0.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_joinery_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_town_joinery_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_town_joinery_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     395,
+     665,
+     453
+    ],
+    "frame": "p_town_square_3.png",
+    "pixels": 647
+   },
+   {
+    "box": [
+     980,
+     468,
+     1064,
+     560
+    ],
+    "frame": "p_town_square_3_view.png",
+    "pixels": 1392
+   },
+   {
+    "box": [
+     612,
+     353,
+     665,
+     413
+    ],
+    "frame": "p_zone1_beacon_0.png",
+    "pixels": 2122
+   },
+   {
+    "box": [
+     980,
+     400,
+     1064,
+     496
+    ],
+    "frame": "p_zone1_beacon_0_view.png",
+    "pixels": 5264
+   },
+   {
+    "box": [
+     617,
+     338,
+     663,
+     361
+    ],
+    "frame": "p_zone1_beacon_3.png",
+    "pixels": 661
+   },
+   {
+    "box": [
+     988,
+     376,
+     1060,
+     412
+    ],
+    "frame": "p_zone1_beacon_3_view.png",
+    "pixels": 1600
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_gaol_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_gaol_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_gaol_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_gaol_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_garrison_0.png",
+    "pixels": 3191
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_garrison_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_garrison_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_garrison_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_gatehouse_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_gatehouse_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone1_gatehouse_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone1_gatehouse_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     383,
+     665,
+     458
+    ],
+    "frame": "p_zone2_cave_0.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     448,
+     1064,
+     568
+    ],
+    "frame": "p_zone2_cave_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     383,
+     665,
+     458
+    ],
+    "frame": "p_zone2_cave_3.png",
+    "pixels": 3189
+   },
+   {
+    "box": [
+     980,
+     448,
+     1064,
+     568
+    ],
+    "frame": "p_zone2_cave_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone2_lower_0.png",
+    "pixels": 3191
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone2_lower_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone2_lower_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone2_lower_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone3_burned_0.png",
+    "pixels": 3191
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone3_burned_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone3_burned_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone3_burned_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone4_streets_0.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone4_streets_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone4_streets_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone4_streets_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone4_tower_0.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone4_tower_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone4_tower_3.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone4_tower_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone5_drill_0.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone5_drill_0_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "p_zone5_drill_3.png",
+    "pixels": 3190
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "p_zone5_drill_3_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     612,
+     378,
+     665,
+     453
+    ],
+    "frame": "q_barracks_night.png",
+    "pixels": 3175
+   },
+   {
+    "box": [
+     980,
+     440,
+     1064,
+     560
+    ],
+    "frame": "q_barracks_night_view.png",
+    "pixels": 7952
+   },
+   {
+    "box": [
+     777,
+     271,
+     825,
+     349
+    ],
+    "frame": "q_card.png",
+    "pixels": 3035
+   },
+   {
+    "box": [
+     1244,
+     269,
+     1320,
+     393
+    ],
+    "frame": "q_card_view.png",
+    "pixels": 7536
+   },
+   {
+    "box": [
+     615,
+     375,
+     663,
+     453
+    ],
+    "frame": "q_chapel_names.png",
+    "pixels": 2998
+   },
+   {
+    "box": [
+     984,
+     436,
+     1060,
+     560
+    ],
+    "frame": "q_chapel_names_view.png",
+    "pixels": 7536
+   },
+   {
+    "box": [
+     615,
+     375,
+     663,
+     453
+    ],
+    "frame": "q_fall.png",
+    "pixels": 2398
+   },
+   {
+    "box": [
+     984,
+     436,
+     1060,
+     560
+    ],
+    "frame": "q_fall_view.png",
+    "pixels": 5840
+   },
+   {
+    "box": [
+     984,
+     502,
+     1060,
+     626
+    ],
+    "frame": "q_map_view.png",
+    "pixels": 7536
+   },
+   {
+    "box": [
+     777,
+     271,
+     825,
+     349
+    ],
+    "frame": "q_moment.png",
+    "pixels": 3024
+   },
+   {
+    "box": [
+     1244,
+     269,
+     1320,
+     393
+    ],
+    "frame": "q_moment_view.png",
+    "pixels": 7504
+   },
+   {
+    "box": [
+     777,
+     271,
+     825,
+     349
+    ],
+    "frame": "q_quarters_1.png",
+    "pixels": 3036
+   },
+   {
+    "box": [
+     1244,
+     269,
+     1320,
+     393
+    ],
+    "frame": "q_quarters_1_view.png",
+    "pixels": 7536
+   },
+   {
+    "box": [
+     612,
+     503,
+     665,
+     578
+    ],
+    "frame": "q_supper.png",
+    "pixels": 3192
+   },
+   {
+    "box": [
+     980,
+     640,
+     1064,
+     760
+    ],
+    "frame": "q_supper_view.png",
+    "pixels": 8016
+   },
+   {
+    "box": [
+     401,
+     335,
+     879,
+     453
+    ],
+    "frame": "q_wall_barred.png",
+    "pixels": 17278
+   },
+   {
+    "box": [
+     642,
+     372,
+     1406,
+     560
+    ],
+    "frame": "q_wall_barred_view.png",
+    "pixels": 42540
+   }
+  ],
+  "changed_box_small": 113,
+  "check_report": {
+   "differing_lines": [],
+   "lifted_lines": 22,
+   "lines": 22
+  },
+  "frames": 138,
+  "noisy": 18,
+  "only_in_one_run": 0,
+  "stable": 120,
+  "stable_changed": 115,
+  "stable_unchanged": 5
+ },
+ "quarters": {
+  "changed": [
+   {
+    "box": [
+     483,
+     225,
+     544,
+     300
+    ],
+    "frame": "q_banners.png",
+    "pixels": 3066
+   },
+   {
+    "box": [
+     728,
+     340,
+     781,
+     416
+    ],
+    "frame": "q_boxes_quarters.png",
+    "pixels": 3207
+   },
+   {
+    "box": [
+     129,
+     303,
+     177,
+     384
+    ],
+    "frame": "q_boxes_warroom.png",
+    "pixels": 2752
+   },
+   {
+    "box": [
+     830,
+     260,
+     891,
+     333
+    ],
+    "frame": "q_chest.png",
+    "pixels": 3016
+   },
+   {
+    "box": [
+     1000,
+     235,
+     1048,
+     315
+    ],
+    "frame": "q_dusk_fade.png",
+    "pixels": 3031
+   },
+   {
+    "box": [
+     333,
+     252,
+     393,
+     325
+    ],
+    "frame": "q_found.png",
+    "pixels": 3009
+   },
+   {
+    "box": [
+     235,
+     241,
+     283,
+     322
+    ],
+    "frame": "q_line.png",
+    "pixels": 3098
+   },
+   {
+    "box": [
+     640,
+     411,
+     642,
+     487
+    ],
+    "frame": "q_map_unroll.png",
+    "pixels": 143
+   },
+   {
+    "box": [
+     746,
+     275,
+     807,
+     350
+    ],
+    "frame": "q_menu.png",
+    "pixels": 3062
+   },
+   {
+    "box": [
+     746,
+     275,
+     807,
+     350
+    ],
+    "frame": "q_menu_sleep.png",
+    "pixels": 3062
+   },
+   {
+    "box": [
+     998,
+     323,
+     1051,
+     399
+    ],
+    "frame": "q_night.png",
+    "pixels": 3244
+   },
+   {
+    "box": [
+     754,
+     272,
+     815,
+     348
+    ],
+    "frame": "q_night_menu.png",
+    "pixels": 3016
+   },
+   {
+    "box": [
+     613,
+     493,
+     667,
+     571
+    ],
+    "frame": "q_passes.png",
+    "pixels": 3275
+   },
+   {
+    "box": [
+     757,
+     356,
+     810,
+     432
+    ],
+    "frame": "q_restored.png",
+    "pixels": 3260
+   },
+   {
+    "box": [
+     598,
+     320,
+     652,
+     398
+    ],
+    "frame": "q_rug.png",
+    "pixels": 3274
+   },
+   {
+    "box": [
+     593,
+     260,
+     654,
+     336
+    ],
+    "frame": "q_rug_offer.png",
+    "pixels": 3085
+   },
+   {
+    "box": [
+     751,
+     275,
+     812,
+     351
+    ],
+    "frame": "q_siege.png",
+    "pixels": 3090
+   },
+   {
+    "box": [
+     728,
+     340,
+     781,
+     416
+    ],
+    "frame": "q_start.png",
+    "pixels": 3239
+   },
+   {
+    "box": [
+     608,
+     416,
+     669,
+     492
+    ],
+    "frame": "q_table.png",
+    "pixels": 3132
+   },
+   {
+    "box": [
+     129,
+     303,
+     177,
+     384
+    ],
+    "frame": "q_warroom.png",
+    "pixels": 2761
+   },
+   {
+    "box": [
+     998,
+     237,
+     1051,
+     315
+    ],
+    "frame": "q_window.png",
+    "pixels": 2971
+   },
+   {
+    "box": [
+     759,
+     271,
+     807,
+     349
+    ],
+    "frame": "q_work.png",
+    "pixels": 3036
+   }
+  ],
+  "changed_box_small": 22,
+  "check_report": {
+   "differing_lines": [],
+   "lifted_lines": 17,
+   "lines": 17
+  },
+  "frames": 25,
+  "noisy": 0,
+  "only_in_one_run": 0,
+  "stable": 25,
+  "stable_changed": 22,
+  "stable_unchanged": 3
+ },
+ "screens_tour": {
+  "changed": [
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "02_test_mode_1.png",
+    "pixels": 1692
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "03_test_mode_2.png",
+    "pixels": 1688
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "04_test_mode_3.png",
+    "pixels": 1696
+   },
+   {
+    "box": [
+     140,
+     330,
+     178,
+     392
+    ],
+    "frame": "08_Hunlaf_s_game.png",
+    "pixels": 1044
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "09_prologue_chapter_2.png",
+    "pixels": 1688
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "10__prologue_crossroads.png",
+    "pixels": 1688
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "11__prologue_road.png",
+    "pixels": 1872
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "12_prologue_chapter_3.png",
+    "pixels": 1872
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "13__prologue_track.png",
+    "pixels": 1688
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "14__prologue_blizzard.png",
+    "pixels": 1872
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "15__prologue_croft.png",
+    "pixels": 1872
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "16_prologue_chapter_4.png",
+    "pixels": 1884
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "17_prologue_chapter_5.png",
+    "pixels": 1872
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "18_the_outer_wall.png",
+    "pixels": 1112
+   },
+   {
+    "box": [
+     620,
+     338,
+     658,
+     390
+    ],
+    "frame": "22_captain_aldo.png",
+    "pixels": 483
+   },
+   {
+    "box": [
+     618,
+     332,
+     660,
+     392
+    ],
+    "frame": "23_walk.png",
+    "pixels": 2004
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "24_beyond_the_north_gate.png",
+    "pixels": 1696
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "25_beyond_the_south_gate.png",
+    "pixels": 1696
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "26_the_delve.png",
+    "pixels": 1688
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "27_days.png",
+    "pixels": 1226
+   },
+   {
+    "box": [
+     620,
+     330,
+     658,
+     392
+    ],
+    "frame": "28_siege_from_the_run.png",
+    "pixels": 1235
+   }
+  ],
+  "changed_box_small": 21,
+  "check_report": "none written by this run",
+  "frames": 28,
+  "noisy": 0,
+  "only_in_one_run": 0,
+  "stable": 28,
+  "stable_changed": 21,
+  "stable_unchanged": 7
+ }
+}

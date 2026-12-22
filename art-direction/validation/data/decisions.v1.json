@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "approved_on": "2026-12-22",
+ "approved_by": "Erik (creative director), by sending the Sprint 3 prompt",
+ "note": "Directions only. No file is approved by any entry here; file approval lives in references/manifest.json approved_files.",
+ "choices": {
+  "D1": 1,
+  "D2": 1,
+  "D3": 2,
+  "D4": 1,
+  "D5": 1,
+  "D6": 1,
+  "D7": 1,
+  "D8": 2,
+  "D9": 1,
+  "D10": 1,
+  "D11": 1,
+  "D12": 2,
+  "D13": 1,
+  "D14": 1,
+  "D15": 1
+ },
+ "rejected_representations": [
+  {
+   "identity": "hrefna",
+   "path": "art/roster/portraits/09.png",
+   "decision": "D6",
+   "why": "Hrefna uses her keep identity"
+  },
+  {
+   "identity": "beorn",
+   "path": "art/roster/portraits/08.png",
+   "decision": "D6",
+   "why": "Beorn uses his keep identity"
+  },
+  {
+   "identity": "wenna",
+   "path": "art/bells/42.png",
+   "decision": "D4",
+   "why": "Wenna is the herbwoman"
+  },
+  {
+   "identity": "halvar",
+   "path": "art/bells/07.png",
+   "decision": "D5",
+   "why": "Halvar is the hooded gatekeeper"
+  },
+  {
+   "identity": "brand",
+   "path": "art/roster/portraits/10.png",
+   "decision": "D7",
+   "why": "Brand needs his own portrait matching his written role"
+  }
+ ],
+ "statements": {
+  "D1": "Painted portraits define faces (soft painted rendering).",
+  "D2": "Garmund keeps the dark beard.",
+  "D3": "Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.",
+  "D4": "Wenna is the herbwoman.",
+  "D5": "Halvar uses the hooded gatekeeper design.",
+  "D6": "Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed.",
+  "D7": "Brand needs a portrait of his own matching his written role.",
+  "D8": "Crimson defenders and near-black green clans, through markings, silhouettes and heraldry; individual clothing stays; no blanket tint.",
+  "D9": "The captain / keepers construction is shared.",
+  "D10": "Zero-based foot row 30 for grounded human frames. Test a reversible 1 px render offset before any migration; airborne and prone art is not shifted mechanically.",
+  "D11": "The painted fortress sets the immediate environment's pixel density; distant painted vistas are preserved.",
+  "D12": "Option 2, thin gold rules on deep navy, for ordinary play; option 1 ornament only for ceremonial moments; option 3's restrained portrait fade allowed in dialogue. Strategic states legible without hue. Test real scenes before rebuilding UI.",
+  "D13": "Filtering by asset class; report final transforms including off-screen canvases; fractional scale is reported separately from distortion; documented nine-slices, transient effects and intentional perspective are exempt; no automatic resampling.",
+  "D14": "The plain-caped in-game captain is the construction reference.",
+  "D15": "One identity per named character; a story character's face is not shared."
+ },
+ "identity_directions": {
+  "garmund": "Dark beard (D2).",
+  "osric": "Young adult farmer, straw hat, understated smile; painting is a likeness reference (D3).",
+  "wenna": "The herbwoman (D4).",
+  "halvar": "The hooded gatekeeper (D5).",
+  "hrefna": "Keep identity; a separate archer from Freawyn; olive cloak, distinct silhouette (D6).",
+  "beorn": "Keep identity; eyepatch once its side is confirmed (D6).",
+  "freawyn": "A separate archer from Hrefna; olive cloak, distinct silhouette.",
+  "brand": "Own portrait matching the written role (D7).",
+  "captain": "Plain-caped in-game captain is the construction reference (D14). Portrait awaits Erik's brief."
+ },
+ "qualifications_override_option_text": [
+  "D3 (option 2, young) keeps the painting only as likeness",
+  "D12 (option 2 with ornament and fade allowances)"
+ ],
+ "ownership": {
+  "creative_approval": "Erik",
+  "creates_and_revises_art": "ChatGPT",
+  "inspection_tooling_packaging_runtime_testing": "Claude Code"
+ }
+}

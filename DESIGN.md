@@ -1,8 +1,8 @@
 # SCYLD: master art direction
 
-**Status: proposed constitution, awaiting the creative director.** Lines marked **[DIRECTED]** are the
-director's stated direction. Everything marked **[PROPOSED]** is a recommendation and binds nothing until
-approved. Measurements are from the code at commit `71ef99a`.
+**Status: directions D1-D15 approved by the creative director on 2026-12-22. No art file is approved.**
+Lines marked **[DIRECTED]** are approved direction. **[PROPOSED]** lines are recommendations and bind nothing
+until approved. Measurements are from the code at commit `71ef99a`.
 
 No "design bible" is in this repository, although `README.md` and `data/palette.lua` refer to one.
 If one exists elsewhere it should be added here or retired.
@@ -22,15 +22,37 @@ If one exists elsewhere it should be added here or retired.
 9. **[DIRECTED]** Aspect ratios are preserved; distortion and unsuitable filtering are documented.
 10. **[DIRECTED]** No production art is replaced during Sprint 2.
 
-## 2. Where the current game departs from the direction
+## 2. Approved decisions (2026-12-22)
 
-| principle | what the game does now | decision |
+Full wording: `art-direction/validation/data/decisions.v1.json`. Choosing a direction approves no file.
+
+| id | direction | current game |
 |---|---|---|
-| 1, 2 | Many characters have only a pixel portrait; some painted and pixel pictures are different people | D1-D7, D15 |
-| 3, 4 | Several body constructions: captain family, roster chibi, slim crowd, 16 px | D9, D10, D14 |
-| 6 | The quarters prototype and several siege walls have no consistent pixel grid | D11 |
-| 8 | Keep soldiers are blue, the clans red and fur | D8 |
-| 9 | 0.69x and 0.67x reductions of pixel-style art; one scene squashed about 6% | D13 |
+| D1 | Painted portraits define faces | many characters have only a pixel portrait |
+| D2 | Garmund is dark-bearded | keep portrait and sprite are grey |
+| D3 | Osric is a young adult farmer, straw hat, understated smile; painting kept as likeness | painting reads older, pixel portraits grin |
+| D4 | Wenna is the herbwoman | siege board shows a male surgeon |
+| D5 | Halvar is the hooded gatekeeper | siege board shows an armoured captain |
+| D6 | Hrefna and Beorn use keep identities; Beorn's eyepatch once its side is confirmed | war board shows two other people |
+| D7 | Brand gets his own portrait, matching the story | a roster face |
+| D8 | Crimson defenders, near-black green clans; markings and silhouettes; no tint | blue defenders, red clans |
+| D9 | One construction: captain and keepers | several families |
+| D10 | Foot row 30; test a reversible 1 px offset first | captain on row 31 |
+| D11 | Painted fortress sets immediate pixel density; keep distant vistas | mixed |
+| D12 | Thin gold rules on deep navy; ornament only for ceremony; restrained portrait fade in dialogue; legible without hue | five interface languages |
+| D13 | Filter by asset class; report final transforms; no automatic resampling | fractional and distorted draws |
+| D14 | Plain-caped in-game captain is the construction reference | in use |
+| D15 | One name, one face | five shared faces or figures |
+
+## Ownership
+
+Erik owns creative approval. ChatGPT creates and revises the art. Claude Code owns inspection, tooling,
+reference packaging, runtime implementation and testing, and never generates, paints, redraws, recolours or
+substitutes production art. Originals stay unchanged.
+
+## Validation
+
+`python3 art-direction/validation/artcheck check` (see `art-direction/validation/README.md`).
 
 ## 3. Standards
 

@@ -59,6 +59,7 @@ def run(work, name):
     n = len(glob.glob(os.path.join(out, "*.png")))
     print(f"{name}: exit {code}, {n} screenshots, {time.time()-t:.0f}s", flush=True)
 
-work = os.path.abspath(sys.argv[1])
-for name in sys.argv[2:] or RUNS:
-    run(work, name)
+if __name__ == "__main__":
+    work = os.path.abspath(sys.argv[1])
+    for name in sys.argv[2:] or RUNS:
+        run(work, name)

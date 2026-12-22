@@ -11,6 +11,9 @@ N = json.load(open(os.path.join(A, "sprint2", "notes.json")))
 BLOCK = {"wenna": "D4", "halvar": "D5", "brand": "D7", "hrefna": "D6", "beorn": "D6", "garmund": "D2", "osric": "D3",
          "captain": "D14", "freawyn": "D15"}
 
+DP = os.path.join(A, "validation", "data", "decisions.v1.json")
+DEC = json.load(open(DP)) if os.path.exists(DP) else {}
+
 def aid(p):
     return IDS.get(p, "no id")
 
@@ -30,13 +33,15 @@ def main():
         is_major = any(x.startswith("MAJOR") for x in c["conflicts"])
         if is_major:
             major.append(name)
-        reg[key] = dict(name=name, game_identity=ident, identity=c["identity"], conflicts=c["conflicts"],
+        said = DEC.get("identity_directions", {}).get(key)
+        reg[key] = dict(approved_direction=said, name=name, game_identity=ident, identity=c["identity"], conflicts=c["conflicts"],
                         open_decision=BLOCK.get(key), representations=allreps)
         entries.append(dict(subject=key, name=name, status=c["candidate_status"], depends_on=BLOCK.get(key),
                             candidates=cands))
         i = c["identity"]
         md += ["## %s%s" % (name, "  (MAJOR CONFLICT)" if is_major else ""), "",
                "`%s` · board: `../sprint2/boards/characters/%s.jpg`%s" % (ident, key, " · decision %s" % BLOCK[key] if key in BLOCK else ""), "",
+               *(["**Approved direction (no file approved):** " + said, ""] if said else []),
                "| trait | description |", "|---|---|"]
         md += ["| %s | %s |" % (k.replace("_", " "), v) for k, v in i.items()]
         md += ["", "Conflicts: " + ("none seen" if not c["conflicts"] else "")]
@@ -44,7 +49,7 @@ def main():
         md += ["", "Proposed (not approved): " + (", ".join("%s `%s` %s" % (k, v["asset_id"], v["path"]) for k, v in cands.items()) or "nothing until the decision is made"), ""]
     head = ["# Character identity registry", "",
             "Descriptions are visual judgements from the current art. Ages are apparent ages, not story facts.",
-            "Where pictures disagree the conflict is listed; no identity has been chosen on your behalf.", "",
+            "Where pictures disagree the conflict is listed. Approved directions (Sprint 3) are marked; no file is approved.", "",
             "Characters with a major conflict (%d): %s." % (len(major), ", ".join(major)), ""]
     open(os.path.join(A, "registry", "CHARACTERS.md"), "w").write("\n".join(head + md))
     json.dump(reg, open(os.path.join(A, "registry", "characters.json"), "w"), indent=1, ensure_ascii=False)
@@ -63,6 +68,8 @@ def main():
             dict(id="A4", statement="Crimson defenders and near-black green attackers.", names_no_file=True,
                  note="Current art does not match (decision D8)."),
         ],
+        approved_directions=[dict(id=k, statement=v, names_no_file=True, approved_on=DEC.get("approved_on"))
+                             for k, v in sorted(DEC.get("statements", {}).items(), key=lambda i: int(i[0][1:]))],
         approved_files=[],
         proposed_general=[
             ref("C1 captain master sprite", "art/upper/Actor/captain32.png", "29 px tall, four directions", "D14"),

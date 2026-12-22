@@ -2,9 +2,16 @@
 
 Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 
+## Sprint 3: technical validation
+
+**State: tooling built and run. Directions D1-D15 recorded; `approved_files` is empty. No production art or game code changed.**
+
+Run `python3 art-direction/validation/artcheck check`. Existing debt is baselined in `validation/baseline/`.
+Art requests for ChatGPT are in `validation/requests/`. See `validation/README.md` for results and blockers.
+
 ## Sprint 2: Artistic Constitution and canonical reference selection
 
-**State: delivered for review. Waiting on decisions D1-D15. No production art or code changed.**
+**State: accepted. D1-D15 answered in Sprint 3.**
 
 | item | state |
 |---|---|
@@ -22,7 +29,7 @@ Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 Major identity conflicts: Hrefna, Beorn, Wenna, Halvar, Brand.
 Sprint 1 correction: the keep archer is Hrefna, not Freawyn.
 
-**Next:** director answers D1-D15; approved entries move from `proposed` to `approved` in the manifest and
+Then: approved entries move from `proposed` to `approved` in the manifest and
 the log; only then plan migration.
 
 ## Sprint 1: Visual asset inventory and audit

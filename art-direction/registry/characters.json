@@ -1,5 +1,6 @@
 {
  "captain": {
+  "approved_direction": "Plain-caped in-game captain is the construction reference (D14). Portrait awaits Erik's brief.",
   "name": "The captain (player; default name Ecgwulf)",
   "game_identity": "data/tiles.lua hero*",
   "identity": {
@@ -53,6 +54,7 @@
   ]
  },
  "garmund": {
+  "approved_direction": "Dark beard (D2).",
   "name": "Garmund",
   "game_identity": "recruit id aldo",
   "identity": {
@@ -123,6 +125,7 @@
   ]
  },
  "osric": {
+  "approved_direction": "Young adult farmer, straw hat, understated smile; painting is a likeness reference (D3).",
   "name": "Osric",
   "game_identity": "recruit id tam",
   "identity": {
@@ -192,6 +195,7 @@
   ]
  },
  "freawyn": {
+  "approved_direction": "A separate archer from Hrefna; olive cloak, distinct silhouette.",
   "name": "Freawyn",
   "game_identity": "recruit id mirel",
   "identity": {
@@ -252,6 +256,7 @@
   ]
  },
  "cuthred": {
+  "approved_direction": null,
   "name": "Cuthred",
   "game_identity": "recruit id cuthred",
   "identity": {
@@ -310,6 +315,7 @@
   ]
  },
  "ealhstan": {
+  "approved_direction": null,
   "name": "Ealhstan (Old Ealhstan)",
   "game_identity": "recruit id hesk",
   "identity": {
@@ -387,6 +393,7 @@
   ]
  },
  "hrefna": {
+  "approved_direction": "Keep identity; a separate archer from Freawyn; olive cloak, distinct silhouette (D6).",
   "name": "Hrefna",
   "game_identity": "recruit id sella; keep sheet 'archer'",
   "identity": {
@@ -458,6 +465,7 @@
   ]
  },
  "beorn": {
+  "approved_direction": "Keep identity; eyepatch once its side is confirmed (D6).",
   "name": "Beorn",
   "game_identity": "recruit id bram; keep sheet 'axe'",
   "identity": {
@@ -529,6 +537,7 @@
   ]
  },
  "wenna": {
+  "approved_direction": "The herbwoman (D4).",
   "name": "Wenna",
   "game_identity": "keep sheet 'wenna'",
   "identity": {
@@ -594,6 +603,7 @@
   ]
  },
  "halvar": {
+  "approved_direction": "The hooded gatekeeper (D5).",
   "name": "Halvar",
   "game_identity": "keep sheet 'hal'",
   "identity": {
@@ -646,6 +656,7 @@
   ]
  },
  "hanna": {
+  "approved_direction": null,
   "name": "Hanna (keep cook)",
   "game_identity": "keep sheet 'hanna'; war board id 'hanna' is a different person, Eadburh",
   "identity": {
@@ -697,6 +708,7 @@
   ]
  },
  "eadburh": {
+  "approved_direction": null,
   "name": "Eadburh",
   "game_identity": "war board recruit id hanna",
   "identity": {
@@ -730,6 +742,7 @@
   ]
  },
  "bram": {
+  "approved_direction": null,
   "name": "Bram (keep joiner)",
   "game_identity": "keep sheet 'bram'; war board id 'bram' is Beorn",
   "identity": {
@@ -775,6 +788,7 @@
   ]
  },
  "hild": {
+  "approved_direction": null,
   "name": "Hild",
   "game_identity": "keep sheet 'hild'",
   "identity": {
@@ -826,6 +840,7 @@
   ]
  },
  "asta": {
+  "approved_direction": null,
   "name": "Asta",
   "game_identity": "keep",
   "identity": {
@@ -863,6 +878,7 @@
   ]
  },
  "rusk": {
+  "approved_direction": null,
   "name": "Rusk (Old Rusk, gardener)",
   "game_identity": "keep",
   "identity": {
@@ -908,6 +924,7 @@
   ]
  },
  "pell": {
+  "approved_direction": null,
   "name": "Pell",
   "game_identity": "keep",
   "identity": {
@@ -947,6 +964,7 @@
   ]
  },
  "eadwig": {
+  "approved_direction": null,
   "name": "Eadwig the innkeeper",
   "game_identity": "prologue speaker",
   "identity": {
@@ -987,6 +1005,7 @@
   ]
  },
  "hunlaf": {
+  "approved_direction": null,
   "name": "Old Hunlaf",
   "game_identity": "prologue speaker",
   "identity": {
@@ -1024,6 +1043,7 @@
   ]
  },
  "hildeburh": {
+  "approved_direction": null,
   "name": "Hildeburh",
   "game_identity": "prologue",
   "identity": {
@@ -1051,6 +1071,7 @@
   ]
  },
  "brand": {
+  "approved_direction": "Own portrait matching the written role (D7).",
   "name": "Brand",
   "game_identity": "war board recruit id dell",
   "identity": {
@@ -1090,6 +1111,7 @@
   ]
  },
  "eormen": {
+  "approved_direction": null,
   "name": "Eormen",
   "game_identity": "war board recruit id ruk",
   "identity": {
@@ -1117,6 +1139,7 @@
   ]
  },
  "sixfingers": {
+  "approved_direction": null,
   "name": "Sixfingers (Hama)",
   "game_identity": "foe captain",
   "identity": {
@@ -1150,6 +1173,7 @@
   ]
  },
  "swerting": {
+  "approved_direction": null,
   "name": "Black Swerting",
   "game_identity": "foe leader",
   "identity": {
@@ -1184,6 +1208,7 @@
   ]
  },
  "hrothmund": {
+  "approved_direction": null,
   "name": "Hrothmund",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1223,6 +1248,7 @@
   ]
  },
  "sorhwine": {
+  "approved_direction": null,
   "name": "Sorhwine",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1262,6 +1288,7 @@
   ]
  },
  "dunnmaw": {
+  "approved_direction": null,
   "name": "Dunnmaw",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1301,6 +1328,7 @@
   ]
  },
  "ulfkell": {
+  "approved_direction": null,
   "name": "Ulfkell",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1340,6 +1368,7 @@
   ]
  },
  "aesc": {
+  "approved_direction": null,
   "name": "Æsc",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1379,6 +1408,7 @@
   ]
  },
  "wyrdwyn": {
+  "approved_direction": null,
   "name": "Wyrdwyn",
   "game_identity": "Unsung (secret hero)",
   "identity": {
@@ -1418,6 +1448,7 @@
   ]
  },
  "cuthwulf": {
+  "approved_direction": null,
   "name": "Cuthwulf",
   "game_identity": "Unsung (secret hero)",
   "identity": {

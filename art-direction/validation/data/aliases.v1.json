@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "note": "Lookup aliases scoped by mode. Save keys are not renamed; this only says who a key means in each mode. exclusive_portraits follow decision D15.",
+ "modes": {
+  "war": {
+   "aldo": "garmund",
+   "mirel": "freawyn",
+   "tam": "osric",
+   "cuthred": "cuthred",
+   "hesk": "ealhstan",
+   "bram": "beorn",
+   "sella": "hrefna",
+   "dell": "brand",
+   "hanna": "eadburh",
+   "ruk": "eormen"
+  },
+  "keep": {
+   "garm": "garmund",
+   "osric": "osric",
+   "cuth": "cuthred",
+   "old": "ealhstan",
+   "archer": "hrefna",
+   "axe": "beorn",
+   "wenna": "wenna",
+   "hal": "halvar",
+   "hanna": "hanna",
+   "bram": "bram",
+   "hild": "hild",
+   "asta": "asta",
+   "rusk": "rusk",
+   "pell": "pell"
+  },
+  "prologue": {
+   "eadwig": "eadwig",
+   "old_hunlaf": "hunlaf",
+   "Old Rusk": "hunlaf",
+   "hildeburh": "hildeburh",
+   "old_ealhstan": "ealhstan",
+   "garmund": "garmund",
+   "osric": "osric",
+   "cuthred": "cuthred",
+   "freawyn": "freawyn"
+  }
+ },
+ "ambiguous": [
+  {
+   "alias": "Old Rusk",
+   "why": "data/roster.lua names figure 19 'Old Rusk' and the prologue uses it for Old Hunlaf; the keep's rusk is the gardener Old Rusk."
+  },
+  {
+   "alias": "hanna",
+   "why": "war recruit id 'hanna' is Eadburh; keep sheet 'hanna' is the cook Hanna."
+  },
+  {
+   "alias": "bram",
+   "why": "war recruit id 'bram' is Beorn; keep sheet 'bram' is the joiner Bram."
+  }
+ ],
+ "face_users": {
+  "art/roster/portraits/08.png": [
+   "beorn",
+   "siege hero Sigeric"
+  ],
+  "art/roster/portraits/09.png": [
+   "hrefna",
+   "siege hero Leofwine"
+  ],
+  "art/roster/portraits/10.png": [
+   "brand",
+   "siege hero Aelfwyn"
+  ],
+  "art/roster/portraits/32.png": [
+   "freawyn",
+   "siege hero Eadgyth"
+  ],
+  "art/roster/portraits/55.png": [
+   "eadwig",
+   "siege hero Heahmund"
+  ],
+  "art/roster/portraits/19.png": [
+   "hunlaf"
+  ]
+ }
+}
