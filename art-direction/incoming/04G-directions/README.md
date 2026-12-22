@@ -18,6 +18,6 @@ Run node test.cjs from this directory with pngjs and the sibling 04G-motion and 
 
 Source art in sources/A.png and B.png is intermediate. Run node extract.cjs then node build.cjs for the final pixel edits and animation. The approved fronts come directly from the existing motion files. Use bash board.sh and node preview.cjs in the repo to rebuild previews. Requires ImageMagick, DejaVu fonts and FFmpeg.
 
-## Revision 2
+## Revision 3
 
-Spear Watch now carries the spear forward in all 18 profile cells. See Spear-Watch.gif for both walk loops.
+Spear Watch now carries the spear at his hip in all 18 profile cells. See Spear-Watch.gif for both walk loops.

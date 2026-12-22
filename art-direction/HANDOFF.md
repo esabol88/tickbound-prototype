@@ -1,6 +1,6 @@
 ## Spear Watch profile correction • review pending
 
-Both side grips forward. See incoming/04G-directions/Spear-Watch.gif. Front, back and nine other sheets unchanged.
+Forward grip rejected. Both side grips now at hip level with upright shaft centered over hip. See incoming/04G-directions/Spear-Watch.gif. Front, back and nine other sheets unchanged.
 
 ## Four-way movement candidates • 04G
 

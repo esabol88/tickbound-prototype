@@ -1,6 +1,6 @@
 // Hand-pixeled side stance correction for Spear Watch. Screen coordinates on a 48px cell.
 module.exports=function(a,j,bob,set){
- const right=j===0, shaft=right?37:10,dir=right?1:-1
+ const right=j===0, shaft=24,dir=right?1:-1
  const p=[0x130c11ff,0x3c1915ff,0x73341cff,0xb56125ff,0xe8a039ff,0xffd066ff,0xffeac2ff,0xf6b181ff,0xd57b4aff,0x8a422eff,0x41343bff,0x856766ff,0xc5aa9dff,0xfde8cfff,0x89212aff,0xd13b2cff]
  function pixel(x,y,v){set(a,x,y+bob,v)}
  function grid(x,y,lines,d=1){lines.forEach((line,v)=>[...line].forEach((s,u)=>{if(s!==' ')pixel(x+u*d,y+v,p[parseInt(s,16)])}))}
@@ -16,13 +16,9 @@ module.exports=function(a,j,bob,set){
  grid(29,8,['0','0','a0','ba0','ab0','ba0','a00','ba0','000','10','20','10','00'])
  grid(28,26,['00','00','00','a0','10','10','10','100','ee0','1e0','110','a00','aa0','000'])
  }
- // Shaft rests forward of the face, in the anatomical right hand.
- for(let y=13;y<=44;y++)grid(shaft-1,y,[y===44?'000':'0320'])
- grid(shaft-3,2,['   0','  0d0','  0d0',' 0cdB0',' 0cda0','0bcdbb0','0acdba0',' 0acb0','  000','  0450','  0230','  0550','  0000'])
- if(right){
- grid(20,27,['  00000',' 0bba0   000000',' 0cba000ab0aa10',' 0bba0bcbb0bb10',' 0aa10aaaa0aa10','  0110111101100','   01110000000'])
- }else{
- grid(19,27,[' 00000','0aa0000','0bb0ab0','0aa0ba0','0110110',' 00000'],-1)
- }
- grid(shaft-3*dir,26,[' 00000','0877780','0767770','0878870','0777780','0988890',' 00000'],dir)
+ // Near arm drops from shoulder to belt. Shaft crosses the hip.
+ grid(shaft-4*dir,24,['  00000',' 0cddcb0','0bcbbba0','0aaaaaa0',' 0bcba0',' 0baa10',' 011110','  0000'],dir)
+ for(let y=11;y<=44;y++)grid(shaft-1,y,[y===44?'000':'030'])
+ grid(shaft-3,2,['   0','  0d0','  0d0',' 0cdb0',' 0cda0','0bcdbb0','0acdba0',' 0acb0','  000','  0450','  0230','  0550','  000'])
+ grid(shaft-3*dir,30,[' 00000','0877780','0767770','0878870','0988890',' 00000'],dir)
 }
