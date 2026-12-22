@@ -1,4 +1,15 @@
 # SCYLD • Art production 04
+
+## 04G approved character direction • 22 December 2026
+
+Erik approved the five 48×48 standing references in incoming/04G-study for the entire roster across game modes, including both guards. See approved.sha256 for the exact files. The 32 px studies and 04F are historical comparisons. Keep the originals.
+
+Use stocky bodies, expressive faces, short limbs and grounded stances. No raised arms. Preserve the Captain’s navy hair and red cape, Beorn’s black patch over his left eye (viewer right), Osric’s smile and straw hat, the Spear Watch’s red armor accents and the Clan Sword Guard’s dark green.
+
+Next, test motion with these five at integer scale and check contrast against game backgrounds. Claude Code handles runtime integration. The style approval covers standing references only. No animation sheets or engine changes are included.
+
+## Historical batch notes
+
 Candidate files only. Erik approves art. Claude Code handles engine integration. See validation/requests for briefs.
  
 01 Brand, 02 Wenna, 03 Hrefna, 04 Beorn, 05 Halvar, 06 Osric painted portraits ready for review. Single transparent 1254×1254 originals inspected together at 112 px. Brand age and coloring proposed. Check Wenna needle scale and Osric stubble/age. Hrefna's bow visible, arm outside crop. Some silhouettes reach canvas edges.
@@ -48,8 +59,5 @@ Erik authorized the slimmer Wall Watch trial. Captain, Beorn and Osric sheets an
 Erik flagged heavy 04D center sprites. Pending comparison of incoming/04E/Captain.png, Beorn.png and Osric.png with untouched guard pair. See incoming/04E/README.md for counts, verification and next work. Comparison sheets only. No runtime approvals.
 
 ## 04F • art/production-04 • ready for pilot review
-04E proportions carried forward. 30 sheets and exact paths under incoming/04F/manifest.csv, 359 slots verified. See README.md for rejected artifacts and seven open contrast checks. Captain, Beorn and Osric only. No raised arms. Next Erik reviews 04F and Claude Code integrates approved files per SCYLD-Integration-04F.md. Review matched captures before 4G.
+04E proportions carried forward. 30 sheets and exact paths under incoming/04F/manifest.csv, 359 slots verified. See README.md for rejected artifacts and seven open contrast checks. Captain, Beorn and Osric only. No raised arms. Superseded by 04G.
 
-## 04G character study
-
-Review only. Five standing designs in incoming/04G-study compare 32 and 48 px cells against archived 04F. Awaiting Erik’s choice before animation or integration. No raised arms. Test 48 px at integer scale before adoption. Runtime unchanged.
