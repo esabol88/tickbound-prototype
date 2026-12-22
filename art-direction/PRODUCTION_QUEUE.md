@@ -1,3 +1,7 @@
+## 04G sword and axe recovery approved • 2026-12-22
+
+Erik approved the revised profiles for Captain, Beorn, Clan Sword Guard and Halvar at fe7d259. Verify with `sha256sum -c approved-blades.sha256` inside incoming/04G-attack. Next up are collapse, kneeling and incapacitation poses. Earlier notes below.
+
 ## 04G side attack review
 
 See incoming/04G-attack/SCYLD-Attack.gif. Ten characters, two profiles. Equipment provisional. 96×64 action cells, unchanged actor scale. No runtime changes.
