@@ -1,0 +1,31 @@
+candidate,existing_target,width,height,slots,transparency,timing,sha256
+upper/Actor/captain32.png,art/upper/Actor/captain32.png,224,128,28,alpha,walk 9,e271859a2769fdadaf16e11ecd821bfc780336f96faa570fc6dd3aabc17d5009
+hero/captain32.png,art/hero/captain32.png,224,96,21,alpha,stride clock,2de96a9392fd2c36b7e6ba7cb6e9ac14378c606a5514f527d1de5e40e7572f53
+hero/captain_carry32.png,art/hero/captain_carry32.png,224,96,21,alpha,stride clock,a68fc5cf74738a654b02f8e08d51119210c7566738dfceab55e5a97f43f336f1
+hero/captain_wounded32.png,art/hero/captain_wounded32.png,128,128,16,alpha,select,1ce66f175c8cae533594a31aa3555617664bcc4e7609adec425713258530c816
+actions/Captain/attack.png,new,192,32,6,alpha,20 once,71164668871b9d03ea00680924c9b55d0dc47d66f7ce9797a8da1752cff9579a
+actions/Captain/hit.png,new,96,32,3,alpha,15 once,7a2ef2ac57131a30b504aa88bc0a69f6d7510e56b15ad204e5545294a9ff6ec5
+actions/Captain/death.png,new,192,32,6,alpha,12 once,341186cc63040ffa68df14458f10db8ccc3924e34cec1ef448986153b65c2f22
+actions/Captain/run.png,new,128,32,4,alpha,14 loop,857d2ef342539c3dd26d70411433ce4f5fe3e8796918ecda4da0586898d52968
+actions/Captain/movement.png,new,128,288,36,alpha,04E master,2e62c76d698c358c41861c5cffdce9823ab188f2cf5873f266f107f1cffaa042
+actions/Beorn/attack.png,new,192,32,6,alpha,20 once,34a2e6294fe0ae5c571e5f31bed056424a54bdcb1fef7eb9c9f924aafc239dda
+actions/Beorn/hit.png,new,96,32,3,alpha,15 once,4bd2e6b85d591033b48abd206b6b6d54400cc29be912b1b4080cf131e96e56f1
+actions/Beorn/death.png,new,192,32,6,alpha,12 once,9fce13f4b63aa9d652eac9695927916f9c16ec9919b517c2ccddf2a27e5f1864
+actions/Beorn/run.png,new,128,32,4,alpha,14 loop,10a7419ca0f2d3571417e5cf0098e3199039e40b006a3e32f6262f7a86c8d33d
+actions/Beorn/movement.png,new,128,288,36,alpha,04E master,c10925147057c028d1ade9923fe49d7d83aedf8a8f970ec300a2923ff2eb7a0b
+keep5/people/axe/sheet.png,art/keep5/people/axe/sheet.png,128,128,16,#00FF00,select,643bf09293f406119025e115a497fbb30ae7d6b8dac3ee396cc21c060895cd89
+keep5/people/axe/walk.png,art/keep5/people/axe/walk.png,256,96,24,#00FF00,12 at 24 px/s,969e101f15cf106c9d6d0c6226fb84136e3edb5455a79fbf819e079ca011987b
+keep5/people/axe/jog.png,art/keep5/people/axe/jog.png,128,32,4,#00FF00,6,c6edc19ff1ae7b38979cb1e8d90749628e9ee106a881ad38539a3b47831f7a91
+keep5/people/axe/work.png,art/keep5/people/axe/work.png,64,32,2,#00FF00,2.5,97b916ed479d9bd6490e51bbda4f2eea11b67f124b69c51c753097330e4ceffb
+keep5/people/axe/left/poses.png,new,128,32,4,#00FF00,select,9ee29fc147b5b6d9dfd0ffca506b677a56785f0662b43aa2f605a6cdf8153a2f
+keep5/people/axe/left/walk.png,new,256,32,8,#00FF00,12 at 24 px/s,5281d4938f43df9151a245fb32405e923d60f7a076bb0f6f0be9664601bbfaa7
+keep5/people/axe/left/jog.png,new,128,32,4,#00FF00,6,ffd844ec1dcb9a4b9f3f4fb042b9f93cff3354be6f18390341b04e4447b2cb49
+actions/Osric/attack.png,new,192,32,6,alpha,20 once,9fa5004ab6f5260fcd07adb18b92bad2767526dcd6428107e227e8f5af6f32dd
+actions/Osric/hit.png,new,96,32,3,alpha,15 once,1dd683d0ef75ed8be3f00cc979257fdaf4939d25b0f57c89096741946d3ec2d3
+actions/Osric/death.png,new,192,32,6,alpha,12 once,33211503ff7ca5ebc3cc7be147f6cc646650dc77aea2d1eca33fe0f4386472a8
+actions/Osric/run.png,new,128,32,4,alpha,14 loop,b74a3580080e057f7a60ab379398a3a27f4a89d5e870110039b2882f192b9ebe
+actions/Osric/movement.png,new,128,288,36,alpha,04E master,96f7e2d168ce43537ead53ca971e9e822cd29cdbc0fb9d93265b4be1177ed67a
+keep5/people/osric/sheet.png,art/keep5/people/osric/sheet.png,128,128,16,#00FF00,select,99a567ae788910d1b724c25dce52247d530b1c16f1f7515e8edd3b8a2aa77389
+keep5/people/osric/walk.png,art/keep5/people/osric/walk.png,256,96,24,#00FF00,12 at 24 px/s,f0327ca17f17d69ca96eea6af5e6736fc88c31170e6b0e9280a3999e167cec28
+keep5/people/osric/jog.png,art/keep5/people/osric/jog.png,128,32,4,#00FF00,6,ab55160850483d368edaeeea0da07f6bdde6bd8c57504ff7eb1a913d81038126
+keep5/people/osric/work.png,art/keep5/people/osric/work.png,64,32,2,#00FF00,2.5,bf63b8de70c5a8bcf1b7ef31e67b080c165f16e57cfe1490aec84d1bf44fc16d

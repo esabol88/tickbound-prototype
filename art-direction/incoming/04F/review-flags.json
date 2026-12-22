@@ -1,0 +1,86 @@
+[
+  {
+    "asset_id": "A0079",
+    "detail": "median body brightness is close to the reference floor (ratio 1.01)",
+    "evidence": {
+      "ratio": 1.01
+    },
+    "id": "art/hero/captain32.png",
+    "key": "1e7ab1dc3defe684",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A0080",
+    "detail": "median body brightness is close to the reference floor (ratio 1.02)",
+    "evidence": {
+      "ratio": 1.02
+    },
+    "id": "art/hero/captain_carry32.png",
+    "key": "15282fd59dcf5f71",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A0193",
+    "detail": "median body brightness is close to the reference floor (ratio 1.19)",
+    "evidence": {
+      "ratio": 1.19
+    },
+    "id": "art/keep5/people/axe/sheet.png",
+    "key": "3c99f812be874e07",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A0194",
+    "detail": "median body brightness is close to the reference floor (ratio 1.19)",
+    "evidence": {
+      "ratio": 1.19
+    },
+    "id": "art/keep5/people/axe/walk.png",
+    "key": "23ecabfb9cd73ac1",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A0233",
+    "detail": "median body brightness is close to the reference floor (ratio 1.04)",
+    "evidence": {
+      "ratio": 1.04
+    },
+    "id": "art/keep5/people/osric/sheet.png",
+    "key": "7cbfaabed68f99c9",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A0234",
+    "detail": "median body brightness is close to the reference floor (ratio 1.02)",
+    "evidence": {
+      "ratio": 1.02
+    },
+    "id": "art/keep5/people/osric/walk.png",
+    "key": "0d1330f172206ad9",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  },
+  {
+    "asset_id": "A5402",
+    "detail": "median body brightness is close to the reference floor (ratio 1.01)",
+    "evidence": {
+      "ratio": 1.01
+    },
+    "id": "art/upper/Actor/captain32.png",
+    "key": "73a9190fd6916d15",
+    "rule": "contrast",
+    "severity": "review",
+    "source": "measured"
+  }
+]

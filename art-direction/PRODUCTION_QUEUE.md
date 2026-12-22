@@ -46,3 +46,6 @@ Erik authorized the slimmer Wall Watch trial. Captain, Beorn and Osric sheets an
 
 ## 04E • art/production-04 • proportions
 Erik flagged heavy 04D center sprites. Pending comparison of incoming/04E/Captain.png, Beorn.png and Osric.png with untouched guard pair. See incoming/04E/README.md for counts, verification and next work. Comparison sheets only. No runtime approvals.
+
+## 04F • art/production-04 • ready for pilot review
+04E proportions carried forward. 30 sheets and exact paths under incoming/04F/manifest.csv, 359 slots verified. See README.md for rejected artifacts and seven open contrast checks. Captain, Beorn and Osric only. No raised arms. Next Erik reviews 04F and Claude Code integrates approved files per SCYLD-Integration-04F.md. Review matched captures before 4G.
