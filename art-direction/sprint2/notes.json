@@ -1,0 +1,664 @@
+{
+ "note": "Descriptions and ages are visual judgements by the auditor, not measurements. Candidates are PROPOSED only.",
+ "characters": {
+  "captain": {
+   "identity": {
+    "apparent_age": "young adult (sprite only)",
+    "build": "slight; large head, about 2.2 heads tall",
+    "facial_features": "dark eyes, one pixel wide each",
+    "complexion": "light",
+    "hair": "near-black, tousled, navy highlights",
+    "clothing": "navy tunic, silver shoulder, gold belt, brown boots, long plain red cape/scarf",
+    "equipment": "none carried",
+    "distinguishing": "red cape; no painted portrait exists",
+    "described_from": "upper/Actor/captain32.png"
+   },
+   "conflicts": [
+    "No painted or pixel portrait of the captain exists anywhere in the repository.",
+    "Source sheets put a gold tower on the cape; the game sheets remove it (tools/cuthero32.py).",
+    "A second design (captain_v2) was drawn and set aside."
+   ],
+   "candidates": {
+    "sprite": "art/upper/Actor/captain32.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "garmund": {
+   "identity": {
+    "apparent_age": "40s-50s",
+    "build": "broad neck and shoulders",
+    "facial_features": "heavy brow, scar on cheek, full beard",
+    "complexion": "tan-brown",
+    "hair": "dark beard; grey in the keep portrait",
+    "clothing": "conical riveted helm with nasal, mail, crimson cloak, round brooch",
+    "equipment": "spear (sprites)",
+    "distinguishing": "helm and nasal; crimson cloak",
+    "described_from": "siege/heroes/Garmund.png"
+   },
+   "conflicts": [
+    "Beard colour: dark in the painting and siege board, grey-white in the keep portrait and keep sprite.",
+    "Helm: purple-grey smooth painting vs riveted iron pixel versions."
+   ],
+   "candidates": {
+    "painted": "art/siege/heroes/Garmund.png",
+    "sprite": "art/people32/garmund.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "osric": {
+   "identity": {
+    "apparent_age": "painting: 30s; pixel: late teens-20s",
+    "build": "lean",
+    "facial_features": "painting: stubble, closed half-smile; pixel: freckles, open grin",
+    "complexion": "light tan",
+    "hair": "sandy blond, shaggy",
+    "clothing": "straw hat, crimson wrap cloak, round brooch, pale shirt",
+    "equipment": "pike (sprites)",
+    "distinguishing": "straw hat",
+    "described_from": "siege/heroes/Osric.png"
+   },
+   "conflicts": [
+    "Age and expression differ between the painting (older, stubbled) and both pixel portraits (young, freckled)."
+   ],
+   "candidates": {
+    "painted": "art/siege/heroes/Osric.png",
+    "sprite": "art/people32/osric.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "freawyn": {
+   "identity": {
+    "apparent_age": "20s",
+    "build": "slim",
+    "facial_features": "straight nose, serious, freckles",
+    "complexion": "light olive-tan",
+    "hair": "brown; long braid over one shoulder",
+    "clothing": "olive-green hooded cloak, brown leather strap",
+    "equipment": "bow (16px and sprite)",
+    "distinguishing": "braid; green cloak",
+    "described_from": "portraits/Freawyn.png"
+   },
+   "conflicts": [
+    "Her war-board figure (roster 32) has loose black hair and a green tunic; her 16 px face is black-haired with a red band.",
+    "roster/portraits/32 is a different curly-haired painting, and Siege Mode gives that face to 'Eadgyth'.",
+    "No pixel-art portrait exists.",
+    "Green bowwoman design is close to Hrefna's keep portrait (braid, green cloak): the two can be confused."
+   ],
+   "candidates": {
+    "painted": "art/portraits/Freawyn.png",
+    "sprite": "art/people32/freawyn.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "cuthred": {
+   "identity": {
+    "apparent_age": "40s",
+    "build": "gaunt",
+    "facial_features": "lined face, stubble, pale eyes, tired upward look",
+    "complexion": "ruddy",
+    "hair": "russet with grey streak, unkempt",
+    "clothing": "slate-blue ragged cloak, brooch, strap",
+    "equipment": "shield on back (keep portrait)",
+    "distinguishing": "grey streak; upward gaze",
+    "described_from": "portraits/Cuthred.png"
+   },
+   "conflicts": [
+    "Consistent across portraits. The keep portrait adds a shield.",
+    "Name plate trade is 'drill-master' in the keep and 'who looked for you at the ford' on the war board (story, not art)."
+   ],
+   "candidates": {
+    "painted": "art/portraits/Cuthred.png",
+    "sprite": "art/people32/cuthred.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "ealhstan": {
+   "identity": {
+    "apparent_age": "60s-70s",
+    "build": "broad",
+    "facial_features": "hooked nose, deep lines, long moustache and beard",
+    "complexion": "weathered tan",
+    "hair": "long white mane",
+    "clothing": "painting: pale fur mantle, gold brooches; pixel: crimson cloak with fur; keep: adds iron cap",
+    "equipment": "none visible",
+    "distinguishing": "white mane and beard, fur mantle",
+    "described_from": "roster/portraits/62.png"
+   },
+   "conflicts": [
+    "Mantle: pale fur and no red in the painting; crimson in the pixel versions.",
+    "Headgear: iron cap only in the keep portrait and keep sprite.",
+    "The painting is a roster figure ('Elder Sablefur') chosen for him."
+   ],
+   "candidates": {
+    "painted": "art/roster/portraits/62.png",
+    "sprite": "art/people32/old_ealhstan.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "hrefna": {
+   "identity": {
+    "apparent_age": "20s (keep art)",
+    "build": "slim",
+    "facial_features": "sharp eyes, frown",
+    "complexion": "warm tan",
+    "hair": "auburn-red, long braid",
+    "clothing": "olive-green cloak, round brooch",
+    "equipment": "bow and quiver",
+    "distinguishing": "auburn braid, quiver",
+    "described_from": "keep5/people/archer/portrait.png"
+   },
+   "conflicts": [
+    "MAJOR: war board shows her as a bald old man in work overalls (roster 09), who is also 'Leofwine' in Siege Mode.",
+    "MAJOR: siege close-ups show a generic blue-clad male bow scout.",
+    "No painted portrait of the auburn-haired Hrefna exists."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/archer/portrait.png",
+    "sprite": "art/keep5/people/archer/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "beorn": {
+   "identity": {
+    "apparent_age": "30s-40s",
+    "build": "broad",
+    "facial_features": "full dark beard, heavy brow; eyepatch in the siege-board painting",
+    "complexion": "tan",
+    "hair": "dark brown",
+    "clothing": "brown hooded cloak, brooch",
+    "equipment": "great axe",
+    "distinguishing": "hood and axe",
+    "described_from": "keep5/people/axe/portrait.png"
+   },
+   "conflicts": [
+    "MAJOR: war board shows a clean-shaven long-haired noble in a braided coat (roster 08, also 'Sigeric').",
+    "MAJOR: siege close-ups show a generic red-haired soldier in blue.",
+    "Eyepatch/covered eye appears only in bells/71.png."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/axe/portrait.png",
+    "sprite": "art/keep5/people/axe/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "wenna": {
+   "identity": {
+    "apparent_age": "keep: 30s; siege painting: 50s-60s",
+    "build": "lean",
+    "facial_features": "keep: strong brows; siege: gaunt, balding",
+    "complexion": "light tan",
+    "hair": "keep: dark brown braided under cream headscarf; siege: thin dark, bald crown",
+    "clothing": "keep: green dress, strap, needles; siege: blood-stained surgeon's apron, scissors",
+    "equipment": "needles / surgical tools",
+    "distinguishing": "unresolved",
+    "described_from": "keep5/people/wenna/portrait.png"
+   },
+   "conflicts": [
+    "MAJOR: two different people. Keep art is a woman herbalist; the siege board and muster show a balding man surgeon.",
+    "Story text calls Wenna 'she' (src/home.lua, data), which matches the keep art.",
+    "MAJOR: siege close-ups use 'Man-Crofter', a white-bearded old man."
+   ],
+   "candidates": {},
+   "candidate_status": "blocked: decision D3"
+  },
+  "halvar": {
+   "identity": {
+    "apparent_age": "30s",
+    "build": "broad",
+    "facial_features": "siege: moustache, clean chin; keep: stubble, narrow eyes",
+    "complexion": "tan",
+    "hair": "siege: short black crop; keep: dark, long under hood",
+    "clothing": "siege: breastplate and crimson cloak; keep: brown hooded cloak",
+    "equipment": "keep: signal horn",
+    "distinguishing": "unresolved",
+    "described_from": "keep5/people/hal/portrait.png"
+   },
+   "conflicts": [
+    "MAJOR: two different designs: armoured moustached captain (siege board) vs hooded gatekeeper with horn (keep).",
+    "Siege close-ups use a third figure, a gold-helmed soldier."
+   ],
+   "candidates": {},
+   "candidate_status": "blocked: decision D3"
+  },
+  "hanna": {
+   "identity": {
+    "apparent_age": "50s-60s",
+    "build": "heavy",
+    "facial_features": "round, laughing, rosy cheeks",
+    "complexion": "fair-ruddy",
+    "hair": "white-grey under cream kerchief",
+    "clothing": "crimson dress, white apron",
+    "equipment": "none",
+    "distinguishing": "kerchief and laugh",
+    "described_from": "keep5/people/hanna/portrait.png"
+   },
+   "conflicts": [
+    "The war board's id 'hanna' is a different character, Eadburh; the 16 px face filed under it belongs to her."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/hanna/portrait.png",
+    "sprite": "art/keep5/people/hanna/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "eadburh": {
+   "identity": {
+    "apparent_age": "20s",
+    "build": "full-figured",
+    "facial_features": "laughing",
+    "complexion": "fair",
+    "hair": "blonde under kerchief",
+    "clothing": "cream bodice",
+    "equipment": "none",
+    "distinguishing": "-",
+    "described_from": "roster/portraits/48.png"
+   },
+   "conflicts": [
+    "Shares pose and kerchief with Hanna's portrait; reads as a younger Hanna."
+   ],
+   "candidates": {
+    "painted": "art/roster/portraits/48.png",
+    "sprite": "art/roster/48.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "bram": {
+   "identity": {
+    "apparent_age": "30s",
+    "build": "heavy",
+    "facial_features": "broad grin, full beard",
+    "complexion": "ruddy",
+    "hair": "auburn curls",
+    "clothing": "linen shirt, leather apron",
+    "equipment": "pencil behind ear",
+    "distinguishing": "pencil, red beard",
+    "described_from": "keep5/people/bram/portrait.png"
+   },
+   "conflicts": [
+    "Not the war board's 'bram' (that id is Beorn). Siege Mode recruit 'Bram' is this joiner."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/bram/portrait.png",
+    "sprite": "art/keep5/people/bram/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "hild": {
+   "identity": {
+    "apparent_age": "20s-30s",
+    "build": "athletic",
+    "facial_features": "frown, soot smudge on cheek",
+    "complexion": "warm tan",
+    "hair": "dark brown, tied with ochre band",
+    "clothing": "linen shirt, leather apron",
+    "equipment": "none in portrait; hammer in 16px",
+    "distinguishing": "soot, ochre band",
+    "described_from": "keep5/people/hild/portrait.png"
+   },
+   "conflicts": [
+    "The 16 px art gives her red hair."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/hild/portrait.png",
+    "sprite": "art/keep5/people/hild/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "asta": {
+   "identity": {
+    "apparent_age": "30s",
+    "build": "athletic",
+    "facial_features": "scar on cheek, level look",
+    "complexion": "brown",
+    "hair": "black, long braids under red scarf",
+    "clothing": "mustard coat",
+    "equipment": "none",
+    "distinguishing": "red scarf, braids",
+    "described_from": "keep5/people/asta/portrait.png"
+   },
+   "conflicts": [],
+   "candidates": {
+    "pixel": "art/keep5/people/asta/portrait.png",
+    "sprite": "art/keep5/people/asta/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "rusk": {
+   "identity": {
+    "apparent_age": "70s",
+    "build": "medium",
+    "facial_features": "very long white beard, heavy brows",
+    "complexion": "weathered tan",
+    "hair": "white, long",
+    "clothing": "straw hat with oak leaves, olive cloak",
+    "equipment": "none",
+    "distinguishing": "oak sprig",
+    "described_from": "keep5/people/rusk/portrait.png"
+   },
+   "conflicts": [
+    "The roster file named 'Old Rusk' (19) is a bald laughing man, used in the game for Old Hunlaf."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/rusk/portrait.png",
+    "sprite": "art/keep5/people/rusk/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "pell": {
+   "identity": {
+    "apparent_age": "late teens",
+    "build": "lean",
+    "facial_features": "freckles, serious",
+    "complexion": "light tan",
+    "hair": "golden curls",
+    "clothing": "dark blue tunic, rope coil",
+    "equipment": "rope",
+    "distinguishing": "rope over shoulder",
+    "described_from": "keep5/people/pell/portrait.png"
+   },
+   "conflicts": [
+    "Close in hair and colouring to Osric's pixel portrait."
+   ],
+   "candidates": {
+    "pixel": "art/keep5/people/pell/portrait.png",
+    "sprite": "art/keep5/people/pell/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "eadwig": {
+   "identity": {
+    "apparent_age": "40s",
+    "build": "broad",
+    "facial_features": "laughing, full dark beard",
+    "complexion": "tan",
+    "hair": "dark, curly",
+    "clothing": "pale shirt, brown apron",
+    "equipment": "none",
+    "distinguishing": "-",
+    "described_from": "roster/portraits/55.png"
+   },
+   "conflicts": [
+    "Same painting is 'Heahmund' in Siege Mode.",
+    "His prologue sprite has brown hair and bare arms; the roster figure has black hair."
+   ],
+   "candidates": {
+    "painted": "art/roster/portraits/55.png",
+    "sprite": "art/people32/eadwig.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "hunlaf": {
+   "identity": {
+    "apparent_age": "70s",
+    "build": "medium",
+    "facial_features": "laughing, closed eyes",
+    "complexion": "ruddy",
+    "hair": "bald crown, white beard",
+    "clothing": "russet wrap",
+    "equipment": "none",
+    "distinguishing": "laugh",
+    "described_from": "roster/portraits/19.png"
+   },
+   "conflicts": [],
+   "candidates": {
+    "painted": "art/roster/portraits/19.png",
+    "sprite": "art/people32/old_hunlaf.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "hildeburh": {
+   "identity": {
+    "apparent_age": "adult (sprite only)",
+    "build": "-",
+    "facial_features": "-",
+    "complexion": "fair",
+    "hair": "auburn",
+    "clothing": "brown dress, green bodice",
+    "equipment": "none",
+    "distinguishing": "-",
+    "described_from": "people32/hildeburh.png"
+   },
+   "conflicts": [
+    "No portrait exists."
+   ],
+   "candidates": {
+    "sprite": "art/people32/hildeburh.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "brand": {
+   "identity": {
+    "apparent_age": "20s",
+    "build": "slim",
+    "facial_features": "sharp, earring",
+    "complexion": "warm tan",
+    "hair": "dark, shaved sides",
+    "clothing": "black leather, metal pauldron",
+    "equipment": "none",
+    "distinguishing": "shaved sides",
+    "described_from": "roster/portraits/10.png"
+   },
+   "conflicts": [
+    "MAJOR: story text says 'his name is Brand... he... his daughter' (data); the painting used reads as a woman and is also 'Aelfwyn' in Siege Mode."
+   ],
+   "candidates": {},
+   "candidate_status": "blocked: decision D3"
+  },
+  "eormen": {
+   "identity": {
+    "apparent_age": "not determinable (bust only)",
+    "build": "not determinable (bust only)",
+    "facial_features": "grey, tusked or fanged",
+    "complexion": "stone grey",
+    "hair": "none visible",
+    "clothing": "-",
+    "equipment": "-",
+    "distinguishing": "-",
+    "described_from": "board16/portraits.png"
+   },
+   "conflicts": [
+    "Only a 16 px face exists."
+   ],
+   "candidates": {
+    "face16": "art/board16/portraits.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "sixfingers": {
+   "identity": {
+    "apparent_age": "40s",
+    "build": "very broad",
+    "facial_features": "hidden under helm; long dark beard",
+    "complexion": "brown",
+    "hair": "dark brown, long",
+    "clothing": "gilded horned helm, green cloak",
+    "equipment": "sword (old duel sprite)",
+    "distinguishing": "horned gilded helm",
+    "described_from": "bells/faces.png"
+   },
+   "conflicts": [
+    "Wears green where the direction gives attackers near-black green: the only close match."
+   ],
+   "candidates": {
+    "pixel": "art/bells/faces.png",
+    "sprite": "art/siege/cast/Hama-guard.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "swerting": {
+   "identity": {
+    "apparent_age": "pixel: 40s; painting: 50s-60s",
+    "build": "broad",
+    "facial_features": "stern, raised chin",
+    "complexion": "tan",
+    "hair": "black, long (painting: silver)",
+    "clothing": "black fur, iron crown; night sky",
+    "equipment": "-",
+    "distinguishing": "crown",
+    "described_from": "siege6/leaders/swerting/portrait.png"
+   },
+   "conflicts": [
+    "The fallback painting bells/72.png is a different man: silver-haired, navy officer's coat.",
+    "No world sprite."
+   ],
+   "candidates": {
+    "pixel": "art/siege6/leaders/swerting/portrait.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "hrothmund": {
+   "identity": {
+    "apparent_age": "70s",
+    "build": "very broad",
+    "facial_features": "hooked nose",
+    "complexion": "tan",
+    "hair": "bald, white braided beard",
+    "clothing": "leather and iron",
+    "equipment": "great axe",
+    "distinguishing": "twin beard braids",
+    "described_from": "siege7/portraits/portrait_hrothmund.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_hrothmund.png",
+    "sprite": "art/keep7/people/hrothmund/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "sorhwine": {
+   "identity": {
+    "apparent_age": "30s",
+    "build": "lean",
+    "facial_features": "iron half-mask",
+    "complexion": "olive",
+    "hair": "black, long",
+    "clothing": "dark cloak",
+    "equipment": "long sword",
+    "distinguishing": "iron mask",
+    "described_from": "siege7/portraits/portrait_sorhwine.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_sorhwine.png",
+    "sprite": "art/keep7/people/sorhwine/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "dunnmaw": {
+   "identity": {
+    "apparent_age": "beast",
+    "build": "huge",
+    "facial_features": "blind wrapped eyes, tusks",
+    "complexion": "-",
+    "hair": "shaggy",
+    "clothing": "armour plates",
+    "equipment": "-",
+    "distinguishing": "a boar-bear beast",
+    "described_from": "siege7/portraits/portrait_dunnmaw.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_dunnmaw.png",
+    "sprite": "art/keep7/people/dunnmaw/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "ulfkell": {
+   "identity": {
+    "apparent_age": "40s",
+    "build": "broad",
+    "facial_features": "scars",
+    "complexion": "ruddy",
+    "hair": "bald, red braid and beard",
+    "clothing": "crimson cloak with tree device",
+    "equipment": "axe (sprite)",
+    "distinguishing": "tree of the keep on cloak",
+    "described_from": "siege7/portraits/portrait_ulfkell.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_ulfkell.png",
+    "sprite": "art/keep7/people/ulfkell/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "aesc": {
+   "identity": {
+    "apparent_age": "50s",
+    "build": "lean",
+    "facial_features": "scarred, sharp",
+    "complexion": "tan",
+    "hair": "ash-blond, wild",
+    "clothing": "feathered mantle",
+    "equipment": "hawk",
+    "distinguishing": "hawk",
+    "described_from": "siege7/portraits/portrait_aesc.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_aesc.png",
+    "sprite": "art/keep7/people/aesc/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "wyrdwyn": {
+   "identity": {
+    "apparent_age": "20s",
+    "build": "slight",
+    "facial_features": "pale, upward gaze",
+    "complexion": "grey-blue (ghost)",
+    "hair": "black, wet-looking",
+    "clothing": "grey knit",
+    "equipment": "bell rope",
+    "distinguishing": "monochrome ghost",
+    "described_from": "siege7/portraits/portrait_wyrdwyn.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_wyrdwyn.png",
+    "sprite": "art/keep7/people/wyrdwyn/sheet.png"
+   },
+   "candidate_status": "proposed"
+  },
+  "cuthwulf": {
+   "identity": {
+    "apparent_age": "50s",
+    "build": "heavy",
+    "facial_features": "closed-eyed smile",
+    "complexion": "ruddy",
+    "hair": "bald crown, russet-grey beard",
+    "clothing": "brown habit",
+    "equipment": "hive, bees",
+    "distinguishing": "bees",
+    "described_from": "siege7/portraits/portrait_cuthwulf.png"
+   },
+   "conflicts": [
+    "Pixel portrait only; no painted portrait."
+   ],
+   "candidates": {
+    "pixel": "art/siege7/portraits/portrait_cuthwulf.png",
+    "sprite": "art/keep7/people/cuthwulf/sheet.png"
+   },
+   "candidate_status": "proposed"
+  }
+ },
+ "shared_figures": {
+  "08": "Beorn's war-board face",
+  "09": "Hrefna's war-board face",
+  "10": "Brand's war-board face",
+  "32": "Freawyn's war-board figure",
+  "55": "Eadwig the innkeeper"
+ }
+}

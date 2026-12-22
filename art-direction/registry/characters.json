@@ -1,0 +1,1459 @@
+{
+ "captain": {
+  "name": "The captain (player; default name Ecgwulf)",
+  "game_identity": "data/tiles.lua hero*",
+  "identity": {
+   "apparent_age": "young adult (sprite only)",
+   "build": "slight; large head, about 2.2 heads tall",
+   "facial_features": "dark eyes, one pixel wide each",
+   "complexion": "light",
+   "hair": "near-black, tousled, navy highlights",
+   "clothing": "navy tunic, silver shoulder, gold belt, brown boots, long plain red cape/scarf",
+   "equipment": "none carried",
+   "distinguishing": "red cape; no painted portrait exists",
+   "described_from": "upper/Actor/captain32.png"
+  },
+  "conflicts": [
+   "No painted or pixel portrait of the captain exists anywhere in the repository.",
+   "Source sheets put a gold tower on the cape; the game sheets remove it (tools/cuthero32.py).",
+   "A second design (captain_v2) was drawn and set aside."
+  ],
+  "open_decision": "D14",
+  "representations": [
+   {
+    "asset_id": "A5402",
+    "path": "art/upper/Actor/captain32.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, quarters"
+   },
+   {
+    "asset_id": "A0079",
+    "path": "art/hero/captain32.png",
+    "kind": "sprite",
+    "used_by": "tile world, keep, prologue"
+   },
+   {
+    "asset_id": "A5630",
+    "path": "tools/atlas_src/captain_sheet_src.png",
+    "kind": "sprite",
+    "used_by": "source sheet (not loaded)"
+   },
+   {
+    "asset_id": "A0078",
+    "path": "art/hero/captain16.png",
+    "kind": "sprite",
+    "used_by": "16 px views, menus"
+   },
+   {
+    "asset_id": "A0077",
+    "path": "art/hero/captain.png",
+    "kind": "sprite",
+    "used_by": "8 px (legacy)"
+   }
+  ]
+ },
+ "garmund": {
+  "name": "Garmund",
+  "game_identity": "recruit id aldo",
+  "identity": {
+   "apparent_age": "40s-50s",
+   "build": "broad neck and shoulders",
+   "facial_features": "heavy brow, scar on cheek, full beard",
+   "complexion": "tan-brown",
+   "hair": "dark beard; grey in the keep portrait",
+   "clothing": "conical riveted helm with nasal, mail, crimson cloak, round brooch",
+   "equipment": "spear (sprites)",
+   "distinguishing": "helm and nasal; crimson cloak",
+   "described_from": "siege/heroes/Garmund.png"
+  },
+  "conflicts": [
+   "Beard colour: dark in the painting and siege board, grey-white in the keep portrait and keep sprite.",
+   "Helm: purple-grey smooth painting vs riveted iron pixel versions."
+  ],
+  "open_decision": "D2",
+  "representations": [
+   {
+    "asset_id": "A4875",
+    "path": "art/siege/heroes/Garmund.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A0016",
+    "path": "art/bells/faces.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4619",
+    "path": "art/people32/garmund.png",
+    "kind": "sprite",
+    "used_by": "prologue, siege close-ups"
+   },
+   {
+    "asset_id": "A4859",
+    "path": "art/siege/cast/Garmund.png",
+    "kind": "sprite",
+    "used_by": "old duel kit"
+   },
+   {
+    "asset_id": "A0207",
+    "path": "art/keep5/people/garm/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0208",
+    "path": "art/keep5/people/garm/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0261",
+    "path": "art/keep5/residents/garm.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "osric": {
+  "name": "Osric",
+  "game_identity": "recruit id tam",
+  "identity": {
+   "apparent_age": "painting: 30s; pixel: late teens-20s",
+   "build": "lean",
+   "facial_features": "painting: stubble, closed half-smile; pixel: freckles, open grin",
+   "complexion": "light tan",
+   "hair": "sandy blond, shaggy",
+   "clothing": "straw hat, crimson wrap cloak, round brooch, pale shirt",
+   "equipment": "pike (sprites)",
+   "distinguishing": "straw hat",
+   "described_from": "siege/heroes/Osric.png"
+  },
+  "conflicts": [
+   "Age and expression differ between the painting (older, stubbled) and both pixel portraits (young, freckled)."
+  ],
+  "open_decision": "D3",
+  "representations": [
+   {
+    "asset_id": "A4876",
+    "path": "art/siege/heroes/Osric.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A0016",
+    "path": "art/bells/faces.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4623",
+    "path": "art/people32/osric.png",
+    "kind": "sprite",
+    "used_by": "prologue, siege close-ups"
+   },
+   {
+    "asset_id": "A4862",
+    "path": "art/siege/cast/Osric.png",
+    "kind": "sprite",
+    "used_by": "old duel kit"
+   },
+   {
+    "asset_id": "A0232",
+    "path": "art/keep5/people/osric/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0233",
+    "path": "art/keep5/people/osric/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0271",
+    "path": "art/keep5/residents/osric.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "freawyn": {
+  "name": "Freawyn",
+  "game_identity": "recruit id mirel",
+  "identity": {
+   "apparent_age": "20s",
+   "build": "slim",
+   "facial_features": "straight nose, serious, freckles",
+   "complexion": "light olive-tan",
+   "hair": "brown; long braid over one shoulder",
+   "clothing": "olive-green hooded cloak, brown leather strap",
+   "equipment": "bow (16px and sprite)",
+   "distinguishing": "braid; green cloak",
+   "described_from": "portraits/Freawyn.png"
+  },
+  "conflicts": [
+   "Her war-board figure (roster 32) has loose black hair and a green tunic; her 16 px face is black-haired with a red band.",
+   "roster/portraits/32 is a different curly-haired painting, and Siege Mode gives that face to 'Eadgyth'.",
+   "No pixel-art portrait exists.",
+   "Green bowwoman design is close to Hrefna's keep portrait (braid, green cloak): the two can be confused."
+  ],
+  "open_decision": "D15",
+  "representations": [
+   {
+    "asset_id": "A4704",
+    "path": "art/portraits/Freawyn.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4618",
+    "path": "art/people32/freawyn.png",
+    "kind": "sprite",
+    "used_by": "prologue"
+   },
+   {
+    "asset_id": "A4857",
+    "path": "art/siege/cast/Freawyn-bow.png",
+    "kind": "sprite",
+    "used_by": "old duel kit"
+   },
+   {
+    "asset_id": "A4733",
+    "path": "art/roster/32.png",
+    "kind": "sprite",
+    "used_by": "war board / resident figure"
+   },
+   {
+    "asset_id": "A4806",
+    "path": "art/roster/portraits/32.png",
+    "kind": "painted",
+    "used_by": "shares her figure; also 'Eadgyth' in Siege Mode"
+   }
+  ]
+ },
+ "cuthred": {
+  "name": "Cuthred",
+  "game_identity": "recruit id cuthred",
+  "identity": {
+   "apparent_age": "40s",
+   "build": "gaunt",
+   "facial_features": "lined face, stubble, pale eyes, tired upward look",
+   "complexion": "ruddy",
+   "hair": "russet with grey streak, unkempt",
+   "clothing": "slate-blue ragged cloak, brooch, strap",
+   "equipment": "shield on back (keep portrait)",
+   "distinguishing": "grey streak; upward gaze",
+   "described_from": "portraits/Cuthred.png"
+  },
+  "conflicts": [
+   "Consistent across portraits. The keep portrait adds a shield.",
+   "Name plate trade is 'drill-master' in the keep and 'who looked for you at the ford' on the war board (story, not art)."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4703",
+    "path": "art/portraits/Cuthred.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A0006",
+    "path": "art/bells/06.png",
+    "kind": "painted",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A4616",
+    "path": "art/people32/cuthred.png",
+    "kind": "sprite",
+    "used_by": "prologue, siege close-ups"
+   },
+   {
+    "asset_id": "A0202",
+    "path": "art/keep5/people/cuth/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0203",
+    "path": "art/keep5/people/cuth/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0259",
+    "path": "art/keep5/residents/cuth.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "ealhstan": {
+  "name": "Ealhstan (Old Ealhstan)",
+  "game_identity": "recruit id hesk",
+  "identity": {
+   "apparent_age": "60s-70s",
+   "build": "broad",
+   "facial_features": "hooked nose, deep lines, long moustache and beard",
+   "complexion": "weathered tan",
+   "hair": "long white mane",
+   "clothing": "painting: pale fur mantle, gold brooches; pixel: crimson cloak with fur; keep: adds iron cap",
+   "equipment": "none visible",
+   "distinguishing": "white mane and beard, fur mantle",
+   "described_from": "roster/portraits/62.png"
+  },
+  "conflicts": [
+   "Mantle: pale fur and no red in the painting; crimson in the pixel versions.",
+   "Headgear: iron cap only in the keep portrait and keep sprite.",
+   "The painting is a roster figure ('Elder Sablefur') chosen for him."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4836",
+    "path": "art/roster/portraits/62.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A0016",
+    "path": "art/bells/faces.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4621",
+    "path": "art/people32/old_ealhstan.png",
+    "kind": "sprite",
+    "used_by": "prologue, siege close-ups"
+   },
+   {
+    "asset_id": "A4856",
+    "path": "art/siege/cast/Ealhstan.png",
+    "kind": "sprite",
+    "used_by": "old duel kit"
+   },
+   {
+    "asset_id": "A4763",
+    "path": "art/roster/62.png",
+    "kind": "sprite",
+    "used_by": "war board figure"
+   },
+   {
+    "asset_id": "A0227",
+    "path": "art/keep5/people/old/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0228",
+    "path": "art/keep5/people/old/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0269",
+    "path": "art/keep5/residents/old.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "hrefna": {
+  "name": "Hrefna",
+  "game_identity": "recruit id sella; keep sheet 'archer'",
+  "identity": {
+   "apparent_age": "20s (keep art)",
+   "build": "slim",
+   "facial_features": "sharp eyes, frown",
+   "complexion": "warm tan",
+   "hair": "auburn-red, long braid",
+   "clothing": "olive-green cloak, round brooch",
+   "equipment": "bow and quiver",
+   "distinguishing": "auburn braid, quiver",
+   "described_from": "keep5/people/archer/portrait.png"
+  },
+  "conflicts": [
+   "MAJOR: war board shows her as a bald old man in work overalls (roster 09), who is also 'Leofwine' in Siege Mode.",
+   "MAJOR: siege close-ups show a generic blue-clad male bow scout.",
+   "No painted portrait of the auburn-haired Hrefna exists."
+  ],
+  "open_decision": "D6",
+  "representations": [
+   {
+    "asset_id": "A0016",
+    "path": "art/bells/faces.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A0023",
+    "path": "art/crowd/Bow-Scout.png",
+    "kind": "sprite",
+    "used_by": "siege close-ups (generic soldier)"
+   },
+   {
+    "asset_id": "A4783",
+    "path": "art/roster/portraits/09.png",
+    "kind": "painted",
+    "used_by": "war board dialogue; also 'Leofwine' in Siege Mode"
+   },
+   {
+    "asset_id": "A4710",
+    "path": "art/roster/09.png",
+    "kind": "sprite",
+    "used_by": "war board figure; also 'Leofwine'"
+   },
+   {
+    "asset_id": "A0182",
+    "path": "art/keep5/people/archer/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0183",
+    "path": "art/keep5/people/archer/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0251",
+    "path": "art/keep5/residents/archer.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "beorn": {
+  "name": "Beorn",
+  "game_identity": "recruit id bram; keep sheet 'axe'",
+  "identity": {
+   "apparent_age": "30s-40s",
+   "build": "broad",
+   "facial_features": "full dark beard, heavy brow; eyepatch in the siege-board painting",
+   "complexion": "tan",
+   "hair": "dark brown",
+   "clothing": "brown hooded cloak, brooch",
+   "equipment": "great axe",
+   "distinguishing": "hood and axe",
+   "described_from": "keep5/people/axe/portrait.png"
+  },
+  "conflicts": [
+   "MAJOR: war board shows a clean-shaven long-haired noble in a braided coat (roster 08, also 'Sigeric').",
+   "MAJOR: siege close-ups show a generic red-haired soldier in blue.",
+   "Eyepatch/covered eye appears only in bells/71.png."
+  ],
+  "open_decision": "D6",
+  "representations": [
+   {
+    "asset_id": "A0013",
+    "path": "art/bells/71.png",
+    "kind": "painted",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A0021",
+    "path": "art/crowd/Axe-Forester.png",
+    "kind": "sprite",
+    "used_by": "siege close-ups (generic soldier)"
+   },
+   {
+    "asset_id": "A4782",
+    "path": "art/roster/portraits/08.png",
+    "kind": "painted",
+    "used_by": "war board dialogue; also 'Sigeric' in Siege Mode"
+   },
+   {
+    "asset_id": "A4709",
+    "path": "art/roster/08.png",
+    "kind": "sprite",
+    "used_by": "war board figure; also 'Sigeric'"
+   },
+   {
+    "asset_id": "A0192",
+    "path": "art/keep5/people/axe/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0193",
+    "path": "art/keep5/people/axe/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0255",
+    "path": "art/keep5/residents/axe.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "wenna": {
+  "name": "Wenna",
+  "game_identity": "keep sheet 'wenna'",
+  "identity": {
+   "apparent_age": "keep: 30s; siege painting: 50s-60s",
+   "build": "lean",
+   "facial_features": "keep: strong brows; siege: gaunt, balding",
+   "complexion": "light tan",
+   "hair": "keep: dark brown braided under cream headscarf; siege: thin dark, bald crown",
+   "clothing": "keep: green dress, strap, needles; siege: blood-stained surgeon's apron, scissors",
+   "equipment": "needles / surgical tools",
+   "distinguishing": "unresolved",
+   "described_from": "keep5/people/wenna/portrait.png"
+  },
+  "conflicts": [
+   "MAJOR: two different people. Keep art is a woman herbalist; the siege board and muster show a balding man surgeon.",
+   "Story text calls Wenna 'she' (src/home.lua, data), which matches the keep art.",
+   "MAJOR: siege close-ups use 'Man-Crofter', a white-bearded old man."
+  ],
+  "open_decision": "D4",
+  "representations": [
+   {
+    "asset_id": "A0011",
+    "path": "art/bells/42.png",
+    "kind": "painted",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A0041",
+    "path": "art/crowd/Man-Crofter.png",
+    "kind": "sprite",
+    "used_by": "siege close-ups (generic soldier)"
+   },
+   {
+    "asset_id": "A4615",
+    "path": "art/people16/wenna.png",
+    "kind": "sprite",
+    "used_by": "16 px views"
+   },
+   {
+    "asset_id": "A0247",
+    "path": "art/keep5/people/wenna/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0248",
+    "path": "art/keep5/people/wenna/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0277",
+    "path": "art/keep5/residents/wenna.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "halvar": {
+  "name": "Halvar",
+  "game_identity": "keep sheet 'hal'",
+  "identity": {
+   "apparent_age": "30s",
+   "build": "broad",
+   "facial_features": "siege: moustache, clean chin; keep: stubble, narrow eyes",
+   "complexion": "tan",
+   "hair": "siege: short black crop; keep: dark, long under hood",
+   "clothing": "siege: breastplate and crimson cloak; keep: brown hooded cloak",
+   "equipment": "keep: signal horn",
+   "distinguishing": "unresolved",
+   "described_from": "keep5/people/hal/portrait.png"
+  },
+  "conflicts": [
+   "MAJOR: two different designs: armoured moustached captain (siege board) vs hooded gatekeeper with horn (keep).",
+   "Siege close-ups use a third figure, a gold-helmed soldier."
+  ],
+  "open_decision": "D5",
+  "representations": [
+   {
+    "asset_id": "A0007",
+    "path": "art/bells/07.png",
+    "kind": "painted",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0047",
+    "path": "art/crowd/Sword-Captain.png",
+    "kind": "sprite",
+    "used_by": "siege close-ups (generic soldier)"
+   },
+   {
+    "asset_id": "A0212",
+    "path": "art/keep5/people/hal/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0213",
+    "path": "art/keep5/people/hal/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0263",
+    "path": "art/keep5/residents/hal.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "hanna": {
+  "name": "Hanna (keep cook)",
+  "game_identity": "keep sheet 'hanna'; war board id 'hanna' is a different person, Eadburh",
+  "identity": {
+   "apparent_age": "50s-60s",
+   "build": "heavy",
+   "facial_features": "round, laughing, rosy cheeks",
+   "complexion": "fair-ruddy",
+   "hair": "white-grey under cream kerchief",
+   "clothing": "crimson dress, white apron",
+   "equipment": "none",
+   "distinguishing": "kerchief and laugh",
+   "described_from": "keep5/people/hanna/portrait.png"
+  },
+  "conflicts": [
+   "The war board's id 'hanna' is a different character, Eadburh; the 16 px face filed under it belongs to her."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4605",
+    "path": "art/people16/hanna.png",
+    "kind": "sprite",
+    "used_by": "16 px views"
+   },
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board id 'hanna' (Eadburh)"
+   },
+   {
+    "asset_id": "A0217",
+    "path": "art/keep5/people/hanna/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0218",
+    "path": "art/keep5/people/hanna/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0265",
+    "path": "art/keep5/residents/hanna.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "eadburh": {
+  "name": "Eadburh",
+  "game_identity": "war board recruit id hanna",
+  "identity": {
+   "apparent_age": "20s",
+   "build": "full-figured",
+   "facial_features": "laughing",
+   "complexion": "fair",
+   "hair": "blonde under kerchief",
+   "clothing": "cream bodice",
+   "equipment": "none",
+   "distinguishing": "-",
+   "described_from": "roster/portraits/48.png"
+  },
+  "conflicts": [
+   "Shares pose and kerchief with Hanna's portrait; reads as a younger Hanna."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4822",
+    "path": "art/roster/portraits/48.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue"
+   },
+   {
+    "asset_id": "A4749",
+    "path": "art/roster/48.png",
+    "kind": "sprite",
+    "used_by": "war board and prologue dialogue"
+   }
+  ]
+ },
+ "bram": {
+  "name": "Bram (keep joiner)",
+  "game_identity": "keep sheet 'bram'; war board id 'bram' is Beorn",
+  "identity": {
+   "apparent_age": "30s",
+   "build": "heavy",
+   "facial_features": "broad grin, full beard",
+   "complexion": "ruddy",
+   "hair": "auburn curls",
+   "clothing": "linen shirt, leather apron",
+   "equipment": "pencil behind ear",
+   "distinguishing": "pencil, red beard",
+   "described_from": "keep5/people/bram/portrait.png"
+  },
+  "conflicts": [
+   "Not the war board's 'bram' (that id is Beorn). Siege Mode recruit 'Bram' is this joiner."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4601",
+    "path": "art/people16/bram.png",
+    "kind": "sprite",
+    "used_by": "16 px views"
+   },
+   {
+    "asset_id": "A0197",
+    "path": "art/keep5/people/bram/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0198",
+    "path": "art/keep5/people/bram/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0257",
+    "path": "art/keep5/residents/bram.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "hild": {
+  "name": "Hild",
+  "game_identity": "keep sheet 'hild'",
+  "identity": {
+   "apparent_age": "20s-30s",
+   "build": "athletic",
+   "facial_features": "frown, soot smudge on cheek",
+   "complexion": "warm tan",
+   "hair": "dark brown, tied with ochre band",
+   "clothing": "linen shirt, leather apron",
+   "equipment": "none in portrait; hammer in 16px",
+   "distinguishing": "soot, ochre band",
+   "described_from": "keep5/people/hild/portrait.png"
+  },
+  "conflicts": [
+   "The 16 px art gives her red hair."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4607",
+    "path": "art/people16/hild.png",
+    "kind": "sprite",
+    "used_by": "16 px views"
+   },
+   {
+    "asset_id": "A0222",
+    "path": "art/keep5/people/hild/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0223",
+    "path": "art/keep5/people/hild/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0267",
+    "path": "art/keep5/residents/hild.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "asta": {
+  "name": "Asta",
+  "game_identity": "keep",
+  "identity": {
+   "apparent_age": "30s",
+   "build": "athletic",
+   "facial_features": "scar on cheek, level look",
+   "complexion": "brown",
+   "hair": "black, long braids under red scarf",
+   "clothing": "mustard coat",
+   "equipment": "none",
+   "distinguishing": "red scarf, braids",
+   "described_from": "keep5/people/asta/portrait.png"
+  },
+  "conflicts": [],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0187",
+    "path": "art/keep5/people/asta/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0188",
+    "path": "art/keep5/people/asta/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0253",
+    "path": "art/keep5/residents/asta.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "rusk": {
+  "name": "Rusk (Old Rusk, gardener)",
+  "game_identity": "keep",
+  "identity": {
+   "apparent_age": "70s",
+   "build": "medium",
+   "facial_features": "very long white beard, heavy brows",
+   "complexion": "weathered tan",
+   "hair": "white, long",
+   "clothing": "straw hat with oak leaves, olive cloak",
+   "equipment": "none",
+   "distinguishing": "oak sprig",
+   "described_from": "keep5/people/rusk/portrait.png"
+  },
+  "conflicts": [
+   "The roster file named 'Old Rusk' (19) is a bald laughing man, used in the game for Old Hunlaf."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0242",
+    "path": "art/keep5/people/rusk/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0243",
+    "path": "art/keep5/people/rusk/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0275",
+    "path": "art/keep5/residents/rusk.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   },
+   {
+    "asset_id": "A4793",
+    "path": "art/roster/portraits/19.png",
+    "kind": "painted",
+    "used_by": "roster 19 is named 'Old Rusk' but is used for Old Hunlaf"
+   }
+  ]
+ },
+ "pell": {
+  "name": "Pell",
+  "game_identity": "keep",
+  "identity": {
+   "apparent_age": "late teens",
+   "build": "lean",
+   "facial_features": "freckles, serious",
+   "complexion": "light tan",
+   "hair": "golden curls",
+   "clothing": "dark blue tunic, rope coil",
+   "equipment": "rope",
+   "distinguishing": "rope over shoulder",
+   "described_from": "keep5/people/pell/portrait.png"
+  },
+  "conflicts": [
+   "Close in hair and colouring to Osric's pixel portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0237",
+    "path": "art/keep5/people/pell/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep, painted fortress dialogue"
+   },
+   {
+    "asset_id": "A0238",
+    "path": "art/keep5/people/pell/sheet.png",
+    "kind": "sprite",
+    "used_by": "painted fortress, keep"
+   },
+   {
+    "asset_id": "A0273",
+    "path": "art/keep5/residents/pell.png",
+    "kind": "sprite",
+    "used_by": "keep resident"
+   }
+  ]
+ },
+ "eadwig": {
+  "name": "Eadwig the innkeeper",
+  "game_identity": "prologue speaker",
+  "identity": {
+   "apparent_age": "40s",
+   "build": "broad",
+   "facial_features": "laughing, full dark beard",
+   "complexion": "tan",
+   "hair": "dark, curly",
+   "clothing": "pale shirt, brown apron",
+   "equipment": "none",
+   "distinguishing": "-",
+   "described_from": "roster/portraits/55.png"
+  },
+  "conflicts": [
+   "Same painting is 'Heahmund' in Siege Mode.",
+   "His prologue sprite has brown hair and bare arms; the roster figure has black hair."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4617",
+    "path": "art/people32/eadwig.png",
+    "kind": "sprite",
+    "used_by": "prologue"
+   },
+   {
+    "asset_id": "A4829",
+    "path": "art/roster/portraits/55.png",
+    "kind": "painted",
+    "used_by": "prologue dialogue; also 'Heahmund' in Siege Mode"
+   },
+   {
+    "asset_id": "A4756",
+    "path": "art/roster/55.png",
+    "kind": "sprite",
+    "used_by": "prologue dialogue; also 'Heahmund' in Siege Mode"
+   }
+  ]
+ },
+ "hunlaf": {
+  "name": "Old Hunlaf",
+  "game_identity": "prologue speaker",
+  "identity": {
+   "apparent_age": "70s",
+   "build": "medium",
+   "facial_features": "laughing, closed eyes",
+   "complexion": "ruddy",
+   "hair": "bald crown, white beard",
+   "clothing": "russet wrap",
+   "equipment": "none",
+   "distinguishing": "laugh",
+   "described_from": "roster/portraits/19.png"
+  },
+  "conflicts": [],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4622",
+    "path": "art/people32/old_hunlaf.png",
+    "kind": "sprite",
+    "used_by": "prologue"
+   },
+   {
+    "asset_id": "A4793",
+    "path": "art/roster/portraits/19.png",
+    "kind": "painted",
+    "used_by": "prologue dialogue"
+   },
+   {
+    "asset_id": "A4720",
+    "path": "art/roster/19.png",
+    "kind": "sprite",
+    "used_by": "prologue dialogue"
+   }
+  ]
+ },
+ "hildeburh": {
+  "name": "Hildeburh",
+  "game_identity": "prologue",
+  "identity": {
+   "apparent_age": "adult (sprite only)",
+   "build": "-",
+   "facial_features": "-",
+   "complexion": "fair",
+   "hair": "auburn",
+   "clothing": "brown dress, green bodice",
+   "equipment": "none",
+   "distinguishing": "-",
+   "described_from": "people32/hildeburh.png"
+  },
+  "conflicts": [
+   "No portrait exists."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A4620",
+    "path": "art/people32/hildeburh.png",
+    "kind": "sprite",
+    "used_by": "prologue"
+   }
+  ]
+ },
+ "brand": {
+  "name": "Brand",
+  "game_identity": "war board recruit id dell",
+  "identity": {
+   "apparent_age": "20s",
+   "build": "slim",
+   "facial_features": "sharp, earring",
+   "complexion": "warm tan",
+   "hair": "dark, shaved sides",
+   "clothing": "black leather, metal pauldron",
+   "equipment": "none",
+   "distinguishing": "shaved sides",
+   "described_from": "roster/portraits/10.png"
+  },
+  "conflicts": [
+   "MAJOR: story text says 'his name is Brand... he... his daughter' (data); the painting used reads as a woman and is also 'Aelfwyn' in Siege Mode."
+  ],
+  "open_decision": "D7",
+  "representations": [
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   },
+   {
+    "asset_id": "A4784",
+    "path": "art/roster/portraits/10.png",
+    "kind": "painted",
+    "used_by": "war board and prologue dialogue; also 'Aelfwyn'"
+   },
+   {
+    "asset_id": "A4711",
+    "path": "art/roster/10.png",
+    "kind": "sprite",
+    "used_by": "war board and prologue dialogue; also 'Aelfwyn'"
+   }
+  ]
+ },
+ "eormen": {
+  "name": "Eormen",
+  "game_identity": "war board recruit id ruk",
+  "identity": {
+   "apparent_age": "not determinable (bust only)",
+   "build": "not determinable (bust only)",
+   "facial_features": "grey, tusked or fanged",
+   "complexion": "stone grey",
+   "hair": "none visible",
+   "clothing": "-",
+   "equipment": "-",
+   "distinguishing": "-",
+   "described_from": "board16/portraits.png"
+  },
+  "conflicts": [
+   "Only a 16 px face exists."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0019",
+    "path": "art/board16/portraits.png",
+    "kind": "face16",
+    "used_by": "war board 16 px face"
+   }
+  ]
+ },
+ "sixfingers": {
+  "name": "Sixfingers (Hama)",
+  "game_identity": "foe captain",
+  "identity": {
+   "apparent_age": "40s",
+   "build": "very broad",
+   "facial_features": "hidden under helm; long dark beard",
+   "complexion": "brown",
+   "hair": "dark brown, long",
+   "clothing": "gilded horned helm, green cloak",
+   "equipment": "sword (old duel sprite)",
+   "distinguishing": "horned gilded helm",
+   "described_from": "bells/faces.png"
+  },
+  "conflicts": [
+   "Wears green where the direction gives attackers near-black green: the only close match."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A0016",
+    "path": "art/bells/faces.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A4861",
+    "path": "art/siege/cast/Hama-guard.png",
+    "kind": "sprite",
+    "used_by": "old duel kit"
+   }
+  ]
+ },
+ "swerting": {
+  "name": "Black Swerting",
+  "game_identity": "foe leader",
+  "identity": {
+   "apparent_age": "pixel: 40s; painting: 50s-60s",
+   "build": "broad",
+   "facial_features": "stern, raised chin",
+   "complexion": "tan",
+   "hair": "black, long (painting: silver)",
+   "clothing": "black fur, iron crown; night sky",
+   "equipment": "-",
+   "distinguishing": "crown",
+   "described_from": "siege6/leaders/swerting/portrait.png"
+  },
+  "conflicts": [
+   "The fallback painting bells/72.png is a different man: silver-haired, navy officer's coat.",
+   "No world sprite."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5222",
+    "path": "art/siege6/leaders/swerting/portrait.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0014",
+    "path": "art/bells/72.png",
+    "kind": "painted",
+    "used_by": "fallback if the round 6 pack is missing"
+   }
+  ]
+ },
+ "hrothmund": {
+  "name": "Hrothmund",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "70s",
+   "build": "very broad",
+   "facial_features": "hooked nose",
+   "complexion": "tan",
+   "hair": "bald, white braided beard",
+   "clothing": "leather and iron",
+   "equipment": "great axe",
+   "distinguishing": "twin beard braids",
+   "described_from": "siege7/portraits/portrait_hrothmund.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5366",
+    "path": "art/siege7/portraits/portrait_hrothmund.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0401",
+    "path": "art/keep7/people/hrothmund/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0402",
+    "path": "art/keep7/people/hrothmund/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "sorhwine": {
+  "name": "Sorhwine",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "30s",
+   "build": "lean",
+   "facial_features": "iron half-mask",
+   "complexion": "olive",
+   "hair": "black, long",
+   "clothing": "dark cloak",
+   "equipment": "long sword",
+   "distinguishing": "iron mask",
+   "described_from": "siege7/portraits/portrait_sorhwine.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5367",
+    "path": "art/siege7/portraits/portrait_sorhwine.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0406",
+    "path": "art/keep7/people/sorhwine/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0407",
+    "path": "art/keep7/people/sorhwine/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "dunnmaw": {
+  "name": "Dunnmaw",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "beast",
+   "build": "huge",
+   "facial_features": "blind wrapped eyes, tusks",
+   "complexion": "-",
+   "hair": "shaggy",
+   "clothing": "armour plates",
+   "equipment": "-",
+   "distinguishing": "a boar-bear beast",
+   "described_from": "siege7/portraits/portrait_dunnmaw.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5364",
+    "path": "art/siege7/portraits/portrait_dunnmaw.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0396",
+    "path": "art/keep7/people/dunnmaw/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0397",
+    "path": "art/keep7/people/dunnmaw/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "ulfkell": {
+  "name": "Ulfkell",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "40s",
+   "build": "broad",
+   "facial_features": "scars",
+   "complexion": "ruddy",
+   "hair": "bald, red braid and beard",
+   "clothing": "crimson cloak with tree device",
+   "equipment": "axe (sprite)",
+   "distinguishing": "tree of the keep on cloak",
+   "described_from": "siege7/portraits/portrait_ulfkell.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5368",
+    "path": "art/siege7/portraits/portrait_ulfkell.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0411",
+    "path": "art/keep7/people/ulfkell/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0412",
+    "path": "art/keep7/people/ulfkell/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "aesc": {
+  "name": "Æsc",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "50s",
+   "build": "lean",
+   "facial_features": "scarred, sharp",
+   "complexion": "tan",
+   "hair": "ash-blond, wild",
+   "clothing": "feathered mantle",
+   "equipment": "hawk",
+   "distinguishing": "hawk",
+   "described_from": "siege7/portraits/portrait_aesc.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5362",
+    "path": "art/siege7/portraits/portrait_aesc.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0386",
+    "path": "art/keep7/people/aesc/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0387",
+    "path": "art/keep7/people/aesc/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "wyrdwyn": {
+  "name": "Wyrdwyn",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "20s",
+   "build": "slight",
+   "facial_features": "pale, upward gaze",
+   "complexion": "grey-blue (ghost)",
+   "hair": "black, wet-looking",
+   "clothing": "grey knit",
+   "equipment": "bell rope",
+   "distinguishing": "monochrome ghost",
+   "described_from": "siege7/portraits/portrait_wyrdwyn.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5369",
+    "path": "art/siege7/portraits/portrait_wyrdwyn.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0416",
+    "path": "art/keep7/people/wyrdwyn/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0417",
+    "path": "art/keep7/people/wyrdwyn/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ },
+ "cuthwulf": {
+  "name": "Cuthwulf",
+  "game_identity": "Unsung (secret hero)",
+  "identity": {
+   "apparent_age": "50s",
+   "build": "heavy",
+   "facial_features": "closed-eyed smile",
+   "complexion": "ruddy",
+   "hair": "bald crown, russet-grey beard",
+   "clothing": "brown habit",
+   "equipment": "hive, bees",
+   "distinguishing": "bees",
+   "described_from": "siege7/portraits/portrait_cuthwulf.png"
+  },
+  "conflicts": [
+   "Pixel portrait only; no painted portrait."
+  ],
+  "open_decision": null,
+  "representations": [
+   {
+    "asset_id": "A5363",
+    "path": "art/siege7/portraits/portrait_cuthwulf.png",
+    "kind": "pixel",
+    "used_by": "siege board and muster"
+   },
+   {
+    "asset_id": "A0391",
+    "path": "art/keep7/people/cuthwulf/portrait.png",
+    "kind": "pixel",
+    "used_by": "keep (same picture)"
+   },
+   {
+    "asset_id": "A0392",
+    "path": "art/keep7/people/cuthwulf/sheet.png",
+    "kind": "sprite",
+    "used_by": "keep, siege close-ups"
+   }
+  ]
+ }
+}

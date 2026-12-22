@@ -1,4 +1,17 @@
-# SCYLD art direction: Audit 01
+# SCYLD art direction
+
+## Review 02 (current)
+
+1. `decisions/DECISIONS.md` with `sprint2/boards/decisions/` - what needs your answer.
+2. `../DESIGN.md` and `standards/` - the proposed constitution.
+3. `registry/CHARACTERS.md` with `sprint2/boards/characters/` - who everyone is, and where pictures disagree.
+4. `sprint2/boards/` - captain measurements, construction families, scale, competing styles.
+5. `references/manifest.json` - proposed references; `approved_files` is empty until you say so.
+
+Rebuild (after the Audit 01 capture below): `tools/boards.py`, `tools/measure.py`, `tools/studies.py WORKDIR`,
+`tools/docs.py`, then `tools/package2.py OUT.zip`.
+
+## Audit 01 (accepted baseline)
 
 Start here if you are reviewing the art and have never seen this project.
 

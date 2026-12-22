@@ -1,0 +1,563 @@
+{
+ "schema": "scyld-reference-manifest/1",
+ "code_commit": "71ef99a",
+ "status_values": {
+  "approved": "explicitly stated by the creative director",
+  "proposed": "suggested by the auditor, not approved",
+  "blocked": "cannot be proposed until a decision is made"
+ },
+ "approved": [
+  {
+   "id": "A1",
+   "statement": "Painted PS1-era character portraits establish the identity of named characters.",
+   "names_no_file": true
+  },
+  {
+   "id": "A2",
+   "statement": "The original red-caped captain is the primary reference for world sprite proportions, pixel density, outlines and construction.",
+   "names_no_file": true,
+   "note": "The design is approved; which file holds it is proposal C1 (decision D14)."
+  },
+  {
+   "id": "A3",
+   "statement": "Standard world grid is 32x32 px.",
+   "names_no_file": true
+  },
+  {
+   "id": "A4",
+   "statement": "Crimson defenders and near-black green attackers.",
+   "names_no_file": true,
+   "note": "Current art does not match (decision D8)."
+  }
+ ],
+ "approved_files": [],
+ "proposed_general": [
+  {
+   "subject": "C1 captain master sprite",
+   "status": "proposed",
+   "asset_id": "A5402",
+   "path": "art/upper/Actor/captain32.png",
+   "note": "29 px tall, four directions",
+   "depends_on": "D14"
+  },
+  {
+   "subject": "C2 named-character sprite",
+   "status": "proposed",
+   "asset_id": "A4619",
+   "path": "art/people32/garmund.png",
+   "note": "matches captain construction",
+   "depends_on": "D9"
+  },
+  {
+   "subject": "C3 keep resident sprite",
+   "status": "proposed",
+   "asset_id": "A0218",
+   "path": "art/keep5/people/hanna/sheet.png",
+   "note": "non-soldier body in the same system",
+   "depends_on": "D9"
+  },
+  {
+   "subject": "C4 painted portrait",
+   "status": "proposed",
+   "asset_id": "A4875",
+   "path": "art/siege/heroes/Garmund.png",
+   "note": "soft painted rendering",
+   "depends_on": "D1"
+  },
+  {
+   "subject": "C5 compact tactical portrait",
+   "status": "proposed",
+   "asset_id": "A0202",
+   "path": "art/keep5/people/cuth/portrait.png",
+   "note": "closest match to its painting",
+   "depends_on": "D1"
+  },
+  {
+   "subject": "C6 immediate environment",
+   "status": "proposed",
+   "asset_id": "A1321",
+   "path": "art/painted/Scenes/keep_hall/base_sound.png",
+   "note": "exact 4 px grid",
+   "depends_on": "D11"
+  },
+  {
+   "subject": "C7 tile furnishings",
+   "status": "proposed",
+   "asset_id": "A0064",
+   "path": "art/env32/Furnishings.png",
+   "note": "1:1 with the captain",
+   "depends_on": "D11"
+  },
+  {
+   "subject": "C8 distant background",
+   "status": "proposed",
+   "asset_id": "A5011",
+   "path": "art/siege3/sky/watch_sky_01.png",
+   "note": "distance only",
+   "depends_on": "D11"
+  },
+  {
+   "subject": "C9 interface",
+   "status": "proposed",
+   "asset_id": "A0707",
+   "path": "art/keep8ui/frames/panel_navy.png",
+   "note": "navy and gold frame language",
+   "depends_on": "D12"
+  }
+ ],
+ "characters": [
+  {
+   "subject": "captain",
+   "name": "The captain (player; default name Ecgwulf)",
+   "status": "proposed",
+   "depends_on": "D14",
+   "candidates": {
+    "sprite": {
+     "asset_id": "A5402",
+     "path": "art/upper/Actor/captain32.png"
+    }
+   }
+  },
+  {
+   "subject": "garmund",
+   "name": "Garmund",
+   "status": "proposed",
+   "depends_on": "D2",
+   "candidates": {
+    "painted": {
+     "asset_id": "A4875",
+     "path": "art/siege/heroes/Garmund.png"
+    },
+    "sprite": {
+     "asset_id": "A4619",
+     "path": "art/people32/garmund.png"
+    }
+   }
+  },
+  {
+   "subject": "osric",
+   "name": "Osric",
+   "status": "proposed",
+   "depends_on": "D3",
+   "candidates": {
+    "painted": {
+     "asset_id": "A4876",
+     "path": "art/siege/heroes/Osric.png"
+    },
+    "sprite": {
+     "asset_id": "A4623",
+     "path": "art/people32/osric.png"
+    }
+   }
+  },
+  {
+   "subject": "freawyn",
+   "name": "Freawyn",
+   "status": "proposed",
+   "depends_on": "D15",
+   "candidates": {
+    "painted": {
+     "asset_id": "A4704",
+     "path": "art/portraits/Freawyn.png"
+    },
+    "sprite": {
+     "asset_id": "A4618",
+     "path": "art/people32/freawyn.png"
+    }
+   }
+  },
+  {
+   "subject": "cuthred",
+   "name": "Cuthred",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "painted": {
+     "asset_id": "A4703",
+     "path": "art/portraits/Cuthred.png"
+    },
+    "sprite": {
+     "asset_id": "A4616",
+     "path": "art/people32/cuthred.png"
+    }
+   }
+  },
+  {
+   "subject": "ealhstan",
+   "name": "Ealhstan (Old Ealhstan)",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "painted": {
+     "asset_id": "A4836",
+     "path": "art/roster/portraits/62.png"
+    },
+    "sprite": {
+     "asset_id": "A4621",
+     "path": "art/people32/old_ealhstan.png"
+    }
+   }
+  },
+  {
+   "subject": "hrefna",
+   "name": "Hrefna",
+   "status": "proposed",
+   "depends_on": "D6",
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0182",
+     "path": "art/keep5/people/archer/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0183",
+     "path": "art/keep5/people/archer/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "beorn",
+   "name": "Beorn",
+   "status": "proposed",
+   "depends_on": "D6",
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0192",
+     "path": "art/keep5/people/axe/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0193",
+     "path": "art/keep5/people/axe/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "wenna",
+   "name": "Wenna",
+   "status": "blocked: decision D3",
+   "depends_on": "D4",
+   "candidates": {}
+  },
+  {
+   "subject": "halvar",
+   "name": "Halvar",
+   "status": "blocked: decision D3",
+   "depends_on": "D5",
+   "candidates": {}
+  },
+  {
+   "subject": "hanna",
+   "name": "Hanna (keep cook)",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0217",
+     "path": "art/keep5/people/hanna/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0218",
+     "path": "art/keep5/people/hanna/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "eadburh",
+   "name": "Eadburh",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "painted": {
+     "asset_id": "A4822",
+     "path": "art/roster/portraits/48.png"
+    },
+    "sprite": {
+     "asset_id": "A4749",
+     "path": "art/roster/48.png"
+    }
+   }
+  },
+  {
+   "subject": "bram",
+   "name": "Bram (keep joiner)",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0197",
+     "path": "art/keep5/people/bram/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0198",
+     "path": "art/keep5/people/bram/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "hild",
+   "name": "Hild",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0222",
+     "path": "art/keep5/people/hild/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0223",
+     "path": "art/keep5/people/hild/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "asta",
+   "name": "Asta",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0187",
+     "path": "art/keep5/people/asta/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0188",
+     "path": "art/keep5/people/asta/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "rusk",
+   "name": "Rusk (Old Rusk, gardener)",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0242",
+     "path": "art/keep5/people/rusk/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0243",
+     "path": "art/keep5/people/rusk/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "pell",
+   "name": "Pell",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0237",
+     "path": "art/keep5/people/pell/portrait.png"
+    },
+    "sprite": {
+     "asset_id": "A0238",
+     "path": "art/keep5/people/pell/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "eadwig",
+   "name": "Eadwig the innkeeper",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "painted": {
+     "asset_id": "A4829",
+     "path": "art/roster/portraits/55.png"
+    },
+    "sprite": {
+     "asset_id": "A4617",
+     "path": "art/people32/eadwig.png"
+    }
+   }
+  },
+  {
+   "subject": "hunlaf",
+   "name": "Old Hunlaf",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "painted": {
+     "asset_id": "A4793",
+     "path": "art/roster/portraits/19.png"
+    },
+    "sprite": {
+     "asset_id": "A4622",
+     "path": "art/people32/old_hunlaf.png"
+    }
+   }
+  },
+  {
+   "subject": "hildeburh",
+   "name": "Hildeburh",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "sprite": {
+     "asset_id": "A4620",
+     "path": "art/people32/hildeburh.png"
+    }
+   }
+  },
+  {
+   "subject": "brand",
+   "name": "Brand",
+   "status": "blocked: decision D3",
+   "depends_on": "D7",
+   "candidates": {}
+  },
+  {
+   "subject": "eormen",
+   "name": "Eormen",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "face16": {
+     "asset_id": "A0019",
+     "path": "art/board16/portraits.png"
+    }
+   }
+  },
+  {
+   "subject": "sixfingers",
+   "name": "Sixfingers (Hama)",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A0016",
+     "path": "art/bells/faces.png"
+    },
+    "sprite": {
+     "asset_id": "A4861",
+     "path": "art/siege/cast/Hama-guard.png"
+    }
+   }
+  },
+  {
+   "subject": "swerting",
+   "name": "Black Swerting",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5222",
+     "path": "art/siege6/leaders/swerting/portrait.png"
+    }
+   }
+  },
+  {
+   "subject": "hrothmund",
+   "name": "Hrothmund",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5366",
+     "path": "art/siege7/portraits/portrait_hrothmund.png"
+    },
+    "sprite": {
+     "asset_id": "A0402",
+     "path": "art/keep7/people/hrothmund/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "sorhwine",
+   "name": "Sorhwine",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5367",
+     "path": "art/siege7/portraits/portrait_sorhwine.png"
+    },
+    "sprite": {
+     "asset_id": "A0407",
+     "path": "art/keep7/people/sorhwine/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "dunnmaw",
+   "name": "Dunnmaw",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5364",
+     "path": "art/siege7/portraits/portrait_dunnmaw.png"
+    },
+    "sprite": {
+     "asset_id": "A0397",
+     "path": "art/keep7/people/dunnmaw/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "ulfkell",
+   "name": "Ulfkell",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5368",
+     "path": "art/siege7/portraits/portrait_ulfkell.png"
+    },
+    "sprite": {
+     "asset_id": "A0412",
+     "path": "art/keep7/people/ulfkell/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "aesc",
+   "name": "Æsc",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5362",
+     "path": "art/siege7/portraits/portrait_aesc.png"
+    },
+    "sprite": {
+     "asset_id": "A0387",
+     "path": "art/keep7/people/aesc/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "wyrdwyn",
+   "name": "Wyrdwyn",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5369",
+     "path": "art/siege7/portraits/portrait_wyrdwyn.png"
+    },
+    "sprite": {
+     "asset_id": "A0417",
+     "path": "art/keep7/people/wyrdwyn/sheet.png"
+    }
+   }
+  },
+  {
+   "subject": "cuthwulf",
+   "name": "Cuthwulf",
+   "status": "proposed",
+   "depends_on": null,
+   "candidates": {
+    "pixel": {
+     "asset_id": "A5363",
+     "path": "art/siege7/portraits/portrait_cuthwulf.png"
+    },
+    "sprite": {
+     "asset_id": "A0392",
+     "path": "art/keep7/people/cuthwulf/sheet.png"
+    }
+   }
+  }
+ ]
+}

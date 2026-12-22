@@ -18,13 +18,15 @@ Nothing has been redrawn, replaced or deleted.
 ## 2. Consistency
 
 ### C1. The same character has two portrait renderings (Observed, high)
-See `same-character-comparison.png`. Garmund, Osric and the archer (who appears to be Freawyn) each
+See `same-character-comparison.png`. Garmund and Osric each
 exist as a soft, finely shaded painting (`art/siege/heroes`, `art/portraits`) and as a hard-edged,
 pixel-clustered, high-contrast portrait on teal (`art/keep5/people/*/portrait.png`, `art/bells/faces.png`).
 They differ in more than finish:
 - **Osric**: older, stubbled, closed smile in one; younger, freckled, toothy grin in the other.
 - **Garmund**: dark beard in two versions, grey beard in the keep portrait; skin and helmet shading differ.
-- **Freawyn**: brown braid and calm face in one; redder hair, quiver and frown in the other.
+- **Correction (Sprint 2):** an earlier version called the keep archer Freawyn. The keep 'archer' is
+  **Hrefna**; the third pair in the comparison image shows two different characters. Freawyn has no
+  pixel-art portrait. See `../registry/CHARACTERS.md`.
 
 Both kinds are drawn by the current game. Cuthred is the closest match across the two.
 **Question:** which rendering is canonical, and what are each character's fixed traits?

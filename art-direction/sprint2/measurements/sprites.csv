@@ -1,0 +1,43 @@
+key,group,asset_id,path,cell,visible_w,visible_h,top_row,baseline_row,outline_dark_share,outline_main_colour,frame_colours,sheet_colours,heads_tall
+captain (painted fortress),captain,A5402,art/upper/Actor/captain32.png,32,21,29,3,31,0.94,#000402,429,2978,2.2
+captain (tile world),captain,A0079,art/hero/captain32.png,32,21,29,3,31,0.94,#000402,429,2978,2.2
+garmund,people32,A4619,art/people32/garmund.png,32,21,29,2,30,1.0,#180c16,158,427,
+osric,people32,A4623,art/people32/osric.png,32,23,29,2,30,1.0,#180c16,171,459,2.2
+freawyn,people32,A4618,art/people32/freawyn.png,32,22,29,2,30,1.0,#180c16,118,326,2.2
+cuthred,people32,A4616,art/people32/cuthred.png,32,21,29,2,30,1.0,#180c16,159,384,
+old_ealhstan,people32,A4621,art/people32/old_ealhstan.png,32,21,29,2,30,1.0,#180c16,174,473,
+eadwig,people32,A4617,art/people32/eadwig.png,32,19,29,2,30,1.0,#180c16,122,349,
+old_hunlaf,people32,A4622,art/people32/old_hunlaf.png,32,22,29,2,30,1.0,#180c16,163,426,
+hildeburh,people32,A4620,art/people32/hildeburh.png,32,18,29,2,30,1.0,#180c16,105,294,
+garm,keep5,A0208,art/keep5/people/garm/sheet.png,32,21,29,2,30,0.93,#0b0713,267,823,
+osric,keep5,A0233,art/keep5/people/osric/sheet.png,32,22,29,2,30,0.84,#0b0713,284,842,2.2
+cuth,keep5,A0203,art/keep5/people/cuth/sheet.png,32,19,29,2,30,0.95,#0b0713,236,692,
+old,keep5,A0228,art/keep5/people/old/sheet.png,32,21,29,2,30,0.91,#0b0713,331,952,
+archer,keep5,A0183,art/keep5/people/archer/sheet.png,32,21,29,2,30,0.93,#0b0713,253,732,
+axe,keep5,A0193,art/keep5/people/axe/sheet.png,32,21,29,2,30,0.99,#0b0713,242,671,
+wenna,keep5,A0248,art/keep5/people/wenna/sheet.png,32,17,28,3,30,0.91,#0b0713,248,674,
+hal,keep5,A0213,art/keep5/people/hal/sheet.png,32,19,29,2,30,0.95,#0b0713,248,722,
+hanna,keep5,A0218,art/keep5/people/hanna/sheet.png,32,20,28,3,30,0.91,#0b0713,303,797,
+asta,keep5,A0188,art/keep5/people/asta/sheet.png,32,19,29,2,30,0.95,#0b0713,219,651,
+bram,keep5,A0198,art/keep5/people/bram/sheet.png,32,20,29,2,30,0.98,#0b0713,303,812,
+hild,keep5,A0223,art/keep5/people/hild/sheet.png,32,19,29,2,30,0.99,#0b0713,217,580,
+rusk,keep5,A0243,art/keep5/people/rusk/sheet.png,32,21,28,3,30,0.97,#0b0713,316,880,
+pell,keep5,A0238,art/keep5/people/pell/sheet.png,32,18,28,3,30,0.91,#0b0713,255,700,
+aesc,keep7,A0387,art/keep7/people/aesc/sheet.png,32,24,28,3,30,0.76,#0b0713,281,1108,
+cuthwulf,keep7,A0392,art/keep7/people/cuthwulf/sheet.png,32,24,28,3,30,0.6,#0b0713,291,1116,
+dunnmaw,keep7,A0397,art/keep7/people/dunnmaw/sheet.png,32,26,30,1,30,0.5,#0b0713,529,3545,
+hrothmund,keep7,A0402,art/keep7/people/hrothmund/sheet.png,32,25,29,2,30,0.72,#0b0713,310,1191,
+sorhwine,keep7,A0407,art/keep7/people/sorhwine/sheet.png,32,26,30,1,30,0.88,#0b0713,200,669,
+ulfkell,keep7,A0412,art/keep7/people/ulfkell/sheet.png,32,23,29,2,30,0.74,#0b0713,276,1067,
+wyrdwyn,keep7,A0417,art/keep7/people/wyrdwyn/sheet.png,32,21,28,3,30,0.8,#0b0713,192,707,
+roster 05,roster,A4706,art/roster/05.png,32,22,30,1,30,1.0,#140f21,21,26,
+roster 16,roster,A4717,art/roster/16.png,32,22,30,1,30,1.0,#140f21,21,28,2.2
+roster 32,roster,A4733,art/roster/32.png,32,22,30,1,30,1.0,#140f21,18,24,
+roster 48,roster,A4749,art/roster/48.png,32,22,30,1,30,1.0,#140f21,15,21,
+roster 62,roster,A4763,art/roster/62.png,32,22,30,1,30,1.0,#140f21,22,28,
+Man-Crofter,crowd,A0041,art/crowd/Man-Crofter.png,32,16,29,2,30,0.74,#000000,256,5546,
+Spear-Watch,crowd,A0046,art/crowd/Spear-Watch.png,32,16,29,2,30,0.68,#000000,282,6775,
+Woman-Weaver,crowd,A0052,art/crowd/Woman-Weaver.png,32,14,29,2,30,0.86,#000000,223,5178,
+Clan-Sword-Guard,crowd,A0036,art/crowd/Clan-Sword-Guard.png,32,16,29,2,30,0.86,#000000,255,5718,
+thralls,siege6 host,A5314,art/siege6/units/thralls/crowd.png,32,17,29,2,30,0.91,#0a0712,206,3657,
+captain16,16 px,A0078,art/hero/captain16.png,16,16,16,0,15,0.89,#130f20,12,18,

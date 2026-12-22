@@ -2,6 +2,29 @@
 
 Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 
+## Sprint 2: Artistic Constitution and canonical reference selection
+
+**State: delivered for review. Waiting on decisions D1-D15. No production art or code changed.**
+
+| item | state |
+|---|---|
+| A. `DESIGN.md` (repository root) | proposed |
+| B. Category standards | proposed (`standards/`) |
+| C, D. Character boards, candidates with asset ids | done (`sprint2/boards/characters/`) |
+| E. Identity registry | done (`registry/`); ages and traits are visual judgements |
+| F. Measurements | done (`sprint2/measurements/`); head and chin landmarks hand-marked on 5 sprites only |
+| G. Scale boards | done; painted composites show object files, not room positions |
+| H. Style boards | done |
+| I. Reference manifest | proposed (`references/manifest.json`); no file is approved yet |
+| J. Decisions with alternatives | done (`decisions/DECISIONS.md`) |
+| K. Decision log | started (`decisions/LOG.md`) |
+
+Major identity conflicts: Hrefna, Beorn, Wenna, Halvar, Brand.
+Sprint 1 correction: the keep archer is Hrefna, not Freawyn.
+
+**Next:** director answers D1-D15; approved entries move from `proposed` to `approved` in the manifest and
+the log; only then plan migration.
+
 ## Sprint 1: Visual asset inventory and audit
 
 | item | state |
@@ -29,7 +52,7 @@ Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 | S3, S6 | Small distortions; sprite frames touching cell edges | low |
 | - | Placeholder tiles and title wordmark | known |
 
-## Proposed: decisions for the art director (none taken)
+## Sprint 1 record: decisions first proposed
 
 1. Canonical portrait rendering, and a fixed trait sheet per named character.
 2. One sprite proportion and outline rule for people, and which older sets are retired.
@@ -38,7 +61,7 @@ Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 4. How painted backgrounds and pixel sprites are meant to sit together.
 5. One interface language.
 
-## Recommended next steps
+## Sprint 1 record: recommended next steps
 
 1. **External review** of this audit; record decisions 1 to 5 in `art-direction/decisions/`.
 2. **Sprint 2:** a style guide with a few approved reference images per category, each cited by asset id.
