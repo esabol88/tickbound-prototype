@@ -4,7 +4,7 @@ Usage (from the repository root): python3 art-direction/tools/package.py WORKDIR
 import glob, os, subprocess, sys, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-LIMIT = 380 * 1000 * 1000
+LIMIT = 410 * 1000 * 1000
 
 def add(z, path, name):
     stored = path.lower().endswith((".png", ".jpg", ".ogv", ".ttf"))
@@ -31,7 +31,8 @@ def main():
             add(z, os.path.join(ROOT, p), "SCYLD-Art-Audit-01/" + p[len("art-direction/"):])
 
     # full-resolution sources, unchanged
-    files = [(os.path.join(ROOT, p), p) for p in tracked if p.startswith(("art/", "tools/atlas_src/"))]
+    files = [(os.path.join(ROOT, p), p) for p in tracked if not p.startswith("art-direction/")
+             and (p.startswith(("art/", "tools/atlas_src/")) or p.lower().endswith((".png", ".jpg")))]
     shots = os.path.join(work, "shots-unique")
     files += [(f, "screenshots-full/" + os.path.relpath(f, shots)) for f in sorted(glob.glob(os.path.join(shots, "*", "*.png")))]
     part, size, z, made = 0, LIMIT, None, [review]

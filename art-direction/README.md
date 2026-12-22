@@ -66,4 +66,4 @@ They were not audited.
 
 `tools/package.py` makes `SCYLD-Art-Audit-01.zip` (this folder; the three largest screenshot runs are
 sampled, every fifth frame) and `SCYLD-Art-Sources-01-part*.zip` (the untouched `art/` and
-`tools/atlas_src/` files at the same paths the inventory uses, plus full-resolution PNG screenshots).
+`tools/atlas_src/` files and every other image, at the same paths the inventory uses, plus full-resolution PNG screenshots).
