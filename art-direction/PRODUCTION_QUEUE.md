@@ -1,3 +1,7 @@
+## 04G collapse v4 approved • 2026-12-22
+
+Erik approved all ten collapse sheets at 8812a81. Verify with `sha256sum -c approved-v4.sha256` inside incoming/04G-collapse. Preserve frame 9 for recovery starts and 4 for kneeling in both profiles. Earlier notes below.
+
 ## 04G collapse • pending review
 
 See incoming/04G-collapse/SCYLD-Collapse.gif. Ten side profile pairs, hold 4 kneeling and 9 down. Starts at directions idle. No runtime changes.
