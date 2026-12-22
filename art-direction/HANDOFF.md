@@ -1,3 +1,7 @@
+## 04G recovery and victory • pending review
+
+See incoming/04G-rise/SCYLD-Rise.gif. Separate actions. Rise frames 0, 5 and 9 match collapse v4 frames 9, 4 and 0. No runtime changes.
+
 ## 04G collapse v4 approved • 2026-12-22
 
 Erik approved all ten collapse sheets at 8812a81. Verify with `sha256sum -c approved-v4.sha256` inside incoming/04G-collapse. Preserve frame 9 for recovery starts and 4 for kneeling in both profiles. Earlier notes below.
