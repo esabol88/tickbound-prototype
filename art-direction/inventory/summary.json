@@ -1,0 +1,44 @@
+{
+ "images": 5661,
+ "by_category": {
+  "characters-and-creatures": 363,
+  "siege-battlefield-and-effects": 402,
+  "portraits": 150,
+  "tiles-and-environment": 24,
+  "interface": 277,
+  "splash-and-intro": 4,
+  "keep-rooms-and-halls": 575,
+  "previews-and-references": 14,
+  "painted-map": 257,
+  "painted-scene-backgrounds": 54,
+  "painted-scene-layers": 2623,
+  "painted-scene-doors": 165,
+  "painted-scene-light-and-masks": 511,
+  "painted-shared-effects": 50,
+  "quarters-prototype": 159,
+  "tool-sources": 31,
+  "web-icons": 2
+ },
+ "by_usage_status": {
+  "drawn in a capture run": 2102,
+  "not seen at runtime; named in a file": 2395,
+  "not seen at runtime; no direct reference found": 132,
+  "loaded, not drawn": 109,
+  "not seen at runtime; listed in a manifest": 923
+ },
+ "duplicate_groups": 481,
+ "files_in_duplicate_groups": 1826,
+ "flags": {
+  "single-colour": 66,
+  "placeholder-suspect:name": 1
+ },
+ "fonts": 6,
+ "shader_sites": 10,
+ "videos": [
+  "art/intro/intro.ogv"
+ ],
+ "loaded_at_runtime_but_not_a_tracked_file": [
+  "art/intro/intro.ogv"
+ ],
+ "screenshots": 596
+}

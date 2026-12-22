@@ -1,0 +1,11 @@
+code_site,compiled_in_a_capture_run,excerpt
+src/bells/board.lua:132,yes,"newShader(""vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc){ vec4 p=Texel(t,uv)*c; float g=dot(p.rgb,vec3(.3,.59,.11))*.8; return vec4(g,g,g*1.05,p.a); }"") L.setShader(GREY) else L.setShader() end en"
+src/bells/board.lua:804,yes,"newShader(""vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc){ return vec4(1.0,1.0,1.0,Texel(t,uv).a); }"") L.push(""all"");L.setCanvas(canvas);L.origin();L.clear(0,0,0,0);L.setScissor() face(t,0,0,232) L"
+src/painted.lua:2351,yes,"newShader([[ vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) { vec4 p = Texel(t, uv); return vec4(mix(vec3(1.0), p.rgb, p.a * c.a), 1.0); }]]) quad = quad or L.newQuad(0, 0, 1, 1,"
+src/painted.lua:2357,yes,"newShader([[ uniform float edge; vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) { vec4 p = Texel(t, uv); if (p.a < edge) discard; return p * c; }]]) fresh() if not sf"
+src/quarters.lua:1041,yes,"newShader([[ uniform float edge; vec4 effect(vec4 c, Image t, vec2 uv, vec2 sc) { vec4 p = Texel(t, uv); if (p.a < edge) discard; return p * c; }]]) fresh() if not sf"
+src/render.lua:169,yes,"newShader(SHADER) self.lit = love.graphics.newShader(LIT) self.sheets, self.quads = {}, {} self.sprites = {} for name, rows in pairs(game.D.sprites) do self.sprites[name] = love.graphics.n"
+src/render.lua:170,yes,"newShader(LIT) self.sheets, self.quads = {}, {} self.sprites = {} for name, rows in pairs(game.D.sprites) do self.sprites[name] = love.graphics.newImage(loadPNG(name) or encode(rows)) end"
+src/render/atmos.lua:110,yes,"newShader(LIGHT) local n = 128 -- one soft pool, white, its alpha falling from the middle local d = love.image.newImageData(n, n) d:mapPixel(function(x, y) local r = math.sqrt((x + 0"
+src/renew.lua:227,yes,"newShader([[ extern vec3 ramp[4]; const vec4 keys=vec4(86.0,121.0,165.0,204.0)/255.0; vec4 effect(vec4 col,Image tex,vec2 uv,vec2 screen){ vec4 c=Texel(tex,uv); if(abs(c.r-c.g)<0.003&&abs("
+src/renew.lua:348,yes,"newShader([[ extern vec3 dye; vec4 effect(vec4 col,Image tex,vec2 uv,vec2 screen){ vec4 c=Texel(tex,uv); float red=smoothstep(.06,.20,c.r-c.g*1.9); float blue=smoothstep(.07,.18,c.b-c.r); c."
