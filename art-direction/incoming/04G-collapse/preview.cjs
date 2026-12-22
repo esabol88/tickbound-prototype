@@ -10,7 +10,7 @@ for(let t=0;t<64;t++){
  let row=t/32|0,k=[0,0,0,1,2,3,4,4,4,4,4,4,4,4,4,5,6,7,8,9][t%32]??9
  for(let [i,a] of sheets.entries()){
   let cx=48+i%5*96,cy=61+(i/5|0)*65
-  for(let v=-2;v<=2;v++)for(let u=-(16+Math.max(0,k-4)*3);u<=16+Math.max(0,k-4)*3;u++)if(u*u/(16+Math.max(0,k-4)*3)**2+v*v/9<=1)
+  for(let v=-2;v<=2;v++)for(let u=-(16+Math.max(0,k-4)*1);u<=16+Math.max(0,k-4)*1;u++)if(u*u/(16+Math.max(0,k-4)*1)**2+v*v/9<=1)
    for(let j=0;j<scale;j++)for(let l=0;l<scale;l++){let p=((scale*(cy+v)+j)*W+scale*(cx+u)+l)*4;for(let c=0;c<3;c++)f.data[p+c]>>=1}
   for(let v=0;v<64;v++)for(let u=0;u<96;u++){
    let color=a.data.readUInt32BE(4*((row*64+v)*960+k*96+u));if(!(color&255))continue

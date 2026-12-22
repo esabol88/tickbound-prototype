@@ -8,7 +8,7 @@ for(let [i,n] of names.entries()){
  function dot(x,y,c){let X=48+s*Math.round(x),Y=16+Math.round(y);assert(X>0&&X<95&&Y>0&&Y<63,[i,r,k,X,Y].join());b.data.writeUInt32BE(typeof c==='string'?parseInt(c+'ff',16):c,4*(96*Y+X))}
  function line(x,y,u,v,w,c){let m=Math.ceil(Math.hypot(x-u,y-v)*2)||1;for(let j=0;j<=m;j++)for(let h=-w;h<=w;h++)for(let l=-w;l<=w;l++)if(h*h+l*l<=w*w+.25)dot(x+(u-x)*j/m+h,y+(v-y)*j/m+l,c)}
  let t=[0,4,9,14,16,26,44,64,80,87][k]*rad,h=[0,8,17,27,33,46,63,78,89,91][k]*rad
- let px=[0,0,-1,-2,-2,-2,-3,-5,-6,-7][k],py=[35,36,38,40,41,41,40,38,37,37][k]
+ let px=[0,0,-1,-2,-2,-2,-1,0,0,0][k],py=[35,36,38,40,41,41,40,38,37,37][k]
  let hx=px+11*Math.sin(t),hy=py-11*Math.cos(t)
  let art=[],low=-100
  for(let head of [false,true]){
@@ -30,14 +30,23 @@ for(let [i,n] of names.entries()){
  py+=shift;hy+=shift
  if(k===0)put(b,a,24,16)
  else{
- const rear=[0,-6,-9,-12,-13,-14,-16,-20,-24,-27][k],knee=[0,5,7,8,8,7,4,0,-6,-12][k]
+ // The trailing boot plants on the kneel and stays there as the torso falls forward.
+ const rear=[0,-5,-8,-10,-12,-12,-12,-12,-12,-12][k]
+ const knee=[0,5,6,6,6,5,3,1,-1,-2][k]
  function leg(x,y,u,v){for(let [w,col] of [[3,D],[2,leather],[1,trim]])line(x,y,u,v,w,col)}
- leg(px,py,knee,40);leg(knee,40,k<6?8:knee-6,43)
- leg(px-2,py,px-2,43);leg(px-2,43,rear,43)
- line(rear,43,rear-1,39,3,D);line(rear,43,rear-1,39,2,leather)
- if(k>=6){for(let [w,col] of [[5,D],[4,cloth],[2,leather]])line(px,py-1,rear+11,40,w,col)}
+ if(k<5){leg(px,py,knee,40);leg(knee,40,7,43)}
+ else{leg(px,Math.max(py,38),knee,42);leg(knee,42,knee-5,43)}
+ let joint=[0,-4,-4,-5,-5,-5,-5,-6,-6,-6][k]
+ for(let [w,col] of [[4,D],[3,cloth],[1,leather]])line(px,Math.min(42,Math.max(37,py)),joint,42,w,col)
+ line(joint,43,rear,43,3,D);line(joint,43,rear,43,2,leather)
+ line(joint-1,42,rear,42,0,trim)
+ let toe=[0,1,0,-1,-1,-1,-1,-2,-2,-2][k]
+ line(rear,43,rear+toe,40,2,D);line(rear,43,rear+toe,40,1,leather)
+ line(rear+toe,40,rear+toe,41,0,trim)
+ line(rear-1,45,joint,45,0,'362028')
+ if(k>=6){for(let [w,col] of [[4,D],[3,cloth],[2,leather]])line(-4,42,px+5,42,w,col)}
  for(let [x,y,c] of art)dot(x,y+shift,c)
- let ax=px+8*Math.sin(t),ay=py-8*Math.cos(t)+(k>=7?3:0),hand=[0,2,4,6,6,9,12,12,12,12][k],bottom=[0,37,40,43,43,43,43,43,43,43][k],ex=k>=7?hand-8:hand-7,ey=Math.min(43,ay+7)
+ let ax=px+8*Math.sin(t),ay=py-8*Math.cos(t)+(k>=7?3:0),hand=[0,2,4,6,6,9,14,17,18,18][k],bottom=[0,37,40,43,43,43,43,43,43,43][k],ex=k>=7?hand-8:hand-7,ey=Math.min(43,ay+7)
  if(!i){let angle=[0,12,30,52,68,78,86,90,90,90][k]*rad,dx=Math.sin(angle),dy=-Math.cos(angle),yy=Math.min(bottom,45-10*Math.cos(angle)),xx=hand-Math.min(8,Math.max(0,k-4)*2)
  line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,1,D);line(xx-10*dx,yy-10*dy,xx+30*dx,yy+30*dy,0,trim)
  line(xx+24*dx,yy+24*dy,xx+27*dx,yy+27*dy,2,D);line(xx+24*dx,yy+24*dy,xx+28*dx,yy+28*dy,1,'d8c7ae');bottom=Math.round(yy)}

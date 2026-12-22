@@ -6,3 +6,6 @@ Play 0–4 once and hold 4 for kneeling. Continue 5–9 to fall or play the enti
 Holds.png shows kneel then down for each facing. First group is Spear Watch, Captain, Beorn, Osric, Clan Sword Guard. Second is Wenna, Hrefna, Brand, Halvar, Garmund. The previews use the town square backdrop. No in-engine testing.
 
 Rebuild from this directory in the repository with node build.cjs and node preview.cjs using pngjs, ImageMagick and ffmpeg. Check exports with sha256sum -c sheets.sha256.
+
+## Revision 2
+Rear heel planted at local x = ±12 from kneeling onward. The hips move forward over tucked knees. Timing, anchor and cell dimensions are unchanged. Run node test.cjs for the export checks.
