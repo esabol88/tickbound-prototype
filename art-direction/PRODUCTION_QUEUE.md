@@ -40,3 +40,6 @@ Erik flagged Beorn’s eye and patch, broken cheers and the mismatch across mode
 
 ## 04C • current on art/production-04
 Erik rejected long raised arms. Prior 04B cheer and faction sheets superseded. Review incoming/04C/SCYLD-Scale.png and SCYLD-Standing.png. Exact 103 candidate paths, base paths and hashes in incoming/04C/manifest.tsv. 101 idle substitutions verified, two original pilots byte matched. Three 32 px studies under incoming/04C/study are exploratory only. Next Erik selects proportions before animation. No runtime checks or production changes.
+
+## 04D • art/production-04 • movement pilot pending review
+Erik authorized the slimmer Wall Watch trial. Captain, Beorn and Osric sheets and exact hashes in incoming/04D/manifest.csv. Open incoming/04D/SCYLD-Frame-Review.html and see README.md. 290 frame slots verified including study sheets. Rejected clipping, detached prone head and row 31 variants corrected. Verify eye readability, grip, contact and runtime pacing. Additional left/axe strips need lookup support. No expansion until review. 04C neutral poses and original guards remain current elsewhere.
