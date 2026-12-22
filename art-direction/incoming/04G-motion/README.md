@@ -14,3 +14,5 @@ Run build.py from the parent of a checkout named repo with Python, Pillow, DejaV
 Revision 2 fixes the boot seams. All 160 frames preserve the approved cuff pixels in rows 38–40. March lifts the soles by up to two pixels. Spear and sword hands stay planted relative to the body origin.
 
 Revision 3 keeps the tunic fixed during the march and moves the head, free hands and feet. Idle and brace unchanged.
+
+Revision 4 anchors marching sleeves and limits the free wrist motion to one pixel. Weapon grips stay fixed.

@@ -25,7 +25,7 @@ def frame(i,act,k):
  elif act==1:
   lift=[0,2,4,2,0,-2,-4,-2][k]
   # Keep the entire tunic rigid during the stride.
-  arm=round(lift/2)
+  # The forward wrist flexes opposite the stepping foot.
  else:
   dy=[0,1,2,3,3,2,1,0][k];tilt=[0,1,1,2,2,1,1,0][k]
   arm=-tilt
@@ -62,9 +62,25 @@ def frame(i,act,k):
   sy=y-round(dy*weight)
   put(a.crop((0,sy,48,sy+1)),round(dx*weight),y)
  put(head,dx+tilt,dy+int(act==1 and k in (1,2,5,6)))
- if i in (0,4):put(l,0,0)
- else:put(l,dx-int(arm>0),min(1,dy+arm))
- put(r,dx+(1 if arm<0 else 0),min(1,dy-arm if act!=2 else dy+arm))
+ if act==1:
+  # Keep sleeve caps and elbows attached. Flex just the free wrist
+  # within its existing outline, without translating the arm sideways.
+  if i in (0,4):put(l,0,0)
+  b.paste(orig.crop((0,27,48,38)),(0,27))
+  wrist=None
+  if lift>0:wrist=[(33,38),(33,38),(36,41),(33,37),(35,40)][i]
+  if lift<0:wrist=[None,(12,19),(15,21),(11,18),None][i]
+  if wrist:
+   lo,hi=wrist
+   for x in range(lo,hi):
+    for y in range(31,37):
+     if orig.getpixel((x,y))[3] and orig.getpixel((x,y+1))[3]:
+      b.putpixel((x,y),orig.getpixel((x,y+1)))
+  assert b.crop((0,27,48,31)).tobytes()==orig.crop((0,27,48,31)).tobytes()
+ else:
+  if i in (0,4):put(l,0,0)
+  else:put(l,dx-int(arm>0),min(1,dy+arm))
+  put(r,dx+(1 if arm<0 else 0),min(1,dy-arm if act!=2 else dy+arm))
  b.paste(base.crop((0,38,48,48)),(0,38))
  assert b.crop((0,38,48,41)).tobytes()==orig.crop((0,38,48,41)).tobytes()
  return b
@@ -82,7 +98,7 @@ for i in range(5):
   f=frames[i,j,k];proof.paste(f,(i*48,y*48),f)
 proof.resize((960,768),0).save('/tmp/check.png')
 scene=I.open('repo/art/painted/Scenes/town_square/base_sound.png').convert('RGB').crop((1450,0,2890,810))
-ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','24','-i','-','-c:v','libx264','-threads','4','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','/mnt/data/SCYLD-March-v3.mp4'],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x810','-r','24','-i','-','-c:v','libx264','-threads','4','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart','/mnt/data/SCYLD-March-v4.mp4'],stdin=subprocess.PIPE)
 for t in range(288):
  j=t//96;u=t%96
  c=scene.copy()
