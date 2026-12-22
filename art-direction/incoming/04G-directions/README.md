@@ -17,3 +17,7 @@ Beorn shows the patch in the left-facing profile and the uncovered eye facing ri
 Run node test.cjs from this directory with pngjs and the sibling 04G-motion and 04G-motion-B folders. Tests check dimensions, binary alpha, connected silhouette, frame margins, sole row 46, and exact front frame pixels. checks.txt records unique walk images by direction and decoded RGBA hashes. Repeated passing poses and holds are intentional. Verify encoded files with sha256sum -c sheets.sha256.
 
 Source art in sources/A.png and B.png is intermediate. Run node extract.cjs then node build.cjs for the final pixel edits and animation. The approved fronts come directly from the existing motion files. Use bash board.sh and node preview.cjs in the repo to rebuild previews. Requires ImageMagick, DejaVu fonts and FFmpeg.
+
+## Revision 2
+
+Spear Watch now carries the spear forward in all 18 profile cells. See Spear-Watch.gif for both walk loops.

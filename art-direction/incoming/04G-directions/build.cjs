@@ -39,6 +39,7 @@ function side(src,i,j,k){
  else {shoe(a,24,d,(phase+4)%8,false,i,46);shoe(a,24,d,phase,true,i,46)}
  for(let y=0;y<47;y++)for(let u=0;u<48;u++){
  let v=get(src,u,y);if(!v)continue
+ if(spear(u,y)&&y>=40)continue
  let weapon=spear(u,y)||blade(u,y)&&j===0
  let edge=hem
  if((u-x)*d<-8)edge+=2
@@ -76,6 +77,7 @@ function side(src,i,j,k){
     saved.forEach((v,m)=>{if(v)set(a,c-w+m+dx,y+bob,v)})
    }
  }
+ if(i===0)require("./spear.cjs")(a,j,bob,set)
  return a
 }
 function back(src,i,k){

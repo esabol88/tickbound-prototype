@@ -1,3 +1,7 @@
+## Spear Watch profile correction • review pending
+
+Both side grips forward. See incoming/04G-directions/Spear-Watch.gif. Front, back and nine other sheets unchanged.
+
 ## Four-way movement candidates • 04G
 
 Review incoming/04G-directions/SCYLD-Directions.gif and SCYLD-Turns.png. All ten sheets pass 360 cell checks. Separate left and right art. Original front pixels retained. See manifest.json and README.md. Next get Erik's feedback on the directional walk before expanding actions. Runtime scale and engine integration still pending. No production changes.
