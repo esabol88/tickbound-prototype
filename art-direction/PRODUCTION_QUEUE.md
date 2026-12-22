@@ -34,3 +34,6 @@ Branch art/production-04 from 1aa7b06. New paths under art-direction/incoming ar
 7A • Test D12 on real scenes first. Minimal upper-left HUD, low contextual messages, dialogue fade, thin gold on navy. Resolve nine-slices and watch aspect before redesign. Compare schematic upgrades and fallen walls using shape cues. Then roster, deployment, reports, company and champion cut-ins, wall collapse, menus and ceremonial title. No duel.
 
 8 • Expand only after pilot approval and matched runtime review. Derivatives first, then named roster, inhabitants, troops, enemies, rooms, restoration and UI in independently reviewed batches.
+
+## 04B • art/production-04 • supersedes earlier compact, cheers and faction pilot
+Erik flagged Beorn’s eye and patch, broken cheers and the mismatch across modes. Review incoming/revision/boards and incoming/revision/README.md. Exact 23 candidate paths and production mappings in incoming/revision/targets.txt. 92 revised cells passed coverage, connectivity, margins and row 30 checks. No game captures yet. Next obtain Erik’s review of face, cheers and pilot motion before migration. Older 04 integration mapping yields to 04B where targets overlap.

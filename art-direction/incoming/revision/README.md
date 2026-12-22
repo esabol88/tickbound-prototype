@@ -1,0 +1,8 @@
+# Review 04B • pending Erik
+Use targets.txt as the replacement list only after approval. Paths on the left are relative to art-direction. Retain the previous versions for review. Do not apply the older beorn or garmund sheets over these. The painted Beorn stays unchanged.
+
+- A0192 compact uses the original eye and brow with a fitted left patch. The first compact lost the iris and the oversized strap covered the brow.
+- 14 keep5 and six keep7 human sheets replace only cheer cell 12 relative to the latest candidate or source. Bare fists are intentional. Equipment is stowed for the cheer. Check the transition from armed idle in game. Dunnmaw has no raised human arms. Wyrdwyn retains runtime opacity.
+- A0046 and A0036 replace the slim recolor pilots. All 36 cells each use captain-height heads and a broader shoulder line with the existing lower stride. Initial detached spear rejected. Check spear angle on turns and arm swing on run. Retain captain A5402 as the scale reference. Inspect motion at 1× and 4× alongside keepers before broader migration.
+- Checks on 92 edited cells: row 30 ground, binary coverage after keying, single connected silhouette, clear horizontal margins. Other keeper cells match prior visible pixels. No runtime tests. No wider faction changes.
+- Cross-mode acceptance: line up each named figure with A5402 in keep, exploration, deployment and close-up scenes. Match head, torso, overlap and equipment side before color. Use matching shapes for small strategic markers. Check skull, face contrast, stance and foot contact at final canvas scale. Reject directional mirroring for asymmetric gear. No code or live asset substitutions in this batch.
