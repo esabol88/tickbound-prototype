@@ -1,5 +1,5 @@
 # 04G • Front motion B
-Review only. The five approved standing images are untouched. Each named PNG is a 768×144 sheet of 48×48 RGBA cells. Draw with nearest sampling. Anchor (24,47). No runtime scale selected.
+Front motion approved by Erik on 2026-12-22. Runtime integration pending. The five approved standing images are untouched. Each named PNG is a 768×144 sheet of 48×48 RGBA cells. Draw with nearest sampling. Anchor (24,47). No runtime scale selected.
 - Row 0 idle at 8 fps. Loop 0–15, start three frames apart. Blink on 12.
 - Row 1 march at 8 fps. Loop 0–7. World translation separate, here 32 display px/s at 4×.
 - Row 2 brace once at 6 fps. Play 0 0 1 2 3 4 4 4 4 5 6 7. Return to idle.

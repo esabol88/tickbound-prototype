@@ -1,3 +1,7 @@
+## Front motion B approved • 2026-12-22
+
+Erik approved the idle, blink, forward march and brace cycles for Brand, Garmund, Halvar, Hrefna and Wenna at adb3bd8. Verify incoming/04G-motion-B/approved.sha256 in that directory. Preserve the approved frames. Next plan directional movement across the ten characters. Original five motion and runtime scale remain separate decisions. Earlier status notes below are historical.
+
 ## 04G front motion B • Awaiting review
 
 Wenna, Hrefna, Brand, Halvar and Garmund now have front idle, march and brace candidates in incoming/04G-motion-B. See README.md, Proof.png and SCYLD-Motion-B.gif. Base c3ad49b. All ten stances remain approved. Motion in both groups and runtime scale await review. Next check the short stride, blink and guarded posture with Erik before directional cycles. No production edits.
