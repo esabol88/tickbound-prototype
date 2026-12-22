@@ -21,7 +21,7 @@ and the captain have no painting of the proposed identity.
 - **[DIRECTED D3]** Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.
 - **[DIRECTED D4]** Wenna is the herbwoman.
 - **[DIRECTED D5]** Halvar uses the hooded gatekeeper design.
-- **[DIRECTED D6]** Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed.
+- **[DIRECTED D6]** Hrefna and Beorn use their keep identities. Beorn wears an eyepatch over his anatomical left eye, in every depiction.
 - **[DIRECTED D7]** Brand needs a portrait of his own matching his written role.
 - **[DIRECTED D15]** One identity per named character; a story character's face is not shared.
 

@@ -1,11 +1,12 @@
 # Beorn: painted portrait with eyepatch
 
-**Status:** BLOCKED: Erik to confirm the patch side. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
+**Status:** ready. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
 
 ## Identity
 
 - Man, 30s-40s, broad; full dark beard; brown hooded cloak with brooch; great axe.
-- The only eyepatch in the repository (art/bells/71.png) covers the eye on the VIEWER'S RIGHT, which is Beorn's own LEFT eye. Proposed: his left. Do not mirror the art afterwards.
+- CANONICAL (Erik, 2026-12-22): the eyepatch covers Beorn's anatomical LEFT eye, which is on the viewer's right when he faces the viewer. art/bells/71.png shows it correctly.
+- Every view must keep that side: visible from the front and in a profile showing his left; no patch over an eye in a profile showing his right or from behind. Never mirror a frame to make another direction.
 
 ## Source files (originals stay unchanged)
 

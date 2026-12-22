@@ -58,7 +58,7 @@
   "D3": "Osric is a young adult farmer with a straw hat and an understated smile. The painting stays as a likeness reference. He is not aged to set him apart from Pell.",
   "D4": "Wenna is the herbwoman.",
   "D5": "Halvar uses the hooded gatekeeper design.",
-  "D6": "Hrefna and Beorn use their keep identities. Beorn's eyepatch is retained consistently once its side is confirmed.",
+  "D6": "Hrefna and Beorn use their keep identities. Beorn wears an eyepatch over his anatomical left eye, in every depiction.",
   "D7": "Brand needs a portrait of his own matching his written role.",
   "D8": "Crimson defenders and near-black green clans, through markings, silhouettes and heraldry; individual clothing stays; no blanket tint.",
   "D9": "The captain / keepers construction is shared.",
@@ -75,7 +75,7 @@
   "wenna": "The herbwoman (D4).",
   "halvar": "The hooded gatekeeper (D5).",
   "hrefna": "Keep identity; a separate archer from Freawyn; olive cloak, distinct silhouette (D6).",
-  "beorn": "Keep identity; eyepatch once its side is confirmed (D6).",
+  "beorn": "Keep identity; eyepatch over his anatomical left eye (D6).",
   "freawyn": "A separate archer from Hrefna; olive cloak, distinct silhouette.",
   "brand": "Own portrait matching the written role (D7).",
   "captain": "Plain-caped in-game captain is the construction reference (D14). Portrait awaits Erik's brief."
@@ -88,5 +88,14 @@
   "creative_approval": "Erik",
   "creates_and_revises_art": "ChatGPT",
   "inspection_tooling_packaging_runtime_testing": "Claude Code"
+ },
+ "canon": {
+  "beorn": {
+   "eyepatch": {
+    "side": "anatomical_left",
+    "confirmed_by": "Erik",
+    "confirmed_on": "2026-12-22"
+   }
+  }
  }
 }

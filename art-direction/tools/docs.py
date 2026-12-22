@@ -34,7 +34,7 @@ def main():
         if is_major:
             major.append(name)
         said = DEC.get("identity_directions", {}).get(key)
-        reg[key] = dict(approved_direction=said, name=name, game_identity=ident, identity=c["identity"], conflicts=c["conflicts"],
+        reg[key] = dict(approved_direction=said, canonical=DEC.get("canon", {}).get(key), name=name, game_identity=ident, identity=c["identity"], conflicts=c["conflicts"],
                         open_decision=BLOCK.get(key), representations=allreps)
         entries.append(dict(subject=key, name=name, status=c["candidate_status"], depends_on=BLOCK.get(key),
                             candidates=cands))

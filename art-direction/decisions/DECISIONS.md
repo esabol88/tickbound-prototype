@@ -26,7 +26,6 @@ Answer in the form "D1:1, D2:2, ...".
 
 ## Still open
 
-- Which eye Beorn's patch covers (the only source, `art/bells/71.png`, shows his left).
 - The captain's painted portrait: awaits Erik's brief.
 - Prop height guide: proposed only.
 

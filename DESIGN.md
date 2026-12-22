@@ -33,7 +33,7 @@ Full wording: `art-direction/validation/data/decisions.v1.json`. Choosing a dire
 | D3 | Osric is a young adult farmer, straw hat, understated smile; painting kept as likeness | painting reads older, pixel portraits grin |
 | D4 | Wenna is the herbwoman | siege board shows a male surgeon |
 | D5 | Halvar is the hooded gatekeeper | siege board shows an armoured captain |
-| D6 | Hrefna and Beorn use keep identities; Beorn's eyepatch once its side is confirmed | war board shows two other people |
+| D6 | Hrefna and Beorn use keep identities; Beorn's eyepatch over his anatomical left eye | war board shows two other people |
 | D7 | Brand gets his own portrait, matching the story | a roster face |
 | D8 | Crimson defenders, near-black green clans; markings and silhouettes; no tint | blue defenders, red clans |
 | D9 | One construction: captain and keepers | several families |

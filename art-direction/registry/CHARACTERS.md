@@ -177,13 +177,13 @@ Proposed (not approved): pixel `A0182` art/keep5/people/archer/portrait.png, spr
 
 `recruit id bram; keep sheet 'axe'` · board: `../sprint2/boards/characters/beorn.jpg` · decision D6
 
-**Approved direction (no file approved):** Keep identity; eyepatch once its side is confirmed (D6).
+**Approved direction (no file approved):** Keep identity; eyepatch over his anatomical left eye (D6).
 
 | trait | description |
 |---|---|
 | apparent age | 30s-40s |
 | build | broad |
-| facial features | full dark beard, heavy brow; eyepatch in the siege-board painting |
+| facial features | full dark beard, heavy brow; eyepatch over his anatomical left eye (canonical) |
 | complexion | tan |
 | hair | dark brown |
 | clothing | brown hooded cloak, brooch |

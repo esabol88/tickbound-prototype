@@ -115,11 +115,10 @@ under `src`, `data`, `modes` or `maps` marks trace-based results stale until the
 
 ## Open before art replacement
 
-1. Which eye Beorn's patch covers. The only source shows his left.
-2. The captain's portrait brief.
-3. Erik's eye on the lifted captain (ground contact), then a separate decision to apply it.
-4. Approval of a prop height guide.
-5. Lua's `pairs` order makes the painted check's leftover message differ between runs. It does not fail the
+1. The captain's portrait brief.
+2. Erik's visual review on the lifted captain (ground contact), then a separate decision to apply it.
+3. Approval of a prop height guide.
+4. Lua's `pairs` order makes the painted check's leftover message differ between runs. It does not fail the
    check, but it adds noise to screenshot comparisons. Not fixed (no gameplay changes this sprint).
 
 ## Changes outside `validation/`

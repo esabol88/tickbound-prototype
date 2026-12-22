@@ -29,3 +29,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 | 2026-12-22 | D14 | directed | The plain-caped in-game captain is the construction reference. Supersedes `open`. No file approved. |
 | 2026-12-22 | D15 | directed | One identity per named character; a story character's face is not shared. Supersedes `open`. No file approved. |
 | 2026-12-22 | A7 | directed | Erik approves; ChatGPT creates art; Claude Code tools, packages, implements and tests. |
+| 2026-12-22 | D6 | canonical | Beorn's eyepatch covers his anatomical left eye (viewer's right when he faces the viewer). Supersedes the side left unconfirmed above. No file approved. |

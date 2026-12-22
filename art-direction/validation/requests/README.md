@@ -7,7 +7,7 @@ Claude Code makes no art. Deliver into `art-direction/incoming/`; nothing goes i
 | 1 | [Brand: a portrait that matches his written role](01-brand.md) | ready |
 | 2 | [Wenna the herbwoman: painted portrait](02-wenna.md) | ready |
 | 3 | [Hrefna: painted portrait](03-hrefna.md) | ready |
-| 4 | [Beorn: painted portrait with eyepatch](04-beorn.md) | BLOCKED: Erik to confirm the patch side |
+| 4 | [Beorn: painted portrait with eyepatch](04-beorn.md) | ready |
 | 5 | [Halvar the gatekeeper: painted portrait](05-halvar.md) | ready |
 | 6 | [Osric: painted portrait as a young adult](06-osric.md) | ready |
 | 7 | [Garmund: dark beard in the keep portrait and keep sprite](07-garmund.md) | ready |
