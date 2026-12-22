@@ -1,0 +1,10 @@
+Beorn.png 32 motion cells checked
+Captain.png 32 motion cells checked
+Clan-Sword-Guard.png 32 motion cells checked
+Osric.png 32 motion cells checked
+Spear-Watch.png 32 motion cells checked
+Wenna (10, 3, 38, 47) cbc4f332f6c77611b68bb598b093307361f4d9c4faf0779cdc5c0cb1a6350ce6
+Hrefna (9, 3, 39, 47) d246733a5d45f683718fe759b81e6dc4211f5ce86ed489376fba9b3b8ec03140
+Brand (10, 3, 38, 47) d1defdd807434565aeae446e3cf7093b84924d2db57dbdbec93779ec95885b7b
+Halvar (9, 3, 38, 47) 2d14f468db4f7f80bb1b2c7b82f8123ded9aed3b8c9f96ed307b9bf7a9f04d74
+Garmund (9, 3, 39, 47) 47b45a3ea0f0efa0bc1a479522f7a90a701a48e717184ff111e794767c458476

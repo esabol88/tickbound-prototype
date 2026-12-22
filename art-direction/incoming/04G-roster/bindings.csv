@@ -1,0 +1,562 @@
+﻿table,key,label,sprite or source key,portrait or key,role or slot
+Bells,B,Black Swerting,,,14
+Bells,H,Sixfingers,,,5
+Bells,a,Axes,,,9
+Bells,b,Bows,,,10
+Bells,c,Cuthred,,,6
+Bells,d,Wenna,,,7
+Bells,e,Ealhstan,,,1
+Bells,f,Hrefna,,,0
+Bells,g,Garmund,,,2
+Bells,k,Halvar,,,8
+Bells,m,Beorn,,,13
+Bells,o,Osric,,,3
+Bells,r,Berserkers,,,12
+Bells,s,Spears,,,4
+Bells,t,Shields,,,11
+Bells,u_aesc,Æsc the Hawkmother,art/keep7/people/aesc/sheet.png,art/siege7/portraits/portrait_aesc.png,aesc
+Bells,u_cuthwulf,Brother Cuthwulf,art/keep7/people/cuthwulf/sheet.png,art/siege7/portraits/portrait_cuthwulf.png,cuthwulf
+Bells,u_dunnmaw,Dunnmaw,,art/siege7/portraits/portrait_dunnmaw.png,dunnmaw
+Bells,u_hrothmund,Hrothmund Greyaxe,art/keep7/people/hrothmund/sheet.png,art/siege7/portraits/portrait_hrothmund.png,hrothmund
+Bells,u_sorhwine,Sorhwine the Unhooded,art/keep7/people/sorhwine/sheet.png,art/siege7/portraits/portrait_sorhwine.png,sorhwine
+Bells,u_ulfkell,Ulfkell Half-Hand,art/keep7/people/ulfkell/sheet.png,art/siege7/portraits/portrait_ulfkell.png,ulfkell
+Bells,u_wyrdwyn,Wyrdwyn,art/keep7/people/wyrdwyn/sheet.png,art/siege7/portraits/portrait_wyrdwyn.png,wyrdwyn
+Bells,x_05,Lord Aldhun,art/roster/05.png,art/roster/portraits/05.png,oath
+Bells,x_08,Sigeric,art/roster/08.png,art/roster/portraits/08.png,riposte
+Bells,x_09,Leofwine,art/roster/09.png,art/roster/portraits/09.png,toil
+Bells,x_10,Aelfwyn,art/roster/10.png,art/roster/portraits/10.png,hunter
+Bells,x_11,Heorstan,art/roster/11.png,art/roster/portraits/11.png,bulwark
+Bells,x_12,Ordgar,art/roster/12.png,art/roster/portraits/12.png,secondwind
+Bells,x_14,Wighard,art/roster/14.png,art/roster/portraits/14.png,vengeance
+Bells,x_16,Eadwine,art/roster/16.png,art/roster/portraits/16.png,firststrike
+Bells,x_17,Helmstan,art/roster/17.png,art/roster/portraits/17.png,helm
+Bells,x_18,Grimbald,art/roster/18.png,art/roster/portraits/18.png,grit
+Bells,x_21,Ceolric,art/roster/21.png,art/roster/portraits/21.png,opportunist
+Bells,x_23,Saeward,art/roster/23.png,art/roster/portraits/23.png,mourner
+Bells,x_25,Tidwulf,art/roster/25.png,art/roster/portraits/25.png,stones
+Bells,x_26,Wynflaed,art/roster/26.png,art/roster/portraits/26.png,dodge
+Bells,x_27,Father Cynewald,art/roster/27.png,art/roster/portraits/27.png,blessing
+Bells,x_28,Brother Cenhelm,art/roster/28.png,art/roster/portraits/28.png,vow
+Bells,x_30,Brother Eormund,art/roster/30.png,art/roster/portraits/30.png,unshaken
+Bells,x_31,Brynwulf,art/roster/31.png,art/roster/portraits/31.png,firebrand
+Bells,x_32,Eadgyth,art/roster/32.png,art/roster/portraits/32.png,longshot
+Bells,x_36,Goldwine,art/roster/36.png,art/roster/portraits/36.png,gambler
+Bells,x_38,Snell,art/roster/38.png,art/roster/portraits/38.png,runner
+Bells,x_43,Eoforhild,art/roster/43.png,art/roster/portraits/43.png,boarspear
+Bells,x_49,Leofrun,art/roster/49.png,art/roster/portraits/49.png,silver
+Bells,x_55,Heahmund,art/roster/55.png,art/roster/portraits/55.png,lastblow
+Bells,x_65,Wodric,art/roster/65.png,art/roster/portraits/65.png,reckless
+Bells,x_67,Leodwyn,art/roster/67.png,art/roster/portraits/67.png,song
+Bells,x_asta,Asta,art/keep5/people/asta/sheet.png,art/keep5/people/asta/portrait.png,swift
+Bells,x_bram,Bram,art/keep5/people/bram/sheet.png,art/keep5/people/bram/portrait.png,barricade
+Bells,x_hanna,Hanna,art/keep5/people/hanna/sheet.png,art/keep5/people/hanna/portrait.png,kitchen
+Bells,x_hild,Hild,art/keep5/people/hild/sheet.png,art/keep5/people/hild/portrait.png,stagger
+Bells,x_pell,Pell,art/keep5/people/pell/sheet.png,art/keep5/people/pell/portrait.png,lift
+Bells,x_rusk,Old Rusk,art/keep5/people/rusk/sheet.png,art/keep5/people/rusk/portrait.png,rooted
+actors,archer_company,archer company,bowman,,ally
+actors,axe_company,axe company,axeman,,ally
+actors,bog_hound,bog hound,hound,,enemy
+actors,burned_company,burned villagers,axeman,,ally
+actors,cultist,ash cultist,cultist,,enemy
+actors,guard_company,keep guard,soldier,,ally
+actors,hero,recruit,soldier,,neutral
+actors,host_axeman,clan axeman,axeman,,enemy
+actors,host_bowman,clan bowman,bowman,,enemy
+actors,host_spearman,clan spearman,soldier,,enemy
+actors,hunter_company,hunters,bowman,,ally
+actors,infantry_company,spear company,soldier,,ally
+actors,keep,keep,shrine,,ally
+actors,lantern_bearer,lantern bearer,bearer,,ally
+actors,marsh_rat,marsh rat,rat,,enemy
+actors,marsh_spitter,marsh spitter,spitter,,enemy
+actors,militia_company,militia,soldier,,ally
+actors,player,you,player,,player
+actors,pro_duelist,Garmund,soldier,,neutral
+actors,pro_rider,Freawyn,bowman,,ally
+actors,ruk_alone,Eormen,sentry,,ally
+actors,stone_sentry,stone sentry,sentry,,enemy
+actors,war_hound,war hound,hound,,enemy
+champions,1,Garulf Wolf-Tooth,,,
+champions,2,Black Swerting,,,
+champions,3,Onela the Patient,,,
+champions,4,Hama Sixfingers,,,
+champions,5,Wermund the Quiet,,,
+champions,6,Thryth Red-Hand,,,
+company,1,Eadric,Spear-Watch,,
+company,2,Wulfstan,Shield-Sentry,,
+company,3,Leofwine,Spear-Veteran,,
+company,4,Sigeburh,Bow-Scout,,
+company,5,Godwine,Shield-Guard,,
+company,6,Aelfric,Sword-Recruit,,
+company,7,Brihtwyn,Bow-Warden,,
+company,8,Oswy,Axe-Forester,,
+crowd,Axe-Forester,Axe-Forester,art/crowd/Axe-Forester.png,,Keep
+crowd,Axe-Sergeant,Axe-Sergeant,art/crowd/Axe-Sergeant.png,,Keep
+crowd,Bow-Scout,Bow-Scout,art/crowd/Bow-Scout.png,,Keep
+crowd,Bow-Warden,Bow-Warden,art/crowd/Bow-Warden.png,,Keep
+crowd,Boy-Finery,Boy-Finery,art/crowd/Boy-Finery.png,,Villagers
+crowd,Boy-Patches,Boy-Patches,art/crowd/Boy-Patches.png,,Villagers
+crowd,Clan-Bow-Raider,Clan-Bow-Raider,art/crowd/Clan-Bow-Raider.png,,Host
+crowd,Clan-Bow-Stalker,Clan-Bow-Stalker,art/crowd/Clan-Bow-Stalker.png,,Host
+crowd,Clan-Shield-Bear,Clan-Shield-Bear,art/crowd/Clan-Shield-Bear.png,,Host
+crowd,Clan-Shield-Wolf,Clan-Shield-Wolf,art/crowd/Clan-Shield-Wolf.png,,Host
+crowd,Clan-Sling-Runner,Clan-Sling-Runner,art/crowd/Clan-Sling-Runner.png,,Host
+crowd,Clan-Sling-Veteran,Clan-Sling-Veteran,art/crowd/Clan-Sling-Veteran.png,,Host
+crowd,Clan-Spear-Elder,Clan-Spear-Elder,art/crowd/Clan-Spear-Elder.png,,Host
+crowd,Clan-Spear-Rider,Clan-Spear-Rider,art/crowd/Clan-Spear-Rider.png,,Host
+crowd,Clan-Sword-Chief,Clan-Sword-Chief,art/crowd/Clan-Sword-Chief.png,,Host
+crowd,Clan-Sword-Guard,Clan-Sword-Guard,art/crowd/Clan-Sword-Guard.png,,Host
+crowd,Girl-Ribbons,Girl-Ribbons,art/crowd/Girl-Ribbons.png,,Villagers
+crowd,Girl-Wool,Girl-Wool,art/crowd/Girl-Wool.png,,Villagers
+crowd,Man-Alderman,Man-Alderman,art/crowd/Man-Alderman.png,,Villagers
+crowd,Man-Beggar,Man-Beggar,art/crowd/Man-Beggar.png,,Villagers
+crowd,Man-Crofter,Man-Crofter,art/crowd/Man-Crofter.png,,Villagers
+crowd,Man-Porter,Man-Porter,art/crowd/Man-Porter.png,,Villagers
+crowd,Shield-Guard,Shield-Guard,art/crowd/Shield-Guard.png,,Keep
+crowd,Shield-Sentry,Shield-Sentry,art/crowd/Shield-Sentry.png,,Keep
+crowd,Spear-Veteran,Spear-Veteran,art/crowd/Spear-Veteran.png,,Keep
+crowd,Spear-Watch,Spear-Watch,art/crowd/Spear-Watch.png,,Keep
+crowd,Sword-Captain,Sword-Captain,art/crowd/Sword-Captain.png,,Keep
+crowd,Sword-Recruit,Sword-Recruit,art/crowd/Sword-Recruit.png,,Keep
+crowd,Woman-Forager,Woman-Forager,art/crowd/Woman-Forager.png,,Villagers
+crowd,Woman-Merchant,Woman-Merchant,art/crowd/Woman-Merchant.png,,Villagers
+crowd,Woman-Noble,Woman-Noble,art/crowd/Woman-Noble.png,,Villagers
+crowd,Woman-Weaver,Woman-Weaver,art/crowd/Woman-Weaver.png,,Villagers
+folk,corran,Heregar,13,portrait_corran,an old sergeant
+folk,hild,Hild,11,portrait_hild,a smith without a forge
+folk,wenna,Leofgyth,12,portrait_wenna,herbwoman of the pine wood
+home,archer,Hrefna,42,,
+home,asta,Asta,72,,
+home,axe,Beorn,71,,
+home,bram,Bram,07,,
+home,cuth,Cuthred,35,,
+home,garm,Garmund,06,,
+home,hal,Halvar,39,,
+home,hanna,Hanna,04,,
+home,hild,Hild,22,,
+home,old,Ealhstan,13,,
+home,osric,Osric,16,,
+home,pell,Pell,20,,
+home,rusk,Old Rusk,19,,
+home,wenna,Wenna,10,,
+joiners,1,Dunstan,Axe-Sergeant,,
+joiners,2,Tondbert,Sword-Captain,,
+joiners,3,Cyneburh,Spear-Watch,,
+joiners,4,Wigmund,Shield-Sentry,,
+joiners,5,Heardred,Spear-Veteran,,
+joiners,6,Eanflæd,Bow-Warden,,
+keepers,asta,Asta,asta,,the market-mistress
+keepers,beorn,Beorn,axe,,the beacon-keeper
+keepers,bram,Bram,bram,,the joiner
+keepers,cuthred,Cuthred,cuth,,the drill-master
+keepers,ealhstan,Ealhstan,old,,the old bell-ringer
+keepers,garmund,Garmund,garm,,the sergeant
+keepers,halvar,Halvar,hal,,the gatekeeper
+keepers,hanna,Hanna,hanna,,the cook
+keepers,hild,Hild,hild,,the smith
+keepers,hrefna,Hrefna,archer,,the bow-captain
+keepers,osric,Osric,osric,,the steward
+keepers,pell,Pell,pell,,the lift-wright
+keepers,rusk,Rusk,rusk,,the gardener
+keepers,wenna,Wenna,wenna,,the herbwoman
+market,coal,Osmund,62,,Charcoal burner
+market,dyer,Eadric,69,,
+market,grain,Wulfstan,55,,Miller
+market,saw,Aldred,66,,Sawyer
+recruits,aldo,Garmund,04,portrait_aldo,captain of spears
+recruits,bram,Beorn,08,portrait_bram,woodcutter of the hill farms
+recruits,cuthred,Cuthred,,,who looked for you at the ford
+recruits,dell,Brand,10,portrait_dell,a man from a burned village
+recruits,hanna,Eadburh,48,portrait_hanna,a baker from the valley farms
+recruits,hesk,Old Ealhstan,62,portrait_hesk,keeper of the guard
+recruits,mirel,Freawyn,32,portrait_mirel,master of bows
+recruits,ruk,Eormen,,portrait_ruk,from under the mine
+recruits,sella,Hrefna,09,portrait_sella,hunter of the high passes
+recruits,tam,Osric,06,portrait_tam,farmer with a pike
+recruits,toy_bows,The green bows,,,pegs painted green
+recruits,toy_pikes,The white pikes,,,pegs painted white
+recruits,toy_spears,The red spears,,,pegs painted red
+roster,04,Elska Reed,art/roster/04.png,art/roster/portraits/04.png,
+roster,05,Lord Harlowe,art/roster/05.png,art/roster/portraits/05.png,
+roster,06,Calder Wren,art/roster/06.png,art/roster/portraits/06.png,
+roster,07,Beorn Voss,art/roster/07.png,art/roster/portraits/07.png,
+roster,08,Iven Slate,art/roster/08.png,art/roster/portraits/08.png,
+roster,09,Toll Fenwick,art/roster/09.png,art/roster/portraits/09.png,
+roster,10,Eris Vale,art/roster/10.png,art/roster/portraits/10.png,
+roster,11,Barden Flint,art/roster/11.png,art/roster/portraits/11.png,
+roster,12,Gray Venn,art/roster/12.png,art/roster/portraits/12.png,
+roster,13,Noll Bracken,art/roster/13.png,art/roster/portraits/13.png,
+roster,14,Alden Lark,art/roster/14.png,art/roster/portraits/14.png,
+roster,15,Chancellor Sable,art/roster/15.png,art/roster/portraits/15.png,
+roster,16,Tavin Moss,art/roster/16.png,art/roster/portraits/16.png,
+roster,17,Hollis Rye,art/roster/17.png,art/roster/portraits/17.png,
+roster,18,Jory Millstone,art/roster/18.png,art/roster/portraits/18.png,
+roster,19,Old Rusk,art/roster/19.png,art/roster/portraits/19.png,
+roster,20,Pell Stave,art/roster/20.png,art/roster/portraits/20.png,
+roster,21,Lio Ash,art/roster/21.png,art/roster/portraits/21.png,
+roster,22,Tarn Copper,art/roster/22.png,art/roster/portraits/22.png,
+roster,23,Sethren Fold,art/roster/23.png,art/roster/portraits/23.png,
+roster,24,Omber Brand,art/roster/24.png,art/roster/portraits/24.png,
+roster,25,Kit Wicker,art/roster/25.png,art/roster/portraits/25.png,
+roster,26,Ivory Lark,art/roster/26.png,art/roster/portraits/26.png,
+roster,27,Father Hearth,art/roster/27.png,art/roster/portraits/27.png,
+roster,28,Brother Cairn,art/roster/28.png,art/roster/portraits/28.png,
+roster,29,Watcher Nacre,art/roster/29.png,art/roster/portraits/29.png,
+roster,30,Brother Rime,art/roster/30.png,art/roster/portraits/30.png,
+roster,31,Cinder Jack,art/roster/31.png,art/roster/portraits/31.png,
+roster,32,Mara Yarrow,art/roster/32.png,art/roster/portraits/32.png,
+roster,33,Prince Saffron,art/roster/33.png,art/roster/portraits/33.png,
+roster,34,Elder Burr,art/roster/34.png,art/roster/portraits/34.png,
+roster,35,Rook Fell,art/roster/35.png,art/roster/portraits/35.png,
+roster,36,Pip Gilt,art/roster/36.png,art/roster/portraits/36.png,
+roster,37,Harl Velvet,art/roster/37.png,art/roster/portraits/37.png,
+roster,38,Finch Velvet,art/roster/38.png,art/roster/portraits/38.png,
+roster,39,Ox Marr,art/roster/39.png,art/roster/portraits/39.png,
+roster,40,Wickroot,art/roster/40.png,art/roster/portraits/40.png,
+roster,41,Provost Garnet,art/roster/41.png,art/roster/portraits/41.png,
+roster,42,Doctor Sedge,art/roster/42.png,art/roster/portraits/42.png,
+roster,43,Hesta Chalk,art/roster/43.png,art/roster/portraits/43.png,
+roster,44,Nib Hollin,art/roster/44.png,art/roster/portraits/44.png,
+roster,45,Steward Quill,art/roster/45.png,art/roster/portraits/45.png,
+roster,46,Bessa Loom,art/roster/46.png,art/roster/portraits/46.png,
+roster,47,Little Sprig,art/roster/47.png,art/roster/portraits/47.png,
+roster,48,Eadburh,art/roster/48.png,art/roster/portraits/48.png,
+roster,49,Nera Bright,art/roster/49.png,art/roster/portraits/49.png,
+roster,50,Elder Vellum,art/roster/50.png,art/roster/portraits/50.png,
+roster,51,Master Clove,art/roster/51.png,art/roster/portraits/51.png,
+roster,52,Corren Jet,art/roster/52.png,art/roster/portraits/52.png,
+roster,53,Vey Hemlock,art/roster/53.png,art/roster/portraits/53.png,
+roster,54,Aster Pearl,art/roster/54.png,art/roster/portraits/54.png,
+roster,55,Tomas Taproom,art/roster/55.png,art/roster/portraits/55.png,
+roster,56,Ashcord,art/roster/56.png,art/roster/portraits/56.png,
+roster,57,Marshal Ironhide,art/roster/57.png,art/roster/portraits/57.png,
+roster,58,Saran Russet,art/roster/58.png,art/roster/portraits/58.png,
+roster,59,Orun Longbraid,art/roster/59.png,art/roster/portraits/59.png,
+roster,60,Regent Onyx,art/roster/60.png,art/roster/portraits/60.png,
+roster,61,Kirin Silk,art/roster/61.png,art/roster/portraits/61.png,
+roster,62,Elder Sablefur,art/roster/62.png,art/roster/portraits/62.png,
+roster,63,Korr Hide,art/roster/63.png,art/roster/portraits/63.png,
+roster,64,Nerin Frost,art/roster/64.png,art/roster/portraits/64.png,
+roster,65,Taro Flintlock,art/roster/65.png,art/roster/portraits/65.png,
+roster,66,Herald Copperlung,art/roster/66.png,art/roster/portraits/66.png,
+roster,67,Mira Hearthsong,art/roster/67.png,art/roster/portraits/67.png,
+roster,68,Vale Peacock,art/roster/68.png,art/roster/portraits/68.png,
+roster,69,Uncle Cask,art/roster/69.png,art/roster/portraits/69.png,
+roster,70,The Bronze Founder,art/roster/70.png,art/roster/portraits/70.png,
+roster,71,Blackpatch,art/roster/71.png,art/roster/portraits/71.png,
+roster,72,Prior Cobalt,art/roster/72.png,art/roster/portraits/72.png,
+roster,73,The Sun Regent,art/roster/73.png,art/roster/portraits/73.png,
+roster,74,Master Cassia,art/roster/74.png,art/roster/portraits/74.png,
+roster,75,The Sand Witness,art/roster/75.png,art/roster/portraits/75.png,
+roster,76,The Last Guest,art/roster/76.png,art/roster/portraits/76.png,
+speaker,Eadwig,Eadwig,55,,
+speaker,Old Hunlaf,Old Hunlaf,19,,
+tiles,aldo,,base/Units.png,,
+tiles,bearer,,base/Monsters.png,,
+tiles,bog_hound,,art/beasts16/bog_hound.png,,
+tiles,bram,,base/Units.png,,
+tiles,captain_carry,,art/hero/captain_carry32.png,,
+tiles,captain_slumped,,art/hero/captain_wounded32.png,,
+tiles,corran,,base/Units.png,,
+tiles,crowd_Axe-Forester,,art/crowd/Axe-Forester.png,,crowd
+tiles,crowd_Axe-Sergeant,,art/crowd/Axe-Sergeant.png,,crowd
+tiles,crowd_Bow-Scout,,art/crowd/Bow-Scout.png,,crowd
+tiles,crowd_Bow-Warden,,art/crowd/Bow-Warden.png,,crowd
+tiles,crowd_Boy-Finery,,art/crowd/Boy-Finery.png,,crowd
+tiles,crowd_Boy-Patches,,art/crowd/Boy-Patches.png,,crowd
+tiles,crowd_Clan-Bow-Raider,,art/crowd/Clan-Bow-Raider.png,,crowd
+tiles,crowd_Clan-Bow-Stalker,,art/crowd/Clan-Bow-Stalker.png,,crowd
+tiles,crowd_Clan-Shield-Bear,,art/crowd/Clan-Shield-Bear.png,,crowd
+tiles,crowd_Clan-Shield-Wolf,,art/crowd/Clan-Shield-Wolf.png,,crowd
+tiles,crowd_Clan-Sling-Runner,,art/crowd/Clan-Sling-Runner.png,,crowd
+tiles,crowd_Clan-Sling-Veteran,,art/crowd/Clan-Sling-Veteran.png,,crowd
+tiles,crowd_Clan-Spear-Elder,,art/crowd/Clan-Spear-Elder.png,,crowd
+tiles,crowd_Clan-Spear-Rider,,art/crowd/Clan-Spear-Rider.png,,crowd
+tiles,crowd_Clan-Sword-Chief,,art/crowd/Clan-Sword-Chief.png,,crowd
+tiles,crowd_Clan-Sword-Guard,,art/crowd/Clan-Sword-Guard.png,,crowd
+tiles,crowd_Girl-Ribbons,,art/crowd/Girl-Ribbons.png,,crowd
+tiles,crowd_Girl-Wool,,art/crowd/Girl-Wool.png,,crowd
+tiles,crowd_Man-Alderman,,art/crowd/Man-Alderman.png,,crowd
+tiles,crowd_Man-Beggar,,art/crowd/Man-Beggar.png,,crowd
+tiles,crowd_Man-Crofter,,art/crowd/Man-Crofter.png,,crowd
+tiles,crowd_Man-Porter,,art/crowd/Man-Porter.png,,crowd
+tiles,crowd_Shield-Guard,,art/crowd/Shield-Guard.png,,crowd
+tiles,crowd_Shield-Sentry,,art/crowd/Shield-Sentry.png,,crowd
+tiles,crowd_Spear-Veteran,,art/crowd/Spear-Veteran.png,,crowd
+tiles,crowd_Spear-Watch,,art/crowd/Spear-Watch.png,,crowd
+tiles,crowd_Sword-Captain,,art/crowd/Sword-Captain.png,,crowd
+tiles,crowd_Sword-Recruit,,art/crowd/Sword-Recruit.png,,crowd
+tiles,crowd_Woman-Forager,,art/crowd/Woman-Forager.png,,crowd
+tiles,crowd_Woman-Merchant,,art/crowd/Woman-Merchant.png,,crowd
+tiles,crowd_Woman-Noble,,art/crowd/Woman-Noble.png,,crowd
+tiles,crowd_Woman-Weaver,,art/crowd/Woman-Weaver.png,,crowd
+tiles,cultist,,art/people16/cultist.png,,
+tiles,cuthred,,,,
+tiles,dell,,art/people16/dell.png,,
+tiles,eadwig,,art/people32/eadwig.png,,roster
+tiles,hanna,,art/people16/hanna.png,,
+tiles,hesk,,base/Units.png,,
+tiles,hild,,base/Units.png,,
+tiles,hildeburh,,art/people32/hildeburh.png,,roster
+tiles,host_axeman,,art/people16/host_axeman.png,,
+tiles,host_bowman,,art/people16/host_bowman.png,,
+tiles,host_spearman,,art/people16/host_spearman.png,,
+tiles,hunlaf,,art/people32/old_hunlaf.png,,roster
+tiles,keep5_archer,,art/keep5/residents/archer.png,,roster
+tiles,keep5_archerw,,art/keep5/residents/archer_work.png,,
+tiles,keep5_asta,,art/keep5/residents/asta.png,,roster
+tiles,keep5_astaw,,art/keep5/residents/asta_work.png,,
+tiles,keep5_axe,,art/keep5/residents/axe.png,,roster
+tiles,keep5_axew,,art/keep5/residents/axe_work.png,,
+tiles,keep5_bram,,art/keep5/residents/bram.png,,roster
+tiles,keep5_bramw,,art/keep5/residents/bram_work.png,,
+tiles,keep5_cuth,,art/keep5/residents/cuth.png,,roster
+tiles,keep5_cuthw,,art/keep5/residents/cuth_work.png,,
+tiles,keep5_garm,,art/keep5/residents/garm.png,,roster
+tiles,keep5_garmw,,art/keep5/residents/garm_work.png,,
+tiles,keep5_hal,,art/keep5/residents/hal.png,,roster
+tiles,keep5_halw,,art/keep5/residents/hal_work.png,,
+tiles,keep5_hanna,,art/keep5/residents/hanna.png,,roster
+tiles,keep5_hannaw,,art/keep5/residents/hanna_work.png,,
+tiles,keep5_hild,,art/keep5/residents/hild.png,,roster
+tiles,keep5_hildw,,art/keep5/residents/hild_work.png,,
+tiles,keep5_old,,art/keep5/residents/old.png,,roster
+tiles,keep5_oldw,,art/keep5/residents/old_work.png,,
+tiles,keep5_osric,,art/keep5/residents/osric.png,,roster
+tiles,keep5_osricw,,art/keep5/residents/osric_work.png,,
+tiles,keep5_pell,,art/keep5/residents/pell.png,,roster
+tiles,keep5_pellw,,art/keep5/residents/pell_work.png,,
+tiles,keep5_rusk,,art/keep5/residents/rusk.png,,roster
+tiles,keep5_ruskw,,art/keep5/residents/rusk_work.png,,
+tiles,keep5_wenna,,art/keep5/residents/wenna.png,,roster
+tiles,keep5_wennaw,,art/keep5/residents/wenna_work.png,,
+tiles,marsh_rat,,art/beasts16/marsh_rat.png,,
+tiles,marsh_spitter,,art/beasts16/marsh_spitter.png,,
+tiles,mirel,,base/Units.png,,
+tiles,resident04,,art/roster/04.png,,roster
+tiles,resident05,,art/people8/sheets/05.png,,roster
+tiles,resident06,,art/roster/06.png,,roster
+tiles,resident07,,art/roster/07.png,,roster
+tiles,resident08,,art/people8/sheets/08.png,,roster
+tiles,resident09,,art/people8/sheets/09.png,,roster
+tiles,resident10,,art/people8/sheets/10.png,,roster
+tiles,resident11,,art/people8/sheets/11.png,,roster
+tiles,resident12,,art/people8/sheets/12.png,,roster
+tiles,resident13,,art/roster/13.png,,roster
+tiles,resident14,,art/people8/sheets/14.png,,roster
+tiles,resident15,,art/roster/15.png,,roster
+tiles,resident16,,art/people8/sheets/16.png,,roster
+tiles,resident17,,art/people8/sheets/17.png,,roster
+tiles,resident18,,art/people8/sheets/18.png,,roster
+tiles,resident19,,art/roster/19.png,,roster
+tiles,resident20,,art/roster/20.png,,roster
+tiles,resident21,,art/people8/sheets/21.png,,roster
+tiles,resident22,,art/roster/22.png,,roster
+tiles,resident23,,art/people8/sheets/23.png,,roster
+tiles,resident24,,art/roster/24.png,,roster
+tiles,resident25,,art/people8/sheets/25.png,,roster
+tiles,resident26,,art/people8/sheets/26.png,,roster
+tiles,resident27,,art/people8/sheets/27.png,,roster
+tiles,resident28,,art/people8/sheets/28.png,,roster
+tiles,resident29,,art/roster/29.png,,roster
+tiles,resident30,,art/people8/sheets/30.png,,roster
+tiles,resident31,,art/people8/sheets/31.png,,roster
+tiles,resident32,,art/people8/sheets/32.png,,roster
+tiles,resident33,,art/roster/33.png,,roster
+tiles,resident34,,art/roster/34.png,,roster
+tiles,resident35,,art/roster/35.png,,roster
+tiles,resident36,,art/people8/sheets/36.png,,roster
+tiles,resident37,,art/roster/37.png,,roster
+tiles,resident38,,art/people8/sheets/38.png,,roster
+tiles,resident39,,art/roster/39.png,,roster
+tiles,resident40,,art/roster/40.png,,roster
+tiles,resident41,,art/roster/41.png,,roster
+tiles,resident42,,art/roster/42.png,,roster
+tiles,resident43,,art/people8/sheets/43.png,,roster
+tiles,resident44,,art/roster/44.png,,roster
+tiles,resident45,,art/roster/45.png,,roster
+tiles,resident46,,art/roster/46.png,,roster
+tiles,resident47,,art/roster/47.png,,roster
+tiles,resident48,,art/roster/48.png,,roster
+tiles,resident49,,art/people8/sheets/49.png,,roster
+tiles,resident50,,art/roster/50.png,,roster
+tiles,resident51,,art/roster/51.png,,roster
+tiles,resident52,,art/roster/52.png,,roster
+tiles,resident53,,art/roster/53.png,,roster
+tiles,resident54,,art/roster/54.png,,roster
+tiles,resident55,,art/people8/sheets/55.png,,roster
+tiles,resident56,,art/roster/56.png,,roster
+tiles,resident57,,art/roster/57.png,,roster
+tiles,resident58,,art/roster/58.png,,roster
+tiles,resident59,,art/roster/59.png,,roster
+tiles,resident60,,art/roster/60.png,,roster
+tiles,resident61,,art/roster/61.png,,roster
+tiles,resident62,,art/roster/62.png,,roster
+tiles,resident63,,art/roster/63.png,,roster
+tiles,resident64,,art/roster/64.png,,roster
+tiles,resident65,,art/people8/sheets/65.png,,roster
+tiles,resident66,,art/roster/66.png,,roster
+tiles,resident67,,art/people8/sheets/67.png,,roster
+tiles,resident68,,art/roster/68.png,,roster
+tiles,resident69,,art/roster/69.png,,roster
+tiles,resident70,,art/roster/70.png,,roster
+tiles,resident71,,art/roster/71.png,,roster
+tiles,resident72,,art/roster/72.png,,roster
+tiles,resident73,,art/roster/73.png,,roster
+tiles,resident74,,art/roster/74.png,,roster
+tiles,resident75,,art/roster/75.png,,roster
+tiles,resident76,,art/roster/76.png,,roster
+tiles,ruk,,art/people16/ruk.png,,
+tiles,sella,,base/Units.png,,
+tiles,stone_sentry,,art/beasts16/stone_sentry.png,,
+tiles,tam,,base/Units.png,,
+tiles,toy_bows,,,,
+tiles,toy_pikes,,,,
+tiles,toy_spears,,,,
+tiles,war_hound,,art/beasts16/war_hound.png,,
+tiles,wenna,,base/Units.png,,
+tiles32,aldo,,art/people32/garmund.png,,roster
+tiles32,bram,,art/people8/sheets/08.png,,roster
+tiles32,captain_carry,,art/hero/captain_carry32.png,,
+tiles32,captain_slumped,,art/hero/captain_wounded32.png,,
+tiles32,corran,,art/roster/13.png,,roster
+tiles32,crowd_Axe-Forester,,art/crowd/Axe-Forester.png,,crowd
+tiles32,crowd_Axe-Sergeant,,art/crowd/Axe-Sergeant.png,,crowd
+tiles32,crowd_Bow-Scout,,art/crowd/Bow-Scout.png,,crowd
+tiles32,crowd_Bow-Warden,,art/crowd/Bow-Warden.png,,crowd
+tiles32,crowd_Boy-Finery,,art/crowd/Boy-Finery.png,,crowd
+tiles32,crowd_Boy-Patches,,art/crowd/Boy-Patches.png,,crowd
+tiles32,crowd_Clan-Bow-Raider,,art/crowd/Clan-Bow-Raider.png,,crowd
+tiles32,crowd_Clan-Bow-Stalker,,art/crowd/Clan-Bow-Stalker.png,,crowd
+tiles32,crowd_Clan-Shield-Bear,,art/crowd/Clan-Shield-Bear.png,,crowd
+tiles32,crowd_Clan-Shield-Wolf,,art/crowd/Clan-Shield-Wolf.png,,crowd
+tiles32,crowd_Clan-Sling-Runner,,art/crowd/Clan-Sling-Runner.png,,crowd
+tiles32,crowd_Clan-Sling-Veteran,,art/crowd/Clan-Sling-Veteran.png,,crowd
+tiles32,crowd_Clan-Spear-Elder,,art/crowd/Clan-Spear-Elder.png,,crowd
+tiles32,crowd_Clan-Spear-Rider,,art/crowd/Clan-Spear-Rider.png,,crowd
+tiles32,crowd_Clan-Sword-Chief,,art/crowd/Clan-Sword-Chief.png,,crowd
+tiles32,crowd_Clan-Sword-Guard,,art/crowd/Clan-Sword-Guard.png,,crowd
+tiles32,crowd_Girl-Ribbons,,art/crowd/Girl-Ribbons.png,,crowd
+tiles32,crowd_Girl-Wool,,art/crowd/Girl-Wool.png,,crowd
+tiles32,crowd_Man-Alderman,,art/crowd/Man-Alderman.png,,crowd
+tiles32,crowd_Man-Beggar,,art/crowd/Man-Beggar.png,,crowd
+tiles32,crowd_Man-Crofter,,art/crowd/Man-Crofter.png,,crowd
+tiles32,crowd_Man-Porter,,art/crowd/Man-Porter.png,,crowd
+tiles32,crowd_Shield-Guard,,art/crowd/Shield-Guard.png,,crowd
+tiles32,crowd_Shield-Sentry,,art/crowd/Shield-Sentry.png,,crowd
+tiles32,crowd_Spear-Veteran,,art/crowd/Spear-Veteran.png,,crowd
+tiles32,crowd_Spear-Watch,,art/crowd/Spear-Watch.png,,crowd
+tiles32,crowd_Sword-Captain,,art/crowd/Sword-Captain.png,,crowd
+tiles32,crowd_Sword-Recruit,,art/crowd/Sword-Recruit.png,,crowd
+tiles32,crowd_Woman-Forager,,art/crowd/Woman-Forager.png,,crowd
+tiles32,crowd_Woman-Merchant,,art/crowd/Woman-Merchant.png,,crowd
+tiles32,crowd_Woman-Noble,,art/crowd/Woman-Noble.png,,crowd
+tiles32,crowd_Woman-Weaver,,art/crowd/Woman-Weaver.png,,crowd
+tiles32,cuthred,,art/people32/cuthred.png,,roster
+tiles32,dell,,art/people8/sheets/10.png,,roster
+tiles32,eadwig,,art/people32/eadwig.png,,roster
+tiles32,hanna,,art/roster/48.png,,roster
+tiles32,hesk,,art/people32/old_ealhstan.png,,roster
+tiles32,hild,,art/people8/sheets/11.png,,roster
+tiles32,hildeburh,,art/people32/hildeburh.png,,roster
+tiles32,hunlaf,,art/people32/old_hunlaf.png,,roster
+tiles32,keep5_archer,,art/keep5/residents/archer.png,,roster
+tiles32,keep5_asta,,art/keep5/residents/asta.png,,roster
+tiles32,keep5_axe,,art/keep5/residents/axe.png,,roster
+tiles32,keep5_bram,,art/keep5/residents/bram.png,,roster
+tiles32,keep5_cuth,,art/keep5/residents/cuth.png,,roster
+tiles32,keep5_garm,,art/keep5/residents/garm.png,,roster
+tiles32,keep5_hal,,art/keep5/residents/hal.png,,roster
+tiles32,keep5_hanna,,art/keep5/residents/hanna.png,,roster
+tiles32,keep5_hild,,art/keep5/residents/hild.png,,roster
+tiles32,keep5_old,,art/keep5/residents/old.png,,roster
+tiles32,keep5_osric,,art/keep5/residents/osric.png,,roster
+tiles32,keep5_pell,,art/keep5/residents/pell.png,,roster
+tiles32,keep5_rusk,,art/keep5/residents/rusk.png,,roster
+tiles32,keep5_wenna,,art/keep5/residents/wenna.png,,roster
+tiles32,mirel,,art/people32/freawyn.png,,roster
+tiles32,resident04,,art/roster/04.png,,roster
+tiles32,resident05,,art/people8/sheets/05.png,,roster
+tiles32,resident06,,art/roster/06.png,,roster
+tiles32,resident07,,art/roster/07.png,,roster
+tiles32,resident08,,art/people8/sheets/08.png,,roster
+tiles32,resident09,,art/people8/sheets/09.png,,roster
+tiles32,resident10,,art/people8/sheets/10.png,,roster
+tiles32,resident11,,art/people8/sheets/11.png,,roster
+tiles32,resident12,,art/people8/sheets/12.png,,roster
+tiles32,resident13,,art/roster/13.png,,roster
+tiles32,resident14,,art/people8/sheets/14.png,,roster
+tiles32,resident15,,art/roster/15.png,,roster
+tiles32,resident16,,art/people8/sheets/16.png,,roster
+tiles32,resident17,,art/people8/sheets/17.png,,roster
+tiles32,resident18,,art/people8/sheets/18.png,,roster
+tiles32,resident19,,art/roster/19.png,,roster
+tiles32,resident20,,art/roster/20.png,,roster
+tiles32,resident21,,art/people8/sheets/21.png,,roster
+tiles32,resident22,,art/roster/22.png,,roster
+tiles32,resident23,,art/people8/sheets/23.png,,roster
+tiles32,resident24,,art/roster/24.png,,roster
+tiles32,resident25,,art/people8/sheets/25.png,,roster
+tiles32,resident26,,art/people8/sheets/26.png,,roster
+tiles32,resident27,,art/people8/sheets/27.png,,roster
+tiles32,resident28,,art/people8/sheets/28.png,,roster
+tiles32,resident29,,art/roster/29.png,,roster
+tiles32,resident30,,art/people8/sheets/30.png,,roster
+tiles32,resident31,,art/people8/sheets/31.png,,roster
+tiles32,resident32,,art/people8/sheets/32.png,,roster
+tiles32,resident33,,art/roster/33.png,,roster
+tiles32,resident34,,art/roster/34.png,,roster
+tiles32,resident35,,art/roster/35.png,,roster
+tiles32,resident36,,art/people8/sheets/36.png,,roster
+tiles32,resident37,,art/roster/37.png,,roster
+tiles32,resident38,,art/people8/sheets/38.png,,roster
+tiles32,resident39,,art/roster/39.png,,roster
+tiles32,resident40,,art/roster/40.png,,roster
+tiles32,resident41,,art/roster/41.png,,roster
+tiles32,resident42,,art/roster/42.png,,roster
+tiles32,resident43,,art/people8/sheets/43.png,,roster
+tiles32,resident44,,art/roster/44.png,,roster
+tiles32,resident45,,art/roster/45.png,,roster
+tiles32,resident46,,art/roster/46.png,,roster
+tiles32,resident47,,art/roster/47.png,,roster
+tiles32,resident48,,art/roster/48.png,,roster
+tiles32,resident49,,art/people8/sheets/49.png,,roster
+tiles32,resident50,,art/roster/50.png,,roster
+tiles32,resident51,,art/roster/51.png,,roster
+tiles32,resident52,,art/roster/52.png,,roster
+tiles32,resident53,,art/roster/53.png,,roster
+tiles32,resident54,,art/roster/54.png,,roster
+tiles32,resident55,,art/people8/sheets/55.png,,roster
+tiles32,resident56,,art/roster/56.png,,roster
+tiles32,resident57,,art/roster/57.png,,roster
+tiles32,resident58,,art/roster/58.png,,roster
+tiles32,resident59,,art/roster/59.png,,roster
+tiles32,resident60,,art/roster/60.png,,roster
+tiles32,resident61,,art/roster/61.png,,roster
+tiles32,resident62,,art/roster/62.png,,roster
+tiles32,resident63,,art/roster/63.png,,roster
+tiles32,resident64,,art/roster/64.png,,roster
+tiles32,resident65,,art/people8/sheets/65.png,,roster
+tiles32,resident66,,art/roster/66.png,,roster
+tiles32,resident67,,art/people8/sheets/67.png,,roster
+tiles32,resident68,,art/roster/68.png,,roster
+tiles32,resident69,,art/roster/69.png,,roster
+tiles32,resident70,,art/roster/70.png,,roster
+tiles32,resident71,,art/roster/71.png,,roster
+tiles32,resident72,,art/roster/72.png,,roster
+tiles32,resident73,,art/roster/73.png,,roster
+tiles32,resident74,,art/roster/74.png,,roster
+tiles32,resident75,,art/roster/75.png,,roster
+tiles32,resident76,,art/roster/76.png,,roster
+tiles32,sella,,art/people8/sheets/09.png,,roster
+tiles32,tam,,art/people32/osric.png,,roster
+tiles32,wenna,,art/people8/sheets/12.png,,roster
+underkeep,a,Bowman,,,
+underkeep,b,Brute,,,
+underkeep,h,Hound,,,
+underkeep,p,Pikeman,,,
+underkeep,s,Swordsman,,,
+war_host,axe_band,host_axeman,,,
+war_host,bow_line,host_bowman,,,
+war_host,spear_line,host_spearman,,,
+war_host,war_hounds,war_hound,,,

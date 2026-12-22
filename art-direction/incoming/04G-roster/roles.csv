@@ -1,0 +1,312 @@
+﻿family,key,name,role or type,figure,portrait,04G status,source,issue
+Bells,B,Black Swerting,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/leaders/swerting/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,H,Sixfingers,host,src/bells/scenebook.lua FOES + siege2/company,art/bells/faces.png #5,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,a,Axes,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/axes/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,b,Bows,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/bows/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,c,Cuthred,core defender,art/people32/cuthred.png,art/bells/06.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,d,Wenna,core defender,art/crowd/Man-Crofter.png,art/bells/42.png,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,e,Ealhstan,core defender,art/people32/old_ealhstan.png,art/bells/faces.png #1,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,f,Hrefna,core defender,art/crowd/Bow-Scout.png,art/bells/faces.png #0,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,g,Garmund,core defender,art/people32/garmund.png,art/bells/faces.png #2,standing candidate,data/bells.lua + src/bells/scenebook.lua,
+Bells,k,Halvar,core defender,art/crowd/Sword-Captain.png,art/bells/07.png,standing candidate,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,m,Beorn,core defender,art/crowd/Axe-Forester.png,art/bells/71.png,standing approved / front motion test,data/bells.lua + src/bells/scenebook.lua,generic stand-in in close-up
+Bells,o,Osric,core defender,art/people32/osric.png,art/bells/faces.png #3,standing approved / front motion test,data/bells.lua + src/bells/scenebook.lua,
+Bells,r,Berserkers,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/berserkers/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,s,Spears,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/spears/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,t,Shields,host,src/bells/scenebook.lua FOES + siege2/company,art/siege6/units/shields/portrait.png,needs 04G,data/bells.lua + src/bells/scenebook.lua,
+Bells,u_aesc,Æsc the Hawkmother,aesc,art/keep7/people/aesc/sheet.png,art/siege7/portraits/portrait_aesc.png,needs 04G,data/bells_unsung.lua,
+Bells,u_cuthwulf,Brother Cuthwulf,cuthwulf,art/keep7/people/cuthwulf/sheet.png,art/siege7/portraits/portrait_cuthwulf.png,needs 04G,data/bells_unsung.lua,
+Bells,u_dunnmaw,Dunnmaw,dunnmaw,,art/siege7/portraits/portrait_dunnmaw.png,needs 04G,data/bells_unsung.lua,"no book sheet, check fallback"
+Bells,u_hrothmund,Hrothmund Greyaxe,hrothmund,art/keep7/people/hrothmund/sheet.png,art/siege7/portraits/portrait_hrothmund.png,needs 04G,data/bells_unsung.lua,
+Bells,u_sorhwine,Sorhwine the Unhooded,sorhwine,art/keep7/people/sorhwine/sheet.png,art/siege7/portraits/portrait_sorhwine.png,needs 04G,data/bells_unsung.lua,
+Bells,u_ulfkell,Ulfkell Half-Hand,ulfkell,art/keep7/people/ulfkell/sheet.png,art/siege7/portraits/portrait_ulfkell.png,needs 04G,data/bells_unsung.lua,
+Bells,u_wyrdwyn,Wyrdwyn,wyrdwyn,art/keep7/people/wyrdwyn/sheet.png,art/siege7/portraits/portrait_wyrdwyn.png,needs 04G,data/bells_unsung.lua,
+Bells,x_05,Lord Aldhun,oath,art/roster/05.png,art/roster/portraits/05.png,needs 04G,data/bells_recruits.lua,
+Bells,x_08,Sigeric,riposte,art/roster/08.png,art/roster/portraits/08.png,needs 04G,data/bells_recruits.lua,
+Bells,x_09,Leofwine,toil,art/roster/09.png,art/roster/portraits/09.png,needs 04G,data/bells_recruits.lua,
+Bells,x_10,Aelfwyn,hunter,art/roster/10.png,art/roster/portraits/10.png,needs 04G,data/bells_recruits.lua,
+Bells,x_11,Heorstan,bulwark,art/roster/11.png,art/roster/portraits/11.png,needs 04G,data/bells_recruits.lua,
+Bells,x_12,Ordgar,secondwind,art/roster/12.png,art/roster/portraits/12.png,needs 04G,data/bells_recruits.lua,
+Bells,x_14,Wighard,vengeance,art/roster/14.png,art/roster/portraits/14.png,needs 04G,data/bells_recruits.lua,
+Bells,x_16,Eadwine,firststrike,art/roster/16.png,art/roster/portraits/16.png,needs 04G,data/bells_recruits.lua,
+Bells,x_17,Helmstan,helm,art/roster/17.png,art/roster/portraits/17.png,needs 04G,data/bells_recruits.lua,
+Bells,x_18,Grimbald,grit,art/roster/18.png,art/roster/portraits/18.png,needs 04G,data/bells_recruits.lua,
+Bells,x_21,Ceolric,opportunist,art/roster/21.png,art/roster/portraits/21.png,needs 04G,data/bells_recruits.lua,
+Bells,x_23,Saeward,mourner,art/roster/23.png,art/roster/portraits/23.png,needs 04G,data/bells_recruits.lua,
+Bells,x_25,Tidwulf,stones,art/roster/25.png,art/roster/portraits/25.png,needs 04G,data/bells_recruits.lua,
+Bells,x_26,Wynflaed,dodge,art/roster/26.png,art/roster/portraits/26.png,needs 04G,data/bells_recruits.lua,
+Bells,x_27,Father Cynewald,blessing,art/roster/27.png,art/roster/portraits/27.png,needs 04G,data/bells_recruits.lua,
+Bells,x_28,Brother Cenhelm,vow,art/roster/28.png,art/roster/portraits/28.png,needs 04G,data/bells_recruits.lua,
+Bells,x_30,Brother Eormund,unshaken,art/roster/30.png,art/roster/portraits/30.png,needs 04G,data/bells_recruits.lua,
+Bells,x_31,Brynwulf,firebrand,art/roster/31.png,art/roster/portraits/31.png,needs 04G,data/bells_recruits.lua,
+Bells,x_32,Eadgyth,longshot,art/roster/32.png,art/roster/portraits/32.png,needs 04G,data/bells_recruits.lua,
+Bells,x_36,Goldwine,gambler,art/roster/36.png,art/roster/portraits/36.png,needs 04G,data/bells_recruits.lua,
+Bells,x_38,Snell,runner,art/roster/38.png,art/roster/portraits/38.png,needs 04G,data/bells_recruits.lua,
+Bells,x_43,Eoforhild,boarspear,art/roster/43.png,art/roster/portraits/43.png,needs 04G,data/bells_recruits.lua,
+Bells,x_49,Leofrun,silver,art/roster/49.png,art/roster/portraits/49.png,needs 04G,data/bells_recruits.lua,
+Bells,x_55,Heahmund,lastblow,art/roster/55.png,art/roster/portraits/55.png,needs 04G,data/bells_recruits.lua,
+Bells,x_65,Wodric,reckless,art/roster/65.png,art/roster/portraits/65.png,needs 04G,data/bells_recruits.lua,
+Bells,x_67,Leodwyn,song,art/roster/67.png,art/roster/portraits/67.png,needs 04G,data/bells_recruits.lua,
+Bells,x_asta,Asta,swift,art/keep5/people/asta/sheet.png,art/keep5/people/asta/portrait.png,needs 04G,data/bells_recruits.lua,
+Bells,x_bram,Bram,barricade,art/keep5/people/bram/sheet.png,art/keep5/people/bram/portrait.png,needs 04G,data/bells_recruits.lua,
+Bells,x_hanna,Hanna,kitchen,art/keep5/people/hanna/sheet.png,art/keep5/people/hanna/portrait.png,needs 04G,data/bells_recruits.lua,
+Bells,x_hild,Hild,stagger,art/keep5/people/hild/sheet.png,art/keep5/people/hild/portrait.png,needs 04G,data/bells_recruits.lua,
+Bells,x_pell,Pell,lift,art/keep5/people/pell/sheet.png,art/keep5/people/pell/portrait.png,needs 04G,data/bells_recruits.lua,
+Bells,x_rusk,Old Rusk,rooted,art/keep5/people/rusk/sheet.png,art/keep5/people/rusk/portrait.png,needs 04G,data/bells_recruits.lua,
+Champions,1,Garulf Wolf-Tooth,,,,identity mapping review,data/champions.lua,
+Champions,2,Black Swerting,,,,identity mapping review,data/champions.lua,
+Champions,3,Onela the Patient,,,,identity mapping review,data/champions.lua,
+Champions,4,Hama Sixfingers,,,,identity mapping review,data/champions.lua,
+Champions,5,Wermund the Quiet,,,,identity mapping review,data/champions.lua,
+Champions,6,Thryth Red-Hand,,,,identity mapping review,data/champions.lua,
+Company animation,clan_bow,clan_bow,,art/siege2/company/clan_bow_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,clan_shield,clan_shield,,art/siege2/company/clan_shield_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,clan_spear,clan_spear,,art/siege2/company/clan_spear_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,clan_sword,clan_sword,,art/siege2/company/clan_sword_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,militia_axe,militia_axe,,art/siege2/company/militia_axe_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,militia_bow,militia_bow,,art/siege2/company/militia_bow_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,militia_shield,militia_shield,,art/siege2/company/militia_shield_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,militia_spear,militia_spear,,art/siege2/company/militia_spear_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Company animation,militia_sword,militia_sword,,art/siege2/company/militia_sword_*.png,,needs 04G,src/bells/scenebook.lua,"run, attack, hit, death"
+Host art,axes,axes,,,art/siege6/units/axes/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,banner_bearers,banner_bearers,,,art/siege6/units/banner_bearers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,bear_handlers,bear_handlers,,,art/siege6/units/bear_handlers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,berserkers,berserkers,,,art/siege6/units/berserkers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,bone_callers,bone_callers,,,art/siege6/units/bone_callers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,bows,bows,,,art/siege6/units/bows/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,drummers,drummers,,,art/siege6/units/drummers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,hounds,hounds,,,art/siege6/units/hounds/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,ice_climbers,ice_climbers,,,art/siege6/units/ice_climbers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,iron_coats,iron_coats,,,art/siege6/units/iron_coats/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,javelins,javelins,,,art/siege6/units/javelins/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,ladder_crew,ladder_crew,,,art/siege6/units/ladder_crew/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,mantlets,mantlets,,,art/siege6/units/mantlets/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,netters,netters,,,art/siege6/units/netters/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,pikes,pikes,,,art/siege6/units/pikes/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,raiders,raiders,,,art/siege6/units/raiders/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,ram_crew,ram_crew,,,art/siege6/units/ram_crew/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,riders,riders,,,art/siege6/units/riders/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,sappers,sappers,,,art/siege6/units/sappers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,shields,shields,,,art/siege6/units/shields/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,slingers,slingers,,,art/siege6/units/slingers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,spear_maidens,spear_maidens,,,art/siege6/units/spear_maidens/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,spears,spears,,,art/siege6/units/spears/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,thralls,thralls,,,art/siege6/units/thralls/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host art,torchbearers,torchbearers,,,art/siege6/units/torchbearers/portrait.png,needs 04G,art/siege6/units,pack availability only
+Host pool,axe_band,host_axeman,,,,identity mapping review,data/war_host.lua,
+Host pool,bow_line,host_bowman,,,,identity mapping review,data/war_host.lua,
+Host pool,spear_line,host_spearman,,,,identity mapping review,data/war_host.lua,
+Host pool,war_hounds,war_hound,,,,identity mapping review,data/war_host.lua,
+Prologue,boy,a boy,,"cast(game, ""boy"", 1, 22)",,needs 04G,modes/prologue.lua,
+Prologue,carter,a carter,,"cast(game, ""carter"", 1, 4)",,needs 04G,modes/prologue.lua,
+Prologue,cuthred_gate,Cuthred,,art/people32/cuthred.png,,needs 04G,modes/prologue.lua,
+Prologue,daughter,Hildeburh,,art/people32/hildeburh.png,,needs 04G,modes/prologue.lua,
+Prologue,drover,a drover,,"cast(game, ""drover"", 1, 5)",,needs 04G,modes/prologue.lua,
+Prologue,drunk,Cuthred,,art/people32/cuthred.png,,needs 04G,modes/prologue.lua,
+Prologue,ealhstan,Old Ealhstan,,art/people32/old_ealhstan.png,,needs 04G,modes/prologue.lua,
+Prologue,freawyn_down,Freawyn,,art/people32/freawyn.png,,needs 04G,modes/prologue.lua,
+Prologue,guard,a guard,,"cast(game, ""guard"", k, 10 + k)",,needs 04G,modes/prologue.lua,
+Prologue,hunlaf,Old Hunlaf,,art/people32/old_hunlaf.png,,needs 04G,modes/prologue.lua,
+Prologue,innkeeper,Eadwig,,art/people32/eadwig.png,,needs 04G,modes/prologue.lua,
+Prologue,mother,a woman with a handcart,,"cast(game, ""mother"", 1, 21)",,needs 04G,modes/prologue.lua,
+Prologue,opponent,a carter at the game,,"cast(game, ""opponent"", 1, 7)",,needs 04G,modes/prologue.lua,
+Prologue,osric,Osric,,art/people32/osric.png,,standing approved / front motion test,modes/prologue.lua,
+Prologue,sellsword,a sellsword,,"cast(game, ""sellsword"", k, 4 + k)",,needs 04G,modes/prologue.lua,
+Prologue,traveller,a traveller,,"cast(game, ""traveller"", 1, 3)",,needs 04G,modes/prologue.lua,
+actors,archer_company,archer company,ally,bowman,,needs 04G,data/actors.lua,
+actors,axe_company,axe company,ally,axeman,,needs 04G,data/actors.lua,
+actors,bog_hound,bog hound,enemy,hound,,needs 04G,data/actors.lua,
+actors,burned_company,burned villagers,ally,axeman,,needs 04G,data/actors.lua,
+actors,cultist,ash cultist,enemy,cultist,,needs 04G,data/actors.lua,
+actors,guard_company,keep guard,ally,soldier,,needs 04G,data/actors.lua,
+actors,hero,recruit,neutral,soldier,,needs 04G,data/actors.lua,
+actors,host_axeman,clan axeman,enemy,axeman,,needs 04G,data/actors.lua,
+actors,host_bowman,clan bowman,enemy,bowman,,needs 04G,data/actors.lua,
+actors,host_spearman,clan spearman,enemy,soldier,,needs 04G,data/actors.lua,
+actors,hunter_company,hunters,ally,bowman,,needs 04G,data/actors.lua,
+actors,infantry_company,spear company,ally,soldier,,needs 04G,data/actors.lua,
+actors,keep,keep,ally,shrine,,structure,data/actors.lua,
+actors,lantern_bearer,lantern bearer,ally,bearer,,needs 04G,data/actors.lua,
+actors,marsh_rat,marsh rat,enemy,rat,,needs 04G,data/actors.lua,
+actors,marsh_spitter,marsh spitter,enemy,spitter,,needs 04G,data/actors.lua,
+actors,militia_company,militia,ally,soldier,,needs 04G,data/actors.lua,
+actors,player,you,player,player,,standing approved / front motion test,data/actors.lua,
+actors,pro_duelist,Garmund,neutral,soldier,,standing candidate,data/actors.lua,
+actors,pro_rider,Freawyn,ally,bowman,,needs 04G,data/actors.lua,
+actors,ruk_alone,Eormen,ally,sentry,,needs 04G,data/actors.lua,
+actors,stone_sentry,stone sentry,enemy,sentry,,needs 04G,data/actors.lua,
+actors,war_hound,war hound,enemy,hound,,needs 04G,data/actors.lua,
+company,1,Eadric,,art/crowd/Spear-Watch.png,,needs 04G,data/painted_life.lua,
+company,2,Wulfstan,,art/crowd/Shield-Sentry.png,,needs 04G,data/painted_life.lua,
+company,3,Leofwine,,art/crowd/Spear-Veteran.png,,needs 04G,data/painted_life.lua,
+company,4,Sigeburh,,art/crowd/Bow-Scout.png,,needs 04G,data/painted_life.lua,
+company,5,Godwine,,art/crowd/Shield-Guard.png,,needs 04G,data/painted_life.lua,
+company,6,Aelfric,,art/crowd/Sword-Recruit.png,,needs 04G,data/painted_life.lua,
+company,7,Brihtwyn,,art/crowd/Bow-Warden.png,,needs 04G,data/painted_life.lua,
+company,8,Oswy,,art/crowd/Axe-Forester.png,,needs 04G,data/painted_life.lua,
+crowd,Axe-Forester,Axe-Forester,Keep,art/crowd/Axe-Forester.png,,needs 04G,data/crowd.lua,
+crowd,Axe-Sergeant,Axe-Sergeant,Keep,art/crowd/Axe-Sergeant.png,,needs 04G,data/crowd.lua,
+crowd,Bow-Scout,Bow-Scout,Keep,art/crowd/Bow-Scout.png,,needs 04G,data/crowd.lua,
+crowd,Bow-Warden,Bow-Warden,Keep,art/crowd/Bow-Warden.png,,needs 04G,data/crowd.lua,
+crowd,Boy-Finery,Boy-Finery,Villagers,art/crowd/Boy-Finery.png,,needs 04G,data/crowd.lua,
+crowd,Boy-Patches,Boy-Patches,Villagers,art/crowd/Boy-Patches.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Bow-Raider,Clan-Bow-Raider,Host,art/crowd/Clan-Bow-Raider.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Bow-Stalker,Clan-Bow-Stalker,Host,art/crowd/Clan-Bow-Stalker.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Shield-Bear,Clan-Shield-Bear,Host,art/crowd/Clan-Shield-Bear.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Shield-Wolf,Clan-Shield-Wolf,Host,art/crowd/Clan-Shield-Wolf.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Sling-Runner,Clan-Sling-Runner,Host,art/crowd/Clan-Sling-Runner.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Sling-Veteran,Clan-Sling-Veteran,Host,art/crowd/Clan-Sling-Veteran.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Spear-Elder,Clan-Spear-Elder,Host,art/crowd/Clan-Spear-Elder.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Spear-Rider,Clan-Spear-Rider,Host,art/crowd/Clan-Spear-Rider.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Sword-Chief,Clan-Sword-Chief,Host,art/crowd/Clan-Sword-Chief.png,,needs 04G,data/crowd.lua,
+crowd,Clan-Sword-Guard,Clan-Sword-Guard,Host,art/crowd/Clan-Sword-Guard.png,,standing approved / front motion test,data/crowd.lua,
+crowd,Girl-Ribbons,Girl-Ribbons,Villagers,art/crowd/Girl-Ribbons.png,,needs 04G,data/crowd.lua,
+crowd,Girl-Wool,Girl-Wool,Villagers,art/crowd/Girl-Wool.png,,needs 04G,data/crowd.lua,
+crowd,Man-Alderman,Man-Alderman,Villagers,art/crowd/Man-Alderman.png,,needs 04G,data/crowd.lua,
+crowd,Man-Beggar,Man-Beggar,Villagers,art/crowd/Man-Beggar.png,,needs 04G,data/crowd.lua,
+crowd,Man-Crofter,Man-Crofter,Villagers,art/crowd/Man-Crofter.png,,needs 04G,data/crowd.lua,
+crowd,Man-Porter,Man-Porter,Villagers,art/crowd/Man-Porter.png,,needs 04G,data/crowd.lua,
+crowd,Shield-Guard,Shield-Guard,Keep,art/crowd/Shield-Guard.png,,needs 04G,data/crowd.lua,
+crowd,Shield-Sentry,Shield-Sentry,Keep,art/crowd/Shield-Sentry.png,,needs 04G,data/crowd.lua,
+crowd,Spear-Veteran,Spear-Veteran,Keep,art/crowd/Spear-Veteran.png,,needs 04G,data/crowd.lua,
+crowd,Spear-Watch,Spear-Watch,Keep,art/crowd/Spear-Watch.png,,standing approved / front motion test,data/crowd.lua,
+crowd,Sword-Captain,Sword-Captain,Keep,art/crowd/Sword-Captain.png,,needs 04G,data/crowd.lua,
+crowd,Sword-Recruit,Sword-Recruit,Keep,art/crowd/Sword-Recruit.png,,needs 04G,data/crowd.lua,
+crowd,Woman-Forager,Woman-Forager,Villagers,art/crowd/Woman-Forager.png,,needs 04G,data/crowd.lua,
+crowd,Woman-Merchant,Woman-Merchant,Villagers,art/crowd/Woman-Merchant.png,,needs 04G,data/crowd.lua,
+crowd,Woman-Noble,Woman-Noble,Villagers,art/crowd/Woman-Noble.png,,needs 04G,data/crowd.lua,
+crowd,Woman-Weaver,Woman-Weaver,Villagers,art/crowd/Woman-Weaver.png,,needs 04G,data/crowd.lua,
+folk,corran,Heregar,an old sergeant,art/roster/13.png,portrait_corran,needs 04G,data/folk.lua,
+folk,hild,Hild,a smith without a forge,art/people8/sheets/11.png,portrait_hild,needs 04G,data/folk.lua,
+folk,wenna,Leofgyth,herbwoman of the pine wood,art/people8/sheets/12.png,portrait_wenna,needs 04G,data/folk.lua,
+home,archer,Hrefna,,art/keep5/residents/archer.png,,standing candidate,data/home.lua,legacy figure 42
+home,asta,Asta,,art/keep5/residents/asta.png,,needs 04G,data/home.lua,legacy figure 72
+home,axe,Beorn,,art/keep5/residents/axe.png,,standing approved / front motion test,data/home.lua,legacy figure 71
+home,bram,Bram,,art/keep5/residents/bram.png,,needs 04G,data/home.lua,legacy figure 07
+home,cuth,Cuthred,,art/keep5/residents/cuth.png,,needs 04G,data/home.lua,legacy figure 35
+home,garm,Garmund,,art/keep5/residents/garm.png,,standing candidate,data/home.lua,legacy figure 06
+home,hal,Halvar,,art/keep5/residents/hal.png,,standing candidate,data/home.lua,legacy figure 39
+home,hanna,Hanna,,art/keep5/residents/hanna.png,,needs 04G,data/home.lua,legacy figure 04
+home,hild,Hild,,art/keep5/residents/hild.png,,needs 04G,data/home.lua,legacy figure 22
+home,old,Ealhstan,,art/keep5/residents/old.png,,needs 04G,data/home.lua,legacy figure 13
+home,osric,Osric,,art/keep5/residents/osric.png,,standing approved / front motion test,data/home.lua,legacy figure 16
+home,pell,Pell,,art/keep5/residents/pell.png,,needs 04G,data/home.lua,legacy figure 20
+home,rusk,Old Rusk,,art/keep5/residents/rusk.png,,needs 04G,data/home.lua,legacy figure 19
+home,wenna,Wenna,,art/keep5/residents/wenna.png,,standing candidate,data/home.lua,legacy figure 10
+joiners,1,Dunstan,,art/crowd/Axe-Sergeant.png,,needs 04G,data/painted_life.lua,
+joiners,2,Tondbert,,art/crowd/Sword-Captain.png,,needs 04G,data/painted_life.lua,
+joiners,3,Cyneburh,,art/crowd/Spear-Watch.png,,needs 04G,data/painted_life.lua,
+joiners,4,Wigmund,,art/crowd/Shield-Sentry.png,,needs 04G,data/painted_life.lua,
+joiners,5,Heardred,,art/crowd/Spear-Veteran.png,,needs 04G,data/painted_life.lua,
+joiners,6,Eanflæd,,art/crowd/Bow-Warden.png,,needs 04G,data/painted_life.lua,
+keepers,asta,Asta,the market-mistress,art/keep5/people/asta/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,beorn,Beorn,the beacon-keeper,art/keep5/people/axe/sheet.png,,standing approved / front motion test,data/painted_life.lua,
+keepers,bram,Bram,the joiner,art/keep5/people/bram/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,cuthred,Cuthred,the drill-master,art/keep5/people/cuth/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,ealhstan,Ealhstan,the old bell-ringer,art/keep5/people/old/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,garmund,Garmund,the sergeant,art/keep5/people/garm/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,halvar,Halvar,the gatekeeper,art/keep5/people/hal/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,hanna,Hanna,the cook,art/keep5/people/hanna/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,hild,Hild,the smith,art/keep5/people/hild/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,hrefna,Hrefna,the bow-captain,art/keep5/people/archer/sheet.png,,standing candidate,data/painted_life.lua,
+keepers,osric,Osric,the steward,art/keep5/people/osric/sheet.png,,standing approved / front motion test,data/painted_life.lua,
+keepers,pell,Pell,the lift-wright,art/keep5/people/pell/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,rusk,Rusk,the gardener,art/keep5/people/rusk/sheet.png,,needs 04G,data/painted_life.lua,
+keepers,wenna,Wenna,the herbwoman,art/keep5/people/wenna/sheet.png,,standing candidate,data/painted_life.lua,
+market,coal,Osmund,Charcoal burner,art/roster/62.png,,needs 04G,data/market.lua,
+market,dyer,Eadric,,art/roster/69.png,,needs 04G,data/market.lua,
+market,grain,Wulfstan,Miller,art/roster/55.png,,needs 04G,data/market.lua,
+market,saw,Aldred,Sawyer,art/roster/66.png,,needs 04G,data/market.lua,
+recruits,aldo,Garmund,captain of spears,art/people32/garmund.png,portrait_aldo,standing candidate,data/recruits.lua,
+recruits,bram,Beorn,woodcutter of the hill farms,art/people8/sheets/08.png,portrait_bram,standing approved / front motion test,data/recruits.lua,
+recruits,cuthred,Cuthred,who looked for you at the ford,art/people32/cuthred.png,,needs 04G,data/recruits.lua,
+recruits,dell,Brand,a man from a burned village,art/people8/sheets/10.png,portrait_dell,standing candidate,data/recruits.lua,
+recruits,hanna,Eadburh,a baker from the valley farms,art/roster/48.png,portrait_hanna,needs 04G,data/recruits.lua,
+recruits,hesk,Old Ealhstan,keeper of the guard,art/people32/old_ealhstan.png,portrait_hesk,needs 04G,data/recruits.lua,
+recruits,mirel,Freawyn,master of bows,art/people32/freawyn.png,portrait_mirel,needs 04G,data/recruits.lua,
+recruits,ruk,Eormen,from under the mine,art/people16/ruk.png,portrait_ruk,needs 04G,data/recruits.lua,
+recruits,sella,Hrefna,hunter of the high passes,art/people8/sheets/09.png,portrait_sella,standing candidate,data/recruits.lua,
+recruits,tam,Osric,farmer with a pike,art/people32/osric.png,portrait_tam,standing approved / front motion test,data/recruits.lua,
+recruits,toy_bows,The green bows,pegs painted green,,,needs 04G,data/recruits.lua,
+recruits,toy_pikes,The white pikes,pegs painted white,,,needs 04G,data/recruits.lua,
+recruits,toy_spears,The red spears,pegs painted red,,,needs 04G,data/recruits.lua,
+roster,04,Elska Reed,,art/roster/04.png,art/roster/portraits/04.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,05,Lord Harlowe,,art/people8/sheets/05.png,art/roster/portraits/05.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,06,Calder Wren,,art/roster/06.png,art/roster/portraits/06.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,07,Beorn Voss,,art/roster/07.png,art/roster/portraits/07.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,08,Iven Slate,,art/people8/sheets/08.png,art/roster/portraits/08.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,09,Toll Fenwick,,art/people8/sheets/09.png,art/roster/portraits/09.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,10,Eris Vale,,art/people8/sheets/10.png,art/roster/portraits/10.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,11,Barden Flint,,art/people8/sheets/11.png,art/roster/portraits/11.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,12,Gray Venn,,art/people8/sheets/12.png,art/roster/portraits/12.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,13,Noll Bracken,,art/roster/13.png,art/roster/portraits/13.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,14,Alden Lark,,art/people8/sheets/14.png,art/roster/portraits/14.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,15,Chancellor Sable,,art/roster/15.png,art/roster/portraits/15.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,16,Tavin Moss,,art/people8/sheets/16.png,art/roster/portraits/16.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,17,Hollis Rye,,art/people8/sheets/17.png,art/roster/portraits/17.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,18,Jory Millstone,,art/people8/sheets/18.png,art/roster/portraits/18.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,19,Old Rusk,,art/roster/19.png,art/roster/portraits/19.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,20,Pell Stave,,art/roster/20.png,art/roster/portraits/20.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,21,Lio Ash,,art/people8/sheets/21.png,art/roster/portraits/21.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,22,Tarn Copper,,art/roster/22.png,art/roster/portraits/22.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,23,Sethren Fold,,art/people8/sheets/23.png,art/roster/portraits/23.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,24,Omber Brand,,art/roster/24.png,art/roster/portraits/24.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,25,Kit Wicker,,art/people8/sheets/25.png,art/roster/portraits/25.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,26,Ivory Lark,,art/people8/sheets/26.png,art/roster/portraits/26.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,27,Father Hearth,,art/people8/sheets/27.png,art/roster/portraits/27.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,28,Brother Cairn,,art/people8/sheets/28.png,art/roster/portraits/28.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,29,Watcher Nacre,,art/roster/29.png,art/roster/portraits/29.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,30,Brother Rime,,art/people8/sheets/30.png,art/roster/portraits/30.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,31,Cinder Jack,,art/people8/sheets/31.png,art/roster/portraits/31.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,32,Mara Yarrow,,art/people8/sheets/32.png,art/roster/portraits/32.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,33,Prince Saffron,,art/roster/33.png,art/roster/portraits/33.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,34,Elder Burr,,art/roster/34.png,art/roster/portraits/34.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,35,Rook Fell,,art/roster/35.png,art/roster/portraits/35.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,36,Pip Gilt,,art/people8/sheets/36.png,art/roster/portraits/36.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,37,Harl Velvet,,art/roster/37.png,art/roster/portraits/37.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,38,Finch Velvet,,art/people8/sheets/38.png,art/roster/portraits/38.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,39,Ox Marr,,art/roster/39.png,art/roster/portraits/39.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,40,Wickroot,,art/roster/40.png,art/roster/portraits/40.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,41,Provost Garnet,,art/roster/41.png,art/roster/portraits/41.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,42,Doctor Sedge,,art/roster/42.png,art/roster/portraits/42.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,43,Hesta Chalk,,art/people8/sheets/43.png,art/roster/portraits/43.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,44,Nib Hollin,,art/roster/44.png,art/roster/portraits/44.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,45,Steward Quill,,art/roster/45.png,art/roster/portraits/45.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,46,Bessa Loom,,art/roster/46.png,art/roster/portraits/46.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,47,Little Sprig,,art/roster/47.png,art/roster/portraits/47.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,48,Eadburh,,art/roster/48.png,art/roster/portraits/48.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,49,Nera Bright,,art/people8/sheets/49.png,art/roster/portraits/49.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,50,Elder Vellum,,art/roster/50.png,art/roster/portraits/50.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,51,Master Clove,,art/roster/51.png,art/roster/portraits/51.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,52,Corren Jet,,art/roster/52.png,art/roster/portraits/52.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,53,Vey Hemlock,,art/roster/53.png,art/roster/portraits/53.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,54,Aster Pearl,,art/roster/54.png,art/roster/portraits/54.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,55,Tomas Taproom,,art/people8/sheets/55.png,art/roster/portraits/55.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,56,Ashcord,,art/roster/56.png,art/roster/portraits/56.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,57,Marshal Ironhide,,art/roster/57.png,art/roster/portraits/57.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,58,Saran Russet,,art/roster/58.png,art/roster/portraits/58.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,59,Orun Longbraid,,art/roster/59.png,art/roster/portraits/59.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,60,Regent Onyx,,art/roster/60.png,art/roster/portraits/60.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,61,Kirin Silk,,art/roster/61.png,art/roster/portraits/61.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,62,Elder Sablefur,,art/roster/62.png,art/roster/portraits/62.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,63,Korr Hide,,art/roster/63.png,art/roster/portraits/63.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,64,Nerin Frost,,art/roster/64.png,art/roster/portraits/64.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,65,Taro Flintlock,,art/people8/sheets/65.png,art/roster/portraits/65.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,66,Herald Copperlung,,art/roster/66.png,art/roster/portraits/66.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,67,Mira Hearthsong,,art/people8/sheets/67.png,art/roster/portraits/67.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,68,Vale Peacock,,art/roster/68.png,art/roster/portraits/68.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,69,Uncle Cask,,art/roster/69.png,art/roster/portraits/69.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,70,The Bronze Founder,,art/roster/70.png,art/roster/portraits/70.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,71,Blackpatch,,art/roster/71.png,art/roster/portraits/71.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,72,Prior Cobalt,,art/roster/72.png,art/roster/portraits/72.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,73,The Sun Regent,,art/roster/73.png,art/roster/portraits/73.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,74,Master Cassia,,art/roster/74.png,art/roster/portraits/74.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,75,The Sand Witness,,art/roster/75.png,art/roster/portraits/75.png,needs 04G,data/roster.lua,"roster label, roles vary"
+roster,76,The Last Guest,,art/roster/76.png,art/roster/portraits/76.png,needs 04G,data/roster.lua,"roster label, roles vary"
+speaker,Eadwig,Eadwig,,art/roster/55.png,,needs 04G,data/tiles.lua,
+speaker,Old Hunlaf,Old Hunlaf,,art/roster/19.png,,needs 04G,data/tiles.lua,
+underkeep,a,Bowman,,,,needs 04G,data/underkeep.lua,
+underkeep,b,Brute,,,,needs 04G,data/underkeep.lua,
+underkeep,h,Hound,,,,needs 04G,data/underkeep.lua,
+underkeep,p,Pikeman,,,,needs 04G,data/underkeep.lua,
+underkeep,s,Swordsman,,,,needs 04G,data/underkeep.lua,

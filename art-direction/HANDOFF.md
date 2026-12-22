@@ -1,3 +1,7 @@
+## 04G roster • review pending
+
+Read incoming/04G-roster/README.md and Board.png first. Base 31bb48e verified upstream. Five approved stances unchanged. Wenna, Hrefna, Brand, Halvar and Garmund are new 48×48 standing candidates. See roles.csv for mode-specific mappings. Motion preview covers the original five only. Next collect Erik's stance and March v4 feedback separately. Resolve the four siege substitutes before wiring new side views. No production changes or automatic approvals. Earlier transfer notes below are historical.
+
 # SCYLD • art/production-04
 
 ## 04G approved character direction • 22 December 2026
