@@ -6,7 +6,7 @@ Erik approved the five 48×48 standing references in incoming/04G-study for the 
 
 Use stocky bodies, expressive faces, short limbs and grounded stances. No raised arms. Preserve the Captain’s navy hair and red cape, Beorn’s black patch over his left eye (viewer right), Osric’s smile and straw hat, the Spear Watch’s red armor accents and the Clan Sword Guard’s dark green.
 
-Motion v2 with stable boot cuffs ready for Erik in incoming/04G-motion. Review idle, front march and brace at 4×. Animated frames remain candidates. Claude Code handles runtime integration.
+Motion v3 with stable marching belts and boot cuffs ready for Erik in incoming/04G-motion. Review idle, front march and brace at 4×. Animated frames remain candidates. Claude Code handles runtime integration.
 
 ## Historical batch notes
 
