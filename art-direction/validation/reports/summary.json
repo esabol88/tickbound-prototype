@@ -8,7 +8,7 @@
   "art/people8/people/30/work.png",
   "art/people8/people/31/work.png"
  ],
- "files": 5702,
+ "files": 5701,
  "inputs": {
   "aliases": "f6abda5990236a7341bec00d8aad5fbfd9665a8db46d3a95453c54d209c3bdbe",
   "decisions": "75bff53f91ab7eeb9cabe30d23b793c3a3830909d1fcf7967c0b38fcf905c406",
@@ -16,12 +16,12 @@
   "manifest": "df7162e874df9326774de62af19be6c2b4cd626ae609c65cbf64c8b521f25ddc",
   "profile": "a48f10d282239e479d7a5c262c1dc199f0f4586cac5fd00e84e5381a664eca38",
   "registry": "766273c8802a8178f801d20bb37cc0f80dd380fa616d101060b205b608abe005",
-  "render_code": "a2ecd6599b15cd11b28f07452b010cbcbcb6baf6e7f099eeb0a319f8e7e0caea"
+  "render_code": "6077eb5ea6a78e04a907cda10473171035f4376fbf9e773a1d08635b6fb2f0e2"
  },
  "layouts_by_source": {
   "declared:manifest": 1104,
   "declared:profile": 216,
-  "missing": 4273,
+  "missing": 4272,
   "trace": 109
  },
  "locked_palettes": 0,
@@ -98,10 +98,9 @@
   "art/chars48/rise/Wenna.png",
   "art/portraits/Beorn.png",
   "art/portraits/Brand.png",
-  "art/portraits/Hrefna.png",
-  "art/trial/barracks/bunk.png"
+  "art/portraits/Hrefna.png"
  ],
- "not_seen_in_captures": 3600,
+ "not_seen_in_captures": 3599,
  "not_seen_note": "not seen in captures does not mean unused",
  "profile": "scyld v1",
  "props": {
