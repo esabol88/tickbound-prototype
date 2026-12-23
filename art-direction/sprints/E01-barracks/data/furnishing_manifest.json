@@ -1,0 +1,1930 @@
+{
+ "canvas": {
+  "size": [
+   416,
+   288
+  ],
+  "art_px_per_world_px": 1,
+  "screen_px_per_art_px": 2,
+  "headroom_px": 64,
+  "world_origin_px": [
+   320,
+   2464
+  ],
+  "mapping": "canvas_x = world_x - 320; canvas_y = world_y - 2464; cell (tx,ty) top-left = ((tx-10)*32, (ty-79)*32+64)",
+  "figure_anchor": "feet at (cell_x+16, cell_y+31); sheet cell 48x48, anchor (24,47)",
+  "projection": "oblique: floor unforeshortened, verticals straight up, no vanishing point",
+  "status": "PROPOSAL, awaiting gate 1"
+ },
+ "room": {
+  "rect_cells": [
+   10,
+   79,
+   13,
+   7
+  ],
+  "interior_cells": [
+   11,
+   80,
+   11,
+   5
+  ],
+  "walkable": [
+   [
+    11,
+    80
+   ],
+   [
+    11,
+    81
+   ],
+   [
+    11,
+    82
+   ],
+   [
+    11,
+    83
+   ],
+   [
+    11,
+    84
+   ],
+   [
+    12,
+    80
+   ],
+   [
+    12,
+    82
+   ],
+   [
+    12,
+    83
+   ],
+   [
+    13,
+    80
+   ],
+   [
+    13,
+    81
+   ],
+   [
+    13,
+    82
+   ],
+   [
+    13,
+    83
+   ],
+   [
+    13,
+    84
+   ],
+   [
+    14,
+    80
+   ],
+   [
+    14,
+    82
+   ],
+   [
+    14,
+    83
+   ],
+   [
+    15,
+    80
+   ],
+   [
+    15,
+    81
+   ],
+   [
+    15,
+    82
+   ],
+   [
+    15,
+    83
+   ],
+   [
+    15,
+    84
+   ],
+   [
+    16,
+    80
+   ],
+   [
+    16,
+    81
+   ],
+   [
+    16,
+    83
+   ],
+   [
+    16,
+    84
+   ],
+   [
+    17,
+    80
+   ],
+   [
+    17,
+    81
+   ],
+   [
+    17,
+    82
+   ],
+   [
+    17,
+    83
+   ],
+   [
+    17,
+    84
+   ],
+   [
+    18,
+    80
+   ],
+   [
+    18,
+    82
+   ],
+   [
+    18,
+    83
+   ],
+   [
+    19,
+    80
+   ],
+   [
+    19,
+    81
+   ],
+   [
+    19,
+    82
+   ],
+   [
+    19,
+    83
+   ],
+   [
+    19,
+    84
+   ],
+   [
+    20,
+    80
+   ],
+   [
+    20,
+    82
+   ],
+   [
+    20,
+    83
+   ],
+   [
+    21,
+    80
+   ],
+   [
+    21,
+    81
+   ],
+   [
+    21,
+    82
+   ],
+   [
+    21,
+    83
+   ],
+   [
+    21,
+    84
+   ]
+  ],
+  "blocked": [
+   [
+    10,
+    79
+   ],
+   [
+    10,
+    80
+   ],
+   [
+    10,
+    81
+   ],
+   [
+    10,
+    82
+   ],
+   [
+    10,
+    83
+   ],
+   [
+    10,
+    84
+   ],
+   [
+    10,
+    85
+   ],
+   [
+    11,
+    79
+   ],
+   [
+    11,
+    85
+   ],
+   [
+    12,
+    79
+   ],
+   [
+    12,
+    81
+   ],
+   [
+    12,
+    84
+   ],
+   [
+    12,
+    85
+   ],
+   [
+    13,
+    79
+   ],
+   [
+    13,
+    85
+   ],
+   [
+    14,
+    79
+   ],
+   [
+    14,
+    81
+   ],
+   [
+    14,
+    84
+   ],
+   [
+    14,
+    85
+   ],
+   [
+    15,
+    79
+   ],
+   [
+    15,
+    85
+   ],
+   [
+    16,
+    79
+   ],
+   [
+    16,
+    82
+   ],
+   [
+    16,
+    85
+   ],
+   [
+    17,
+    79
+   ],
+   [
+    17,
+    85
+   ],
+   [
+    18,
+    79
+   ],
+   [
+    18,
+    81
+   ],
+   [
+    18,
+    84
+   ],
+   [
+    18,
+    85
+   ],
+   [
+    19,
+    79
+   ],
+   [
+    19,
+    85
+   ],
+   [
+    20,
+    79
+   ],
+   [
+    20,
+    81
+   ],
+   [
+    20,
+    84
+   ],
+   [
+    20,
+    85
+   ],
+   [
+    21,
+    79
+   ],
+   [
+    21,
+    85
+   ],
+   [
+    22,
+    79
+   ],
+   [
+    22,
+    80
+   ],
+   [
+    22,
+    81
+   ],
+   [
+    22,
+    83
+   ],
+   [
+    22,
+    84
+   ],
+   [
+    22,
+    85
+   ]
+  ],
+  "door": [
+   22,
+   82
+  ]
+ },
+ "permanent_features": [
+  {
+   "name": "north wall face (row 79 plus 64 px headroom)",
+   "rect": [
+    0,
+    0,
+    416,
+    96
+   ]
+  },
+  {
+   "name": "west wall",
+   "rect": [
+    0,
+    96,
+    32,
+    160
+   ]
+  },
+  {
+   "name": "east wall",
+   "rect": [
+    384,
+    96,
+    32,
+    160
+   ]
+  },
+  {
+   "name": "south wall cap",
+   "rect": [
+    0,
+    256,
+    416,
+    32
+   ]
+  },
+  {
+   "name": "east door opening (22,82)",
+   "rect": [
+    384,
+    160,
+    32,
+    32
+   ]
+  },
+  {
+   "name": "window opening (17,79)",
+   "rect": [
+    224,
+    64,
+    32,
+    32
+   ]
+  },
+  {
+   "name": "stove chimney breast (15,79)",
+   "rect": [
+    160,
+    64,
+    32,
+    32
+   ]
+  }
+ ],
+ "light_sources": [
+  {
+   "name": "stove",
+   "at": [
+    176,
+    82
+   ],
+   "requires": "tier>=2"
+  },
+  {
+   "name": "window daylight",
+   "at": [
+    240,
+    89
+   ],
+   "requires": "project:barracksGlass"
+  },
+  {
+   "name": "lantern",
+   "at": [
+    208,
+    80
+   ],
+   "requires": "tier>=1"
+  },
+  {
+   "name": "lantern",
+   "at": [
+    48,
+    80
+   ],
+   "requires": "tier>=3"
+  },
+  {
+   "name": "lantern",
+   "at": [
+    304,
+    80
+   ],
+   "requires": "tier>=2"
+  },
+  {
+   "name": "lantern",
+   "at": [
+    16,
+    240
+   ],
+   "requires": "tier>=3"
+  },
+  {
+   "name": "lantern",
+   "at": [
+    400,
+    240
+   ],
+   "requires": "tier>=3"
+  }
+ ],
+ "interaction_points": [
+  {
+   "name": "bunk/hall heart (16,82)",
+   "cell": [
+    16,
+    82
+   ]
+  },
+  {
+   "name": "stove clue (13,83), tier 1 only",
+   "cell": [
+    13,
+    83
+   ]
+  },
+  {
+   "name": "door (22,82)",
+   "cell": [
+    22,
+    82
+   ]
+  },
+  {
+   "name": "evening: Beorn (13,82)",
+   "cell": [
+    13,
+    82
+   ]
+  },
+  {
+   "name": "evening: Osric (17,83)",
+   "cell": [
+    17,
+    83
+   ]
+  },
+  {
+   "name": "evening: Garmund (19,81)",
+   "cell": [
+    19,
+    81
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "bunk_01",
+   "kind": "bunk",
+   "world_cell": [
+    12,
+    81
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    64,
+    128,
+    32,
+    32
+   ],
+   "envelope_px": [
+    56,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    80,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_02",
+   "kind": "bunk",
+   "world_cell": [
+    14,
+    81
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    128,
+    128,
+    32,
+    32
+   ],
+   "envelope_px": [
+    120,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    144,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_03",
+   "kind": "bunk",
+   "world_cell": [
+    18,
+    81
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    256,
+    128,
+    32,
+    32
+   ],
+   "envelope_px": [
+    248,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    272,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_04",
+   "kind": "bunk",
+   "world_cell": [
+    20,
+    81
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    320,
+    128,
+    32,
+    32
+   ],
+   "envelope_px": [
+    312,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    336,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_05",
+   "kind": "bunk",
+   "world_cell": [
+    16,
+    82
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    192,
+    160,
+    32,
+    32
+   ],
+   "envelope_px": [
+    184,
+    140,
+    48,
+    52
+   ],
+   "anchor_px": [
+    208,
+    192
+   ],
+   "sorting": "ysort",
+   "sort_y": 192,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell; also the hall's interaction point"
+  },
+  {
+   "id": "bunk_06",
+   "kind": "bunk",
+   "world_cell": [
+    12,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    64,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    56,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    80,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_07",
+   "kind": "bunk",
+   "world_cell": [
+    14,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    128,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    120,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    144,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_08",
+   "kind": "bunk",
+   "world_cell": [
+    18,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    256,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    248,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    272,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunk_09",
+   "kind": "bunk",
+   "world_cell": [
+    20,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    320,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    312,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    336,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "current_source": "map terrain 'bunk' + keep5 base.png",
+   "note": "blocks its cell"
+  },
+  {
+   "id": "bunkCurtains",
+   "kind": "hanging",
+   "world_cell": [
+    12,
+    79
+   ],
+   "footprint_cells": [
+    3,
+    1
+   ],
+   "footprint_px": [
+    64,
+    64,
+    96,
+    32
+   ],
+   "envelope_px": [
+    64,
+    40,
+    96,
+    56
+   ],
+   "anchor_px": [
+    112,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "hanging",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": ""
+  },
+  {
+   "id": "barracksGlass",
+   "kind": "window",
+   "world_cell": [
+    17,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    224,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    224,
+    32,
+    32,
+    64
+   ],
+   "anchor_px": [
+    240,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "project:barracksGlass",
+   "reuse_group": "window",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": "permanent opening; glazing is the restoration"
+  },
+  {
+   "id": "watchFlag",
+   "kind": "flag",
+   "world_cell": [
+    20,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    320,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    320,
+    32,
+    32,
+    64
+   ],
+   "anchor_px": [
+    336,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "project:watchFlag",
+   "reuse_group": "flag",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": ""
+  },
+  {
+   "id": "stove",
+   "kind": "hearth",
+   "world_cell": [
+    15,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    160,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    152,
+    24,
+    48,
+    72
+   ],
+   "anchor_px": [
+    176,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "project:stove (= hall tier 2)",
+   "reuse_group": "hearth",
+   "current_source": "art/keep5/greatworks/gw_stove*.png",
+   "note": "great work; found at the clue (13,83)"
+  },
+  {
+   "id": "lockersW",
+   "kind": "footlocker",
+   "world_cell": [
+    11,
+    82
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    32,
+    160,
+    32,
+    32
+   ],
+   "envelope_px": [
+    32,
+    164,
+    32,
+    28
+   ],
+   "anchor_px": [
+    48,
+    192
+   ],
+   "sorting": "ysort",
+   "sort_y": 192,
+   "requires": "project:lockersW",
+   "reuse_group": "footlocker",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": "walkable cell: collision unchanged"
+  },
+  {
+   "id": "lockersE",
+   "kind": "footlocker",
+   "world_cell": [
+    21,
+    83
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    352,
+    192,
+    32,
+    32
+   ],
+   "envelope_px": [
+    352,
+    196,
+    32,
+    28
+   ],
+   "anchor_px": [
+    368,
+    224
+   ],
+   "sorting": "ysort",
+   "sort_y": 224,
+   "requires": "project:lockersE",
+   "reuse_group": "footlocker",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": "walkable cell"
+  },
+  {
+   "id": "barracksRug",
+   "kind": "rug",
+   "world_cell": [
+    17,
+    82
+   ],
+   "footprint_cells": [
+    4,
+    2
+   ],
+   "footprint_px": [
+    224,
+    160,
+    128,
+    64
+   ],
+   "envelope_px": [
+    224,
+    160,
+    128,
+    64
+   ],
+   "anchor_px": [
+    288,
+    224
+   ],
+   "sorting": "floor",
+   "sort_y": 224,
+   "requires": "project:barracksRug",
+   "reuse_group": "rug",
+   "current_source": "art/keep5 (project art or atlas)",
+   "note": ""
+  },
+  {
+   "id": "memorial_1",
+   "kind": "memorial hook",
+   "world_cell": [
+    11,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    36,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    48,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:1",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_2",
+   "kind": "memorial hook",
+   "world_cell": [
+    21,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    352,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    356,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    368,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:2",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_3",
+   "kind": "memorial hook",
+   "world_cell": [
+    16,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    192,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    196,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    208,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:3",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_4",
+   "kind": "memorial hook",
+   "world_cell": [
+    18,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    256,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    260,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    272,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:4",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_5",
+   "kind": "memorial hook",
+   "world_cell": [
+    19,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    288,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    292,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    304,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:5",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_6",
+   "kind": "memorial hook",
+   "world_cell": [
+    13,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    96,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    100,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    112,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:6 and no bunkCurtains",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_7",
+   "kind": "memorial hook",
+   "world_cell": [
+    12,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    64,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    68,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    80,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:7 and no bunkCurtains",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "memorial_8",
+   "kind": "memorial hook",
+   "world_cell": [
+    14,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    128,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    132,
+    56,
+    24,
+    32
+   ],
+   "anchor_px": [
+    144,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "fallen:8 and no bunkCurtains",
+   "reuse_group": "memorial_hook",
+   "current_source": "art/keep5/memorial/memorial_hook.png",
+   "note": "appears only when a named defender has fallen"
+  },
+  {
+   "id": "smith_arch",
+   "kind": "wall display",
+   "world_cell": [
+    11,
+    79
+   ],
+   "footprint_cells": [
+    2,
+    1
+   ],
+   "footprint_px": [
+    32,
+    64,
+    64,
+    32
+   ],
+   "envelope_px": [
+    40,
+    34,
+    48,
+    62
+   ],
+   "anchor_px": [
+    64,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "current_source": "art/keep8/halls/barracks/t2.png",
+   "note": ""
+  },
+  {
+   "id": "shield_plaque",
+   "kind": "wall display",
+   "world_cell": [
+    16,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    192,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    192,
+    64,
+    32,
+    32
+   ],
+   "anchor_px": [
+    208,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "current_source": "art/keep8/halls/barracks/t2.png",
+   "note": ""
+  },
+  {
+   "id": "sword_rack_wall",
+   "kind": "wall display",
+   "world_cell": [
+    18,
+    79
+   ],
+   "footprint_cells": [
+    3,
+    1
+   ],
+   "footprint_px": [
+    256,
+    64,
+    96,
+    32
+   ],
+   "envelope_px": [
+    256,
+    48,
+    96,
+    48
+   ],
+   "anchor_px": [
+    304,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "current_source": "art/keep8/halls/barracks/t2.png",
+   "note": ""
+  },
+  {
+   "id": "armour_alcove",
+   "kind": "wall display",
+   "world_cell": [
+    21,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    352,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    348,
+    34,
+    40,
+    62
+   ],
+   "anchor_px": [
+    368,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "current_source": "art/keep8/halls/barracks/t2.png",
+   "note": ""
+  },
+  {
+   "id": "banner_W",
+   "kind": "banner",
+   "world_cell": [
+    11,
+    80
+   ],
+   "footprint_cells": [
+    1,
+    2
+   ],
+   "footprint_px": [
+    32,
+    96,
+    32,
+    64
+   ],
+   "envelope_px": [
+    36,
+    96,
+    24,
+    64
+   ],
+   "anchor_px": [
+    48,
+    160
+   ],
+   "sorting": "wall",
+   "sort_y": 160,
+   "requires": "tier>=3",
+   "reuse_group": "banner",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": "walkable cell: hang it on the side wall"
+  },
+  {
+   "id": "banner_E",
+   "kind": "banner",
+   "world_cell": [
+    21,
+    80
+   ],
+   "footprint_cells": [
+    1,
+    2
+   ],
+   "footprint_px": [
+    352,
+    96,
+    32,
+    64
+   ],
+   "envelope_px": [
+    356,
+    96,
+    24,
+    64
+   ],
+   "anchor_px": [
+    368,
+    160
+   ],
+   "sorting": "wall",
+   "sort_y": 160,
+   "requires": "tier>=3",
+   "reuse_group": "banner",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": "walkable cell: hang it on the side wall"
+  },
+  {
+   "id": "chest_W",
+   "kind": "chest",
+   "world_cell": [
+    12,
+    80
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    64,
+    96,
+    32,
+    32
+   ],
+   "envelope_px": [
+    64,
+    100,
+    32,
+    28
+   ],
+   "anchor_px": [
+    80,
+    128
+   ],
+   "sorting": "ysort",
+   "sort_y": 128,
+   "requires": "tier>=3",
+   "reuse_group": "footlocker",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": "walkable cell"
+  },
+  {
+   "id": "chest_E",
+   "kind": "chest",
+   "world_cell": [
+    19,
+    80
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    288,
+    96,
+    32,
+    32
+   ],
+   "envelope_px": [
+    288,
+    100,
+    32,
+    28
+   ],
+   "anchor_px": [
+    304,
+    128
+   ],
+   "sorting": "ysort",
+   "sort_y": 128,
+   "requires": "tier>=3",
+   "reuse_group": "footlocker",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": "walkable cell"
+  },
+  {
+   "id": "weapon_rack",
+   "kind": "weapon rack",
+   "world_cell": [
+    11,
+    83
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    32,
+    192,
+    32,
+    32
+   ],
+   "envelope_px": [
+    32,
+    184,
+    32,
+    40
+   ],
+   "anchor_px": [
+    48,
+    224
+   ],
+   "sorting": "ysort",
+   "sort_y": 224,
+   "requires": "tier>=3",
+   "reuse_group": "weapon_rack",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": "walkable cell"
+  },
+  {
+   "id": "runner",
+   "kind": "rug",
+   "world_cell": [
+    15,
+    82
+   ],
+   "footprint_cells": [
+    3,
+    3
+   ],
+   "footprint_px": [
+    160,
+    160,
+    96,
+    96
+   ],
+   "envelope_px": [
+    176,
+    160,
+    64,
+    96
+   ],
+   "anchor_px": [
+    208,
+    256
+   ],
+   "sorting": "floor",
+   "sort_y": 256,
+   "requires": "tier>=3",
+   "reuse_group": "rug",
+   "current_source": "art/keep8/halls/barracks/t3.png",
+   "note": ""
+  },
+  {
+   "id": "lantern_1",
+   "kind": "lantern",
+   "world_cell": [
+    11,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    32,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    36,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    48,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "tier>=2",
+   "reuse_group": "lantern",
+   "current_source": "keep8 tier layers",
+   "note": "light source"
+  },
+  {
+   "id": "lantern_2",
+   "kind": "lantern",
+   "world_cell": [
+    16,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    192,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    196,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    208,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "tier>=1",
+   "reuse_group": "lantern",
+   "current_source": "keep8 tier layers",
+   "note": "light source"
+  },
+  {
+   "id": "lantern_3",
+   "kind": "lantern",
+   "world_cell": [
+    19,
+    79
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    288,
+    64,
+    32,
+    32
+   ],
+   "envelope_px": [
+    292,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    304,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "tier>=2",
+   "reuse_group": "lantern",
+   "current_source": "keep8 tier layers",
+   "note": "light source"
+  },
+  {
+   "id": "lantern_4",
+   "kind": "lantern",
+   "world_cell": [
+    10,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    0,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    4,
+    220,
+    24,
+    32
+   ],
+   "anchor_px": [
+    16,
+    252
+   ],
+   "sorting": "wall",
+   "sort_y": 252,
+   "requires": "tier>=3",
+   "reuse_group": "lantern",
+   "current_source": "keep8 tier layers",
+   "note": "light source"
+  },
+  {
+   "id": "lantern_5",
+   "kind": "lantern",
+   "world_cell": [
+    22,
+    84
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    384,
+    224,
+    32,
+    32
+   ],
+   "envelope_px": [
+    388,
+    220,
+    24,
+    32
+   ],
+   "anchor_px": [
+    400,
+    252
+   ],
+   "sorting": "wall",
+   "sort_y": 252,
+   "requires": "tier>=3",
+   "reuse_group": "lantern",
+   "current_source": "keep8 tier layers",
+   "note": "light source"
+  },
+  {
+   "id": "door_east",
+   "kind": "door",
+   "world_cell": [
+    22,
+    82
+   ],
+   "footprint_cells": [
+    1,
+    1
+   ],
+   "footprint_px": [
+    384,
+    160,
+    32,
+    32
+   ],
+   "envelope_px": [
+    380,
+    136,
+    40,
+    56
+   ],
+   "anchor_px": [
+    400,
+    192
+   ],
+   "sorting": "foreground",
+   "sort_y": 192,
+   "requires": "always",
+   "reuse_group": "door",
+   "current_source": "keep5 base.png / tile door",
+   "note": "the only way in; open and shut states"
+  }
+ ]
+}

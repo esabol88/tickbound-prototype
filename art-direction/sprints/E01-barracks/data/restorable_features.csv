@@ -1,0 +1,16 @@
+feature,depends on,visual states
+room shell,job:barracks,"ruined (rubble, debris, broken roof edge) | repaired"
+east door,always,shut | open
+window glazing,project:barracksGlass,broken or boarded | fitted (3 finishes)
+stove,"project:stove, hall tier 2","rusted remains (ruin) | fitted base | fine | grand; fire animation; clue glint and read clue at (13,83)"
+bunks x9,job:barracks,wreckage (part of ruined shell) | standing; optional tier-3 look; fallen: empty bunk variant
+bunk curtains,project,absent | fitted (3 finishes)
+watch flag,project,absent | fitted (3 finishes)
+west footlockers,project,absent | fitted (3 finishes)
+east footlockers,project,absent | fitted (3 finishes)
+barracks rug,project,absent | fitted (3 finishes)
+tier 2 wall displays x4,hall tier 2,absent | present
+"tier 3 banners, chests, weapon rack, runner","hall tier 3 (120 silver, 3 nights)",absent | present
+lanterns x5,tiers 1-3,"absent | present, lit at dusk and night"
+memorial hooks x8,a named defender has fallen,absent | weapon hung (8 weapons)
+wall lost,the zone behind the wall falls,current game shows a lost state for halls; confirm whether the barracks needs one
