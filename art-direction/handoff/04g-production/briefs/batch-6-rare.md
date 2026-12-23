@@ -91,7 +91,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Sheets:** directions
 - **References:** `art/roster/15.png`, `art/roster/portraits/15.png`
 
-### 9. Old Rusk · `roster-19`
+### 9. Old Wonred · `roster-19`
 
 - **Who:** roster resident; prominence low (appears at random or once in a run)
 - **Wears:** bald, big white beard, laughing; red-brown cloak
@@ -100,7 +100,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents; prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
 - **References:** `art/roster/19.png`, `art/roster/portraits/19.png`
-- **Note:** a different person from the keep's Old Rusk; to be renamed (name not chosen)
+- **Note:** renamed to Old Wonred (was Old Rusk); the game still shows the old name
 
 ### 10. Pell Stave · `roster-20`
 

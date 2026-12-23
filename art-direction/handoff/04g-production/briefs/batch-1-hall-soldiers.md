@@ -193,12 +193,12 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - burned villagers (`burned_company`): a unit on the old board (earlier campaign); drawn with Brand (04G)'s figure
 - Aelfric (`company-aelfric`): uses the crowd figure Sword-Recruit; no art of its own (covered when Sword-Recruit is made)
 - Brihtwyn (`company-brihtwyn`): uses the crowd figure Bow-Warden; no art of its own (covered when Bow-Warden is made)
-- Eadric (`company-eadric`): uses the crowd figure Spear-Watch; no art of its own (already in 04G: Spear-Watch)
+- Ordlaf (`company-eadric`, was Eadric): uses the crowd figure Spear-Watch; no art of its own (already in 04G: Spear-Watch)
 - Godwine (`company-godwine`): uses the crowd figure Shield-Guard; no art of its own (covered when Shield-Guard is made)
-- Leofwine (`company-leofwine`): uses the crowd figure Spear-Veteran; no art of its own (covered when Spear-Veteran is made)
+- Guthlaf (`company-leofwine`, was Leofwine): uses the crowd figure Spear-Veteran; no art of its own (covered when Spear-Veteran is made)
 - Oswy (`company-oswy`): uses the crowd figure Axe-Forester; no art of its own (covered when Axe-Forester is made)
 - Sigeburh (`company-sigeburh`): uses the crowd figure Bow-Scout; no art of its own (covered when Bow-Scout is made)
-- Wulfstan (`company-wulfstan`): uses the crowd figure Shield-Sentry; no art of its own (covered when Shield-Sentry is made)
+- Wulfgar (`company-wulfstan`, was Wulfstan): uses the crowd figure Shield-Sentry; no art of its own (covered when Shield-Sentry is made)
 - recruit (`hero`): the generic "recruit" actor: always drawn with the figure of the person it stands for
 - hunters (`hunter_company`): a unit on the old board (earlier campaign); drawn with Hrefna (04G)'s figure
 - Cyneburh (`joiners-cyneburh`): uses the crowd figure Spear-Watch; no art of its own (already in 04G: Spear-Watch)

@@ -17,8 +17,7 @@
   "painted or tiled fortress (tiled repaint on hold)",
   "approve 04G motion before later batches",
   "creature, rider and siege-crew specs",
-  "whether militia ranks and Host siege units get their own 04G art",
-  "new names for roster-19 and three company soldiers"
+  "whether militia ranks and Host siege units get their own 04G art"
  ],
  "characters": [
   {
@@ -4134,7 +4133,7 @@
   },
   {
    "id": "roster-19",
-   "name": "Old Rusk",
+   "name": "Old Wonred",
    "batch": 6,
    "order": 9,
    "status": "needs art",
@@ -4157,7 +4156,7 @@
    "roster_entries": [
     "roster:19"
    ],
-   "note": "a different person from the keep's Old Rusk; to be renamed (name not chosen)",
+   "note": "renamed to Old Wonred (was Old Rusk); the game still shows the old name",
    "deliver_to": "art-direction/incoming/04G-batch6/<sheet>/roster-19.png"
   },
   {
@@ -7839,5 +7838,27 @@
    "shot_kind": "in-game capture"
   }
  ],
- "identity_decisions": "characters/DECISIONS.md"
+ "identity_decisions": "characters/DECISIONS.md",
+ "pending_code_changes": [
+  {
+   "id": "roster-19",
+   "old": "Old Rusk",
+   "new": "Old Wonred"
+  },
+  {
+   "id": "company-eadric",
+   "old": "Eadric",
+   "new": "Ordlaf"
+  },
+  {
+   "id": "company-wulfstan",
+   "old": "Wulfstan",
+   "new": "Wulfgar"
+  },
+  {
+   "id": "company-leofwine",
+   "old": "Leofwine",
+   "new": "Guthlaf"
+  }
+ ]
 }
