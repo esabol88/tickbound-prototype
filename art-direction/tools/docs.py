@@ -70,7 +70,7 @@ def main():
         ],
         approved_directions=[dict(id=k, statement=v, names_no_file=True, approved_on=DEC.get("approved_on"))
                              for k, v in sorted(DEC.get("statements", {}).items(), key=lambda i: int(i[0][1:]))],
-        approved_files=[],
+        approved_files=DEC.get("approved_files", []),
         proposed_general=[
             ref("C1 captain master sprite", "art/upper/Actor/captain32.png", "29 px tall, four directions", "D14"),
             ref("C2 named-character sprite", "art/people32/garmund.png", "matches captain construction", "D9"),

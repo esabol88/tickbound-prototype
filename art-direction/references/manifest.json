@@ -128,7 +128,98 @@
    "approved_on": "2026-12-22"
   }
  ],
- "approved_files": [],
+ "approved_files": [
+  {
+   "code": "P1",
+   "path": "art-direction/incoming/brand/painted.png",
+   "target": "art/portraits/Brand.png",
+   "sha256": "0328341361d2c59e34afe71f3fc89c11e879cfd695e0942cb0e9ada8632a6c20",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "P2",
+   "path": "art-direction/incoming/wenna/painted.png",
+   "target": "art/bells/42.png",
+   "sha256": "a4078e520ce9ca347abd14b605ea765dabb43d085f03e2b0f805404f729cceaa",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "P3",
+   "path": "art-direction/incoming/hrefna/painted.png",
+   "target": "art/portraits/Hrefna.png",
+   "sha256": "869a98a0408e63e07c43e3f4fc4fe131a72740bc0e6ff861dc4d549b572d2ac1",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "P4",
+   "path": "art-direction/incoming/beorn/painted.png",
+   "target": "art/portraits/Beorn.png",
+   "sha256": "0a856ec390d074194d87e99f87dca2a9c0e2f0d59af1e49ac45cbcd5fce56bf3",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "P5",
+   "path": "art-direction/incoming/halvar/painted.png",
+   "target": "art/bells/07.png",
+   "sha256": "8e589c7878768af3d54e43cb8e2aca6b4e11fb58668bcc62e8bd54e3112478b5",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "C2",
+   "path": "art-direction/incoming/garmund/compact.png",
+   "target": "art/keep5/people/garm/portrait.png",
+   "sha256": "eff76cf833fac796a43eaa26007770af04e46e5d826a95ec9ce580c39cb322ef",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "C3",
+   "path": "art-direction/incoming/revision/beorn/compact.png",
+   "target": "art/keep5/people/axe/portrait.png",
+   "sha256": "e642a64b1dd017b3416622864d39e1ff2727da038c4b5fb7fa0aa7e21ba0dd58",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "W1",
+   "path": "art-direction/incoming/people8/23-work.png",
+   "target": "art/people8/people/23/work.png",
+   "sha256": "b5736880812c9b7a295cac2030b231008636faa361d615ce4364c643bd66e433",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "W2",
+   "path": "art-direction/incoming/people8/30-work.png",
+   "target": "art/people8/people/30/work.png",
+   "sha256": "a878d774f1fddfefbe30270f96d51c1bf0fae6b22eaf788b4aa829acedac4c55",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  },
+  {
+   "code": "W3",
+   "path": "art-direction/incoming/people8/31-work.png",
+   "target": "art/people8/people/31/work.png",
+   "sha256": "c2287040a5aa191b02a9d533ba40e9882b782192797dcac3060fe5f7ccf75339",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23"
+  }
+ ],
  "proposed_general": [
   {
    "subject": "C1 captain master sprite",

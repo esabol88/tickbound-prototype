@@ -1,6 +1,6 @@
 # SCYLD: master art direction
 
-**Status: directions D1-D15 approved by the creative director on 2026-12-22. No art file is approved.**
+**Status: directions D1-D15 approved by the creative director on 2026-12-22. Approved files are listed in `art-direction/references/manifest.json`; none is integrated.**
 Lines marked **[DIRECTED]** are approved direction. **[PROPOSED]** lines are recommendations and bind nothing
 until approved. Measurements are from the code at commit `71ef99a`.
 
