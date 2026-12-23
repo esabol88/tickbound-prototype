@@ -1,0 +1,1254 @@
+{
+ "status": "PROPOSAL E01b. Campaign floor plan, east door, 32 px grid, 416x288 canvas, 1:1 art pixels, oblique projection and no extra tier bunks are approved; bunk count, bunk width and these positions are not.",
+ "canvas": {
+  "size": [
+   416,
+   288
+  ],
+  "mapping": "canvas = world - (320, 2464)"
+ },
+ "bunks": {
+  "proposed_count": 8,
+  "width_options": [
+   40,
+   44,
+   48
+  ],
+  "shown": 48
+ },
+ "nine_bunk_variant": {
+  "add": {
+   "id": "bunk_09",
+   "cell": [
+    16,
+    82
+   ],
+   "envelope_px": [
+    184,
+    140,
+    48,
+    52
+   ]
+  }
+ },
+ "hall_interaction": {
+  "with_8_bunks": {
+   "bump": [
+    15,
+    79
+   ],
+   "from_cell": [
+    15,
+    80
+   ]
+  },
+  "with_9_bunks": {
+   "bump": [
+    16,
+    82
+   ]
+  }
+ },
+ "walkable_8": [
+  [
+   11,
+   80
+  ],
+  [
+   12,
+   80
+  ],
+  [
+   13,
+   80
+  ],
+  [
+   14,
+   80
+  ],
+  [
+   15,
+   80
+  ],
+  [
+   16,
+   80
+  ],
+  [
+   17,
+   80
+  ],
+  [
+   18,
+   80
+  ],
+  [
+   19,
+   80
+  ],
+  [
+   20,
+   80
+  ],
+  [
+   21,
+   80
+  ],
+  [
+   11,
+   81
+  ],
+  [
+   13,
+   81
+  ],
+  [
+   15,
+   81
+  ],
+  [
+   16,
+   81
+  ],
+  [
+   17,
+   81
+  ],
+  [
+   19,
+   81
+  ],
+  [
+   21,
+   81
+  ],
+  [
+   11,
+   82
+  ],
+  [
+   12,
+   82
+  ],
+  [
+   13,
+   82
+  ],
+  [
+   14,
+   82
+  ],
+  [
+   15,
+   82
+  ],
+  [
+   16,
+   82
+  ],
+  [
+   17,
+   82
+  ],
+  [
+   18,
+   82
+  ],
+  [
+   19,
+   82
+  ],
+  [
+   20,
+   82
+  ],
+  [
+   21,
+   82
+  ],
+  [
+   11,
+   83
+  ],
+  [
+   12,
+   83
+  ],
+  [
+   13,
+   83
+  ],
+  [
+   14,
+   83
+  ],
+  [
+   15,
+   83
+  ],
+  [
+   16,
+   83
+  ],
+  [
+   17,
+   83
+  ],
+  [
+   18,
+   83
+  ],
+  [
+   19,
+   83
+  ],
+  [
+   20,
+   83
+  ],
+  [
+   21,
+   83
+  ],
+  [
+   11,
+   84
+  ],
+  [
+   13,
+   84
+  ],
+  [
+   15,
+   84
+  ],
+  [
+   16,
+   84
+  ],
+  [
+   17,
+   84
+  ],
+  [
+   19,
+   84
+  ],
+  [
+   21,
+   84
+  ]
+ ],
+ "door": [
+  22,
+  82
+ ],
+ "items": [
+  {
+   "id": "bunk_01",
+   "kind": "bunk",
+   "envelope_px": [
+    56,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    80,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    12,
+    81
+   ],
+   "empty_state_for": "fallen:1"
+  },
+  {
+   "id": "curtain_01",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    59,
+    114,
+    10,
+    32
+   ],
+   "anchor_px": [
+    64,
+    146
+   ],
+   "sorting": "attached",
+   "sort_y": 146,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_01"
+  },
+  {
+   "id": "footlocker_01",
+   "kind": "footlocker",
+   "envelope_px": [
+    60,
+    148,
+    22,
+    12
+   ],
+   "anchor_px": [
+    71,
+    160
+   ],
+   "sorting": "attached",
+   "sort_y": 160,
+   "requires": "project:lockersW",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_01"
+  },
+  {
+   "id": "bunk_02",
+   "kind": "bunk",
+   "envelope_px": [
+    120,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    144,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    14,
+    81
+   ],
+   "empty_state_for": "fallen:2"
+  },
+  {
+   "id": "curtain_02",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    123,
+    114,
+    10,
+    32
+   ],
+   "anchor_px": [
+    128,
+    146
+   ],
+   "sorting": "attached",
+   "sort_y": 146,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_02"
+  },
+  {
+   "id": "footlocker_02",
+   "kind": "footlocker",
+   "envelope_px": [
+    124,
+    148,
+    22,
+    12
+   ],
+   "anchor_px": [
+    135,
+    160
+   ],
+   "sorting": "attached",
+   "sort_y": 160,
+   "requires": "project:lockersW",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_02"
+  },
+  {
+   "id": "bunk_03",
+   "kind": "bunk",
+   "envelope_px": [
+    248,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    272,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    18,
+    81
+   ],
+   "empty_state_for": "fallen:3"
+  },
+  {
+   "id": "curtain_03",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    251,
+    114,
+    10,
+    32
+   ],
+   "anchor_px": [
+    256,
+    146
+   ],
+   "sorting": "attached",
+   "sort_y": 146,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_03"
+  },
+  {
+   "id": "footlocker_03",
+   "kind": "footlocker",
+   "envelope_px": [
+    252,
+    148,
+    22,
+    12
+   ],
+   "anchor_px": [
+    263,
+    160
+   ],
+   "sorting": "attached",
+   "sort_y": 160,
+   "requires": "project:lockersE",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_03"
+  },
+  {
+   "id": "bunk_04",
+   "kind": "bunk",
+   "envelope_px": [
+    312,
+    108,
+    48,
+    52
+   ],
+   "anchor_px": [
+    336,
+    160
+   ],
+   "sorting": "ysort",
+   "sort_y": 160,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    20,
+    81
+   ],
+   "empty_state_for": "fallen:4"
+  },
+  {
+   "id": "curtain_04",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    315,
+    114,
+    10,
+    32
+   ],
+   "anchor_px": [
+    320,
+    146
+   ],
+   "sorting": "attached",
+   "sort_y": 146,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_04"
+  },
+  {
+   "id": "footlocker_04",
+   "kind": "footlocker",
+   "envelope_px": [
+    316,
+    148,
+    22,
+    12
+   ],
+   "anchor_px": [
+    327,
+    160
+   ],
+   "sorting": "attached",
+   "sort_y": 160,
+   "requires": "project:lockersE",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_04"
+  },
+  {
+   "id": "bunk_05",
+   "kind": "bunk",
+   "envelope_px": [
+    56,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    80,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    12,
+    84
+   ],
+   "empty_state_for": "fallen:5"
+  },
+  {
+   "id": "curtain_05",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    59,
+    210,
+    10,
+    32
+   ],
+   "anchor_px": [
+    64,
+    242
+   ],
+   "sorting": "attached",
+   "sort_y": 242,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_05"
+  },
+  {
+   "id": "footlocker_05",
+   "kind": "footlocker",
+   "envelope_px": [
+    60,
+    244,
+    22,
+    12
+   ],
+   "anchor_px": [
+    71,
+    256
+   ],
+   "sorting": "attached",
+   "sort_y": 256,
+   "requires": "project:lockersW",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_05"
+  },
+  {
+   "id": "bunk_06",
+   "kind": "bunk",
+   "envelope_px": [
+    120,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    144,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    14,
+    84
+   ],
+   "empty_state_for": "fallen:6"
+  },
+  {
+   "id": "curtain_06",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    123,
+    210,
+    10,
+    32
+   ],
+   "anchor_px": [
+    128,
+    242
+   ],
+   "sorting": "attached",
+   "sort_y": 242,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_06"
+  },
+  {
+   "id": "footlocker_06",
+   "kind": "footlocker",
+   "envelope_px": [
+    124,
+    244,
+    22,
+    12
+   ],
+   "anchor_px": [
+    135,
+    256
+   ],
+   "sorting": "attached",
+   "sort_y": 256,
+   "requires": "project:lockersW",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_06"
+  },
+  {
+   "id": "bunk_07",
+   "kind": "bunk",
+   "envelope_px": [
+    248,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    272,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    18,
+    84
+   ],
+   "empty_state_for": "fallen:7"
+  },
+  {
+   "id": "curtain_07",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    251,
+    210,
+    10,
+    32
+   ],
+   "anchor_px": [
+    256,
+    242
+   ],
+   "sorting": "attached",
+   "sort_y": 242,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_07"
+  },
+  {
+   "id": "footlocker_07",
+   "kind": "footlocker",
+   "envelope_px": [
+    252,
+    244,
+    22,
+    12
+   ],
+   "anchor_px": [
+    263,
+    256
+   ],
+   "sorting": "attached",
+   "sort_y": 256,
+   "requires": "project:lockersE",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_07"
+  },
+  {
+   "id": "bunk_08",
+   "kind": "bunk",
+   "envelope_px": [
+    312,
+    204,
+    48,
+    52
+   ],
+   "anchor_px": [
+    336,
+    256
+   ],
+   "sorting": "ysort",
+   "sort_y": 256,
+   "requires": "job:barracks",
+   "reuse_group": "bunk",
+   "note": "blocks its cell",
+   "world_cell": [
+    20,
+    84
+   ],
+   "empty_state_for": "fallen:8"
+  },
+  {
+   "id": "curtain_08",
+   "kind": "bunk curtain",
+   "envelope_px": [
+    315,
+    210,
+    10,
+    32
+   ],
+   "anchor_px": [
+    320,
+    242
+   ],
+   "sorting": "attached",
+   "sort_y": 242,
+   "requires": "project:bunkCurtains",
+   "reuse_group": "curtain",
+   "note": "drawn with its bunk",
+   "attached_to": "bunk_08"
+  },
+  {
+   "id": "footlocker_08",
+   "kind": "footlocker",
+   "envelope_px": [
+    316,
+    244,
+    22,
+    12
+   ],
+   "anchor_px": [
+    327,
+    256
+   ],
+   "sorting": "attached",
+   "sort_y": 256,
+   "requires": "project:lockersE",
+   "reuse_group": "footlocker",
+   "note": "inside the bunk's blocked cell; tier 3 improves its finish",
+   "attached_to": "bunk_08"
+  },
+  {
+   "id": "shield_plaque",
+   "kind": "wall display",
+   "envelope_px": [
+    2,
+    12,
+    28,
+    28
+   ],
+   "anchor_px": [
+    16,
+    40
+   ],
+   "sorting": "wall",
+   "sort_y": 40,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "note": "west corner"
+  },
+  {
+   "id": "lantern_1",
+   "kind": "lantern",
+   "envelope_px": [
+    8,
+    60,
+    16,
+    24
+   ],
+   "anchor_px": [
+    16,
+    84
+   ],
+   "sorting": "wall",
+   "sort_y": 84,
+   "requires": "tier>=2",
+   "reuse_group": "lantern",
+   "note": ""
+  },
+  {
+   "id": "sword_rack_wall",
+   "kind": "wall display",
+   "envelope_px": [
+    34,
+    6,
+    96,
+    44
+   ],
+   "anchor_px": [
+    82,
+    50
+   ],
+   "sorting": "wall",
+   "sort_y": 50,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "note": "above memorial rail"
+  },
+  {
+   "id": "lantern_2",
+   "kind": "lantern",
+   "envelope_px": [
+    134,
+    20,
+    16,
+    24
+   ],
+   "anchor_px": [
+    142,
+    44
+   ],
+   "sorting": "wall",
+   "sort_y": 44,
+   "requires": "tier>=1",
+   "reuse_group": "lantern",
+   "note": ""
+  },
+  {
+   "id": "memorial_1",
+   "kind": "memorial hook",
+   "envelope_px": [
+    32,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    44,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:1",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_2",
+   "kind": "memorial hook",
+   "envelope_px": [
+    56,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    68,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:2",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_3",
+   "kind": "memorial hook",
+   "envelope_px": [
+    80,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    92,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:3",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_4",
+   "kind": "memorial hook",
+   "envelope_px": [
+    104,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    116,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:4",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_5",
+   "kind": "memorial hook",
+   "envelope_px": [
+    128,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    140,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:5",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_6",
+   "kind": "memorial hook",
+   "envelope_px": [
+    272,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    284,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:6",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_7",
+   "kind": "memorial hook",
+   "envelope_px": [
+    296,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    308,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:7",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "memorial_8",
+   "kind": "memorial hook",
+   "envelope_px": [
+    348,
+    60,
+    24,
+    32
+   ],
+   "anchor_px": [
+    360,
+    92
+   ],
+   "sorting": "wall",
+   "sort_y": 92,
+   "requires": "fallen:8",
+   "reuse_group": "memorial_hook",
+   "note": "fixed position for every combination"
+  },
+  {
+   "id": "stove",
+   "kind": "hearth",
+   "envelope_px": [
+    152,
+    24,
+    48,
+    72
+   ],
+   "anchor_px": [
+    176,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "project:stove (= hall tier 2)",
+   "reuse_group": "hearth",
+   "note": "chimney breast is there from tier 1; proposed hall interaction with 8 bunks"
+  },
+  {
+   "id": "window_surround",
+   "kind": "window",
+   "envelope_px": [
+    208,
+    8,
+    64,
+    80
+   ],
+   "anchor_px": [
+    240,
+    88
+   ],
+   "sorting": "wall",
+   "sort_y": 88,
+   "requires": "project:barracksGlass",
+   "reuse_group": "window",
+   "note": "opening stays at cell (17,79); broken surround when not fitted"
+  },
+  {
+   "id": "smith_arch",
+   "kind": "wall display",
+   "envelope_px": [
+    274,
+    6,
+    48,
+    48
+   ],
+   "anchor_px": [
+    298,
+    54
+   ],
+   "sorting": "wall",
+   "sort_y": 54,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "note": "above memorial rail"
+  },
+  {
+   "id": "watchFlag",
+   "kind": "flag",
+   "envelope_px": [
+    324,
+    4,
+    24,
+    64
+   ],
+   "anchor_px": [
+    336,
+    68
+   ],
+   "sorting": "wall",
+   "sort_y": 68,
+   "requires": "project:watchFlag",
+   "reuse_group": "flag",
+   "note": ""
+  },
+  {
+   "id": "lantern_3",
+   "kind": "lantern",
+   "envelope_px": [
+    352,
+    20,
+    16,
+    24
+   ],
+   "anchor_px": [
+    360,
+    44
+   ],
+   "sorting": "wall",
+   "sort_y": 44,
+   "requires": "tier>=2",
+   "reuse_group": "lantern",
+   "note": ""
+  },
+  {
+   "id": "armour_alcove",
+   "kind": "wall display",
+   "envelope_px": [
+    376,
+    34,
+    40,
+    62
+   ],
+   "anchor_px": [
+    396,
+    96
+   ],
+   "sorting": "wall",
+   "sort_y": 96,
+   "requires": "tier>=2",
+   "reuse_group": "wall_display",
+   "note": "east corner"
+  },
+  {
+   "id": "lantern_4",
+   "kind": "lantern",
+   "envelope_px": [
+    8,
+    100,
+    16,
+    24
+   ],
+   "anchor_px": [
+    16,
+    124
+   ],
+   "sorting": "wall",
+   "sort_y": 124,
+   "requires": "tier>=3",
+   "reuse_group": "lantern",
+   "note": "west wall"
+  },
+  {
+   "id": "weapon_rack",
+   "kind": "weapon rack",
+   "envelope_px": [
+    4,
+    140,
+    24,
+    40
+   ],
+   "anchor_px": [
+    16,
+    180
+   ],
+   "sorting": "wall",
+   "sort_y": 180,
+   "requires": "tier>=3",
+   "reuse_group": "weapon_rack",
+   "note": "moved from walkable cell (11,83) to the west wall"
+  },
+  {
+   "id": "banner_W",
+   "kind": "banner",
+   "envelope_px": [
+    4,
+    196,
+    24,
+    56
+   ],
+   "anchor_px": [
+    16,
+    252
+   ],
+   "sorting": "wall",
+   "sort_y": 252,
+   "requires": "tier>=3",
+   "reuse_group": "banner",
+   "note": "moved from walkable cell to the west wall"
+  },
+  {
+   "id": "lantern_5",
+   "kind": "lantern",
+   "envelope_px": [
+    392,
+    98,
+    16,
+    20
+   ],
+   "anchor_px": [
+    400,
+    118
+   ],
+   "sorting": "wall",
+   "sort_y": 118,
+   "requires": "tier>=3",
+   "reuse_group": "lantern",
+   "note": "east wall"
+  },
+  {
+   "id": "banner_E",
+   "kind": "banner",
+   "envelope_px": [
+    388,
+    196,
+    24,
+    56
+   ],
+   "anchor_px": [
+    400,
+    252
+   ],
+   "sorting": "wall",
+   "sort_y": 252,
+   "requires": "tier>=3",
+   "reuse_group": "banner",
+   "note": "moved from walkable cell to the east wall"
+  },
+  {
+   "id": "door_east",
+   "kind": "door",
+   "envelope_px": [
+    384,
+    120,
+    48,
+    72
+   ],
+   "anchor_px": [
+    408,
+    192
+   ],
+   "sorting": "foreground",
+   "sort_y": 192,
+   "requires": "always",
+   "reuse_group": "door",
+   "note": "flush with the floor edge; overhangs the canvas by 16 px; transition cell (22,82) unchanged"
+  },
+  {
+   "id": "runner",
+   "kind": "rug",
+   "envelope_px": [
+    160,
+    160,
+    64,
+    96
+   ],
+   "anchor_px": [
+    192,
+    256
+   ],
+   "sorting": "floor",
+   "sort_y": 256,
+   "requires": "tier>=3",
+   "reuse_group": "rug",
+   "note": "flat, walkable; drawn under the rug"
+  },
+  {
+   "id": "barracksRug",
+   "kind": "rug",
+   "envelope_px": [
+    224,
+    160,
+    128,
+    64
+   ],
+   "anchor_px": [
+    288,
+    224
+   ],
+   "sorting": "floor",
+   "sort_y": 224,
+   "requires": "project:barracksRug",
+   "reuse_group": "rug",
+   "note": "flat, walkable"
+  }
+ ]
+}
