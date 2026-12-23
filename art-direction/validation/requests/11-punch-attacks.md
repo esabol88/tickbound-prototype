@@ -1,6 +1,6 @@
 # Wenna and Brand: an attack that is a punch
 
-**Status:** ready. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
+**Status:** done. Delivered, approved 2026-12-23 and installed on `art/sprites-04g`. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
 
 ## What is wrong
 
