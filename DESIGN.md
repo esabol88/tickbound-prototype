@@ -43,6 +43,7 @@ Full wording: `art-direction/validation/data/decisions.v1.json`. Choosing a dire
 | D13 | Filter by asset class; report final transforms; no automatic resampling | fractional and distorted draws |
 | D14 | Plain-caped in-game captain is the construction reference | in use |
 | D15 | One name, one face | five shared faces or figures |
+| D16 | 48 px character frames at x3 on the painted fortress canvas (working scale, 2026-12-23) | 32 px frames at x4 |
 
 ## Ownership
 

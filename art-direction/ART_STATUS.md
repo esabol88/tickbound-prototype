@@ -9,6 +9,8 @@ Last updated: 2026-12-22. Code audited: commit `71ef99a`.
 Run `python3 art-direction/validation/artcheck check`. Existing debt is baselined in `validation/baseline/`.
 Art requests for ChatGPT are in `validation/requests/`. See `validation/README.md` for results and blockers.
 
+**2026-12-23:** x3 accepted as the working scale for 48 px frames (D16; evidence `validation/review/6-scale-x3-runtime.png`). Nothing integrated.
+
 ## Sprint 2: Artistic Constitution and canonical reference selection
 
 **State: accepted. D1-D15 answered in Sprint 3.**

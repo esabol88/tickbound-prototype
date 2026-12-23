@@ -120,6 +120,12 @@
    "statement": "One identity per named character; a story character's face is not shared.",
    "names_no_file": true,
    "approved_on": "2026-12-22"
+  },
+  {
+   "id": "D16",
+   "statement": "48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing.",
+   "names_no_file": true,
+   "approved_on": "2026-12-22"
   }
  ],
  "approved_files": [],

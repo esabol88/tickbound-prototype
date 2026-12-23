@@ -30,3 +30,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 | 2026-12-22 | D15 | directed | One identity per named character; a story character's face is not shared. Supersedes `open`. No file approved. |
 | 2026-12-22 | A7 | directed | Erik approves; ChatGPT creates art; Claude Code tools, packages, implements and tests. |
 | 2026-12-22 | D6 | canonical | Beorn's eyepatch covers his anatomical left eye (viewer's right when he faces the viewer). Supersedes the side left unconfirmed above. No file approved. |
+| 2026-12-23 | D16 | directed | 48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing. |

@@ -67,7 +67,8 @@
   "D12": "Option 2, thin gold rules on deep navy, for ordinary play; option 1 ornament only for ceremonial moments; option 3's restrained portrait fade allowed in dialogue. Strategic states legible without hue. Test real scenes before rebuilding UI.",
   "D13": "Filtering by asset class; report final transforms including off-screen canvases; fractional scale is reported separately from distortion; documented nine-slices, transient effects and intentional perspective are exempt; no automatic resampling.",
   "D14": "The plain-caped in-game captain is the construction reference.",
-  "D15": "One identity per named character; a story character's face is not shared."
+  "D15": "One identity per named character; a story character's face is not shared.",
+  "D16": "48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing."
  },
  "identity_directions": {
   "garmund": "Dark beard (D2).",

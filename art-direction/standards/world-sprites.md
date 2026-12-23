@@ -45,3 +45,8 @@ Full tables: `../sprint2/measurements/`.
 - **[DIRECTED D14]** The plain-caped in-game captain is the construction reference.
 
 Where an older [PROPOSED] line above disagrees, this section holds.
+
+## Working scale (2026-12-23)
+
+- **[DIRECTED D16]** 48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing.
+- Still open for 48 px frames: the foot-row rule (candidates: anchor 24,47 with feet on row 46), keeper facing, equipment changes, the upper floors, battles, other window sizes. D10's row 30 applies to 32 px frames only.
