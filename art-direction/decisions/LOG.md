@@ -36,3 +36,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 
 2026-12-23 | 04G integrated on art/sprites-04g for review (not merged). Exceptions: art-direction/validation/review/sprites-04g/EXCEPTIONS.md
 2026-12-23 | Erik: fortress mode stays tiled. Siege Mode (Muster and Three Bells board): painted art stays; new portraits and figures are fine. The older war board will be cut.
+2026-12-23 | Erik: painted looks much better than tiled; style question goes to ChatGPT (art-direction/handoff/style-question). Tiled repainting paused.
