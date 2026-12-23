@@ -1,16 +1,14 @@
 # 04G integration: exception list (branch art/sprites-04g, not merged, not deployed)
 
-## Sheets not recorded as approved (integrated here for review only)
-| id | sheets |
-|---|---|
-| S1 | walk / directions: all ten |
-| S2 | brace: all ten |
-| S3 | hit: all ten |
-| S4 | attack: Spear-Watch, Osric, Wenna, Hrefna, Brand, Garmund |
-| S5 | front idle motion: Spear-Watch, Captain, Beorn, Osric, Clan-Sword-Guard |
+## Sheet approvals (motion review, 2026-12-23)
+Erik approved 39 sheets (M1-M39 in `validation/data/decisions.v1.json`): walk, brace and hit for all ten, five front
+sheets, and four attacks. Collapse v4 and the sword and axe attacks were approved earlier.
 
-Approved: collapse v4 (all ten), sword and axe attacks (Captain, Beorn, Clan-Sword-Guard, Halvar),
-front motion for the other five. Recovery is "accepted for now" (sleeve mismatch deferred).
+| id | returned | Erik's note |
+|---|---|---|
+| S4 | attack: Wenna, Brand | "Can they throw a punch instead of patty-cake?" (request 11 on `art/audit-proportions`) |
+
+The returned attacks stay in the game until replacements are approved.
 
 ## What you will see
 | id | exception |

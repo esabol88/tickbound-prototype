@@ -204,6 +204,396 @@
    "approved_by": "Erik",
    "approved_on": "2026-12-23",
    "installed_sha256": "c2287040a5aa191b02a9d533ba40e9882b782192797dcac3060fe5f7ccf75339"
+  },
+  {
+   "code": "M1",
+   "path": "art-direction/incoming/04G-directions/sheets/Spear-Watch.png",
+   "target": "art/chars48/directions/Spear-Watch.png",
+   "sha256": "798368d359dae2b69f9d525bcc5ec7670dbd3eb18120b8ce54f553e26e67c11d",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "798368d359dae2b69f9d525bcc5ec7670dbd3eb18120b8ce54f553e26e67c11d"
+  },
+  {
+   "code": "M2",
+   "path": "art-direction/incoming/04G-directions/sheets/Captain.png",
+   "target": "art/chars48/directions/Captain.png",
+   "sha256": "3dd3acb68680d531f4767a0d8a601bf2205d33481fcf36659befd3d18bba8015",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "3dd3acb68680d531f4767a0d8a601bf2205d33481fcf36659befd3d18bba8015"
+  },
+  {
+   "code": "M3",
+   "path": "art-direction/incoming/04G-directions/sheets/Beorn.png",
+   "target": "art/chars48/directions/Beorn.png",
+   "sha256": "3f8f8add8ee7e691dfc92802d46cdea10a9e1a7218ad9a3ab90b0892f1d82c83",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "3f8f8add8ee7e691dfc92802d46cdea10a9e1a7218ad9a3ab90b0892f1d82c83"
+  },
+  {
+   "code": "M4",
+   "path": "art-direction/incoming/04G-directions/sheets/Osric.png",
+   "target": "art/chars48/directions/Osric.png",
+   "sha256": "d1dc567a743fc606a01dd49e5210d449fc0a4523ffd08607481e7943aa6a5855",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "d1dc567a743fc606a01dd49e5210d449fc0a4523ffd08607481e7943aa6a5855"
+  },
+  {
+   "code": "M5",
+   "path": "art-direction/incoming/04G-directions/sheets/Clan-Sword-Guard.png",
+   "target": "art/chars48/directions/Clan-Sword-Guard.png",
+   "sha256": "19b1162007dc64daa0f1b2f6ef5f565a9bfdc20881174f56aecc21d03fd08085",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "19b1162007dc64daa0f1b2f6ef5f565a9bfdc20881174f56aecc21d03fd08085"
+  },
+  {
+   "code": "M6",
+   "path": "art-direction/incoming/04G-directions/sheets/Wenna.png",
+   "target": "art/chars48/directions/Wenna.png",
+   "sha256": "4ba0967a0b1c7102dfc289a6e044676dbd10ad1a769900fe29434b8e604c27ba",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "4ba0967a0b1c7102dfc289a6e044676dbd10ad1a769900fe29434b8e604c27ba"
+  },
+  {
+   "code": "M7",
+   "path": "art-direction/incoming/04G-directions/sheets/Hrefna.png",
+   "target": "art/chars48/directions/Hrefna.png",
+   "sha256": "f25be7e36fd6f6b11bbe02a61c8bf9f63541acf89f1a48e5b88843fde7748b97",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "f25be7e36fd6f6b11bbe02a61c8bf9f63541acf89f1a48e5b88843fde7748b97"
+  },
+  {
+   "code": "M8",
+   "path": "art-direction/incoming/04G-directions/sheets/Brand.png",
+   "target": "art/chars48/directions/Brand.png",
+   "sha256": "cd256a23f3a123c24bcbdd7ac4162821fcfa06ce1262c16268836c0bb9d08799",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "cd256a23f3a123c24bcbdd7ac4162821fcfa06ce1262c16268836c0bb9d08799"
+  },
+  {
+   "code": "M9",
+   "path": "art-direction/incoming/04G-directions/sheets/Halvar.png",
+   "target": "art/chars48/directions/Halvar.png",
+   "sha256": "64ae768e26c3c6d0897e2d86f03fda60b8fe4fef8fc572d0b036883d40f441d4",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "64ae768e26c3c6d0897e2d86f03fda60b8fe4fef8fc572d0b036883d40f441d4"
+  },
+  {
+   "code": "M10",
+   "path": "art-direction/incoming/04G-directions/sheets/Garmund.png",
+   "target": "art/chars48/directions/Garmund.png",
+   "sha256": "009779d9561064cead7623de2993668e81d9d7e35f7ba8af997ba35f0a327622",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "009779d9561064cead7623de2993668e81d9d7e35f7ba8af997ba35f0a327622"
+  },
+  {
+   "code": "M11",
+   "path": "art-direction/incoming/04G-brace/sheets/Spear-Watch.png",
+   "target": "art/chars48/brace/Spear-Watch.png",
+   "sha256": "ced1c513f8607ce4af5a5324a52cceff76f27efb1b910ee3e5931d185bc5bdb7",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "ced1c513f8607ce4af5a5324a52cceff76f27efb1b910ee3e5931d185bc5bdb7"
+  },
+  {
+   "code": "M12",
+   "path": "art-direction/incoming/04G-brace/sheets/Captain.png",
+   "target": "art/chars48/brace/Captain.png",
+   "sha256": "1a7cd095d516dc35827755844ab6dc7c283ad9d051eaa26cece3514efd937ead",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "1a7cd095d516dc35827755844ab6dc7c283ad9d051eaa26cece3514efd937ead"
+  },
+  {
+   "code": "M13",
+   "path": "art-direction/incoming/04G-brace/sheets/Beorn.png",
+   "target": "art/chars48/brace/Beorn.png",
+   "sha256": "e24986c4f8e9e2acc1277feb52b4ecf8fba9fcdb4f867d109df4acf7f8b6742e",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "e24986c4f8e9e2acc1277feb52b4ecf8fba9fcdb4f867d109df4acf7f8b6742e"
+  },
+  {
+   "code": "M14",
+   "path": "art-direction/incoming/04G-brace/sheets/Osric.png",
+   "target": "art/chars48/brace/Osric.png",
+   "sha256": "11be0aedf9d6b83e14c7aff3836a0a55d239a788fcd49c560e10688766cf53ce",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "11be0aedf9d6b83e14c7aff3836a0a55d239a788fcd49c560e10688766cf53ce"
+  },
+  {
+   "code": "M15",
+   "path": "art-direction/incoming/04G-brace/sheets/Clan-Sword-Guard.png",
+   "target": "art/chars48/brace/Clan-Sword-Guard.png",
+   "sha256": "54eb0b0737038fddc7e6669970a0534c6bfbb386dbe5c42c8cc25dec4350b804",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "54eb0b0737038fddc7e6669970a0534c6bfbb386dbe5c42c8cc25dec4350b804"
+  },
+  {
+   "code": "M16",
+   "path": "art-direction/incoming/04G-brace/sheets/Wenna.png",
+   "target": "art/chars48/brace/Wenna.png",
+   "sha256": "499e988580cf82c1131695cc235b5c569583e59123b54da29c34c50574c73781",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "499e988580cf82c1131695cc235b5c569583e59123b54da29c34c50574c73781"
+  },
+  {
+   "code": "M17",
+   "path": "art-direction/incoming/04G-brace/sheets/Hrefna.png",
+   "target": "art/chars48/brace/Hrefna.png",
+   "sha256": "549aba24664654e00f222bebb81f45838724b1b135686e05a425d29d079b3b2a",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "549aba24664654e00f222bebb81f45838724b1b135686e05a425d29d079b3b2a"
+  },
+  {
+   "code": "M18",
+   "path": "art-direction/incoming/04G-brace/sheets/Brand.png",
+   "target": "art/chars48/brace/Brand.png",
+   "sha256": "a54c06036b7be9faf4dae8a9a537a382007e366fef0b0b25c1c2693017806163",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "a54c06036b7be9faf4dae8a9a537a382007e366fef0b0b25c1c2693017806163"
+  },
+  {
+   "code": "M19",
+   "path": "art-direction/incoming/04G-brace/sheets/Halvar.png",
+   "target": "art/chars48/brace/Halvar.png",
+   "sha256": "c52501c0f4b058d47c303071009f7d979f9fa3422ea4d890346e31aadef1f1a3",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "c52501c0f4b058d47c303071009f7d979f9fa3422ea4d890346e31aadef1f1a3"
+  },
+  {
+   "code": "M20",
+   "path": "art-direction/incoming/04G-brace/sheets/Garmund.png",
+   "target": "art/chars48/brace/Garmund.png",
+   "sha256": "d7932173ccb52cb88ceff18926a78ffba300b55b703fb3466065799d28296dc8",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "d7932173ccb52cb88ceff18926a78ffba300b55b703fb3466065799d28296dc8"
+  },
+  {
+   "code": "M21",
+   "path": "art-direction/incoming/04G-hit/sheets/Spear-Watch.png",
+   "target": "art/chars48/hit/Spear-Watch.png",
+   "sha256": "ed09a08f0720d103e02c2e5850c13eb73c3f5f6f96feff06196966a9ba303890",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "ed09a08f0720d103e02c2e5850c13eb73c3f5f6f96feff06196966a9ba303890"
+  },
+  {
+   "code": "M22",
+   "path": "art-direction/incoming/04G-hit/sheets/Captain.png",
+   "target": "art/chars48/hit/Captain.png",
+   "sha256": "e5ba0e0ed6f17d8a9ced6866dc3640c0d97cf1219133b692b8d2582f42f96c2f",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "e5ba0e0ed6f17d8a9ced6866dc3640c0d97cf1219133b692b8d2582f42f96c2f"
+  },
+  {
+   "code": "M23",
+   "path": "art-direction/incoming/04G-hit/sheets/Beorn.png",
+   "target": "art/chars48/hit/Beorn.png",
+   "sha256": "1a86d64c0b5661d1c1794f31edc6c9462a7caad6c8afb30320a0b7e5aaf0bd00",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "1a86d64c0b5661d1c1794f31edc6c9462a7caad6c8afb30320a0b7e5aaf0bd00"
+  },
+  {
+   "code": "M24",
+   "path": "art-direction/incoming/04G-hit/sheets/Osric.png",
+   "target": "art/chars48/hit/Osric.png",
+   "sha256": "8711a5bc643d4045d286c6609d9619064b48bbef7eb438393fbad8ebadc8f54b",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "8711a5bc643d4045d286c6609d9619064b48bbef7eb438393fbad8ebadc8f54b"
+  },
+  {
+   "code": "M25",
+   "path": "art-direction/incoming/04G-hit/sheets/Clan-Sword-Guard.png",
+   "target": "art/chars48/hit/Clan-Sword-Guard.png",
+   "sha256": "3fe42461913efe25a7eb2b4e9da478a5267f65f27ff52a6bc306cb1090d7e722",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "3fe42461913efe25a7eb2b4e9da478a5267f65f27ff52a6bc306cb1090d7e722"
+  },
+  {
+   "code": "M26",
+   "path": "art-direction/incoming/04G-hit/sheets/Wenna.png",
+   "target": "art/chars48/hit/Wenna.png",
+   "sha256": "cb44efba04f427f4e05dbb3c7fd39148f1cc8c0c1314efabdd2a6dfcb5a31256",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "cb44efba04f427f4e05dbb3c7fd39148f1cc8c0c1314efabdd2a6dfcb5a31256"
+  },
+  {
+   "code": "M27",
+   "path": "art-direction/incoming/04G-hit/sheets/Hrefna.png",
+   "target": "art/chars48/hit/Hrefna.png",
+   "sha256": "7cb2bcbadcacda1ff707d79d205699781f8fa020c9f18b64cb5c9b7823755e61",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "7cb2bcbadcacda1ff707d79d205699781f8fa020c9f18b64cb5c9b7823755e61"
+  },
+  {
+   "code": "M28",
+   "path": "art-direction/incoming/04G-hit/sheets/Brand.png",
+   "target": "art/chars48/hit/Brand.png",
+   "sha256": "7feaab05262743fcecbe9bcb9c938f2e679c219b0069f35935917254ec2239d3",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "7feaab05262743fcecbe9bcb9c938f2e679c219b0069f35935917254ec2239d3"
+  },
+  {
+   "code": "M29",
+   "path": "art-direction/incoming/04G-hit/sheets/Halvar.png",
+   "target": "art/chars48/hit/Halvar.png",
+   "sha256": "0b93c2bd05db1ad21f2dc0bce793e1e8776407cbd5e6db054db807a1242c28de",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "0b93c2bd05db1ad21f2dc0bce793e1e8776407cbd5e6db054db807a1242c28de"
+  },
+  {
+   "code": "M30",
+   "path": "art-direction/incoming/04G-hit/sheets/Garmund.png",
+   "target": "art/chars48/hit/Garmund.png",
+   "sha256": "5cacbec338e70176e1e2d73ba01d29fef10d525dddedc0bee167f3d8bcef302e",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "5cacbec338e70176e1e2d73ba01d29fef10d525dddedc0bee167f3d8bcef302e"
+  },
+  {
+   "code": "M31",
+   "path": "art-direction/incoming/04G-attack/sheets/Spear-Watch.png",
+   "target": "art/chars48/attack/Spear-Watch.png",
+   "sha256": "bacb3fac11b100e28916fcd7c876a0b15c6d3460d10b89388b2ce0f8699a1173",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "bacb3fac11b100e28916fcd7c876a0b15c6d3460d10b89388b2ce0f8699a1173"
+  },
+  {
+   "code": "M32",
+   "path": "art-direction/incoming/04G-attack/sheets/Osric.png",
+   "target": "art/chars48/attack/Osric.png",
+   "sha256": "bd346f4a38c7b79fbcd43cc90a0ebba1a41549caee94201800ad95f1e402044d",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "bd346f4a38c7b79fbcd43cc90a0ebba1a41549caee94201800ad95f1e402044d"
+  },
+  {
+   "code": "M33",
+   "path": "art-direction/incoming/04G-attack/sheets/Hrefna.png",
+   "target": "art/chars48/attack/Hrefna.png",
+   "sha256": "362ef0f3cf1801d782aa1064d3aafd0759ed6bb27d8d2d41c32dce18cda7dd51",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "362ef0f3cf1801d782aa1064d3aafd0759ed6bb27d8d2d41c32dce18cda7dd51"
+  },
+  {
+   "code": "M34",
+   "path": "art-direction/incoming/04G-attack/sheets/Garmund.png",
+   "target": "art/chars48/attack/Garmund.png",
+   "sha256": "29bf5b5f2efadf22453918907f314969f33d301ee5f9b44406469fba69a3371b",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "29bf5b5f2efadf22453918907f314969f33d301ee5f9b44406469fba69a3371b"
+  },
+  {
+   "code": "M35",
+   "path": "art-direction/incoming/04G-motion/Spear-Watch.png",
+   "target": "art/chars48/front/Spear-Watch.png",
+   "sha256": "a922a1800fe5d93721bd95739d06cc573291c6bafff67a059ab3d456634d9346",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "a922a1800fe5d93721bd95739d06cc573291c6bafff67a059ab3d456634d9346"
+  },
+  {
+   "code": "M36",
+   "path": "art-direction/incoming/04G-motion/Captain.png",
+   "target": "art/chars48/front/Captain.png",
+   "sha256": "99befc2eb2f59fc43258af44394333b15bf1b5399e7d26040755eee4d1c4f880",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "99befc2eb2f59fc43258af44394333b15bf1b5399e7d26040755eee4d1c4f880"
+  },
+  {
+   "code": "M37",
+   "path": "art-direction/incoming/04G-motion/Beorn.png",
+   "target": "art/chars48/front/Beorn.png",
+   "sha256": "ab9afc45e808a35d59ed334807ecb044bb43e76b3bf072b140e0f52a076f451a",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "ab9afc45e808a35d59ed334807ecb044bb43e76b3bf072b140e0f52a076f451a"
+  },
+  {
+   "code": "M38",
+   "path": "art-direction/incoming/04G-motion/Osric.png",
+   "target": "art/chars48/front/Osric.png",
+   "sha256": "babe7c31b81d7a3f6288b3dd1415c655465d532b314024294ee56b529b0ab53b",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "babe7c31b81d7a3f6288b3dd1415c655465d532b314024294ee56b529b0ab53b"
+  },
+  {
+   "code": "M39",
+   "path": "art-direction/incoming/04G-motion/Clan-Sword-Guard.png",
+   "target": "art/chars48/front/Clan-Sword-Guard.png",
+   "sha256": "c5e9fd39c820a4d51583e42f787157da2407d999e564fb068c2ee4d494ed9527",
+   "source_commit": "831504e",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "c5e9fd39c820a4d51583e42f787157da2407d999e564fb068c2ee4d494ed9527"
   }
  ],
  "returned_files": [
