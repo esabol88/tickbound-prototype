@@ -18,7 +18,7 @@
   "approve 04G motion before later batches",
   "creature, rider and siege-crew specs",
   "whether militia ranks and Host siege units get their own 04G art",
-  "identity questions flagged in notes"
+  "new names for roster-19 and three company soldiers"
  ],
  "characters": [
   {
@@ -814,16 +814,15 @@
     "directions"
    ],
    "references": [
-    "art/people32/eadwig.png",
-    "art/roster/55.png",
-    "art/roster/portraits/55.png"
+    "art/people32/eadwig.png"
    ],
    "roster_entries": [
     "Prologue:innkeeper",
     "speaker:Eadwig"
    ],
-   "note": "portrait is borrowed from roster 55, Tomas Taproom",
-   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/eadwig.png"
+   "note": "needs a face of their own (no longer roster 55)",
+   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/eadwig.png",
+   "needs_portrait": true
   },
   {
    "id": "eormen",
@@ -897,7 +896,7 @@
     "home:hanna",
     "keepers:hanna"
    ],
-   "note": "recruit data also gives the key \"hanna\" to Eadburh; kept separate, confirm",
+   "note": "a different person from Eadburh (roster-48)",
    "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/hanna.png"
   },
   {
@@ -944,15 +943,15 @@
     "directions"
    ],
    "references": [
-    "art/people32/old_hunlaf.png",
-    "art/roster/portraits/19.png"
+    "art/people32/old_hunlaf.png"
    ],
    "roster_entries": [
     "Prologue:hunlaf",
     "speaker:Old Hunlaf"
    ],
-   "note": "portrait is borrowed from roster 19, Old Rusk",
-   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/hunlaf.png"
+   "note": "needs a face of their own (no longer roster 19)",
+   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/hunlaf.png",
+   "needs_portrait": true
   },
   {
    "id": "pell",
@@ -991,7 +990,7 @@
     "home:pell",
     "keepers:pell"
    ],
-   "note": "a second character, Pell Stave (roster 20), has his own art; confirm they are different people",
+   "note": "a different person from Pell Stave (roster-20)",
    "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/pell.png"
   },
   {
@@ -1031,7 +1030,7 @@
     "home:rusk",
     "keepers:rusk"
    ],
-   "note": "roster 19 is also called Old Rusk and speaks as Old Hunlaf in the prologue; confirm",
+   "note": "a different person from roster-19 Old Rusk; keeps the name",
    "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/rusk.png"
   },
   {
@@ -1075,15 +1074,13 @@
    "sheets": [
     "directions"
    ],
-   "references": [
-    "art/roster/69.png",
-    "art/roster/portraits/69.png"
-   ],
+   "references": [],
    "roster_entries": [
     "market:dyer"
    ],
-   "note": "borrows roster 69; a company soldier is also called Eadric",
-   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/eadric-dyer.png"
+   "note": "needs a face of their own (no longer roster 69)",
+   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/eadric-dyer.png",
+   "needs_portrait": true
   },
   {
    "id": "heregar",
@@ -1218,15 +1215,13 @@
    "sheets": [
     "directions"
    ],
-   "references": [
-    "art/roster/55.png",
-    "art/roster/portraits/55.png"
-   ],
+   "references": [],
    "roster_entries": [
     "market:grain"
    ],
-   "note": "borrows roster 55, the figure Eadwig also uses; a company soldier is also called Wulfstan",
-   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/wulfstan-miller.png"
+   "note": "needs a face of their own (no longer roster 55)",
+   "deliver_to": "art-direction/incoming/04G-batch2/<sheet>/wulfstan-miller.png",
+   "needs_portrait": true
   },
   {
    "id": "roster-05",
@@ -4162,7 +4157,7 @@
    "roster_entries": [
     "roster:19"
    ],
-   "note": "",
+   "note": "a different person from the keep's Old Rusk; to be renamed (name not chosen)",
    "deliver_to": "art-direction/incoming/04G-batch6/<sheet>/roster-19.png"
   },
   {
@@ -4190,7 +4185,7 @@
    "roster_entries": [
     "roster:20"
    ],
-   "note": "",
+   "note": "a different person from the keep's Pell",
    "deliver_to": "art-direction/incoming/04G-batch6/<sheet>/roster-20.png"
   },
   {
@@ -4641,7 +4636,7 @@
     "recruits:hanna",
     "roster:48"
    ],
-   "note": "",
+   "note": "a different person from Hanna the cook",
    "deliver_to": "art-direction/incoming/04G-batch6/<sheet>/roster-48.png"
   },
   {
@@ -7843,5 +7838,6 @@
    "shot": "audit/shots/tiled__architecture__wall_face.jpg",
    "shot_kind": "in-game capture"
   }
- ]
+ ],
+ "identity_decisions": "characters/DECISIONS.md"
 }

@@ -13,6 +13,7 @@ Claude Code makes no art. Deliver into `art-direction/incoming/`; nothing goes i
 | 7 | [Garmund: dark beard in the keep portrait and keep sprite](07-garmund.md) | ready |
 | 8 | [Faction colours: a two-figure pilot before any batch](08-factions-pilot.md) | ready as a pilot only |
 | 9 | [Three work strips with soft edges](09-work-strips-alpha.md) | ready, low priority |
+| 10 | [Eadwig, Old Hunlaf, the dyer and the miller: faces of their own](10-own-faces.md) | ready |
 
 ## Not requested yet
 

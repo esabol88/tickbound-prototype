@@ -39,7 +39,7 @@ The 272 outstanding roster entries are 210 identities: 179 need their own art, t
 2. Approve the 04G motion that later batches copy.
 3. Specs for creatures, riders and siege crews (13 characters are blocked on these).
 4. Whether the militia ranks and the Host siege units get 04G art or are replaced by the crowd figures.
-5. Identity questions: Pell and Pell Stave; the two Old Rusks; Hanna and Eadburh; shared names (Eadric, Wulfstan, Leofwine); borrowed portraits.
+5. New names for roster 19 and the company soldiers Eadric, Wulfstan and Leofwine. Other identity questions are settled: [`characters/DECISIONS.md`](characters/DECISIONS.md).
 
 ## Limits of this inventory
 

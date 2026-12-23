@@ -8,7 +8,7 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 
 - Each named person keeps their own head, hair, costume and silhouette. Share only skeleton, anchor and timing.
 - Keepers (Asta, Bram, Hild, Pell, Rusk, Hanna) also need a working pose in the painted and campaign rooms. 04G has no work sheet yet: decide whether to add one before these are drawn.
-- Eadwig, Old Hunlaf, the market people and others borrow a roster portrait. Where two people share one face, choose which keeps it.
+- Eadwig, Old Hunlaf, Eadric the dyer and Wulfstan the miller get faces of their own (request 10); draw their sheets after the face is approved.
 
 ## Characters, in order
 
