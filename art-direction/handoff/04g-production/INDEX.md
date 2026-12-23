@@ -30,12 +30,12 @@ The 272 outstanding roster entries are 210 identities: 179 need their own art, t
 ## Environment
 
 - [`audit/PROPORTIONS.md`](audit/PROPORTIONS.md): 514 assets. Painted: 4 fail, 35 borderline. Tiled: 51 fail, 23 borderline.
-- [`briefs/environment.md`](briefs/environment.md): painted fixes. Tile-world repainting is **on hold**.
+- [`briefs/environment.md`](briefs/environment.md): painted fixes. Tile-world repainting is going ahead, one requested batch at a time.
 - [`audit/assets.csv`](audit/assets.csv), [`audit/sheets/`](audit/sheets/).
 
 ## Decisions Erik still owes
 
-1. Painted or tiled fortress.
+1. ~~Painted or tiled fortress~~ Decided: **tiled**. **Leave Siege Mode as it is: draw nothing for it.**
 2. ~~Approve the 04G motion~~ Done: all sheets approved, including the new Wenna and Brand punches.
 3. Specs for creatures, riders and siege crews (13 characters are blocked on these).
 4. Whether the militia ranks and the Host siege units get 04G art or are replaced by the crowd figures.

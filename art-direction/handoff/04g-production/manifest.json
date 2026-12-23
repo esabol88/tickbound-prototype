@@ -14,7 +14,6 @@
   "tiled_borderline": 23
  },
  "decisions_needed": [
-  "painted or tiled fortress (tiled repaint on hold)",
   "creature, rider and siege-crew specs",
   "whether militia ranks and Host siege units get their own 04G art"
  ],
@@ -7837,5 +7836,9 @@
    "shot_kind": "in-game capture"
   }
  ],
- "identity_decisions": "characters/DECISIONS.md"
+ "identity_decisions": "characters/DECISIONS.md",
+ "decisions": {
+  "fortress": "tiled",
+  "siege_mode": "unchanged; no new art"
+ }
 }

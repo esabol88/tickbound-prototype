@@ -35,3 +35,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 | 2026-12-23 | files | integrated | P1-P5, C2, C3, W1-W3 installed on art/integration-01. Not merged or deployed. |
 
 2026-12-23 | 04G integrated on art/sprites-04g for review (not merged). Exceptions: art-direction/validation/review/sprites-04g/EXCEPTIONS.md
+2026-12-23 | Erik: fortress mode stays tiled. Siege Mode is left as it is; no replacement art for it.

@@ -48,6 +48,6 @@ A figure is 132 px on the painted canvas. Keep each file's placement point, foot
 
 Door leaves and arches are shared by several exits: check every `doors/` file with the same frame before changing one.
 
-## Tile world (ON HOLD: do not draw)
+## Tile world (going ahead)
 
-Erik has not decided between a painted and a tiled fortress. The findings are recorded in [`../audit/PROPORTIONS.md`](../audit/PROPORTIONS.md). If the tile world stays, tall pieces also need a renderer change by Claude Code before new art can be used.
+Erik chose the tiled fortress (2026-12-23). Draw only pieces that have their own request in `art-direction/validation/requests/`; findings are in [`../audit/PROPORTIONS.md`](../audit/PROPORTIONS.md). Claude Code settles size and shape with a blockout first. **Draw nothing for Siege Mode.**
