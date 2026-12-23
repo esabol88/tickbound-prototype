@@ -8,7 +8,7 @@ sheets, and four attacks. Collapse v4 and the sword and axe attacks were approve
 |---|---|---|
 | S4 | attack: Wenna, Brand | "Can they throw a punch instead of patty-cake?" (request 11 on `art/audit-proportions`) |
 
-The returned attacks stay in the game until replacements are approved.
+Both replacements (closed-fist punches, M40-M41) were approved on 2026-12-23 and are installed. No sheet is waiting for approval.
 
 ## What you will see
 | id | exception |

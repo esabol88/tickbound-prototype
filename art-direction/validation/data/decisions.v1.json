@@ -594,6 +594,26 @@
    "approved_by": "Erik",
    "approved_on": "2026-12-23",
    "installed_sha256": "c5e9fd39c820a4d51583e42f787157da2407d999e564fb068c2ee4d494ed9527"
+  },
+  {
+   "code": "M40",
+   "path": "art-direction/incoming/04G-punch/attack/Wenna.png",
+   "target": "art/chars48/attack/Wenna.png",
+   "sha256": "2a859e1ada63a9c769a9bb24361d142514c9721d4b5b8a679720ad9fbd3ce771",
+   "source_commit": "cc640ca",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "2a859e1ada63a9c769a9bb24361d142514c9721d4b5b8a679720ad9fbd3ce771"
+  },
+  {
+   "code": "M41",
+   "path": "art-direction/incoming/04G-punch/attack/Brand.png",
+   "target": "art/chars48/attack/Brand.png",
+   "sha256": "d9f240bf3e1342796588d7694a1a62fdb8689ed0a70d025457be0804718fb2b8",
+   "source_commit": "cc640ca",
+   "approved_by": "Erik",
+   "approved_on": "2026-12-23",
+   "installed_sha256": "d9f240bf3e1342796588d7694a1a62fdb8689ed0a70d025457be0804718fb2b8"
   }
  ],
  "returned_files": [
