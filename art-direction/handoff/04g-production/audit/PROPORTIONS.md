@@ -20,7 +20,7 @@ Counts are assets, not instances. N/A: flat thresholds, test-room pieces, empty 
 - New art alone is not enough. A piece taller than one cell must be drawn anchored to its cell, upward, and sorted against figures: a renderer change (Claude Code).
 - Footprints, collision and maps stay as they are. Where a proportional fix needs more width (stall, cart, tent), it is marked and would be a placement decision for Erik.
 - Shrinking the figures back is not proposed: a non-integer reduction would resample approved art (decision D13).
-- **Tile-world environment repainting is ON HOLD.** Erik has not decided whether fortress mode will be painted or tiled.
+- **Tile-world environment repainting is going ahead** (Erik chose tiled, 2026-12-23). Siege Mode gets no new art.
 
 ## Method and limits
 
