@@ -100,7 +100,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents; prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
 - **References:** `art/roster/19.png`, `art/roster/portraits/19.png`
-- **Note:** renamed to Old Wonred (was Old Rusk); the game still shows the old name
+- **Note:** renamed to Old Wonred (was Old Rusk); renamed in the game on art/sprites-04g
 
 ### 10. Pell Stave · `roster-20`
 

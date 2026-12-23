@@ -39,7 +39,7 @@ The 272 outstanding roster entries are 210 identities: 179 need their own art, t
 2. Approve the 04G motion that later batches copy.
 3. Specs for creatures, riders and siege crews (13 characters are blocked on these).
 4. Whether the militia ranks and the Host siege units get 04G art or are replaced by the crowd figures.
-Identity questions and new names are settled: [`characters/DECISIONS.md`](characters/DECISIONS.md). The renames are not yet in the game.
+Identity questions and new names are settled: [`characters/DECISIONS.md`](characters/DECISIONS.md). The renames are in the game on `art/sprites-04g`.
 
 ## Limits of this inventory
 

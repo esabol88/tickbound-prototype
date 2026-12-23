@@ -4156,7 +4156,7 @@
    "roster_entries": [
     "roster:19"
    ],
-   "note": "renamed to Old Wonred (was Old Rusk); the game still shows the old name",
+   "note": "renamed to Old Wonred (was Old Rusk); renamed in the game on art/sprites-04g",
    "deliver_to": "art-direction/incoming/04G-batch6/<sheet>/roster-19.png"
   },
   {
@@ -7838,27 +7838,5 @@
    "shot_kind": "in-game capture"
   }
  ],
- "identity_decisions": "characters/DECISIONS.md",
- "pending_code_changes": [
-  {
-   "id": "roster-19",
-   "old": "Old Rusk",
-   "new": "Old Wonred"
-  },
-  {
-   "id": "company-eadric",
-   "old": "Eadric",
-   "new": "Ordlaf"
-  },
-  {
-   "id": "company-wulfstan",
-   "old": "Wulfstan",
-   "new": "Wulfgar"
-  },
-  {
-   "id": "company-leofwine",
-   "old": "Leofwine",
-   "new": "Guthlaf"
-  }
- ]
+ "identity_decisions": "characters/DECISIONS.md"
 }

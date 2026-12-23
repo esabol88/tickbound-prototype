@@ -10,4 +10,4 @@
 | Roster characters recruited under a second name | One person each. |
 | The earlier campaign's smith without a forge | The keep's Hild. |
 
-The renames are code changes, not yet made. Keys and save data stay as they are.
+The renames are made on `art/sprites-04g`. Keys and save data stay as they are.
