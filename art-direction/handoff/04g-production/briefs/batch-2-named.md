@@ -73,8 +73,8 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Appears in:** prologue
 - **Beside 04G figures:** prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
-- **References:** `art/people32/eadwig.png`, `art/roster/55.png`, `art/roster/portraits/55.png`
-- **Note:** portrait is borrowed from roster 55, Tomas Taproom
+- **References:** `art/people32/eadwig.png`
+- **Note:** needs a face of their own (no longer roster 55)
 
 ### 7. Eormen · `eormen`
 
@@ -96,7 +96,7 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Beside 04G figures:** painted fortress: captain, Garmund, Osric, Wenna, Halvar, Hrefna, Beorn, Spear-Watch; campaign keep: captain and the six 04G residents; war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/keep5/residents/hanna.png`, `art/keep5/people/hanna/sheet.png`, `art/keep5/people/hanna/portrait.png`
-- **Note:** recruit data also gives the key "hanna" to Eadburh; kept separate, confirm
+- **Note:** a different person from Eadburh (roster-48)
 
 ### 9. Hildeburh · `hildeburh`
 
@@ -116,8 +116,8 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Appears in:** prologue
 - **Beside 04G figures:** prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
-- **References:** `art/people32/old_hunlaf.png`, `art/roster/portraits/19.png`
-- **Note:** portrait is borrowed from roster 19, Old Rusk
+- **References:** `art/people32/old_hunlaf.png`
+- **Note:** needs a face of their own (no longer roster 19)
 
 ### 11. Pell · `pell`
 
@@ -128,7 +128,7 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Beside 04G figures:** painted fortress: captain, Garmund, Osric, Wenna, Halvar, Hrefna, Beorn, Spear-Watch; campaign keep: captain and the six 04G residents; war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/keep5/residents/pell.png`, `art/keep5/people/pell/sheet.png`, `art/keep5/people/pell/portrait.png`
-- **Note:** a second character, Pell Stave (roster 20), has his own art; confirm they are different people
+- **Note:** a different person from Pell Stave (roster-20)
 
 ### 12. Old Rusk · `rusk`
 
@@ -139,7 +139,7 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Beside 04G figures:** painted fortress: captain, Garmund, Osric, Wenna, Halvar, Hrefna, Beorn, Spear-Watch; campaign keep: captain and the six 04G residents; war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/keep5/residents/rusk.png`, `art/keep5/people/rusk/sheet.png`, `art/keep5/people/rusk/portrait.png`
-- **Note:** roster 19 is also called Old Rusk and speaks as Old Hunlaf in the prologue; confirm
+- **Note:** a different person from roster-19 Old Rusk; keeps the name
 
 ### 13. Aldred (sawyer) · `aldred`
 
@@ -160,8 +160,7 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Appears in:** campaign market
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents
 - **Sheets:** directions
-- **References:** `art/roster/69.png`, `art/roster/portraits/69.png`
-- **Note:** borrows roster 69; a company soldier is also called Eadric
+- **Note:** needs a face of their own (no longer roster 69)
 
 ### 15. Heregar · `heregar`
 
@@ -215,5 +214,4 @@ Reference boards: [`batch2_1.jpg`](../characters/boards/batch2_1.jpg)
 - **Appears in:** campaign market
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents
 - **Sheets:** directions
-- **References:** `art/roster/55.png`, `art/roster/portraits/55.png`
-- **Note:** borrows roster 55, the figure Eadwig also uses; a company soldier is also called Wulfstan
+- **Note:** needs a face of their own (no longer roster 55)

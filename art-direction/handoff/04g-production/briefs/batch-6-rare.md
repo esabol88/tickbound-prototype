@@ -100,6 +100,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents; prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
 - **References:** `art/roster/19.png`, `art/roster/portraits/19.png`
+- **Note:** a different person from the keep's Old Rusk; to be renamed (name not chosen)
 
 ### 10. Pell Stave · `roster-20`
 
@@ -110,6 +111,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents; prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
 - **References:** `art/roster/20.png`, `art/roster/portraits/20.png`
+- **Note:** a different person from the keep's Pell
 
 ### 11. Tarn Copper · `roster-22`
 
@@ -270,6 +272,7 @@ Reference boards: [`batch6_1.jpg`](../characters/boards/batch6_1.jpg), [`batch6_
 - **Beside 04G figures:** campaign keep: captain and the six 04G residents; prologue: captain, Garmund, Spear-Watch
 - **Sheets:** directions
 - **References:** `art/roster/48.png`, `art/roster/portraits/48.png`
+- **Note:** a different person from Hanna the cook
 
 ### 27. Elder Vellum · `roster-50`
 
