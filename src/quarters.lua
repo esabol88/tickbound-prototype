@@ -470,7 +470,7 @@ local function captain()
   if C48.has("Captain") then -- the 04G captain at x3; he has no push or reach art, so he stands for those
     L.setColor(1, 1, 1, 1)
     local side = (name == "window_back" or name == "reach_back") and "up" or st.face
-    C48.walk("Captain", side, st.moving and st.walk or nil, fx, fy, 3)
+    C48.walk("Captain", side, st.moving and st.walk * 9 / 4 or nil, fx, fy, 3)
   else
     cell("Actor/" .. name .. ".png", 32, 32, i, fx - 16 * SCALE, fy - 32 * SCALE, SCALE)
   end
