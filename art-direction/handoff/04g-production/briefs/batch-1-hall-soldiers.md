@@ -141,7 +141,7 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - **Who:** keep militia; prominence high (stands in most keep rooms and every siege)
 - **Wears:** rank figure: navy cloak, steel cap
 - **Carries:** axe
-- **Appears in:** war board set pieces
+- **Appears in:** Siege Mode (7), campaign sieges
 - **Beside 04G figures:** war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/siege2/company/militia_axe_attack.png`, `art/siege2/company/militia_axe_death.png`
@@ -151,7 +151,7 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - **Who:** keep militia; prominence high (stands in most keep rooms and every siege)
 - **Wears:** rank figure: navy cloak
 - **Carries:** bow
-- **Appears in:** war board set pieces
+- **Appears in:** Siege Mode (7), campaign sieges
 - **Beside 04G figures:** war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/siege2/company/militia_bow_attack.png`, `art/siege2/company/militia_bow_death.png`
@@ -161,7 +161,7 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - **Who:** keep militia; prominence high (stands in most keep rooms and every siege)
 - **Wears:** rank figure: navy cloak, steel helm
 - **Carries:** blue round shield
-- **Appears in:** war board set pieces
+- **Appears in:** Siege Mode (7), campaign sieges
 - **Beside 04G figures:** war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/siege2/company/militia_shield_attack.png`, `art/siege2/company/militia_shield_death.png`
@@ -171,7 +171,7 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - **Who:** keep militia; prominence high (stands in most keep rooms and every siege)
 - **Wears:** rank figure: navy cloak
 - **Carries:** spear
-- **Appears in:** war board set pieces
+- **Appears in:** Siege Mode (7), campaign sieges
 - **Beside 04G figures:** war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/siege2/company/militia_spear_attack.png`, `art/siege2/company/militia_spear_death.png`
@@ -181,7 +181,7 @@ Reference boards: [`batch1_1.jpg`](../characters/boards/batch1_1.jpg)
 - **Who:** keep militia; prominence high (stands in most keep rooms and every siege)
 - **Wears:** rank figure: navy cloak
 - **Carries:** sword
-- **Appears in:** war board set pieces
+- **Appears in:** Siege Mode (7), campaign sieges
 - **Beside 04G figures:** war board: Garmund, Osric, Clan-Sword-Guard and others
 - **Sheets:** directions, brace, hit, attack, collapse, rise, front
 - **References:** `art/siege2/company/militia_sword_attack.png`, `art/siege2/company/militia_sword_death.png`

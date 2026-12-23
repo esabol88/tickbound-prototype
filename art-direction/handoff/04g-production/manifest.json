@@ -5,8 +5,8 @@
  "counts": {
   "outstanding_entries": 272,
   "identities": 210,
-  "characters_needing_art": 179,
-  "sheets": 680,
+  "characters_needing_art": 159,
+  "sheets": 600,
   "assets_audited": 514,
   "painted_fail": 4,
   "painted_borderline": 35,
@@ -15,7 +15,7 @@
  },
  "decisions_needed": [
   "creature, rider and siege-crew specs",
-  "whether militia ranks and Host siege units get their own 04G art"
+  "whether militia ranks get their own 04G art"
  ],
  "characters": [
   {
@@ -422,7 +422,8 @@
    "equipment": "axe",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -457,7 +458,8 @@
    "equipment": "bow",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -492,7 +494,8 @@
    "equipment": "blue round shield",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -527,7 +530,8 @@
    "equipment": "spear",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -562,7 +566,8 @@
    "equipment": "sword",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -2835,7 +2840,8 @@
    "equipment": "bow",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -2867,7 +2873,8 @@
    "equipment": "red round shield",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -2899,7 +2906,8 @@
    "equipment": "spear",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -2931,7 +2939,8 @@
    "equipment": "sword",
    "combat_weapon": null,
    "modes": [
-    "war board set pieces"
+    "Siege Mode (7)",
+    "campaign sieges"
    ],
    "sheets": [
     "directions",
@@ -3150,37 +3159,6 @@
    "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/cultist.png"
   },
   {
-   "id": "host-banner_bearers",
-   "name": "Host banner bearers",
-   "batch": 5,
-   "order": 20,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "red-marked warriors",
-   "equipment": "banner",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/banner_bearers/crowd.png",
-    "art/siege6/units/banner_bearers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:banner_bearers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-banner_bearers.png"
-  },
-  {
    "id": "host-berserkers",
    "name": "Host berserkers",
    "batch": 5,
@@ -3211,533 +3189,6 @@
    ],
    "note": "",
    "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-berserkers.png"
-  },
-  {
-   "id": "host-bone_callers",
-   "name": "Host bone callers",
-   "batch": 5,
-   "order": 22,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "horned bone masks",
-   "equipment": "bone staff",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/bone_callers/crowd.png",
-    "art/siege6/units/bone_callers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:bone_callers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-bone_callers.png"
-  },
-  {
-   "id": "host-drummers",
-   "name": "Host drummers",
-   "batch": 5,
-   "order": 23,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "bare-armed",
-   "equipment": "drum",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/drummers/crowd.png",
-    "art/siege6/units/drummers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:drummers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-drummers.png"
-  },
-  {
-   "id": "host-ice_climbers",
-   "name": "Host ice climbers",
-   "batch": 5,
-   "order": 24,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "hooded climbers",
-   "equipment": "ice picks",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/ice_climbers/crowd.png",
-    "art/siege6/units/ice_climbers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:ice_climbers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-ice_climbers.png"
-  },
-  {
-   "id": "host-iron_coats",
-   "name": "Host iron coats",
-   "batch": 5,
-   "order": 25,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "full iron, tall shields",
-   "equipment": "spear and shield",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/iron_coats/crowd.png",
-    "art/siege6/units/iron_coats/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:iron_coats"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-iron_coats.png"
-  },
-  {
-   "id": "host-javelins",
-   "name": "Host javelins",
-   "batch": 5,
-   "order": 26,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "light raiders",
-   "equipment": "javelin bundle",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/javelins/crowd.png",
-    "art/siege6/units/javelins/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:javelins"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-javelins.png"
-  },
-  {
-   "id": "host-ladder_crew",
-   "name": "Host ladder crew",
-   "batch": 5,
-   "order": 27,
-   "status": "blocked: separate spec",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "carriers",
-   "equipment": "siege ladder",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/ladder_crew/crowd.png",
-    "art/siege6/units/ladder_crew/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:ladder_crew"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-ladder_crew.png"
-  },
-  {
-   "id": "host-mantlets",
-   "name": "Host mantlets",
-   "batch": 5,
-   "order": 28,
-   "status": "blocked: separate spec",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "crouched crew",
-   "equipment": "wheeled wooden screen",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/mantlets/crowd.png",
-    "art/siege6/units/mantlets/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:mantlets"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-mantlets.png"
-  },
-  {
-   "id": "host-netters",
-   "name": "Host netters",
-   "batch": 5,
-   "order": 29,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "draped with nets",
-   "equipment": "net",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/netters/crowd.png",
-    "art/siege6/units/netters/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:netters"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-netters.png"
-  },
-  {
-   "id": "host-pikes",
-   "name": "Host pikes",
-   "batch": 5,
-   "order": 30,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "lean, leathers",
-   "equipment": "pike",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/pikes/crowd.png",
-    "art/siege6/units/pikes/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:pikes"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-pikes.png"
-  },
-  {
-   "id": "host-raiders",
-   "name": "Host raiders",
-   "batch": 5,
-   "order": 31,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "horned helms",
-   "equipment": "axes",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/raiders/crowd.png",
-    "art/siege6/units/raiders/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:raiders"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-raiders.png"
-  },
-  {
-   "id": "host-ram_crew",
-   "name": "Host ram crew",
-   "batch": 5,
-   "order": 32,
-   "status": "blocked: separate spec",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "crew under a roofed ram",
-   "equipment": "battering ram",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/ram_crew/crowd.png",
-    "art/siege6/units/ram_crew/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:ram_crew"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-ram_crew.png"
-  },
-  {
-   "id": "host-riders",
-   "name": "Host riders",
-   "batch": 5,
-   "order": 33,
-   "status": "blocked: separate spec",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "mounted",
-   "equipment": "spear, horse",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/riders/crowd.png",
-    "art/siege6/units/riders/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:riders"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-riders.png"
-  },
-  {
-   "id": "host-sappers",
-   "name": "Host sappers",
-   "batch": 5,
-   "order": 34,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "diggers",
-   "equipment": "pick",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/sappers/crowd.png",
-    "art/siege6/units/sappers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:sappers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-sappers.png"
-  },
-  {
-   "id": "host-slingers",
-   "name": "Host slingers",
-   "batch": 5,
-   "order": 35,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "red hair",
-   "equipment": "sling",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/slingers/crowd.png",
-    "art/siege6/units/slingers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:slingers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-slingers.png"
-  },
-  {
-   "id": "host-spear_maidens",
-   "name": "Host spear maidens",
-   "batch": 5,
-   "order": 36,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "women warriors",
-   "equipment": "spear and shield",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/spear_maidens/crowd.png",
-    "art/siege6/units/spear_maidens/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:spear_maidens"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-spear_maidens.png"
-  },
-  {
-   "id": "host-thralls",
-   "name": "Host thralls",
-   "batch": 5,
-   "order": 37,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "thin, rags",
-   "equipment": "crude tool",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/thralls/crowd.png",
-    "art/siege6/units/thralls/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:thralls"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-thralls.png"
-  },
-  {
-   "id": "host-torchbearers",
-   "name": "Host torchbearers",
-   "batch": 5,
-   "order": 38,
-   "status": "needs art",
-   "faction": "the Host",
-   "prominence": "low",
-   "clothing": "runners",
-   "equipment": "torches",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/torchbearers/crowd.png",
-    "art/siege6/units/torchbearers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:torchbearers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch5/<sheet>/host-torchbearers.png"
   },
   {
    "id": "sixfingers",
@@ -5474,68 +4925,6 @@
    ],
    "note": "",
    "deliver_to": "art-direction/incoming/04G-batch7/<sheet>/dunnmaw.png"
-  },
-  {
-   "id": "host-bear_handlers",
-   "name": "Host bear handlers",
-   "batch": 7,
-   "order": 3,
-   "status": "blocked: creature spec",
-   "faction": "the Host (beasts)",
-   "prominence": "low",
-   "clothing": "handler with a war bear",
-   "equipment": "goad, bear",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/bear_handlers/crowd.png",
-    "art/siege6/units/bear_handlers/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:bear_handlers"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch7/<sheet>/host-bear_handlers.png"
-  },
-  {
-   "id": "host-hounds",
-   "name": "Host hounds",
-   "batch": 7,
-   "order": 4,
-   "status": "blocked: creature spec",
-   "faction": "the Host (beasts)",
-   "prominence": "low",
-   "clothing": "handler with hounds",
-   "equipment": "leashes",
-   "combat_weapon": null,
-   "modes": [
-    "Siege Mode (7)",
-    "war board (4)"
-   ],
-   "sheets": [
-    "directions",
-    "hit",
-    "attack",
-    "collapse"
-   ],
-   "references": [
-    "art/siege6/units/hounds/crowd.png",
-    "art/siege6/units/hounds/portrait.png"
-   ],
-   "roster_entries": [
-    "Host art:hounds"
-   ],
-   "note": "",
-   "deliver_to": "art-direction/incoming/04G-batch7/<sheet>/host-hounds.png"
   },
   {
    "id": "marsh_rat",

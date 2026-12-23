@@ -16,12 +16,12 @@ Everything ChatGPT needs for the next art sprint. Nothing here changes the game.
 | 2 | [Frequently encountered named characters](briefs/batch-2-named.md) | 19 | 79 |
 | 3 | [Remaining recruitable characters](briefs/batch-3-recruits.md) | 26 | 182 |
 | 4 | [Villagers, workers and civilians](briefs/batch-4-civilians.md) | 12 | 12 |
-| 5 | [Enemy variants](briefs/batch-5-enemies.md) | 43 | 172 |
+| 5 | [Enemy variants](briefs/batch-5-enemies.md) | 25 | 100 |
 | 6 | [Rare and incidental characters](briefs/batch-6-rare.md) | 53 | 89 |
-| 7 | [Creatures and nonhuman characters](briefs/batch-7-creatures.md) | 9 | 36 |
-| | **total** | **179** | **680** |
+| 7 | [Creatures and nonhuman characters](briefs/batch-7-creatures.md) | 7 | 28 |
+| | **total** | **159** | **600** |
 
-The 272 outstanding roster entries are 210 identities: 179 need their own art, the rest reuse another figure or are not characters.
+The 272 outstanding roster entries are 210 identities: 159 need their own art, the rest reuse another figure, are not characters, or are the 20 Host siege unit types Erik dropped. The reference boards still show those 20; skip them.
 
 - [`characters/identities.csv`](characters/identities.csv): one row per identity.
 - [`characters/roster.csv`](characters/roster.csv): each of the 272 entries and the identity it belongs to.
@@ -37,8 +37,9 @@ The 272 outstanding roster entries are 210 identities: 179 need their own art, t
 
 1. ~~Painted or tiled fortress~~ Decided: **tiled**. Siege Mode (the Muster and the Three Bells board, `src/bells`): leave its painted art alone (backgrounds, walls, frames, interface). New portraits and character figures are fine. The older war board is going to be cut.
 2. ~~Approve the 04G motion~~ Done: all sheets approved, including the new Wenna and Brand punches.
-3. Specs for creatures, riders and siege crews (13 characters are blocked on these).
-4. Whether the militia ranks and the Host siege units get 04G art or are replaced by the crowd figures.
+3. Specs for creatures, riders and siege crews (7 characters are blocked on these).
+4. Whether the militia ranks get 04G art or are replaced by the crowd figures.
+
 Identity questions and new names are settled: [`characters/DECISIONS.md`](characters/DECISIONS.md). The renames are in the game on `art/sprites-04g`.
 
 ## Limits of this inventory
