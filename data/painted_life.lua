@@ -184,8 +184,8 @@ D.halls = {
 -- The company: the soldiers who eat in the hall, sleep in the bunks and stand on the walls. crowd = art/crowd sheet.
 -- Joiners come with the condition given. Lines: what they say, by how things stand.
 D.company = {
-  { name = "Eadric", crowd = "Spear-Watch" }, { name = "Wulfstan", crowd = "Shield-Sentry" },
-  { name = "Leofwine", crowd = "Spear-Veteran" }, { name = "Sigeburh", crowd = "Bow-Scout" },
+  { name = "Ordlaf", crowd = "Spear-Watch" }, { name = "Wulfgar", crowd = "Shield-Sentry" },
+  { name = "Guthlaf", crowd = "Spear-Veteran" }, { name = "Sigeburh", crowd = "Bow-Scout" },
   { name = "Godwine", crowd = "Shield-Guard" }, { name = "Aelfric", crowd = "Sword-Recruit" },
   { name = "Brihtwyn", crowd = "Bow-Warden" }, { name = "Oswy", crowd = "Axe-Forester" },
 }

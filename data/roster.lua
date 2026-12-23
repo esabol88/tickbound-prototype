@@ -17,7 +17,7 @@ return {
   { id = "16", name = "Tavin Moss", sprite = "art/roster/16.png", portrait = "art/roster/portraits/16.png" },
   { id = "17", name = "Hollis Rye", sprite = "art/roster/17.png", portrait = "art/roster/portraits/17.png" },
   { id = "18", name = "Jory Millstone", sprite = "art/roster/18.png", portrait = "art/roster/portraits/18.png" },
-  { id = "19", name = "Old Rusk", sprite = "art/roster/19.png", portrait = "art/roster/portraits/19.png" },
+  { id = "19", name = "Old Wonred", sprite = "art/roster/19.png", portrait = "art/roster/portraits/19.png" },
   { id = "20", name = "Pell Stave", sprite = "art/roster/20.png", portrait = "art/roster/portraits/20.png" },
   { id = "21", name = "Lio Ash", sprite = "art/roster/21.png", portrait = "art/roster/portraits/21.png" },
   { id = "22", name = "Tarn Copper", sprite = "art/roster/22.png", portrait = "art/roster/portraits/22.png" },
