@@ -897,6 +897,24 @@ function Render:paintedTerrain(c, x, y, tr, px, py, shift, memory)
   end
 end
 
+-- Under a tall piece (src/tall.lua) only the floor is drawn: the piece itself goes in among the figures.
+function Render:floorOnly(x, y, px, py, shift, memory)
+  local W = self.game.world
+  local ny = y + 1
+  if W:terrain(x, ny).id ~= "floor" then ny = y - 1 end
+  local c = self.paintedRooms and self:paintedCell(x, y) and self:paintedCell(x, ny)
+  if c then return self:paintedTerrain(c, x, ny, W:terrain(x, ny), px, py, shift, memory) end
+  self:worldTerrain0(x, y, { id = "floor", door = "none" }, px, py, shift, memory)
+end
+
+function Render:drawTall(p)
+  local px, py = self:toScreen(p.x, p.y)
+  local k = T / 32
+  setLit(self.lit, p.shift, p.memory, false)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(p.img, px + math.floor((T - p.img:getWidth() * k) / 2), py + T - p.img:getHeight() * k, 0, k, k)
+end
+
 function Render:worldTerrain(x, y, tr, px, py, shift, memory)
   if self.game.world.def.baked then return self:bakedTerrain(x, y, tr, px, py, shift, memory) end
   local painted = self.paintedRooms and self:paintedCell(x, y)
@@ -1004,6 +1022,7 @@ end
 -- One of the ten (src/chars48.lua): a 48 px figure at one canvas pixel per art pixel (32 to a tile), its feet on
 -- the tile's floor line, taller than the tile. Walks in step with the move, so speed is untouched. Attack and fall
 -- have side views only: a blow up or down keeps the standing figure.
+local Tall = require("src.tall")
 local C48 = require("src.chars48")
 function Render:draw48(name, a, px, py, shift, alpha, flash)
   local g, now = self.game, self.game.frame
@@ -1129,6 +1148,7 @@ function Render:draw(ui)
   local TL = g.D.tiles
   local x0 = math.floor(self.camx - VIEW_W / 2) - 1
   local y0 = math.floor(self.camy - VIEW_H / 2) - 1
+  local tall = {} -- in map order, so north to south
   for y = y0, y0 + VIEW_H + 2 do
     for x = x0, x0 + VIEW_W + 2 do
       if W:inBounds(x, y) then
@@ -1137,7 +1157,13 @@ function Render:draw(ui)
           local tr = W:terrain(x, y)
           local px, py = self:toScreen(x, y)
           local shift = vis and lightShift(W:lightAt(x, y)) or 0
-          self:worldTerrain(x, y, tr, px, py, shift, not vis)
+          local img = Tall.at(W, x, y)
+          if img then
+            self:floorOnly(x, y, px, py, shift, not vis)
+            tall[#tall + 1] = { x = x, y = y, img = img, shift = shift, memory = not vis }
+          else
+            self:worldTerrain(x, y, tr, px, py, shift, not vis)
+          end
         end
       end
     end
@@ -1167,7 +1193,14 @@ function Render:draw(ui)
     if (not a.dead or (a.is_player and C48.on)) and (a.is_player or W:isVisible(a.x, a.y)) then list[#list + 1] = a end
   end
   table.sort(list, function(a, b) return a.dy < b.dy end)
+  local nextTall = 1
+  local function tallUpTo(limit) -- the pieces standing north of this figure go down before it
+    while tall[nextTall] and tall[nextTall].y - 0.5 < limit do
+      self:drawTall(tall[nextTall]); nextTall = nextTall + 1
+    end
+  end
   for _, a in ipairs(list) do
+    tallUpTo(a.dy)
     local px, py = self:toScreen(a.dx + a.ox, a.dy + a.oy)
     if a.recoil > 0 then px = px + (a.recoil % 4 < 2 and 1 or -1) end
     local hop = 0
@@ -1213,6 +1246,7 @@ function Render:draw(ui)
       end
     end
   end
+  tallUpTo(math.huge)
   -- Tall pieces (a brazier's flame, a pillar's capital) rise into the tile north of them: whoever stands there
   -- is behind them, so draw those tops again over the figures.
   love.graphics.setShader(self.lit)
