@@ -1,3 +1,7 @@
+## 05B clan infantry review
+
+See incoming/05B for five additional clan melee roles. Walk, hit and collapse only. 05A v2 is provisionally accepted. Revisit rear sword carry in polish. No runtime changes.
+
 ## 05A defender crowd review
 
 See incoming/05A for five defender walk, hit and collapse sets. Use 04G Captain sword geometry. No approval or runtime changes yet.
