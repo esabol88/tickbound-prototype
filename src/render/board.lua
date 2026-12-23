@@ -314,7 +314,7 @@ function Render:landBeat(bt)
   end
   for _, u in ipairs(order) do
     self.boardShown[u] = math.max(0, self:shown(u) - sums[u] * self.board:pipSize(u))
-    if self.boardShown[u] <= 1e-6 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
+    if self.boardShown[u] <= 1e-6 then self.boardShown[u] = 0; self.boardFade[u] = self.kit48 and self:kit48(u) and 84 or 24 end
     self.boardFlash[u] = 10
     local p = self.boardPos[u]
     if p and sums[u] > 0 then
@@ -632,7 +632,7 @@ function Render:tickBoard(b, ui)
   if not busy then
     -- Between rounds the picture agrees with the rules exactly.
     for u in pairs(self.boardShown) do
-      if u.health > 0 then self.boardShown[u] = u.health elseif self.boardShown[u] > 0 then self.boardShown[u] = 0; self.boardFade[u] = 24 end
+      if u.health > 0 then self.boardShown[u] = u.health elseif self.boardShown[u] > 0 then self.boardShown[u] = 0; self.boardFade[u] = self.kit48 and self:kit48(u) and 84 or 24 end
     end
     self.keepShown = b.keep.health
     self.shownStage = {}

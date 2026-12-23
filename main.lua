@@ -586,6 +586,9 @@ end
 function love.load(args)
   -- the keep's checks (src/survey.lua) and its tuning run the keep on its own
   for _, a in ipairs(args or {}) do
+    if a == "--chars48" then -- the 04G characters on a review stage (src/chars48_stage.lua)
+      return require("src.chars48_stage").start(args, function() love.event.quit() end)
+    end
     if a == "--painted" or a == "--painted-check" then
       return require("src.painted").start(args, function() love.event.quit() end)
     end

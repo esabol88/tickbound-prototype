@@ -69,7 +69,9 @@ local function lift()
  local function at(i)return 85+(i-1)*88 end
  local y=at(H.level)
  rect(518,y+26,244,14,"ac7749");rect(518,y+38,244,7,"65432f")
- color("ffffff");L.draw(hero,L.newQuad(0,64,32,32,hero:getDimensions()),604,y-43,0,2.25)
+ color("ffffff")
+ local C48=require("src.chars48")
+ if C48.has("Captain") then C48.walk("Captain","down",nil,640,y+27,2) else L.draw(hero,L.newQuad(0,64,32,32,hero:getDimensions()),604,y-43,0,2.25) end
  for i=1,H.maxLift() do
   local v=at(i);rect(768,v+27,146,10,"76604c")
   if H.level==i then button("Step off",778,v-22,137,44,function()H.ride(2)end,true) end

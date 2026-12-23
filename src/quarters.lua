@@ -439,6 +439,7 @@ end
 ---------------------------------------------------------------------------
 -- Draw (everything in room pixels, on a 2048 x 821 canvas, then fitted to the window)
 ---------------------------------------------------------------------------
+local C48 = require("src.chars48")
 local STRIP = { down = "front", up = "back", left = "left", right = "right" }
 local function captain()
   if st.asleep then return end
@@ -466,7 +467,13 @@ local function captain()
     local bm, ba = L.getBlendMode(); L.setBlendMode("add", "alphamultiply")
     L.setColor(1, 1, 1, h); L.draw(img("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode(bm, ba); L.setColor(1, 1, 1, 1)
   end
-  cell("Actor/" .. name .. ".png", 32, 32, i, fx - 16 * SCALE, fy - 32 * SCALE, SCALE)
+  if C48.has("Captain") then -- the 04G captain at x3; he has no push or reach art, so he stands for those
+    L.setColor(1, 1, 1, 1)
+    local side = (name == "window_back" or name == "reach_back") and "up" or st.face
+    C48.walk("Captain", side, st.moving and st.walk or nil, fx, fy, 3)
+  else
+    cell("Actor/" .. name .. ".png", 32, 32, i, fx - 16 * SCALE, fy - 32 * SCALE, SCALE)
+  end
 end
 
 -- the rooms' changing pieces: restorations, the chest, the hiding places

@@ -49,7 +49,23 @@ local FOES = {
 
 -- One figure, feet at (x, y), z screen pixels to an art pixel. right: facing right (ours) or left (the host).
 -- pose: "stand", or "run" with frame i; tilt: a lean about the feet (radians); rot: lying fallen.
+local C48 = require("src.chars48")
+local function name48(who)
+  local n = who.c48 or (who.crowd and not who.named and who.crowd)
+  return n and C48.has(n) and n or nil
+end
+local function shadow(x, y, z, alpha)
+  L.setColor(0.04, 0.03, 0.1, 0.5 * (alpha or 1))
+  L.ellipse("fill", x, y, 11 * z, 2.5 * z)
+end
 local function figure(who, x, y, z, right, pose, i, rot, dim, alpha, tilt)
+  if who.c48 then -- one of the ten: standing, side on
+    shadow(x, y, z, alpha)
+    local v = dim or 1
+    L.setColor(v, v, v, alpha or 1)
+    C48.walk(who.c48, right and "right" or "left", nil, x, y, C48.scale(z))
+    return
+  end
   local path, col, row
   local run = pose == "run"
   if who.people or who.sheet then
@@ -88,6 +104,7 @@ end
 
 local function heroFigure(t)
   if book[t] and book[t].sheet then return { sheet = book[t].sheet, named = true } end -- (a recruit's own figure)
+  if C48.has(C48.book[t]) then return { c48 = C48.book[t], named = true } end
   return PEOPLE[t] and { people = PEOPLE[t], named = true } or { crowd = HERO_CROWD[t] or "Spear-Watch", named = true }
 end
 
@@ -204,6 +221,20 @@ local function closeUp(sc, D)
             if who.named then slashes[#slashes + 1] = { x = x + dir * 10 * Z, y = y - 16 * Z, dir = dir, age = t - start - i * 0.04 } end
           end
           if hurt and t >= HIT then x = x - dir * ease((t - HIT) / 0.25) * 16 end
+        end
+        local ten = name48(who)
+        if ten then
+          -- the 04G sheets: no run art (the walk, faster); the swing starts with the strike, contact a beat later
+          local side, z3 = right and "right" or "left", C48.scale(Z)
+          local k = t - start - i * 0.04
+          shadow(x, y, Z, a)
+          L.setColor(1, 1, 1, a)
+          if t < RUN then C48.walk(ten, side, t * 2 + i * 0.13, x, y, z3)
+          elseif down then C48.play(ten, "collapse", t - 0.95 - i * 0.03, side, x, y, z3)
+          elseif hurt and t >= HIT and C48.play(ten, "hit", t - HIT, side, x, y, z3) then
+          elseif k >= 0 and C48.play(ten, "attack", k * 2, side, x, y, z3) then
+          else C48.walk(ten, side, nil, x, y, z3) end
+          return
         end
         if who.crowd and not who.named then -- run, strike, take a blow, fall: the company's own frames
           local name = company(who.crowd)

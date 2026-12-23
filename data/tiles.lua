@@ -426,4 +426,23 @@ for id, file in pairs(TL.drawn32) do
   if TL.people[id] then TL.people[id].hd32 = t
   else TL.people[id] = { key, 0, 0, hero = true, size = 32, layout = "roster", classic = true, hd32 = t } end
 end
+-- The 04G characters (art/chars48, src/chars48.lua): mark the figures that are one of the ten. The tile world draws
+-- a marked figure from the new sheets (src/render.lua); the old art stays for every other use.
+do
+  local function mark(entry, name)
+    if not entry then return end
+    local t = {}
+    for k, v in pairs(entry.hd32 or entry) do t[k] = v end
+    t.c48 = name
+    entry.hd32 = t
+  end
+  mark(TL.sprites.player, "Captain") -- (its hd32 is the 32 px captain)
+  for id, name in pairs({ aldo = "Garmund", tam = "Osric", bram = "Beorn", sella = "Hrefna", dell = "Brand",
+                          ["crowd_Spear-Watch"] = "Spear-Watch", ["crowd_Clan-Sword-Guard"] = "Clan-Sword-Guard" }) do
+    mark(TL.people[id], name)
+  end
+  for id, name in pairs({ garm = "Garmund", osric = "Osric", wenna = "Wenna", hal = "Halvar", archer = "Hrefna", axe = "Beorn" }) do
+    mark(TL.people[TL.keep5[id]], name)
+  end
+end
 return TL

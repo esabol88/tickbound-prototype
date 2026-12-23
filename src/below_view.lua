@@ -30,6 +30,7 @@ local function button(s,x,y,w,h,fn,on)
 end
 
 M=require('modes.stride');U=require('src.util');Render=require('src.render')
+local C48=require("src.chars48")
 local function drawUnit(a)
  local p=a.is_player;local def=M.foes[a.k];local cellsize=p and 32 or def[7]
  local file=p and "hero/captain32" or def[6]
@@ -42,7 +43,11 @@ local function drawUnit(a)
  local ready=not p and #a.tiles>0 and not game.over
  tint(p and mint or ready and gold or a.rest and grey or red);L.setLineWidth(2);L.ellipse("line",x+32,y+52,25,9);L.setLineWidth(1)
  local size=a.k=="b" and 78 or a.k=="h" and 52 or 62
- tile(file,frame[3]*(t.layout and 6 or 7)+frame[2],x+32-size/2,y+54-size,size,cellsize,flip)
+ if p and C48.has("Captain") then -- the 04G captain, at his own pixels (no scale of 62 to 48)
+  local side=(a.facing==1 and "up") or (a.facing==2 and "right") or (a.facing==4 and "left") or "down"
+  tint("ffffff");C48.walk("Captain",side,a.move_fraction<1 and 1-math.min(1,delay/.125) or nil,x+32,y+54,1)
+ else tile(file,frame[3]*(t.layout and 6 or 7)+frame[2],x+32-size/2,y+54-size,size,cellsize,flip)
+ end
  if not p then
   local top=y+(a.k=="b" and -18 or -5)
   rect(x+10,top,44,7,"100f1b");rect(x+12,top+2,40*a.health/def[3],3,red)
@@ -216,7 +221,7 @@ local function shaft()
   end
   if i==B.level then
    rect(442,y+68,252,14,"bf884e");rect(442,y+78,252,9,"583826")
-   glow(565,y+25,245,"ff9f41",.4);tile("hero/captain32",14,531,y-7,76)
+   glow(565,y+25,245,"ff9f41",.4);if C48.has("Captain") then tint("ffffff");C48.walk("Captain","down",nil,569,y+67,2) else tile("hero/captain32",14,531,y-7,76) end
    if not left or B.r.seen.I then button("Step off",left and 300 or 698,y+14,128,47,function()B.ride(left and 4 or 2)end,true) end
   end
  end

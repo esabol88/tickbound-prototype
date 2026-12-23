@@ -1475,7 +1475,7 @@ end
 local STRIP = { down = "front", up = "back", left = "left", right = "right" }
 local actorQuad
 local function foreOver(ax, ay)
-  local rx, ry, rw, rh = ax - 72, ay - 136, 144, 148
+  local rx, ry, rw, rh = ax - 72, ay - 144, 144, 156
   local fw = bake.fore:getWidth()
   for _, f in ipairs(bake.foreList or {}) do
     if ay < f[5] then
@@ -1489,6 +1489,11 @@ local function foreOver(ax, ay)
       end
     end
   end
+end
+-- One of the ten (src/chars48.lua) at x3 on the room canvas (D16), its feet where the old figure's anchor was.
+local C48 = require("src.chars48")
+local function lit48(fx, fy, fn)
+  lit(fx - 72, fy - 141, 144, 144, function(x, y) L.setColor(1, 1, 1, 1); fn(x + 72, y + 141) end, 0.55)
 end
 local function captain()
   if st.asleep then return end
@@ -1505,6 +1510,11 @@ local function captain()
     L.setBlendMode("add", "alphamultiply"); L.setColor(1, 1, 1, h * 0.7)
     L.draw(ui("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode("alpha"); L.setColor(1, 1, 1, 1)
   end
+  if C48.has("Captain") then
+    lit48(fx, fy, function(x, y) C48.walk("Captain", st.face, st.moving and st.walk or nil, x, y, 3) end)
+    foreOver(st.x, st.y)
+    return
+  end
   local im = ui("Actor/captain32.png")
   actorQuad = actorQuad or L.newQuad(0, 0, 32, 32, 32, 32)
   actorQuad:setViewport(i * 32, row * 32, 32, 32, im:getDimensions())
@@ -1516,6 +1526,18 @@ local CROWD_ROW = { down = 0, right = 1, up = 2, left = 3 }
 local function keeper(s)
   local fx, fy = math.floor(s.feet[1]), math.floor(s.feet[2])
   local im, qx, qy
+  local name
+  if s.kind == "soldier" then name = s.crowd else name = C48.keeper[s.sheet or KEEPER_SHEET[s.keeper] or ""] end
+  if name and C48.has(name) then
+    L.setColor(1, 1, 1, 1); L.draw(ui("Actor/Shadow.png"), fx - 64, fy - 24)
+    lit48(fx, fy, function(x, y)
+      if s.walking then C48.walk(name, s.face or "down", st.time + fx % 4 / 8, x, y, 3)
+      elseif s.kind == "soldier" and s.face and s.face ~= "down" then C48.walk(name, s.face, nil, x, y, 3)
+      else C48.idle(name, st.time + fx * 0.013, x, y, 3) end
+    end)
+    foreOver(fx, fy)
+    return
+  end
   if s.kind == "soldier" then
     local ok
     ok, im = pcall(art, "art/crowd/" .. s.crowd .. ".png")

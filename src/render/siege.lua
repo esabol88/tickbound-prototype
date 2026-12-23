@@ -101,6 +101,21 @@ function Render:kitFigureImage(u, strike, crowdId)
   if strike then row, col = face + 4, 0 end
   return img, self:kitQuad("c" .. crowdId .. row .. col, col, row, img)
 end
+-- The unit's man as one of the ten (src/chars48.lua), or nil: its captain by recruit, a man in the ranks by crowd id.
+local C48 = require("src.chars48")
+function Render:kit48(u, crowdId)
+  if not crowdId and u.side == "ally" then
+    local name = C48.recruit[u.rid]
+    if name then return C48.has(name) and name or nil end
+    local TL = require("data.tiles")
+    if (TL.drawn32 and TL.drawn32[u.rid]) or CAST[u.rid] then return nil end
+  end
+  if not crowdId then
+    if u.champion then return nil end
+    crowdId = self:kitCrowdId(u, 0)
+  end
+  return C48.has(crowdId) and crowdId or nil
+end
 local function drawFig(img, quad, ...)
   if quad then love.graphics.draw(img, quad, ...) else love.graphics.draw(img, ...) end
 end
@@ -110,6 +125,23 @@ end
 function Render:kitFigure(u, x, y, z, o)
   o = o or {}
   local a = o.alpha or 1
+  local name = self:kit48(u, o.crowd)
+  if name then
+    -- side on: ours look right, the host left. o.age: seconds into the blow, the hit or the fall.
+    local side, z48 = u.side == "ally" and "right" or "left", C48.scale(z)
+    local function draw48(r, g, b2, al, dy)
+      love.graphics.setColor(r, g, b2, al)
+      if o.fall then C48.play(name, "collapse", o.fall, side, x, y + dy, z48)
+      elseif o.swing and C48.play(name, "attack", o.swing, side, x, y + dy, z48) then return
+      elseif o.struck and C48.play(name, "hit", o.struck, side, x, y + dy, z48) then return
+      elseif o.braced then C48.play(name, "brace", o.braced, side, x, y + dy, z48)
+      else C48.walk(name, side, o.march, x, y + dy, z48) end
+    end
+    if not o.fall then draw48(0.04, 0.03, 0.1, 0.55 * a, 4) end
+    local v = o.dim or 1
+    draw48(v, v, v, a, 0)
+    return
+  end
   local img, quad = self:kitFigureImage(u, o.strike, o.crowd)
   local function draw(r, g, b2, al, dx, dy)
     love.graphics.setColor(r, g, b2, al)
@@ -157,7 +189,11 @@ function Render:kitPortrait(u, x, y, w, h, alpha)
   HD.clip(x, y, w, h, function()
     local img, quad = self:kitFigureImage(u)
     love.graphics.setColor(1, 1, 1, alpha)
-    if img then
+    local name = self:kit48(u)
+    if name then
+      local z = math.max(1, math.floor(w / 32))
+      C48.walk(name, "down", nil, x + w / 2, y + 44 * z, z)
+    elseif img then
       local z = w * 1.4 / 32
       drawFig(img, quad, x + (w - 32 * z) / 2, y, 0, z, z)
     else
@@ -695,7 +731,7 @@ function Render:kitScene(b, ui)
     local lx = 0
     if lunge then lx = (u.side == "ally" and 1 or -1) * 34 * math.sin(math.min(1, lunge.t / math.max(1, lunge.life)) * math.pi) end
     local shown = self:shown(u)
-    local alpha = self.boardFade[u] and self.boardFade[u] / 24 or (shown > 0 and 1 or 0)
+    local alpha = self.boardFade[u] and math.min(1, self.boardFade[u] / 24) or (shown > 0 and 1 or 0)
     if alpha > 0 then
       local x, y = pos.x + lx, pos.y
       if ghost[u] then alpha = alpha * 0.25 elseif u == mover then alpha = alpha * 0.55 end
@@ -706,14 +742,28 @@ function Render:kitScene(b, ui)
       end
       local lift = (u == mover and not ui.drag and not ghost[u]) and 14 or 0
       -- Two of its men behind it, a step back and to either side, a little in shadow (CROWD_POOL).
+      -- timing for the ten: the swing follows the lunge (contact at half), a hit and a fall run from when they begin
+      local now = self.game.frame
+      self.kit48t = self.kit48t or setmetatable({}, { __mode = "k" })
+      local k48 = self.kit48t[u] or {}
+      self.kit48t[u] = k48
+      if self.boardFlash[u] and not k48.flash then k48.hit = now end
+      k48.flash = self.boardFlash[u] ~= nil
+      if shown <= 0 then k48.fall = k48.fall or now else k48.fall = nil end
+      if u.braced then k48.brace = k48.brace or now else k48.brace = nil end
+      local swing = lunge and lunge.t / math.max(1, lunge.life) or nil
+      local struck = k48.hit and (now - k48.hit) / 60 or nil
+      local braced = k48.brace and (now - k48.brace) / 60 or nil
       if not u.champion and self:kitCrowdId(u, 1) then
         local back = u.side == "ally" and -1 or 1
         for j, d in ipairs({ { -34, -10 }, { 32, -7 } }) do
           self:kitFigure(u, x + d[1] + back * 8, y + d[2] - lift, 3, { crowd = self:kitCrowdId(u, j), dim = 0.78,
-            strike = lunge ~= nil and j == 1, hit = self.boardFlash[u] ~= nil, alpha = alpha })
+            strike = lunge ~= nil and j == 1, hit = self.boardFlash[u] ~= nil, alpha = alpha,
+            swing = j == 1 and swing or nil, struck = struck, braced = braced, fall = k48.fall and (now - k48.fall) / 60 })
         end
       end
-      self:kitFigure(u, x, y - lift, 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha })
+      self:kitFigure(u, x, y - lift, 3, { strike = lunge ~= nil, hit = self.boardFlash[u] ~= nil, alpha = alpha,
+        swing = swing, struck = struck, braced = braced, fall = k48.fall and (now - k48.fall) / 60 })
       local have = math.max(0, math.ceil(shown / b:pipSize(u) - 1e-9))
       local after = (fc and fc.hp[u]) or have
       local max = b:maxPips(u)
@@ -965,10 +1015,13 @@ function Render:kitInset(b, bt)
         -- each man his own figure (CROWD_POOL); our captain leads his company as himself
         local man = (isAlly and j == 0) and nil or self:kitCrowdId(u, j)
         if fallen then
-          self:kitFigure(u, fx, fy - 20, 5, { crowd = man, rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.55, alpha = fadeIn })
+          self:kitFigure(u, fx, fy - 20, 5, { crowd = man, rot = isAlly and -math.pi / 2 or math.pi / 2, dim = 0.55, alpha = fadeIn,
+            fall = j >= n - down and 1 or math.max(0, bt.age - bt.land) / 60 })
         else
           local strike = clashed and attacking and bt.age < bt.dur and (j % 2 == math.floor(bt.age / 8) % 2)
-          self:kitFigure(u, fx + off, fy, 5, { crowd = man, strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6, alpha = fadeIn })
+          local swing = attacking and (bt.age - bt.land) / 60 + 0.5 - (j % 3) / 12 or nil
+          self:kitFigure(u, fx + off, fy, 5, { crowd = man, strike = strike, hit = clashed and not attacking and bt.age < bt.land + 6, alpha = fadeIn,
+            swing = swing and swing >= 0 and swing or nil, struck = clashed and not attacking and (bt.age - bt.land) / 60 or nil })
         end
       end
     end
@@ -1043,7 +1096,11 @@ function Render:kitRoster(b, ui)
     local img, quad = self:kitFigureImage(u)
     local fz = wide and 3 or 2
     love.graphics.setColor(1, 1, 1, a)
-    if img then drawFig(img, quad, x + 1 + (wide and 0 or (cw - 64) / 2), y + (wide and 15 or 4), 0, fz, fz)
+    local name = self:kit48(u)
+    if name then
+      local z = C48.scale(fz)
+      C48.walk(name, "down", nil, x + 1 + (wide and 0 or (cw - 64) / 2) + 16 * fz, y + (wide and 15 or 4) + 31 * fz, z)
+    elseif img then drawFig(img, quad, x + 1 + (wide and 0 or (cw - 64) / 2), y + (wide and 15 or 4), 0, fz, fz)
     else self:kitFigure(u, x + 49, y + 111, fz, { alpha = a }) end
     local role = u.wall and (u.wall == (ui.bw or u.wall) and select(1, self:kitRole(b, u, u.wall, u.slot, u.field or false)):gsub("^Vanguard · ", "")
       or ("Wall %d"):format(u.wall)) or ""

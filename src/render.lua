@@ -1001,6 +1001,49 @@ function Render:worldThing(tile, spriteName, px, py, ramp, shift, memory, flip, 
   end
 end
 
+-- One of the ten (src/chars48.lua): a 48 px figure at one canvas pixel per art pixel (32 to a tile), its feet on
+-- the tile's floor line, taller than the tile. Walks in step with the move, so speed is untouched. Attack and fall
+-- have side views only: a blow up or down keeps the standing figure.
+local C48 = require("src.chars48")
+function Render:draw48(name, a, px, py, shift, alpha, flash)
+  local g, now = self.game, self.game.frame
+  -- (kept by the renderer, never on the actor: nothing here may reach a save)
+  self.st48 = self.st48 or setmetatable({}, { __mode = "k" })
+  local s = self.st48[a]
+  if not s or s.world ~= g.world then s = { world = g.world, hurt = a.since_hurt }; self.st48[a] = s end
+  local side = C48.facing[a.facing] or "down"
+  local moving = a.move_fraction < 1
+  if moving then
+    if a.move_fraction < (s.lastMF or 1) then s.step = (s.step or 0) + 1 end
+    s.walkPose = now + 6
+    s.phase = ((s.step or 0) % 2) * 0.5 + math.min(0.999, a.move_fraction) * 0.5
+    s.attack, s.hit, s.rise = nil, nil, nil
+  end
+  s.lastMF = a.move_fraction
+  local lunge = math.abs(a.ox) + math.abs(a.oy) > 0.1
+  if lunge and not s.lunging and (side == "left" or side == "right") then s.attack, s.hit = now, nil end
+  s.lunging = lunge
+  if a.since_hurt < (s.hurt or a.since_hurt) then s.hit = now end
+  s.hurt = a.since_hurt
+  if a.dead then s.fall = s.fall or now
+  elseif s.fall then s.fall, s.rise, s.hit = nil, now, nil end
+  local x, y, z = px + T / 2, py + T * 31 / 32, T / 32
+  love.graphics.setShader(self.lit)
+  setLit(self.lit, shift, false, flash, self.flat, false)
+  local tone = self.tone or 1
+  love.graphics.setColor(tone, tone, tone, alpha or 1)
+  local across = (side == "left" or side == "right") and side or (s.across or "right")
+  if side == "left" or side == "right" then s.across = side end
+  if s.fall then C48.play(name, "collapse", (now - s.fall) / 60, across, x, y, z); return end
+  if s.rise and C48.play(name, "rise", (now - s.rise) / 60, across, x, y, z) then return end
+  s.rise = nil
+  if s.hit and C48.play(name, "hit", (now - s.hit) / 60, side, x, y, z) then return end
+  s.hit = nil
+  if s.attack and C48.play(name, "attack", (now - s.attack) / 60, side, x, y, z) then return end
+  s.attack = nil
+  C48.walk(name, side, (moving or (s.walkPose or 0) > now) and s.phase or nil, x, y, z)
+end
+
 -- The frame of a four-way figure (art/hero, tools/drawhero.py): row 0 facing down, 1 up, 2 right (left
 -- mirrored); columns 0-1 idle, 2-5 walk, 6 lunge, 7 hurt. Returns the tile and whether to mirror it.
 function Render:heroTile(t, a)
@@ -1121,7 +1164,7 @@ function Render:draw(ui)
   -- Actors: drawn at their picture position plus nudge offsets.
   local list = {}
   for _, a in ipairs(W.actors) do
-    if not a.dead and (a.is_player or W:isVisible(a.x, a.y)) then list[#list + 1] = a end
+    if (not a.dead or (a.is_player and C48.on)) and (a.is_player or W:isVisible(a.x, a.y)) then list[#list + 1] = a end
   end
   table.sort(list, function(a, b) return a.dy < b.dy end)
   for _, a in ipairs(list) do
@@ -1146,8 +1189,10 @@ function Render:draw(ui)
     self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
     local frame = math.floor((g.frame + a.uid * 7) / 10)
     local flip = a.face_left
+    local c48 = C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)
+    if c48 and g.mode.pose and g.mode.pose(g, a) == "placeholder" then c48 = nil end
     local outline
-    if a.workTile and a.move_fraction >= 1 and math.abs(a.ox) + math.abs(a.oy) <= 0.1 and (a.hurtUntil or 0) <= g.frame
+    if a.workTile and not (C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)) and a.move_fraction >= 1 and math.abs(a.ox) + math.abs(a.oy) <= 0.1 and (a.hurtUntil or 0) <= g.frame
       and TL.people[a.workTile] then
       -- a resident at their trade (src/home.lua working): two work poses, 2.5 a second, each on their own beat
       tile, flip, outline = TL.people[a.workTile], false, false
@@ -1160,8 +1205,12 @@ function Render:draw(ui)
     if g.mode.pose and g.mode.pose(g, a) == "placeholder" then
       love.graphics.setShader(); self:blankTile(px, py); love.graphics.setShader(self.lit)
     else
-      self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
-        a.flash > 0 and not self.calm, alpha, frame, outline)
+      if c48 then
+        self:draw48(c48, a, px, py + (a.awareness == "asleep" and hop or 0), lightShift(W:lightAt(a.x, a.y)), alpha, false) -- (the hit sheet carries its own tint)
+      else
+        self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
+          a.flash > 0 and not self.calm, alpha, frame, outline)
+      end
     end
   end
   -- Tall pieces (a brazier's flame, a pillar's capital) rise into the tile north of them: whoever stands there
