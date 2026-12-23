@@ -26,7 +26,7 @@
 
 ## Before mass production
 
-1. **Motion on the ten is only partly approved.** Walk, brace, hit, six of the attacks and five front sheets are not recorded as approved (`art-direction/validation/review/sprites-04g/EXCEPTIONS.md` on `art/sprites-04g`). Settle these first: every later batch copies them.
+1. **Motion on the ten is approved** (2026-12-23), except the Wenna and Brand attacks: a punch is requested (`art-direction/validation/requests/11-punch-attacks.md`). Copy the approved sheets on `art/sprites-04g`; do not copy those two.
 2. **Pilot one character per batch** (first in each list), Erik approves, then the rest.
 3. Open gaps in 04G itself: no work pose, attack and collapse are side views only, no run.
 
