@@ -11,6 +11,8 @@ Art requests for ChatGPT are in `validation/requests/`. See `validation/README.m
 
 **2026-12-23:** x3 accepted as the working scale for 48 px frames (D16; evidence `validation/review/6-scale-x3-runtime.png`). Nothing integrated.
 
+**2026-12-23, file approval:** ten files approved (P1-P5, C2, C3, W1-W3); C1 returned; P6 pending. This supersedes any line above saying `approved_files` is empty. Nothing integrated.
+
 ## Sprint 2: Artistic Constitution and canonical reference selection
 
 **State: accepted. D1-D15 answered in Sprint 3.**

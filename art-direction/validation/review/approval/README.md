@@ -1,6 +1,9 @@
 # File approval board (2026-12-23)
 
-Candidates from `art/production-04` at `831504e`. Nothing here is approved until Erik says so by code.
+Candidates from `art/production-04` at `831504e`.
+
+**Result (2026-12-23):** Erik approved P1-P5, C2, C3 and W1-W3. C1 goes back to ChatGPT. P6 is still pending.
+Hashes are in `art-direction/references/manifest.json`. Nothing is integrated.
 
 | code | candidate (under art-direction/incoming/) | recommendation |
 |---|---|---|

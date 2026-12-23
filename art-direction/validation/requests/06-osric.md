@@ -1,6 +1,6 @@
 # Osric: painted portrait as a young adult
 
-**Status:** ready. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
+**Status:** compact sent back (eyes missing); painting awaiting Erik. **Approval:** creative approval is Erik's; a delivered file is not approved by delivery.
 
 ## Identity
 
@@ -26,4 +26,4 @@ Runtime capture. The keep talk box with the compact portrait being revised.
 
 ![where it appears](examples/06-osric.jpg)
 
-Deliver the painting first; the compact portrait follows it.
+Correction, 2026-12-23: the delivered compact has no eyes. Restore both eyes with irises and brows, keep the understated closed-mouth smile, and match the line and pixel-cluster finish of the other compact portraits.

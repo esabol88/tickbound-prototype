@@ -9,7 +9,7 @@ Claude Code makes no art. Deliver into `art-direction/incoming/`; nothing goes i
 | 3 | [Hrefna: painted portrait](03-hrefna.md) | ready |
 | 4 | [Beorn: painted portrait with eyepatch](04-beorn.md) | ready |
 | 5 | [Halvar the gatekeeper: painted portrait](05-halvar.md) | ready |
-| 6 | [Osric: painted portrait as a young adult](06-osric.md) | ready |
+| 6 | [Osric: painted portrait as a young adult](06-osric.md) | compact sent back (eyes missing); painting awaiting Erik |
 | 7 | [Garmund: dark beard in the keep portrait and keep sprite](07-garmund.md) | ready |
 | 8 | [Faction colours: a two-figure pilot before any batch](08-factions-pilot.md) | ready as a pilot only |
 | 9 | [Three work strips with soft edges](09-work-strips-alpha.md) | ready, low priority |
