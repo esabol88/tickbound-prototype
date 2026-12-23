@@ -1511,7 +1511,7 @@ local function captain()
     L.draw(ui("Actor/Halo.png"), fx - 184, fy - 232); L.setBlendMode("alpha"); L.setColor(1, 1, 1, 1)
   end
   if C48.has("Captain") then
-    lit48(fx, fy, function(x, y) C48.walk("Captain", st.face, st.moving and st.walk or nil, x, y, 3) end)
+    lit48(fx, fy, function(x, y) C48.walk("Captain", st.face, st.moving and st.walk * 9 / 4 or nil, x, y, 3) end)
     foreOver(st.x, st.y)
     return
   end
@@ -1531,7 +1531,7 @@ local function keeper(s)
   if name and C48.has(name) then
     L.setColor(1, 1, 1, 1); L.draw(ui("Actor/Shadow.png"), fx - 64, fy - 24)
     lit48(fx, fy, function(x, y)
-      if s.walking then C48.walk(name, s.face or "down", st.time + fx % 4 / 8, x, y, 3)
+      if s.walking then C48.walk(name, s.face or "down", st.time * 2 + fx % 4 / 8, x, y, 3)
       elseif s.kind == "soldier" and s.face and s.face ~= "down" then C48.walk(name, s.face, nil, x, y, 3)
       else C48.idle(name, st.time + fx * 0.013, x, y, 3) end
     end)
