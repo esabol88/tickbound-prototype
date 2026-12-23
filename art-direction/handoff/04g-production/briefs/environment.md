@@ -50,4 +50,4 @@ Door leaves and arches are shared by several exits: check every `doors/` file wi
 
 ## Tile world (going ahead)
 
-Erik chose the tiled fortress (2026-12-23). Draw only pieces that have their own request in `art-direction/validation/requests/`; findings are in [`../audit/PROPORTIONS.md`](../audit/PROPORTIONS.md). Claude Code settles size and shape with a blockout first. **Draw nothing for Siege Mode.**
+Erik chose the tiled fortress (2026-12-23). Draw only pieces that have their own request in `art-direction/validation/requests/`; findings are in [`../audit/PROPORTIONS.md`](../audit/PROPORTIONS.md). Claude Code settles size and shape with a blockout first. Siege Mode (the Muster and the Three Bells board, `src/bells`): leave its painted art alone (backgrounds, walls, frames, interface). New portraits and character figures are fine. The older war board is going to be cut.

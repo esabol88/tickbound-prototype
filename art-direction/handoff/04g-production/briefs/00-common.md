@@ -18,7 +18,7 @@
 
 ## Rules
 
-- **Siege Mode stays as it is** (Erik, 2026-12-23). Draw no siege-board art: no Host siege units, rank figures or board effects.
+- **Siege Mode (the Muster and the Three Bells board, `src/bells`): leave its painted art alone (backgrounds, walls, frames, interface). New portraits and character figures are fine. The older war board is going to be cut.** (Erik, 2026-12-23) Do not draw for the older war board.
 - Feet on row 46 of a 48 cell (row 62 of a 64-high cell). Binary alpha. No soft edges, no background colour.
 - Draw right and left separately; nothing is mirrored by the game. Asymmetric details (scars, eyepatch, weapon hand) stay on the same anatomical side.
 - No victory gestures.

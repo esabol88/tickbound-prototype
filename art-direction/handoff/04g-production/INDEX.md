@@ -35,7 +35,7 @@ The 272 outstanding roster entries are 210 identities: 179 need their own art, t
 
 ## Decisions Erik still owes
 
-1. ~~Painted or tiled fortress~~ Decided: **tiled**. **Leave Siege Mode as it is: draw nothing for it.**
+1. ~~Painted or tiled fortress~~ Decided: **tiled**. Siege Mode (the Muster and the Three Bells board, `src/bells`): leave its painted art alone (backgrounds, walls, frames, interface). New portraits and character figures are fine. The older war board is going to be cut.
 2. ~~Approve the 04G motion~~ Done: all sheets approved, including the new Wenna and Brand punches.
 3. Specs for creatures, riders and siege crews (13 characters are blocked on these).
 4. Whether the militia ranks and the Host siege units get 04G art or are replaced by the crowd figures.
