@@ -50,3 +50,12 @@ Where an older [PROPOSED] line above disagrees, this section holds.
 
 - **[DIRECTED D16]** 48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing.
 - Still open for 48 px frames: the foot-row rule (candidates: anchor 24,47 with feet on row 46), keeper facing, equipment changes, the upper floors, battles, other window sizes. D10's row 30 applies to 32 px frames only.
+
+### Working defaults for 48 px frames (2026-12-23)
+
+Set by Claude Code after Erik had no preference. Not creative directions; any can be changed.
+
+- **[DEFAULT]** Anchor (24,47), feet on row 46, as delivered.
+- **[DEFAULT]** Keepers keep the facing the game gives them today, using the matching row of the new sheet.
+- **[DEFAULT]** Equipment stays as delivered and provisional (Osric has no spear, Garmund carries a shield); it is decided with each file's approval.
+- Testing (walking in motion, upper floors, battles, other window sizes) is required before integration.
