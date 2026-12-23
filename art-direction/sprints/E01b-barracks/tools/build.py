@@ -13,7 +13,7 @@ def item(iid, kind, rect, sort, needs, group, note="", **kw):
     items.append(dict(id=iid, kind=kind, envelope_px=list(rect), anchor_px=[x + w // 2, y + h], sorting=sort, sort_y=y + h, requires=needs, reuse_group=group, note=note, **kw))
 def bunk_rect(c, w, h):
     cx, cy = cell(*c); return (cx + 16 - w // 2, cy + 32 - h, w, h)
-def build(bw=48, bh=52, nine=False):
+def build(bw=44, bh=50, nine=False):
     items.clear()
     for n, c in enumerate(BUNKS + ([CENTRE] if nine else [])):
         x, y, w, h = bunk_rect(c, bw, bh)
@@ -67,7 +67,7 @@ def box(d, r, g, top=0):
     x, y, w, h = r
     d.rectangle((x, y, x+w-1, y+h-1), fill=(g,g,g+4,255), outline=(25,25,25,255))
     if top: d.rectangle((x, y, x+w-1, y+top), fill=(g+45,g+45,g+49,255), outline=(25,25,25,255))
-def render(name, figures, fallen=False, bw=48, save=True):
+def render(name, figures, fallen=False, bw=44, save=True):
     im = shell(); d = ImageDraw.Draw(im)
     live = [i for i in items if fallen or not i["requires"].startswith("fallen")]
     for i in live:
@@ -111,7 +111,7 @@ sheet.resize((sheet.width//2, sheet.height//2), 0).save(E+"/blockout/comparison_
 ALL = [("Captain",21,82), ("Garmund",12,80), ("Osric",15,80), ("Beorn",20,80), ("Hrefna",13,81), ("Brand",17,82),
        ("Wenna",16,83), ("Halvar",19,83), ("Spear-Watch",11,84), ("Clan-Sword-Guard",18,82)]
 for nine in (False, True):
-    build(48, 52, nine); render(f"worst_case_{9 if nine else 8}_bunks", ALL, fallen=True)
+    build(44, 50, nine); render(f"worst_case_{9 if nine else 8}_bunks", ALL, fallen=True)
 # window sizes
 build()
 win = Image.new("RGB", (160*4*3 + 24, 100*4), (10,10,12)); d = ImageDraw.Draw(win)
@@ -135,9 +135,9 @@ ids = [i["id"] for i in items]; assert len(ids) == len(set(ids))
 walk = [(x, y) for y in range(80, 85) for x in range(11, 22) if (x, y) not in BUNKS]
 for i in items:
     if i["sorting"] == "ysort": assert tuple(i["world_cell"]) not in walk
-json.dump(dict(status="PROPOSAL E01b. Campaign floor plan, east door, 32 px grid, 416x288 canvas, 1:1 art pixels, oblique projection and no extra tier bunks are approved; bunk count, bunk width and these positions are not.",
-  canvas=dict(size=[W, H], mapping="canvas = world - (320, 2464)"), bunks=dict(proposed_count=8, width_options=[40,44,48], shown=48),
-  nine_bunk_variant=dict(add=dict(id="bunk_09", cell=list(CENTRE), envelope_px=list(bunk_rect(CENTRE,48,52)))),
+json.dump(dict(status="PROPOSAL E01b. Campaign floor plan, east door, 32 px grid, 416x288 canvas, 1:1 art pixels, oblique projection and no extra tier bunks, eight bunks at 44x50 are approved; the other positions are not.",
+  canvas=dict(size=[W, H], mapping="canvas = world - (320, 2464)"), bunks=dict(approved_count=8, approved_size=[44,50], approved="2026-12-23"),
+  nine_bunk_variant=dict(add=dict(id="bunk_09", cell=list(CENTRE), envelope_px=list(bunk_rect(CENTRE,44,50)))),
   hall_interaction=dict(with_8_bunks=dict(bump=[15,79], from_cell=[15,80]), with_9_bunks=dict(bump=list(CENTRE))),
   walkable_8=walk, door=[22,82], items=items), open(E+"/data/furnishing_manifest.json", "w"), indent=1)
 def guide(name, shapes, dots=()):

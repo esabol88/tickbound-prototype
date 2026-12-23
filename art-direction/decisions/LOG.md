@@ -39,3 +39,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 2026-12-23 | Wenna and Brand punch attacks approved (M40, M41) and installed on art/sprites-04g.
 2026-12-23 | Erik: E01 barracks keeps the campaign floor plan, with 64 px of extra back wall. Bunk placement open until the concept painting.
 2026-12-23 | Erik (on ChatGPT E01 review): 1:1 art pixels at 2x, oblique projection, no extra tier bunks, seven projects preserved. E01b geometry revision proposed.
+2026-12-23 | Erik: E01 barracks has eight bunks (centre bunk removed), 44x50.

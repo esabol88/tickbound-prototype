@@ -3,6 +3,8 @@
 Approved: campaign floor plan, east door, 32 px grid, 416 x 288 canvas, 1:1 art pixels shown at 2x, oblique projection, no extra bunks at tiers 2 and 3. Once a bunk is approved it becomes the perspective reference for all furniture.
 
 ## Bunks (`blockout/comparison_width_and_count.png`)
+**Approved 2026-12-23: eight bunks, 44 x 50.**
+
 | width x height | gap between paired bunks | captain (32 px wide) overlapped, each side |
 |---|---|---|
 | 40 x 48 | 24 px | 4 px |

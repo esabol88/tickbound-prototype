@@ -1,5 +1,5 @@
 {
- "status": "PROPOSAL E01b. Campaign floor plan, east door, 32 px grid, 416x288 canvas, 1:1 art pixels, oblique projection and no extra tier bunks are approved; bunk count, bunk width and these positions are not.",
+ "status": "PROPOSAL E01b. Campaign floor plan, east door, 32 px grid, 416x288 canvas, 1:1 art pixels, oblique projection and no extra tier bunks, eight bunks at 44x50 are approved; the other positions are not.",
  "canvas": {
   "size": [
    416,
@@ -8,13 +8,12 @@
   "mapping": "canvas = world - (320, 2464)"
  },
  "bunks": {
-  "proposed_count": 8,
-  "width_options": [
-   40,
+  "approved_count": 8,
+  "approved_size": [
    44,
-   48
+   50
   ],
-  "shown": 48
+  "approved": "2026-12-23"
  },
  "nine_bunk_variant": {
   "add": {
@@ -24,10 +23,10 @@
     82
    ],
    "envelope_px": [
-    184,
-    140,
-    48,
-    52
+    186,
+    142,
+    44,
+    50
    ]
   }
  },
@@ -248,10 +247,10 @@
    "id": "bunk_01",
    "kind": "bunk",
    "envelope_px": [
-    56,
-    108,
-    48,
-    52
+    58,
+    110,
+    44,
+    50
    ],
    "anchor_px": [
     80,
@@ -272,13 +271,13 @@
    "id": "curtain_01",
    "kind": "bunk curtain",
    "envelope_px": [
-    59,
-    114,
+    61,
+    116,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    64,
+    66,
     146
    ],
    "sorting": "attached",
@@ -292,13 +291,13 @@
    "id": "footlocker_01",
    "kind": "footlocker",
    "envelope_px": [
-    60,
+    62,
     148,
     22,
     12
    ],
    "anchor_px": [
-    71,
+    73,
     160
    ],
    "sorting": "attached",
@@ -312,10 +311,10 @@
    "id": "bunk_02",
    "kind": "bunk",
    "envelope_px": [
-    120,
-    108,
-    48,
-    52
+    122,
+    110,
+    44,
+    50
    ],
    "anchor_px": [
     144,
@@ -336,13 +335,13 @@
    "id": "curtain_02",
    "kind": "bunk curtain",
    "envelope_px": [
-    123,
-    114,
+    125,
+    116,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    128,
+    130,
     146
    ],
    "sorting": "attached",
@@ -356,13 +355,13 @@
    "id": "footlocker_02",
    "kind": "footlocker",
    "envelope_px": [
-    124,
+    126,
     148,
     22,
     12
    ],
    "anchor_px": [
-    135,
+    137,
     160
    ],
    "sorting": "attached",
@@ -376,10 +375,10 @@
    "id": "bunk_03",
    "kind": "bunk",
    "envelope_px": [
-    248,
-    108,
-    48,
-    52
+    250,
+    110,
+    44,
+    50
    ],
    "anchor_px": [
     272,
@@ -400,13 +399,13 @@
    "id": "curtain_03",
    "kind": "bunk curtain",
    "envelope_px": [
-    251,
-    114,
+    253,
+    116,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    256,
+    258,
     146
    ],
    "sorting": "attached",
@@ -420,13 +419,13 @@
    "id": "footlocker_03",
    "kind": "footlocker",
    "envelope_px": [
-    252,
+    254,
     148,
     22,
     12
    ],
    "anchor_px": [
-    263,
+    265,
     160
    ],
    "sorting": "attached",
@@ -440,10 +439,10 @@
    "id": "bunk_04",
    "kind": "bunk",
    "envelope_px": [
-    312,
-    108,
-    48,
-    52
+    314,
+    110,
+    44,
+    50
    ],
    "anchor_px": [
     336,
@@ -464,13 +463,13 @@
    "id": "curtain_04",
    "kind": "bunk curtain",
    "envelope_px": [
-    315,
-    114,
+    317,
+    116,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    320,
+    322,
     146
    ],
    "sorting": "attached",
@@ -484,13 +483,13 @@
    "id": "footlocker_04",
    "kind": "footlocker",
    "envelope_px": [
-    316,
+    318,
     148,
     22,
     12
    ],
    "anchor_px": [
-    327,
+    329,
     160
    ],
    "sorting": "attached",
@@ -504,10 +503,10 @@
    "id": "bunk_05",
    "kind": "bunk",
    "envelope_px": [
-    56,
-    204,
-    48,
-    52
+    58,
+    206,
+    44,
+    50
    ],
    "anchor_px": [
     80,
@@ -528,13 +527,13 @@
    "id": "curtain_05",
    "kind": "bunk curtain",
    "envelope_px": [
-    59,
-    210,
+    61,
+    212,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    64,
+    66,
     242
    ],
    "sorting": "attached",
@@ -548,13 +547,13 @@
    "id": "footlocker_05",
    "kind": "footlocker",
    "envelope_px": [
-    60,
+    62,
     244,
     22,
     12
    ],
    "anchor_px": [
-    71,
+    73,
     256
    ],
    "sorting": "attached",
@@ -568,10 +567,10 @@
    "id": "bunk_06",
    "kind": "bunk",
    "envelope_px": [
-    120,
-    204,
-    48,
-    52
+    122,
+    206,
+    44,
+    50
    ],
    "anchor_px": [
     144,
@@ -592,13 +591,13 @@
    "id": "curtain_06",
    "kind": "bunk curtain",
    "envelope_px": [
-    123,
-    210,
+    125,
+    212,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    128,
+    130,
     242
    ],
    "sorting": "attached",
@@ -612,13 +611,13 @@
    "id": "footlocker_06",
    "kind": "footlocker",
    "envelope_px": [
-    124,
+    126,
     244,
     22,
     12
    ],
    "anchor_px": [
-    135,
+    137,
     256
    ],
    "sorting": "attached",
@@ -632,10 +631,10 @@
    "id": "bunk_07",
    "kind": "bunk",
    "envelope_px": [
-    248,
-    204,
-    48,
-    52
+    250,
+    206,
+    44,
+    50
    ],
    "anchor_px": [
     272,
@@ -656,13 +655,13 @@
    "id": "curtain_07",
    "kind": "bunk curtain",
    "envelope_px": [
-    251,
-    210,
+    253,
+    212,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    256,
+    258,
     242
    ],
    "sorting": "attached",
@@ -676,13 +675,13 @@
    "id": "footlocker_07",
    "kind": "footlocker",
    "envelope_px": [
-    252,
+    254,
     244,
     22,
     12
    ],
    "anchor_px": [
-    263,
+    265,
     256
    ],
    "sorting": "attached",
@@ -696,10 +695,10 @@
    "id": "bunk_08",
    "kind": "bunk",
    "envelope_px": [
-    312,
-    204,
-    48,
-    52
+    314,
+    206,
+    44,
+    50
    ],
    "anchor_px": [
     336,
@@ -720,13 +719,13 @@
    "id": "curtain_08",
    "kind": "bunk curtain",
    "envelope_px": [
-    315,
-    210,
+    317,
+    212,
     10,
-    32
+    30
    ],
    "anchor_px": [
-    320,
+    322,
     242
    ],
    "sorting": "attached",
@@ -740,13 +739,13 @@
    "id": "footlocker_08",
    "kind": "footlocker",
    "envelope_px": [
-    316,
+    318,
     244,
     22,
     12
    ],
    "anchor_px": [
-    327,
+    329,
     256
    ],
    "sorting": "attached",
