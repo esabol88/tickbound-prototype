@@ -1,0 +1,273 @@
+family,key,roster name,identity id,batch
+Bells,B,Black Swerting,black-swerting,5
+Bells,H,Sixfingers,sixfingers,5
+Bells,a,Axes,host-axes,5
+Bells,b,Bows,host-bows,5
+Bells,c,Cuthred,cuthred,2
+Bells,e,Ealhstan,ealhstan,2
+Bells,r,Berserkers,host-berserkers,5
+Bells,s,Spears,host-spears,5
+Bells,t,Shields,host-shields,5
+Bells,u_aesc,Æsc the Hawkmother,aesc,6
+Bells,u_cuthwulf,Brother Cuthwulf,cuthwulf,6
+Bells,u_dunnmaw,Dunnmaw,dunnmaw,7
+Bells,u_hrothmund,Hrothmund Greyaxe,hrothmund,6
+Bells,u_sorhwine,Sorhwine the Unhooded,sorhwine,6
+Bells,u_ulfkell,Ulfkell Half-Hand,ulfkell,6
+Bells,u_wyrdwyn,Wyrdwyn,wyrdwyn,6
+Bells,x_05,Lord Aldhun,roster-05,3
+Bells,x_08,Sigeric,roster-08,3
+Bells,x_09,Leofwine,roster-09,3
+Bells,x_10,Aelfwyn,roster-10,3
+Bells,x_11,Heorstan,roster-11,3
+Bells,x_12,Ordgar,roster-12,3
+Bells,x_14,Wighard,roster-14,3
+Bells,x_16,Eadwine,roster-16,3
+Bells,x_17,Helmstan,roster-17,3
+Bells,x_18,Grimbald,roster-18,3
+Bells,x_21,Ceolric,roster-21,3
+Bells,x_23,Saeward,roster-23,3
+Bells,x_25,Tidwulf,roster-25,3
+Bells,x_26,Wynflaed,roster-26,3
+Bells,x_27,Father Cynewald,roster-27,3
+Bells,x_28,Brother Cenhelm,roster-28,3
+Bells,x_30,Brother Eormund,roster-30,3
+Bells,x_31,Brynwulf,roster-31,3
+Bells,x_32,Eadgyth,roster-32,3
+Bells,x_36,Goldwine,roster-36,3
+Bells,x_38,Snell,roster-38,3
+Bells,x_43,Eoforhild,roster-43,3
+Bells,x_49,Leofrun,roster-49,3
+Bells,x_55,Heahmund,roster-55,3
+Bells,x_65,Wodric,roster-65,3
+Bells,x_67,Leodwyn,roster-67,3
+Bells,x_asta,Asta,asta,2
+Bells,x_bram,Bram,bram,2
+Bells,x_hanna,Hanna,hanna,2
+Bells,x_hild,Hild,hild,2
+Bells,x_pell,Pell,pell,2
+Bells,x_rusk,Old Rusk,rusk,2
+Company animation,clan_bow,clan_bow,clan_bow,5
+Company animation,clan_shield,clan_shield,clan_shield,5
+Company animation,clan_spear,clan_spear,clan_spear,5
+Company animation,clan_sword,clan_sword,clan_sword,5
+Company animation,militia_axe,militia_axe,militia_axe,1
+Company animation,militia_bow,militia_bow,militia_bow,1
+Company animation,militia_shield,militia_shield,militia_shield,1
+Company animation,militia_spear,militia_spear,militia_spear,1
+Company animation,militia_sword,militia_sword,militia_sword,1
+Host art,axes,axes,host-axes,5
+Host art,banner_bearers,banner_bearers,host-banner_bearers,5
+Host art,bear_handlers,bear_handlers,host-bear_handlers,7
+Host art,berserkers,berserkers,host-berserkers,5
+Host art,bone_callers,bone_callers,host-bone_callers,5
+Host art,bows,bows,host-bows,5
+Host art,drummers,drummers,host-drummers,5
+Host art,hounds,hounds,host-hounds,7
+Host art,ice_climbers,ice_climbers,host-ice_climbers,5
+Host art,iron_coats,iron_coats,host-iron_coats,5
+Host art,javelins,javelins,host-javelins,5
+Host art,ladder_crew,ladder_crew,host-ladder_crew,5
+Host art,mantlets,mantlets,host-mantlets,5
+Host art,netters,netters,host-netters,5
+Host art,pikes,pikes,host-pikes,5
+Host art,raiders,raiders,host-raiders,5
+Host art,ram_crew,ram_crew,host-ram_crew,5
+Host art,riders,riders,host-riders,5
+Host art,sappers,sappers,host-sappers,5
+Host art,shields,shields,host-shields,5
+Host art,slingers,slingers,host-slingers,5
+Host art,spear_maidens,spear_maidens,host-spear_maidens,5
+Host art,spears,spears,host-spears,5
+Host art,thralls,thralls,host-thralls,5
+Host art,torchbearers,torchbearers,host-torchbearers,5
+Prologue,boy,a boy,prologue-boy,4
+Prologue,carter,a carter,prologue-carter,4
+Prologue,cuthred_gate,Cuthred,cuthred,2
+Prologue,daughter,Hildeburh,hildeburh,2
+Prologue,drover,a drover,prologue-drover,4
+Prologue,drunk,Cuthred,cuthred,2
+Prologue,ealhstan,Old Ealhstan,ealhstan,2
+Prologue,freawyn_down,Freawyn,freawyn,2
+Prologue,guard,a guard,prologue-guard,4
+Prologue,hunlaf,Old Hunlaf,hunlaf,2
+Prologue,innkeeper,Eadwig,eadwig,2
+Prologue,mother,a woman with a handcart,prologue-mother,4
+Prologue,opponent,a carter at the game,prologue-opponent,4
+Prologue,sellsword,a sellsword,prologue-sellsword,4
+Prologue,traveller,a traveller,prologue-traveller,4
+actors,archer_company,archer company,archer_company,1
+actors,axe_company,axe company,axe_company,1
+actors,bog_hound,bog hound,bog_hound,7
+actors,burned_company,burned villagers,burned_company,1
+actors,cultist,ash cultist,cultist,5
+actors,guard_company,keep guard,guard_company,1
+actors,hero,recruit,hero,1
+actors,host_axeman,clan axeman,host-axes,5
+actors,host_bowman,clan bowman,host-bows,5
+actors,host_spearman,clan spearman,host-spears,5
+actors,hunter_company,hunters,hunter_company,1
+actors,infantry_company,spear company,infantry_company,1
+actors,lantern_bearer,lantern bearer,lantern_bearer,1
+actors,marsh_rat,marsh rat,marsh_rat,7
+actors,marsh_spitter,marsh spitter,marsh_spitter,7
+actors,militia_company,militia,militia_company,1
+actors,pro_rider,Freawyn,freawyn,2
+actors,ruk_alone,Eormen,eormen,2
+actors,stone_sentry,stone sentry,stone_sentry,7
+actors,war_hound,war hound,war_hound,7
+company,1,Eadric,company-eadric,1
+company,2,Wulfstan,company-wulfstan,1
+company,3,Leofwine,company-leofwine,1
+company,4,Sigeburh,company-sigeburh,1
+company,5,Godwine,company-godwine,1
+company,6,Aelfric,company-aelfric,1
+company,7,Brihtwyn,company-brihtwyn,1
+company,8,Oswy,company-oswy,1
+crowd,Axe-Forester,Axe-Forester,Axe-Forester,1
+crowd,Axe-Sergeant,Axe-Sergeant,Axe-Sergeant,1
+crowd,Bow-Scout,Bow-Scout,Bow-Scout,1
+crowd,Bow-Warden,Bow-Warden,Bow-Warden,1
+crowd,Boy-Finery,Boy-Finery,Boy-Finery,4
+crowd,Boy-Patches,Boy-Patches,Boy-Patches,4
+crowd,Clan-Bow-Raider,Clan-Bow-Raider,Clan-Bow-Raider,5
+crowd,Clan-Bow-Stalker,Clan-Bow-Stalker,Clan-Bow-Stalker,5
+crowd,Clan-Shield-Bear,Clan-Shield-Bear,Clan-Shield-Bear,5
+crowd,Clan-Shield-Wolf,Clan-Shield-Wolf,Clan-Shield-Wolf,5
+crowd,Clan-Sling-Runner,Clan-Sling-Runner,Clan-Sling-Runner,5
+crowd,Clan-Sling-Veteran,Clan-Sling-Veteran,Clan-Sling-Veteran,5
+crowd,Clan-Spear-Elder,Clan-Spear-Elder,Clan-Spear-Elder,5
+crowd,Clan-Spear-Rider,Clan-Spear-Rider,Clan-Spear-Rider,5
+crowd,Clan-Sword-Chief,Clan-Sword-Chief,Clan-Sword-Chief,5
+crowd,Girl-Ribbons,Girl-Ribbons,Girl-Ribbons,4
+crowd,Girl-Wool,Girl-Wool,Girl-Wool,4
+crowd,Man-Alderman,Man-Alderman,Man-Alderman,4
+crowd,Man-Beggar,Man-Beggar,Man-Beggar,4
+crowd,Man-Crofter,Man-Crofter,Man-Crofter,4
+crowd,Man-Porter,Man-Porter,Man-Porter,4
+crowd,Shield-Guard,Shield-Guard,Shield-Guard,1
+crowd,Shield-Sentry,Shield-Sentry,Shield-Sentry,1
+crowd,Spear-Veteran,Spear-Veteran,Spear-Veteran,1
+crowd,Sword-Captain,Sword-Captain,Sword-Captain,1
+crowd,Sword-Recruit,Sword-Recruit,Sword-Recruit,1
+crowd,Woman-Forager,Woman-Forager,Woman-Forager,4
+crowd,Woman-Merchant,Woman-Merchant,Woman-Merchant,4
+crowd,Woman-Noble,Woman-Noble,Woman-Noble,4
+crowd,Woman-Weaver,Woman-Weaver,Woman-Weaver,4
+folk,corran,Heregar,heregar,2
+folk,hild,Hild,hild,2
+folk,wenna,Leofgyth,leofgyth,2
+home,asta,Asta,asta,2
+home,bram,Bram,bram,2
+home,cuth,Cuthred,cuthred,2
+home,hanna,Hanna,hanna,2
+home,hild,Hild,hild,2
+home,old,Ealhstan,ealhstan,2
+home,pell,Pell,pell,2
+home,rusk,Old Rusk,rusk,2
+joiners,1,Dunstan,joiners-dunstan,1
+joiners,2,Tondbert,joiners-tondbert,1
+joiners,3,Cyneburh,joiners-cyneburh,1
+joiners,4,Wigmund,joiners-wigmund,1
+joiners,5,Heardred,joiners-heardred,1
+joiners,6,Eanflæd,joiners-eanflæd,1
+keepers,asta,Asta,asta,2
+keepers,bram,Bram,bram,2
+keepers,cuthred,Cuthred,cuthred,2
+keepers,ealhstan,Ealhstan,ealhstan,2
+keepers,hanna,Hanna,hanna,2
+keepers,hild,Hild,hild,2
+keepers,pell,Pell,pell,2
+keepers,rusk,Rusk,rusk,2
+market,coal,Osmund,osmund,2
+market,dyer,Eadric,eadric-dyer,2
+market,grain,Wulfstan,wulfstan-miller,2
+market,saw,Aldred,aldred,2
+recruits,cuthred,Cuthred,cuthred,2
+recruits,hanna,Eadburh,roster-48,6
+recruits,hesk,Old Ealhstan,ealhstan,2
+recruits,mirel,Freawyn,freawyn,2
+recruits,ruk,Eormen,eormen,2
+recruits,toy_bows,The green bows,pegs-toy_bows,0
+recruits,toy_pikes,The white pikes,pegs-toy_pikes,0
+recruits,toy_spears,The red spears,pegs-toy_spears,0
+roster,04,Elska Reed,roster-04,6
+roster,05,Lord Harlowe,roster-05,3
+roster,06,Calder Wren,roster-06,6
+roster,07,Beorn Voss,roster-07,6
+roster,08,Iven Slate,roster-08,3
+roster,09,Toll Fenwick,roster-09,3
+roster,10,Eris Vale,roster-10,3
+roster,11,Barden Flint,roster-11,3
+roster,12,Gray Venn,roster-12,3
+roster,13,Noll Bracken,roster-13,6
+roster,14,Alden Lark,roster-14,3
+roster,15,Chancellor Sable,roster-15,6
+roster,16,Tavin Moss,roster-16,3
+roster,17,Hollis Rye,roster-17,3
+roster,18,Jory Millstone,roster-18,3
+roster,19,Old Rusk,roster-19,6
+roster,20,Pell Stave,roster-20,6
+roster,21,Lio Ash,roster-21,3
+roster,22,Tarn Copper,roster-22,6
+roster,23,Sethren Fold,roster-23,3
+roster,24,Omber Brand,roster-24,6
+roster,25,Kit Wicker,roster-25,3
+roster,26,Ivory Lark,roster-26,3
+roster,27,Father Hearth,roster-27,3
+roster,28,Brother Cairn,roster-28,3
+roster,29,Watcher Nacre,roster-29,6
+roster,30,Brother Rime,roster-30,3
+roster,31,Cinder Jack,roster-31,3
+roster,32,Mara Yarrow,roster-32,3
+roster,33,Prince Saffron,roster-33,6
+roster,34,Elder Burr,roster-34,6
+roster,35,Rook Fell,roster-35,6
+roster,36,Pip Gilt,roster-36,3
+roster,37,Harl Velvet,roster-37,6
+roster,38,Finch Velvet,roster-38,3
+roster,39,Ox Marr,roster-39,6
+roster,40,Wickroot,roster-40,6
+roster,41,Provost Garnet,roster-41,6
+roster,42,Doctor Sedge,roster-42,6
+roster,43,Hesta Chalk,roster-43,3
+roster,44,Nib Hollin,roster-44,6
+roster,45,Steward Quill,roster-45,6
+roster,46,Bessa Loom,roster-46,6
+roster,47,Little Sprig,roster-47,6
+roster,48,Eadburh,roster-48,6
+roster,49,Nera Bright,roster-49,3
+roster,50,Elder Vellum,roster-50,6
+roster,51,Master Clove,roster-51,6
+roster,52,Corren Jet,roster-52,6
+roster,53,Vey Hemlock,roster-53,6
+roster,54,Aster Pearl,roster-54,6
+roster,55,Tomas Taproom,roster-55,3
+roster,56,Ashcord,roster-56,6
+roster,57,Marshal Ironhide,roster-57,6
+roster,58,Saran Russet,roster-58,6
+roster,59,Orun Longbraid,roster-59,6
+roster,60,Regent Onyx,roster-60,6
+roster,61,Kirin Silk,roster-61,6
+roster,62,Elder Sablefur,roster-62,6
+roster,63,Korr Hide,roster-63,6
+roster,64,Nerin Frost,roster-64,6
+roster,65,Taro Flintlock,roster-65,3
+roster,66,Herald Copperlung,roster-66,6
+roster,67,Mira Hearthsong,roster-67,3
+roster,68,Vale Peacock,roster-68,6
+roster,69,Uncle Cask,roster-69,6
+roster,70,The Bronze Founder,roster-70,6
+roster,71,Blackpatch,roster-71,6
+roster,72,Prior Cobalt,roster-72,6
+roster,73,The Sun Regent,roster-73,6
+roster,74,Master Cassia,roster-74,6
+roster,75,The Sand Witness,roster-75,6
+roster,76,The Last Guest,roster-76,6
+speaker,Eadwig,Eadwig,eadwig,2
+speaker,Old Hunlaf,Old Hunlaf,hunlaf,2
+underkeep,a,Bowman,underkeep-a,5
+underkeep,b,Brute,underkeep-b,5
+underkeep,h,Hound,underkeep-h,7
+underkeep,p,Pikeman,underkeep-p,5
+underkeep,s,Swordsman,underkeep-s,5
