@@ -13,6 +13,8 @@ Art requests for ChatGPT are in `validation/requests/`. See `validation/README.m
 
 **2026-12-23, file approval:** ten files approved (P1-P5, C2, C3, W1-W3); C1 returned; P6 pending. This supersedes any line above saying `approved_files` is empty. Nothing integrated.
 
+**2026-12-23, integration 01:** the ten approved files are installed on `art/integration-01` (not merged or deployed). This supersedes any line above saying nothing is integrated. See `validation/review/integration/`.
+
 ## Sprint 2: Artistic Constitution and canonical reference selection
 
 **State: accepted. D1-D15 answered in Sprint 3.**

@@ -161,5 +161,22 @@ class FootOffsetExperiment(unittest.TestCase):
             with open(os.path.join(root, rel), encoding="utf-8") as fh:
                 self.assertEqual(1, fh.read().count(old), rel)
 
+class Installed(unittest.TestCase):
+    """A rejected picture stops counting only while the approved bytes are in place."""
+    def test_approved_bytes_only(self):
+        import hashlib, types, project_checks
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        with open(os.path.join(d, "a.png"), "wb") as fh:
+            fh.write(b"approved")
+        row = {"target": "a.png", "installed_sha256": hashlib.sha256(b"approved").hexdigest()}
+        prj = types.SimpleNamespace(abs=lambda p: os.path.join(d, p), decisions={"approved_files": [row]})
+        self.assertTrue(project_checks.installed(prj, "a.png"))
+        self.assertFalse(project_checks.installed(prj, "missing.png"))
+        self.assertFalse(project_checks.installed(prj, None))
+        with open(os.path.join(d, "a.png"), "wb") as fh:
+            fh.write(b"something else")
+        self.assertFalse(project_checks.installed(prj, "a.png"))
+
 if __name__ == "__main__":
     unittest.main()

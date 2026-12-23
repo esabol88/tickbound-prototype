@@ -32,3 +32,4 @@ Newest last. `directed` = stated by the creative director. `proposed` = auditor'
 | 2026-12-22 | D6 | canonical | Beorn's eyepatch covers his anatomical left eye (viewer's right when he faces the viewer). Supersedes the side left unconfirmed above. No file approved. |
 | 2026-12-23 | D16 | directed | 48 px character frames draw at x3 on the painted fortress canvas (working scale). Accepted from an in-engine test on a throwaway copy; approves no art file and integrates nothing. |
 | 2026-12-23 | files | approved | P1-P5, C2, C3, W1-W3 from art/production-04 at 831504e (hashes in manifest). C1 returned: eyes missing. P6 pending. Not integrated. |
+| 2026-12-23 | files | integrated | P1-P5, C2, C3, W1-W3 installed on art/integration-01. Not merged or deployed. |

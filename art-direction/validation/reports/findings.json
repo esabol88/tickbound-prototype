@@ -1,41 +1,5 @@
 [
  {
-  "asset_id": "A4647",
-  "detail": "71 semi-transparent pixels in a world-sprite",
-  "evidence": {
-   "semi_pixels": 71
-  },
-  "id": "art/people8/people/23/work.png",
-  "key": "cbf15641956fe451",
-  "rule": "alpha",
-  "severity": "hard",
-  "source": "measured"
- },
- {
-  "asset_id": "A4657",
-  "detail": "78 semi-transparent pixels in a world-sprite",
-  "evidence": {
-   "semi_pixels": 78
-  },
-  "id": "art/people8/people/30/work.png",
-  "key": "fc58dfce03f4f6f4",
-  "rule": "alpha",
-  "severity": "hard",
-  "source": "measured"
- },
- {
-  "asset_id": "A4659",
-  "detail": "62 semi-transparent pixels in a world-sprite",
-  "evidence": {
-   "semi_pixels": 62
-  },
-  "id": "art/people8/people/31/work.png",
-  "key": "3bce748f3952d8e0",
-  "rule": "alpha",
-  "severity": "hard",
-  "source": "measured"
- },
- {
   "asset_id": "A0053",
   "detail": "drawn at 0.8964 x 1.3301 on 1280x720",
   "evidence": {
@@ -780,51 +744,6 @@
   "source": "trace"
  },
  {
-  "asset_id": "A4782",
-  "detail": "one portrait serves beorn, siege hero Sigeric",
-  "evidence": {
-   "identities": [
-    "beorn",
-    "siege hero Sigeric"
-   ]
-  },
-  "id": "art/roster/portraits/08.png",
-  "key": "afd4b3cff0f4f216",
-  "rule": "shared-face",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A4783",
-  "detail": "one portrait serves hrefna, siege hero Leofwine",
-  "evidence": {
-   "identities": [
-    "hrefna",
-    "siege hero Leofwine"
-   ]
-  },
-  "id": "art/roster/portraits/09.png",
-  "key": "97c8862120997cf5",
-  "rule": "shared-face",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A4784",
-  "detail": "one portrait serves brand, siege hero Aelfwyn",
-  "evidence": {
-   "identities": [
-    "brand",
-    "siege hero Aelfwyn"
-   ]
-  },
-  "id": "art/roster/portraits/10.png",
-  "key": "0bfee063ff67a253",
-  "rule": "shared-face",
-  "severity": "hard",
-  "source": "declared"
- },
- {
   "asset_id": "A4793",
   "detail": "one portrait serves hunlaf, rusk",
   "evidence": {
@@ -866,71 +785,6 @@
   "id": "art/roster/portraits/55.png",
   "key": "539db4dae99dbbab",
   "rule": "shared-face",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A4782",
-  "detail": "art/roster/portraits/08.png is still wired to Beorn although D6: Beorn uses his keep identity",
-  "evidence": {
-   "decision": "D6",
-   "path": "art/roster/portraits/08.png"
-  },
-  "id": "beorn:art/roster/portraits/08.png",
-  "key": "b47c023dc7f86147",
-  "rule": "superseded-identity",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A4784",
-  "detail": "art/roster/portraits/10.png is still wired to Brand although D7: Brand needs his own portrait matching his written role",
-  "evidence": {
-   "decision": "D7",
-   "path": "art/roster/portraits/10.png"
-  },
-  "id": "brand:art/roster/portraits/10.png",
-  "key": "d03cf6b18ae77a11",
-  "rule": "superseded-identity",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A0007",
-  "detail": "art/bells/07.png is still wired to Halvar although D5: Halvar is the hooded gatekeeper",
-  "evidence": {
-   "decision": "D5",
-   "path": "art/bells/07.png"
-  },
-  "id": "halvar:art/bells/07.png",
-  "key": "a14900d7a6117feb",
-  "rule": "superseded-identity",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A4783",
-  "detail": "art/roster/portraits/09.png is still wired to Hrefna although D6: Hrefna uses her keep identity",
-  "evidence": {
-   "decision": "D6",
-   "path": "art/roster/portraits/09.png"
-  },
-  "id": "hrefna:art/roster/portraits/09.png",
-  "key": "df85f8080e393436",
-  "rule": "superseded-identity",
-  "severity": "hard",
-  "source": "declared"
- },
- {
-  "asset_id": "A0011",
-  "detail": "art/bells/42.png is still wired to Wenna although D4: Wenna is the herbwoman",
-  "evidence": {
-   "decision": "D4",
-   "path": "art/bells/42.png"
-  },
-  "id": "wenna:art/bells/42.png",
-  "key": "1dbac5da565d6f29",
-  "rule": "superseded-identity",
   "severity": "hard",
   "source": "declared"
  },

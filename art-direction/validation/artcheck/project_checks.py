@@ -66,6 +66,13 @@ def aliases(prj):
         out.append(finding("alias-ambiguous", "review", "alias:" + a["alias"], a["why"], {"alias": a["alias"]}, "declared"))
     return out
 
+def installed(prj, path):
+    """True if path now holds a file Erik approved for it (decisions approved_files)."""
+    if not path or not os.path.exists(prj.abs(path)):
+        return False
+    digest = sha_file(prj.abs(path))
+    return any(f.get("target") == path and f.get("installed_sha256") == digest for f in prj.decisions.get("approved_files", []))
+
 def identity(prj):
     out = []
     owners = {}
@@ -83,6 +90,10 @@ def identity(prj):
     for p, users in prj.aliases.get("face_users", {}).items():
         owners.setdefault(p, set()).update(users)
     for r in prj.decisions.get("rejected_representations", []):
+        # fixed once the slot holds the approved file, or the game reaches an approved portrait before this one
+        if installed(prj, r["path"]) or installed(prj, r.get("bypassed_by")):
+            owners.get(r["path"], set()).discard(r["identity"])
+            continue
         c = prj.registry.get(r["identity"])
         if c and any(x["path"] == r["path"] for x in c.get("representations", [])):
             out.append(finding("superseded-identity", "hard", "%s:%s" % (r["identity"], r["path"]),

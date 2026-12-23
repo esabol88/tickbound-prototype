@@ -1,36 +1,6 @@
 {
  "entries": [
   {
-   "asset_id": "A4647",
-   "evidence": {
-    "semi_pixels": 71
-   },
-   "id": "art/people8/people/23/work.png",
-   "key": "cbf15641956fe451",
-   "rule": "alpha",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4657",
-   "evidence": {
-    "semi_pixels": 78
-   },
-   "id": "art/people8/people/30/work.png",
-   "key": "fc58dfce03f4f6f4",
-   "rule": "alpha",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4659",
-   "evidence": {
-    "semi_pixels": 62
-   },
-   "id": "art/people8/people/31/work.png",
-   "key": "3bce748f3952d8e0",
-   "rule": "alpha",
-   "severity": "hard"
-  },
-  {
    "asset_id": "A0053",
    "evidence": {
     "scales": [
@@ -703,45 +673,6 @@
    "severity": "hard"
   },
   {
-   "asset_id": "A4782",
-   "evidence": {
-    "identities": [
-     "beorn",
-     "siege hero Sigeric"
-    ]
-   },
-   "id": "art/roster/portraits/08.png",
-   "key": "afd4b3cff0f4f216",
-   "rule": "shared-face",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4783",
-   "evidence": {
-    "identities": [
-     "hrefna",
-     "siege hero Leofwine"
-    ]
-   },
-   "id": "art/roster/portraits/09.png",
-   "key": "97c8862120997cf5",
-   "rule": "shared-face",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4784",
-   "evidence": {
-    "identities": [
-     "brand",
-     "siege hero Aelfwyn"
-    ]
-   },
-   "id": "art/roster/portraits/10.png",
-   "key": "0bfee063ff67a253",
-   "rule": "shared-face",
-   "severity": "hard"
-  },
-  {
    "asset_id": "A4793",
    "evidence": {
     "identities": [
@@ -778,61 +709,6 @@
    "id": "art/roster/portraits/55.png",
    "key": "539db4dae99dbbab",
    "rule": "shared-face",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4782",
-   "evidence": {
-    "decision": "D6",
-    "path": "art/roster/portraits/08.png"
-   },
-   "id": "beorn:art/roster/portraits/08.png",
-   "key": "b47c023dc7f86147",
-   "rule": "superseded-identity",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4784",
-   "evidence": {
-    "decision": "D7",
-    "path": "art/roster/portraits/10.png"
-   },
-   "id": "brand:art/roster/portraits/10.png",
-   "key": "d03cf6b18ae77a11",
-   "rule": "superseded-identity",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A0007",
-   "evidence": {
-    "decision": "D5",
-    "path": "art/bells/07.png"
-   },
-   "id": "halvar:art/bells/07.png",
-   "key": "a14900d7a6117feb",
-   "rule": "superseded-identity",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A4783",
-   "evidence": {
-    "decision": "D6",
-    "path": "art/roster/portraits/09.png"
-   },
-   "id": "hrefna:art/roster/portraits/09.png",
-   "key": "df85f8080e393436",
-   "rule": "superseded-identity",
-   "severity": "hard"
-  },
-  {
-   "asset_id": "A0011",
-   "evidence": {
-    "decision": "D4",
-    "path": "art/bells/42.png"
-   },
-   "id": "wenna:art/bells/42.png",
-   "key": "1dbac5da565d6f29",
-   "rule": "superseded-identity",
    "severity": "hard"
   },
   {
@@ -31089,7 +30965,7 @@
  ],
  "inputs": {
   "aliases": "f6abda5990236a7341bec00d8aad5fbfd9665a8db46d3a95453c54d209c3bdbe",
-  "decisions": "ece4c2aaa97469bded65d9e76fed42572aff5d28b69259455e80898c46440b31",
+  "decisions": "7fb9479646e725efc6e0dcbfa612c08f3149366e135256852d5b2afe7cf75fbf",
   "draws": "af9b940d06535cbd77fdfd4900c7f40ddd636181cfc72b11b94b32cef988a659",
   "manifest": "df7162e874df9326774de62af19be6c2b4cd626ae609c65cbf64c8b521f25ddc",
   "profile": "a48f10d282239e479d7a5c262c1dc199f0f4586cac5fd00e84e5381a664eca38",

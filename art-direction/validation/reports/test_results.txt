@@ -1,16 +1,16 @@
 test_broken_tool_returns_2 (test_rules.Behaviour.test_broken_tool_returns_2) ... ok
 test_cache_follows_file_and_profile (test_rules.Behaviour.test_cache_follows_file_and_profile) ... ok
 test_exit_codes (test_rules.Behaviour.test_exit_codes) ... ok
-test_output_is_deterministic (test_rules.Behaviour.test_output_is_deterministic) ... /home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp_tzgutfv/art-direction/validation/reports/findings.json'>
+test_output_is_deterministic (test_rules.Behaviour.test_output_is_deterministic) ... /home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp7gbg0klo/art-direction/validation/reports/findings.json'>
   read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp_tzgutfv/art-direction/validation/reports/summary.json'>
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp7gbg0klo/art-direction/validation/reports/summary.json'>
   read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp_tzgutfv/art-direction/validation/reports/transforms.json'>
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp7gbg0klo/art-direction/validation/reports/transforms.json'>
   read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp_tzgutfv/art-direction/validation/reports/REPORT.md'>
+/home/user/tickbound-prototype/art-direction/validation/tests/test_rules.py:119: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tmp7gbg0klo/art-direction/validation/reports/REPORT.md'>
   read = lambda: [open(os.path.join(f.root, "art-direction/validation/reports", n), "rb").read() for n in ("findings.json", "summary.json", "transforms.json", "REPORT.md")]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -42,6 +42,7 @@ test_shared_face_fails (test_rules.HardRules.test_shared_face_fails) ... ok
 test_shared_face_passes (test_rules.HardRules.test_shared_face_passes) ... ok
 test_superseded_identity_fails (test_rules.HardRules.test_superseded_identity_fails) ... ok
 test_superseded_identity_passes (test_rules.HardRules.test_superseded_identity_passes) ... ok
+test_approved_bytes_only (test_rules.Installed.test_approved_bytes_only) ... ok
 test_baseline (test_rules.ReviewRules.test_baseline) ... ok
 test_edge_sliver (test_rules.ReviewRules.test_edge_sliver) ... ok
 test_fractional_scale_is_not_distortion (test_rules.ReviewRules.test_fractional_scale_is_not_distortion) ... ok
@@ -52,6 +53,6 @@ test_proportion (test_rules.ReviewRules.test_proportion) ... ok
 test_repeated_steps (test_rules.ReviewRules.test_repeated_steps) ... ok
 
 ----------------------------------------------------------------------
-Ran 40 tests in 0.522s
+Ran 41 tests in 0.552s
 
 OK

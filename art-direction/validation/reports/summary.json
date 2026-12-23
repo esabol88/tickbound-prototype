@@ -1,9 +1,17 @@
 {
- "changed_since_inventory": [],
- "files": 5628,
+ "changed_since_inventory": [
+  "art/bells/07.png",
+  "art/bells/42.png",
+  "art/keep5/people/axe/portrait.png",
+  "art/keep5/people/garm/portrait.png",
+  "art/people8/people/23/work.png",
+  "art/people8/people/30/work.png",
+  "art/people8/people/31/work.png"
+ ],
+ "files": 5631,
  "inputs": {
   "aliases": "f6abda5990236a7341bec00d8aad5fbfd9665a8db46d3a95453c54d209c3bdbe",
-  "decisions": "ece4c2aaa97469bded65d9e76fed42572aff5d28b69259455e80898c46440b31",
+  "decisions": "7fb9479646e725efc6e0dcbfa612c08f3149366e135256852d5b2afe7cf75fbf",
   "draws": "af9b940d06535cbd77fdfd4900c7f40ddd636181cfc72b11b94b32cef988a659",
   "manifest": "df7162e874df9326774de62af19be6c2b4cd626ae609c65cbf64c8b521f25ddc",
   "profile": "a48f10d282239e479d7a5c262c1dc199f0f4586cac5fd00e84e5381a664eca38",
@@ -13,12 +21,16 @@
  "layouts_by_source": {
   "declared:manifest": 1104,
   "declared:profile": 216,
-  "missing": 4199,
+  "missing": 4202,
   "trace": 109
  },
  "locked_palettes": 0,
- "not_in_inventory": [],
- "not_seen_in_captures": 3526,
+ "not_in_inventory": [
+  "art/portraits/Beorn.png",
+  "art/portraits/Brand.png",
+  "art/portraits/Hrefna.png"
+ ],
+ "not_seen_in_captures": 3529,
  "not_seen_note": "not seen in captures does not mean unused",
  "profile": "scyld v1",
  "props": {
