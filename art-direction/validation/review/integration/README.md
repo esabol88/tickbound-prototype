@@ -10,3 +10,10 @@ Hrefna and Beorn; the muster shows the new Wenna and Halvar (`before-after.png`)
 
 **Not seen on screen:** Brand, Hrefna and Beorn portraits in dialogue, war board or muster; Garmund and Beorn
 compact portraits in the keep talk box; the three work strips; other window sizes; web, Windows, macOS, phones.
+
+## Portrait screens (`screens/`)
+
+Staged in a throwaway copy and drawn by the game's own code: dialogue (Brand, Hrefna, Beorn), war board panel
+(same three) and keep talk box (Garmund, Beorn). All show the new files. For the war board, the recruit was
+swapped onto Garmund's slot, so two panels still print "Garmund"; that is the staging, not the game.
+The three work strips have no loader in the game code, so no screen shows them.
