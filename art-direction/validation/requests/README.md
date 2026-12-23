@@ -15,7 +15,7 @@ Claude Code makes no art. Deliver into `art-direction/incoming/`; nothing goes i
 | 9 | [Three work strips with soft edges](09-work-strips-alpha.md) | ready, low priority |
 | 10 | [Eadwig, Old Hunlaf, the dyer and the miller: faces of their own](10-own-faces.md) | ready |
 | 11 | [Wenna and Brand: an attack that is a punch](11-punch-attacks.md) | ready |
-| 12 | [Trial: one tall bunk bed for the barracks](12-tall-bunk.md) | ready |
+| 12 | [Trial: one bunk bed for the barracks, 48x52](12-tall-bunk.md) | ready (revision 2) |
 
 ## Not requested yet
 
