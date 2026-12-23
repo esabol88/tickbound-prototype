@@ -87,7 +87,7 @@ rects("10_light_sources", [], glow)
 json.dump(dict(
   canvas=dict(size=[W, H], art_px_per_world_px=1, screen_px_per_art_px=2, headroom_px=HEAD, world_origin_px=[320, 2464],
     mapping="canvas_x = world_x - 320; canvas_y = world_y - 2464; cell (tx,ty) top-left = ((tx-10)*32, (ty-79)*32+64)",
-    figure_anchor="feet at (cell_x+16, cell_y+31); sheet cell 48x48, anchor (24,47)", projection="oblique: floor unforeshortened, verticals straight up, no vanishing point", status="PROPOSAL, awaiting gate 1"),
+    figure_anchor="feet at (cell_x+16, cell_y+31); sheet cell 48x48, anchor (24,47)", projection="oblique: floor unforeshortened, verticals straight up, no vanishing point", status="floor plan and 416x288 canvas decided 2026-12-23; density and projection proposed"),
   room=dict(rect_cells=[10, 79, 13, 7], interior_cells=[11, 80, 11, 5], walkable=sorted(walk), blocked=sorted(block), door=[22, 82]),
   permanent_features=[dict(name=n, rect=r) for n, r in feats], light_sources=[dict(name=n, at=[x, y], requires=q) for n, x, y, q in lights],
   interaction_points=[dict(name=n, cell=[x, y]) for n, x, y, _ in pts], items=items), open(E + "/data/furnishing_manifest.json", "w"), indent=1)

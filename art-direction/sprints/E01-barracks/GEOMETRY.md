@@ -1,4 +1,4 @@
-# Campaign and prototype geometry differ. No layout is committed yet.
+# Campaign and prototype geometry differ. Decided: the campaign floor plan.
 
 | | campaign barracks | painted prototype |
 |---|---|---|
@@ -23,9 +23,13 @@
 2. The tier layers are offset from the map's bunk cells and put furniture in walkable cells, so figures walk through it.
 3. A tier layer is one picture: its items cannot be restored or sorted one by one.
 
-## Gate 1: Erik decides
-1. Campaign floor plan (A) or changed map (B).
-2. 64 px of extra wall above the room (canvas 416 x 288). It covers the two rows north of the room, which are exterior today.
-3. 1 art px = 1 world px, shown 2x on screen.
-4. The projection in `BRIEF.md`.
-5. Whether tiers 2 and 3 still add bunks. Proposed: bunks only on the 9 blocking cells; tiers improve them and add wall and edge pieces.
+## Gate 1
+Decided by Erik, 2026-12-23:
+1. **Campaign floor plan:** its walls, east door and 32 px grid stay. Take the prototype's look, not its layout.
+2. **64 px of extra back wall** (canvas 416 x 288).
+3. **Bunk placement stays open** until the concept painting shows how crowded nine bunks look. Fewer bunks would change a few blocking cells, not the walls or door.
+
+Still open, for ChatGPT to recommend and Erik to approve:
+- 1 art px = 1 world px, shown 2x on screen.
+- The projection in `BRIEF.md`.
+- Whether tiers 2 and 3 still add bunks.

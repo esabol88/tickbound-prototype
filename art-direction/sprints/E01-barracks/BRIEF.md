@@ -6,7 +6,7 @@ Route B: the playable campaign takes on painted rooms. You own all finished art 
 Campaign systems, the 32 px grid, the approved 04G figures, individual restoration projects, the painted siege screens. Erik approves all art.
 
 ## Gates
-1. **Room geometry and scale** (now). Read `GEOMETRY.md`. Recommend an answer to its five questions. No painting yet if you disagree with the proposal.
+1. **Room geometry and scale** (now). The campaign floor plan and a 416 x 288 canvas are decided. Read `GEOMETRY.md` and recommend answers to what is still open: pixel density, projection, and tier bunks. No painting yet if you disagree with the proposal.
 2. **One composed concept painting**, by you.
 3. Only then, production assets.
 
@@ -27,7 +27,7 @@ The manifest lists the room **as the game places things today**, including tier 
 
 ## The concept painting
 - The barracks fully restored (tier 3, all seven projects, stove lit), evening.
-- Exactly the guides' room: door east, nine bunks on their cells, walkable floor left clear.
+- The guides' walls and east door, with the walkable floor left clear. Start with nine bunks on their cells. If that looks crowded, say so and propose a placement with fewer.
 - May be delivered at 3x (1248 x 864) if every art pixel is a clean 3 x 3 block. It is a concept, not a production asset.
 - Include no characters, or put 04G figures on a separate layer.
 - Show how it will split under `LAYERS.md`: what is painted into the shell and what is its own piece.

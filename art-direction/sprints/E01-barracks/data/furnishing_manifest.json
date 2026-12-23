@@ -14,7 +14,7 @@
   "mapping": "canvas_x = world_x - 320; canvas_y = world_y - 2464; cell (tx,ty) top-left = ((tx-10)*32, (ty-79)*32+64)",
   "figure_anchor": "feet at (cell_x+16, cell_y+31); sheet cell 48x48, anchor (24,47)",
   "projection": "oblique: floor unforeshortened, verticals straight up, no vanishing point",
-  "status": "PROPOSAL, awaiting gate 1"
+  "status": "floor plan and 416x288 canvas decided 2026-12-23; density and projection proposed"
  },
  "room": {
   "rect_cells": [
