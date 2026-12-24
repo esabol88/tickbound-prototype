@@ -242,6 +242,51 @@ end
 local function style(p) return H.edit and H.edit.p==p and H.edit.i or H.r.design[p.id] end
 -- Shown on the map and drawn: found or not, a fitted project in a working room on a standing wall.
 local function shown(p) return R.ready(p) end
+local function clues(view,within)
+ local w=H.g.world
+ for _,o in pairs(H.objects) do
+  if not within or within(o.x,o.y) then
+  local k=o.key=="clue" and K and pieces[o.project]
+  if k and k.clue and w:isVisible(o.x,o.y) then
+   local a,b=view:toScreen(o.x,o.y)
+   L.setColor(1,1,1);add(function() K.draw("clue_glow",H.time,a+16,b+16) end);K.draw(k.clue,H.time,a,b)
+  elseif o.key=="clue" and w:isVisible(o.x,o.y) then
+   local a,b=view:toScreen(o.x,o.y);local t=H.time*2.2+o.x
+   L.setColor(1,1,1);art(169,a+5,b+6+math.sin(t)*1.2,.68)
+   L.setBlendMode("add");L.setColor(1,.85,.5,.18+.12*math.sin(t*1.7));L.circle("fill",a+16,b+16,10);L.setBlendMode("alpha")
+   local g=(t*.7)%3
+   if g<1 then L.setColor(1,.95,.75,math.sin(g*math.pi)*.9);L.rectangle("fill",a+20,b+9,1,5);L.rectangle("fill",a+18,b+11,5,1) end
+  end
+  end
+ end
+end
+local function works(view,within)
+ local w=H.g.world
+  -- crews at work on what is being built: one, and a second with the masons' lodge
+  for j,slot in ipairs({"build","build2"}) do
+   local b=H.r[slot];local p=b and P[b.key]
+   if p and (not within or within(p.x,p.y)) and inSight(p,w) then local a,c=view:toScreen(p.x+math.floor((p.w-1)/2),p.y+p.h-1);K.draw(j==1 and "fx_crew" or "fx_crew_2",H.time,a,c) end
+  end
+  -- found and finished: their effects, the first time they are in sight
+  for id,f in pairs(fresh) do
+   local p=P[id]
+   if p and (not within or within(p.x,p.y)) and inSight(p,w) then
+    f.t=f.t or H.time
+    local fx=f.kind=="found" and "fx_found" or (p.great and "gw_finish" or "fx_restored")
+    local a,b=view:toScreen(p.x,p.y);a=a+p.w*16;b=b+p.h*16
+    local drawn;add(function() drawn=K.draw(fx,H.time-f.t,a,b) end)
+    if not drawn then fresh[id]=nil end
+   end
+  end
+end
+-- A room that paints itself over the canvas (src/barracks_e01h.lua): its clue, crew and flourishes again.
+function R.over(view,r)
+ local function within(x,y) return x>=r[1] and x<=r[3] and y>=r[2]-1 and y<=r[4] end
+ L.push("all");L.setShader()
+ clues(view,within)
+ if K then works(view,within) end
+ L.pop()
+end
 function R.draw(view)
  local w=H.g.world
  L.push("all");L.setShader()
@@ -268,20 +313,7 @@ function R.draw(view)
  end
  L.setShader()
  local r=H.r
- -- clues: an old sheet of paper, catching the light
- for _,o in pairs(H.objects) do
-  local k=o.key=="clue" and K and pieces[o.project]
-  if k and k.clue and w:isVisible(o.x,o.y) then
-   local a,b=view:toScreen(o.x,o.y)
-   L.setColor(1,1,1);add(function() K.draw("clue_glow",H.time,a+16,b+16) end);K.draw(k.clue,H.time,a,b)
-  elseif o.key=="clue" and w:isVisible(o.x,o.y) then
-   local a,b=view:toScreen(o.x,o.y);local t=H.time*2.2+o.x
-   L.setColor(1,1,1);art(169,a+5,b+6+math.sin(t)*1.2,.68)
-   L.setBlendMode("add");L.setColor(1,.85,.5,.18+.12*math.sin(t*1.7));L.circle("fill",a+16,b+16,10);L.setBlendMode("alpha")
-   local g=(t*.7)%3
-   if g<1 then L.setColor(1,.95,.75,math.sin(g*math.pi)*.9);L.rectangle("fill",a+20,b+9,1,5);L.rectangle("fill",a+18,b+11,5,1) end
-  end
- end
+ clues(view)
  L.setColor(1,1,1)
  if K then
   for _,p in ipairs(P) do
@@ -306,22 +338,7 @@ function R.draw(view)
     if st and w:isVisible(st[1],st[2]) then local a,b=view:toScreen(st[1],st[2]);K.draw("memorial_stone",0,a,b) end
    end
   end
-  -- crews at work on what is being built: one, and a second with the masons' lodge
-  for j,slot in ipairs({"build","build2"}) do
-   local b=H.r[slot];local p=b and P[b.key]
-   if p and inSight(p,w) then local a,c=view:toScreen(p.x+math.floor((p.w-1)/2),p.y+p.h-1);K.draw(j==1 and "fx_crew" or "fx_crew_2",H.time,a,c) end
-  end
-  -- found and finished: their effects, the first time they are in sight
-  for id,f in pairs(fresh) do
-   local p=P[id]
-   if p and inSight(p,w) then
-    f.t=f.t or H.time
-    local fx=f.kind=="found" and "fx_found" or (p.great and "gw_finish" or "fx_restored")
-    local a,b=view:toScreen(p.x,p.y);a=a+p.w*16;b=b+p.h*16
-    local drawn;add(function() drawn=K.draw(fx,H.time-f.t,a,b) end)
-    if not drawn then fresh[id]=nil end
-   end
-  end
+  works(view)
  end
  H.life.art(w,view,art);H.market.art(w,view,art)
  for _,gift in ipairs({{"king",2,32,99,179},{"king",2,36,99,179},{"folio",1,19,101,171},{"atlas",1,21,99,170},{"herbs",2,16,106,52},{"moon",2,125,98,179},{"home",3,115,102,172},{"choir",1,42,97,169},{"snow",2,169,100,179}}) do

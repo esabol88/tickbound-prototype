@@ -1,0 +1,160 @@
+{
+  "worldFrame": [
+    60,
+    64
+  ],
+  "sourceFrame": [
+    240,
+    256
+  ],
+  "anchorEdge": [
+    30,
+    64
+  ],
+  "items": [
+    {
+      "id": 1,
+      "anchor": [
+        64,
+        160
+      ],
+      "proposedBlocked": [
+        [
+          11,
+          81
+        ],
+        [
+          12,
+          81
+        ]
+      ],
+      "locker": "lockersW"
+    },
+    {
+      "id": 2,
+      "anchor": [
+        160,
+        160
+      ],
+      "proposedBlocked": [
+        [
+          14,
+          81
+        ],
+        [
+          15,
+          81
+        ]
+      ],
+      "locker": "lockersW"
+    },
+    {
+      "id": 3,
+      "anchor": [
+        256,
+        160
+      ],
+      "proposedBlocked": [
+        [
+          17,
+          81
+        ],
+        [
+          18,
+          81
+        ]
+      ],
+      "locker": "lockersE"
+    },
+    {
+      "id": 4,
+      "anchor": [
+        352,
+        160
+      ],
+      "proposedBlocked": [
+        [
+          20,
+          81
+        ],
+        [
+          21,
+          81
+        ]
+      ],
+      "locker": "lockersE"
+    },
+    {
+      "id": 5,
+      "anchor": [
+        64,
+        256
+      ],
+      "proposedBlocked": [
+        [
+          11,
+          84
+        ],
+        [
+          12,
+          84
+        ]
+      ],
+      "locker": "lockersW"
+    },
+    {
+      "id": 6,
+      "anchor": [
+        160,
+        256
+      ],
+      "proposedBlocked": [
+        [
+          14,
+          84
+        ],
+        [
+          15,
+          84
+        ]
+      ],
+      "locker": "lockersW"
+    },
+    {
+      "id": 7,
+      "anchor": [
+        256,
+        256
+      ],
+      "proposedBlocked": [
+        [
+          17,
+          84
+        ],
+        [
+          18,
+          84
+        ]
+      ],
+      "locker": "lockersE"
+    },
+    {
+      "id": 8,
+      "anchor": [
+        352,
+        256
+      ],
+      "proposedBlocked": [
+        [
+          20,
+          84
+        ],
+        [
+          21,
+          84
+        ]
+      ],
+      "locker": "lockersE"
+    }
+  ]
+}

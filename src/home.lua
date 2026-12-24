@@ -46,6 +46,7 @@ function H.refresh()
   local t=D.jobs[k]
   if k~="extension" or r.done.forge then obj(t[1],t[2],k,t[3]) end
  end
+ if H.barracks then H.barracks.refresh(w,obj,D.jobs.barracks) end
  for x=123,125 do obj(x,101,"report","War table") end
  for y=97,98 do obj(111,y,"bed","Sleep until dawn") end
  for x=17,19 do obj(x,105,"range","Kitchen range") end
@@ -176,6 +177,7 @@ local function dinner()
 end
 function H.use(o)
  H.queue={};H.held=nil
+ if o.fromSouth and p.y<=o.y then return end
  local k=o.key;fx("ui_pick")
  if k=="clue" and not r.await then return H.R.clue(o) end
  if k=="hall" and o.hall then return H.halls.open(o.hall) end

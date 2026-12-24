@@ -1046,7 +1046,8 @@ function Render:draw48(name, a, px, py, shift, alpha, flash)
   s.hurt = a.since_hurt
   if a.dead then s.fall = s.fall or now
   elseif s.fall then s.fall, s.rise, s.hit = nil, now, nil end
-  local x, y, z = px + T / 2, py + T * 31 / 32, T / 32
+  local z = T / 32 * (self.figScale or 1)
+  local x, y = px + T / 2, py + T - z
   love.graphics.setShader(self.lit)
   setLit(self.lit, shift, false, flash, self.flat, false)
   local tone = self.tone or 1
@@ -1129,6 +1130,69 @@ end
 
 ---------------------------------------------------------------------------
 -- The frame
+-- One figure, its shadow under it (also src/barracks_e01h.lua, which draws its room over the canvas).
+function Render:drawActor(a)
+  local g = self.game
+  local W, TL = g.world, g.D.tiles
+  local px, py = self:toScreen(a.dx + a.ox, a.dy + a.oy)
+  if a.recoil > 0 then px = px + (a.recoil % 4 < 2 and 1 or -1) end
+  local hop = 0
+  if a.move_fraction < 1 and not a.warp then hop = -math.floor(math.sin(a.move_fraction * math.pi) * 3) end
+  local ramp = a.def.ramp
+  if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
+  local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
+  -- The mode may dress someone for a scene (the prologue's captain carrying Freawyn): a key of TL.people.
+  local dressed = g.mode.figure and g.mode.figure(g, a)
+  local tile = (dressed and TL.people[dressed]) or (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
+  -- The 32 px figure wherever there is one (the hero, the roster): a figure is one tile, 32 canvas px, at ZOOM 4
+  -- whether the ground is 16 or 32 px art. Else the 16 px figure.
+  if tile and HD and tile.hd32 and tile.hd32.hero then tile = tile.hd32
+  elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end
+  if tile and tile.size == 32 and not tile.classic and a.awareness ~= "asleep" then hop = 0 end -- the 32 px figures' walk is drawn: a hop on it reads as a skip (Erik, 2026-12-15)
+  if a.awareness == "asleep" then hop = 1
+  elseif a.move_fraction >= 1 and not (tile and tile.size == 32) and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
+  -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).
+  self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
+  local frame = math.floor((g.frame + a.uid * 7) / 10)
+  local flip = a.face_left
+  local c48 = C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)
+  if c48 and g.mode.pose and g.mode.pose(g, a) == "placeholder" then c48 = nil end
+  local outline
+  if a.workTile and not (C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)) and a.move_fraction >= 1 and math.abs(a.ox) + math.abs(a.oy) <= 0.1 and (a.hurtUntil or 0) <= g.frame
+    and TL.people[a.workTile] then
+    -- a resident at their trade (src/home.lua working): two work poses, 2.5 a second, each on their own beat
+    tile, flip, outline = TL.people[a.workTile], false, false
+    frame = math.floor((g.frame + a.uid * 11) / 24)
+  elseif tile and tile.hero then
+    tile, flip = self:heroTile(tile, a); frame = 0
+    if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
+  end
+  -- A pose with no art yet (the prologue's slumped captain): the loud placeholder square in its place.
+  if g.mode.pose and g.mode.pose(g, a) == "placeholder" then
+    love.graphics.setShader(); self:blankTile(px, py); love.graphics.setShader(self.lit)
+  else
+    if c48 then
+      self:draw48(c48, a, px, py + (a.awareness == "asleep" and hop or 0), lightShift(W:lightAt(a.x, a.y)), alpha, false) -- (the hit sheet carries its own tint)
+    else
+      self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
+        a.flash > 0 and not self.calm, alpha, frame, outline)
+    end
+  end
+end
+
+-- Where a click is walking you: corner marks on the tile.
+function Render:drawWalk(walk)
+  local t = walk.path[#walk.path]
+  local px, py = self:toScreen(t[1], t[2])
+  local k, b = math.floor(T / 4), math.max(1, math.floor(ZOOM / 2))
+  rgb(self.P.uiRGB.c1)
+  for _, c in ipairs({ { 0, 0, 1, 1 }, { T, 0, -1, 1 }, { 0, T, 1, -1 }, { T, T, -1, -1 } }) do
+    local x, y = px + c[1] - (c[3] < 0 and b or 0), py + c[2] - (c[4] < 0 and b or 0)
+    love.graphics.rectangle("fill", c[3] > 0 and x or x - k + b, y, k, b)
+    love.graphics.rectangle("fill", x, c[4] > 0 and y or y - k + b, b, k)
+  end
+end
+
 ---------------------------------------------------------------------------
 function Render:draw(ui)
   local g = self.game
@@ -1201,50 +1265,7 @@ function Render:draw(ui)
   end
   for _, a in ipairs(list) do
     tallUpTo(a.dy)
-    local px, py = self:toScreen(a.dx + a.ox, a.dy + a.oy)
-    if a.recoil > 0 then px = px + (a.recoil % 4 < 2 and 1 or -1) end
-    local hop = 0
-    if a.move_fraction < 1 and not a.warp then hop = -math.floor(math.sin(a.move_fraction * math.pi) * 3) end
-    local ramp = a.def.ramp
-    if R.faction(a) == "chaos" and not a.is_player then ramp = "arcane" end
-    local alpha = (a.buffs.invisible or 0) > 0 and 0.4 or 1
-    -- The mode may dress someone for a scene (the prologue's captain carrying Freawyn): a key of TL.people.
-    local dressed = g.mode.figure and g.mode.figure(g, a)
-    local tile = (dressed and TL.people[dressed]) or (a.def.tile and TL.people[a.def.tile]) or TL.sprites[a.def.sprite]
-    -- The 32 px figure wherever there is one (the hero, the roster): a figure is one tile, 32 canvas px, at ZOOM 4
-    -- whether the ground is 16 or 32 px art. Else the 16 px figure.
-    if tile and HD and tile.hd32 and tile.hd32.hero then tile = tile.hd32
-    elseif tile and HD and tile.hd and tile.hd.hero then tile = tile.hd end
-    if tile and tile.size == 32 and not tile.classic and a.awareness ~= "asleep" then hop = 0 end -- the 32 px figures' walk is drawn: a hop on it reads as a skip (Erik, 2026-12-15)
-    if a.awareness == "asleep" then hop = 1
-    elseif a.move_fraction >= 1 and not (tile and tile.size == 32) and (g.frame + a.uid * 23) % 96 < 48 then hop = -2 end -- breathing: up one art pixel, half the time (not the 32 px figures: Erik found it unneeded)
-    -- The shadow stays on the floor while the figure hops or breathes (src/render/atmos.lua).
-    self:dropShadow(px, py, 22, 0.4); love.graphics.setShader(self.lit)
-    local frame = math.floor((g.frame + a.uid * 7) / 10)
-    local flip = a.face_left
-    local c48 = C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)
-    if c48 and g.mode.pose and g.mode.pose(g, a) == "placeholder" then c48 = nil end
-    local outline
-    if a.workTile and not (C48.on and tile and ((tile.hd32 and tile.hd32.c48) or tile.c48)) and a.move_fraction >= 1 and math.abs(a.ox) + math.abs(a.oy) <= 0.1 and (a.hurtUntil or 0) <= g.frame
-      and TL.people[a.workTile] then
-      -- a resident at their trade (src/home.lua working): two work poses, 2.5 a second, each on their own beat
-      tile, flip, outline = TL.people[a.workTile], false, false
-      frame = math.floor((g.frame + a.uid * 11) / 24)
-    elseif tile and tile.hero then
-      tile, flip = self:heroTile(tile, a); frame = 0
-      if (tile.size or 8) >= 16 then outline = false end -- drawn with its own outline
-    end
-    -- A pose with no art yet (the prologue's slumped captain): the loud placeholder square in its place.
-    if g.mode.pose and g.mode.pose(g, a) == "placeholder" then
-      love.graphics.setShader(); self:blankTile(px, py); love.graphics.setShader(self.lit)
-    else
-      if c48 then
-        self:draw48(c48, a, px, py + (a.awareness == "asleep" and hop or 0), lightShift(W:lightAt(a.x, a.y)), alpha, false) -- (the hit sheet carries its own tint)
-      else
-        self:worldThing(tile, self:actorSprite(a), px, py + hop, ramp, lightShift(W:lightAt(a.x, a.y)), false, flip,
-          a.flash > 0 and not self.calm, alpha, frame, outline)
-      end
-    end
+    self:drawActor(a)
   end
   tallUpTo(math.huge)
   -- Tall pieces (a brazier's flame, a pillar's capital) rise into the tile north of them: whoever stands there
@@ -1298,17 +1319,7 @@ function Render:draw(ui)
     love.graphics.circle("line", px + T / 2, py + T / 2, (r.age / 20) * r.radius * T, 32)
   end
   -- Where a click is walking you: corner marks on the tile.
-  if ui and ui.walk then
-    local t = ui.walk.path[#ui.walk.path]
-    local px, py = self:toScreen(t[1], t[2])
-    local k, b = math.floor(T / 4), math.max(1, math.floor(ZOOM / 2))
-    rgb(self.P.uiRGB.c1)
-    for _, c in ipairs({ { 0, 0, 1, 1 }, { T, 0, -1, 1 }, { 0, T, 1, -1 }, { T, T, -1, -1 } }) do
-      local x, y = px + c[1] - (c[3] < 0 and b or 0), py + c[2] - (c[4] < 0 and b or 0)
-      love.graphics.rectangle("fill", c[3] > 0 and x or x - k + b, y, k, b)
-      love.graphics.rectangle("fill", x, c[4] > 0 and y or y - k + b, b, k)
-    end
-  end
+  if ui and ui.walk then self:drawWalk(ui.walk) end
   -- Target marker.
   if g.locked_target and not g.locked_target.dead and W:isVisible(g.locked_target.x, g.locked_target.y) then
     local t = g.locked_target
@@ -1341,6 +1352,11 @@ function Render:draw(ui)
     love.graphics.draw(self.canvas, wq, self.ox, self.oy, 0, self.scale, self.scale)
   else
     love.graphics.draw(self.canvas, self.ox, self.oy, 0, self.scale, self.scale)
+  end
+  if self.hiDraw then
+    self.VIEW_PX_W, self.VIEW_PX_H, self.NIGHT = WORLD_W, CH, NIGHT
+    self.hiDraw(self, ui)
+    love.graphics.setColor(1, 1, 1, 1)
   end
   if self.scanlines then
     love.graphics.setColor(0, 0, 0, 0.1) -- every third canvas row x0.9 (bible: Art direction)

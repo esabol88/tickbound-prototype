@@ -39,6 +39,7 @@ require("src.hud8")(H)
 require("src.halls8")(H)
 require("src.moments8")(H)
 require("src.silver").fold(H)
+local BK=require("src.barracks_e01h");BK.setup(H);H.barracks=BK
 local U=require("src.util")
 local L=love.graphics
 local qa,view
@@ -66,7 +67,7 @@ local function load(args)
  if fresh and not qa then H.save() end
  if H.carried then H.toast="Your campaign from the separate build carries on here.";H.untilTime=H.time+6 end
  H.sound=require("src.sound").new(H.g.D.sounds)
- view=require('src.render').new(H.g);H.render=view;R.load(view);H.paintRooms(view);view.sound=H.sound;B.sound=H.sound
+ view=require('src.render').new(H.g);H.render=view;R.load(view);H.paintRooms(view);if BK.on() then view.hiDraw=BK.draw end;view.sound=H.sound;B.sound=H.sound
  view.drawPanel=function()end;view.drawText=function()end
  require("src.houseview")(H)
  if H.onlyGrid then return require("tools.grid")(H) end
