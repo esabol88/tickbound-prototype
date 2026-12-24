@@ -232,7 +232,7 @@ function H.paint()
   local target
   for _,o in pairs(H.objects) do
    local x,y=view:toScreen(o.x,o.y);x=x*2+32;y=y*2+32
-   if x>0 and x<1280 and y>0 and y<720 and g.world:isVisible(o.x,o.y) then
+   if x>0 and x<1280 and y>0 and y<720 and g.world:isVisible(o.x,o.y) and not (o.fromSouth and p.y<=o.y) then
     if tx==o.x and ty==o.y then target=o
     elseif not target and math.abs(o.x-p.x)+math.abs(o.y-p.y)==1 then target=o end
     if o.key=="lift" then
